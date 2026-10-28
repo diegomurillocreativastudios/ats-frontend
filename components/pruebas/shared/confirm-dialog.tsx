@@ -15,6 +15,7 @@ export interface ConfirmDialogProps {
   onClose: () => void
   isConfirmLoading?: boolean
   children?: ReactNode
+  overlayZIndexClass?: string
 }
 
 export function ConfirmDialog({
@@ -27,6 +28,7 @@ export function ConfirmDialog({
   onClose,
   isConfirmLoading = false,
   children,
+  overlayZIndexClass,
 }: ConfirmDialogProps) {
   return (
     <Modal
@@ -34,6 +36,7 @@ export function ConfirmDialog({
       onClose={onClose}
       title={title}
       size="sm"
+      overlayZIndexClass={overlayZIndexClass}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={isConfirmLoading}>

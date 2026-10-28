@@ -28,7 +28,7 @@ export const EVALUATION_ACTIONS_BY_STATUS: Record<
 > = {
   draft: ["view", "edit", "duplicate", "publish", "archive", "versions"],
   published: ["view", "duplicate", "archive", "versions"],
-  archived: ["view", "duplicate", "versions"],
+  archived: ["view", "duplicate", "publish", "versions"],
 } as const
 
 export function getEvaluationActions(

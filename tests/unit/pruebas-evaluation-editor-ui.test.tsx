@@ -135,7 +135,13 @@ function draftAfterClone(): AssessmentTestDetailView {
 }
 
 function renderEditor(
-  props: { mode: "create" | "edit"; testId?: string } = { mode: "create" },
+  props: {
+    mode: "create" | "edit"
+    testId?: string
+    presentation?: "page" | "modal"
+    onRequestClose?: () => void
+    onPersisted?: (notice: { published: boolean }) => void
+  } = { mode: "create" },
 ) {
   return render(
     <NextIntlClientProvider locale="es" messages={esMessages}>
@@ -224,7 +230,12 @@ describe("PruebasEvaluationEditor UI", () => {
     })
 
     fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
-    expect(await screen.findByText("Escribe un nombre.")).toBeInTheDocument()
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("Escribe un nombre.")
+    expect(alert).toHaveTextContent("Escribe una descripción.")
+    expect(screen.getByLabelText("Nombre").closest("div")).not.toHaveTextContent(
+      "Escribe un nombre.",
+    )
 
     fireEvent.change(screen.getByLabelText("Nombre"), {
       target: { value: "Prueba técnica demo" },
@@ -247,17 +258,33 @@ describe("PruebasEvaluationEditor UI", () => {
       expect(screen.getByText("Preguntas de la evaluación")).toBeInTheDocument()
     })
 
-    fireEvent.click(screen.getByRole("button", { name: /Crear pregunta mínima/i }))
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Cuál es la capital de Francia?" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "París" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "Lyon" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
 
     await waitFor(() => {
-      expect(createAssessmentQuestion).toHaveBeenCalled()
+      expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
     })
+    expect(createAssessmentQuestion).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
 
     await waitFor(() => {
       expect(screen.getByText("Borrador guardado.")).toBeInTheDocument()
     })
+    expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
     expect(replaceMock).toHaveBeenCalled()
   })
 
@@ -282,6 +309,50 @@ describe("PruebasEvaluationEditor UI", () => {
     })
     expect(screen.getByLabelText("Nombre")).toHaveValue("Conservar título")
     expect(replaceMock).not.toHaveBeenCalled()
+  })
+
+  it("keeps a modal draft on the list and reports that it was saved", async () => {
+    const onPersisted = vi.fn()
+    renderEditor({
+      mode: "create",
+      presentation: "modal",
+      onPersisted,
+    })
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("dialog", { name: "Nueva evaluación" }),
+      ).toBeInTheDocument()
+    })
+
+    expect(screen.getByText(/Paso 1 de 5/)).toBeInTheDocument()
+    expect(within(screen.getByRole("dialog")).getByRole("document")).toHaveClass(
+      "h-[calc(100dvh-6rem)]",
+      "max-w-[calc(100vw-6rem)]",
+    )
+    expect(screen.getByRole("button", { name: "Siguiente" })).toHaveClass(
+      "bg-vo-purple",
+    )
+    expect(
+      screen.getByRole("button", { name: "Guardar borrador" }),
+    ).not.toHaveClass("bg-vo-purple")
+
+    fireEvent.change(screen.getByLabelText("Nombre"), {
+      target: { value: "Prueba técnica demo" },
+    })
+    fireEvent.change(screen.getByLabelText("Descripción"), {
+      target: { value: "Descripción de demostración" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+
+    await waitFor(() => {
+      expect(onPersisted).toHaveBeenCalledWith({ published: false })
+    })
+    expect(replaceMock).not.toHaveBeenCalled()
+    expect(pushMock).not.toHaveBeenCalled()
+    expect(
+      screen.getByRole("dialog", { name: "Nueva evaluación" }),
+    ).toBeInTheDocument()
   })
 
   it("asks to clone when editing a published test", async () => {

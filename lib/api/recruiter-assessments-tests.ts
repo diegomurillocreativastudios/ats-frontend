@@ -285,8 +285,14 @@ export function normalizeAssessmentTest(
       ),
     ),
     createdAt:
-      pickString(record, ["createdAtUtc", "createdAt"]) ??
-      new Date(0).toISOString(),
+      pickString(record, [
+        "createdAtUtc",
+        "CreatedAtUtc",
+        "createdAt",
+        "CreatedAt",
+        "created_at_utc",
+        "created_at",
+      ]) ?? "",
   }
 }
 

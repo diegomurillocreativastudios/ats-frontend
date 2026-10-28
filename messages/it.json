@@ -726,12 +726,13 @@
       "confirmPublish": {
         "title": "Pubblica valutazione",
         "description": "Si congela una versione immutabile. Modificare dopo non altera questo snapshot.",
+        "archivedDescription": "Tornerà pubblicata. Se non c’è una bozza, si ripristina la versione già pubblicata e si riattivano i collegamenti. Se c’è una bozza, si pubblica quella bozza.",
         "confirm": "Pubblica",
         "cancel": "Annulla"
       },
       "confirmArchive": {
         "title": "Archivia valutazione",
-        "description": "La valutazione passerà ad Archiviata. Potrai ancora visualizzarla e duplicarla.",
+        "description": "La valutazione passerà ad Archiviata e i collegamenti attivi verranno disattivati.",
         "confirm": "Archivia",
         "cancel": "Annulla"
       },
@@ -743,6 +744,12 @@
       },
       "errors": {
         "not_found": "Valutazione non trovata.",
+        "already_archived": "La valutazione è già archiviata.",
+        "duplicate_title_blank": "Il titolo della copia non può essere vuoto.",
+        "duplicate_no_version": "Impossibile duplicare: la valutazione non ha nessuna versione da copiare.",
+        "publish_conflict": "Non si può pubblicare: non è archiviata e non ha una bozza.",
+        "draft_incomplete": "La bozza è incompleta.",
+        "draft_incomplete_archived": "La bozza è incompleta. La valutazione resta archiviata e i collegamenti non cambiano.",
         "not_draft": "Si può modificare solo una bozza.",
         "not_published": "Una bozza si può aprire solo da una valutazione pubblicata.",
         "test_archived": "La valutazione è archiviata e non può essere pubblicata.",
@@ -823,7 +830,13 @@
           "questions": "Domande",
           "preview": "Anteprima",
           "publish": "Pubblicazione",
-          "navLabel": "Passaggi della procedura"
+          "navLabel": "Passaggi della procedura",
+          "progress": "Passo {step} di {total} · {label}",
+          "infoHint": "Nome e descrizione che vedrà il team.",
+          "configHint": "Istruzioni, durata e tentativi della prova.",
+          "questionsHint": "Aggiungi almeno una domanda compatibile.",
+          "previewHint": "Rivedi il riepilogo prima di pubblicare.",
+          "publishHint": "Pubblicare congela questa versione."
         },
         "fields": {
           "title": "Nome",
@@ -859,7 +872,9 @@
           "remove": "Rimuovi",
           "moveUp": "Su",
           "moveDown": "Giù",
-          "addNew": "Crea domanda minima",
+          "addNew": "Aggiungi domanda",
+          "edit": "Modifica",
+          "preview": "Anteprima",
           "emptyBank": "Nessuna domanda compatibile disponibile.",
           "emptyAttached": "Ancora nessuna domanda in questa valutazione.",
           "incompatibleBadge": "Incompatibile"
@@ -867,12 +882,12 @@
         "preview": {
           "staffTitle": "Riepilogo per il personale",
           "candidateTitle": "Vista candidato",
-          "questionCount": "{count} domande",
-          "duration": "Durata: {minutes} min",
-          "attempts": "Tentativi: {count}",
-          "expiry": "Scadenza tipica dell’assegnazione: {days} giorni",
-          "totalPoints": "Punteggio totale: {points}",
-          "dimensions": "Dimensioni: {list}",
+          "questionCount": "<value>{count}</value> <label>domande</label>",
+          "duration": "<label>Durata</label> <value>{minutes} min</value>",
+          "attempts": "<label>Tentativi</label> <value>{count}</value>",
+          "expiry": "<label>Scadenza tipica dell’assegnazione</label> <value>{days} giorni</value>",
+          "totalPoints": "<label>Punteggio totale</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensioni</label> <value>{list}</value>",
           "noDimensions": "Nessuna dimensione",
           "candidateHint": "Così il candidato vedrà le domande. Non si mostrano risposte corrette né punteggi interni."
         },
@@ -903,6 +918,12 @@
           "published": "Valutazione pubblicata.",
           "cloned": "È stata creata una bozza dalla versione pubblicata.",
           "error": "Impossibile completare l’azione."
+        },
+        "discard": {
+          "title": "Annulla le modifiche",
+          "description": "Ci sono modifiche non salvate. Se esci ora, andranno perse.",
+          "confirm": "Annulla",
+          "cancel": "Continua a modificare"
         },
         "detailEditDraft": "Modifica e crea bozza"
       }

@@ -726,12 +726,13 @@
       "confirmPublish": {
         "title": "Bewertung veröffentlichen",
         "description": "Eine unveränderliche Version wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
+        "archivedDescription": "Sie wird wieder veröffentlicht. Ohne Entwurf wird die bereits veröffentlichte Version wiederhergestellt und die Verknüpfungen wieder aktiviert. Mit Entwurf wird dieser Entwurf veröffentlicht.",
         "confirm": "Veröffentlichen",
         "cancel": "Abbrechen"
       },
       "confirmArchive": {
         "title": "Bewertung archivieren",
-        "description": "Die Bewertung wird archiviert. Sie können sie weiterhin ansehen und duplizieren.",
+        "description": "Die Bewertung wird archiviert und aktive Verknüpfungen werden deaktiviert.",
         "confirm": "Archivieren",
         "cancel": "Abbrechen"
       },
@@ -743,6 +744,12 @@
       },
       "errors": {
         "not_found": "Die Bewertung wurde nicht gefunden.",
+        "already_archived": "Die Bewertung ist bereits archiviert.",
+        "duplicate_title_blank": "Der Titel der Kopie darf nicht leer sein.",
+        "duplicate_no_version": "Duplizieren nicht möglich: die Bewertung hat keine Version zum Kopieren.",
+        "publish_conflict": "Veröffentlichen nicht möglich: sie ist nicht archiviert und hat keinen Entwurf.",
+        "draft_incomplete": "Der Entwurf ist unvollständig.",
+        "draft_incomplete_archived": "Der Entwurf ist unvollständig. Die Bewertung bleibt archiviert und die Verknüpfungen ändern sich nicht.",
         "not_draft": "Nur ein Entwurf kann bearbeitet werden.",
         "not_published": "Ein Entwurf kann nur aus einer veröffentlichten Bewertung geöffnet werden.",
         "test_archived": "Die Bewertung ist archiviert und kann nicht veröffentlicht werden.",
@@ -823,7 +830,13 @@
           "questions": "Fragen",
           "preview": "Vorschau",
           "publish": "Veröffentlichung",
-          "navLabel": "Assistentenschritte"
+          "navLabel": "Assistentenschritte",
+          "progress": "Schritt {step} von {total} · {label}",
+          "infoHint": "Name und Beschreibung, die das Team sieht.",
+          "configHint": "Anweisungen, Dauer und Versuche der Prüfung.",
+          "questionsHint": "Füge mindestens eine passende Frage hinzu.",
+          "previewHint": "Prüfe die Zusammenfassung vor dem Veröffentlichen.",
+          "publishHint": "Veröffentlichen friert diese Version ein."
         },
         "fields": {
           "title": "Name",
@@ -859,7 +872,9 @@
           "remove": "Entfernen",
           "moveUp": "Nach oben",
           "moveDown": "Nach unten",
-          "addNew": "Minimale Frage erstellen",
+          "addNew": "Frage hinzufügen",
+          "edit": "Bearbeiten",
+          "preview": "Vorschau",
           "emptyBank": "Keine kompatiblen Fragen verfügbar.",
           "emptyAttached": "Noch keine Fragen in dieser Bewertung.",
           "incompatibleBadge": "Unverträglich"
@@ -867,12 +882,12 @@
         "preview": {
           "staffTitle": "Zusammenfassung für Personal",
           "candidateTitle": "Kandidatensicht",
-          "questionCount": "{count} Fragen",
-          "duration": "Dauer: {minutes} Min.",
-          "attempts": "Versuche: {count}",
-          "expiry": "Typische Ablaufzeit der Zuweisung: {days} Tage",
-          "totalPoints": "Gesamtpunktzahl: {points}",
-          "dimensions": "Dimensionen: {list}",
+          "questionCount": "<value>{count}</value> <label>Fragen</label>",
+          "duration": "<label>Dauer</label> <value>{minutes} Min.</value>",
+          "attempts": "<label>Versuche</label> <value>{count}</value>",
+          "expiry": "<label>Typische Ablaufzeit der Zuweisung</label> <value>{days} Tage</value>",
+          "totalPoints": "<label>Gesamtpunktzahl</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensionen</label> <value>{list}</value>",
           "noDimensions": "Keine Dimensionen",
           "candidateHint": "So sieht die Kandidatin die Fragen. Korrekte Antworten und interne Punkte werden nicht angezeigt."
         },
@@ -903,6 +918,12 @@
           "published": "Bewertung veröffentlicht.",
           "cloned": "Aus der veröffentlichten Version wurde ein Entwurf erstellt.",
           "error": "Die Aktion konnte nicht abgeschlossen werden."
+        },
+        "discard": {
+          "title": "Änderungen verwerfen",
+          "description": "Es gibt ungespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
+          "confirm": "Verwerfen",
+          "cancel": "Weiter bearbeiten"
         },
         "detailEditDraft": "Bearbeiten und Entwurf erstellen"
       }

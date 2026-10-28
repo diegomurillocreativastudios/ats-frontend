@@ -726,12 +726,13 @@
       "confirmPublish": {
         "title": "Publish assessment",
         "description": "An immutable version is frozen. Editing later does not change this snapshot.",
+        "archivedDescription": "It will be published again. If there is no draft, the already published version is restored and links are turned back on. If there is a draft, that draft is published.",
         "confirm": "Publish",
         "cancel": "Cancel"
       },
       "confirmArchive": {
         "title": "Archive assessment",
-        "description": "The evaluation will become Archived. You can still view and duplicate it.",
+        "description": "The assessment will become Archived and active links will be turned off.",
         "confirm": "Archive",
         "cancel": "Cancel"
       },
@@ -743,6 +744,12 @@
       },
       "errors": {
         "not_found": "The assessment was not found.",
+        "already_archived": "The assessment is already archived.",
+        "duplicate_title_blank": "The copy title cannot be empty.",
+        "duplicate_no_version": "This evaluation cannot be duplicated: it has no version to copy.",
+        "publish_conflict": "It cannot be published: it is not archived and has no draft.",
+        "draft_incomplete": "The draft is incomplete.",
+        "draft_incomplete_archived": "The draft is incomplete. The assessment stays archived and links do not change.",
         "not_draft": "Only a draft can be edited.",
         "not_published": "A draft can only be opened from a published evaluation.",
         "test_archived": "The assessment is archived and cannot be published.",
@@ -823,7 +830,13 @@
           "questions": "Questions",
           "preview": "Preview",
           "publish": "Publication",
-          "navLabel": "Wizard steps"
+          "navLabel": "Wizard steps",
+          "progress": "Step {step} of {total} · {label}",
+          "infoHint": "Name and description the team will see.",
+          "configHint": "Instructions, duration, and attempts for the test.",
+          "questionsHint": "Add at least one compatible question.",
+          "previewHint": "Review the summary before publishing.",
+          "publishHint": "Publishing freezes this version."
         },
         "fields": {
           "title": "Name",
@@ -859,7 +872,9 @@
           "remove": "Remove",
           "moveUp": "Move up",
           "moveDown": "Move down",
-          "addNew": "Create minimal question",
+          "addNew": "Add question",
+          "edit": "Edit",
+          "preview": "Preview",
           "emptyBank": "No compatible questions available.",
           "emptyAttached": "No questions on this evaluation yet.",
           "incompatibleBadge": "Incompatible"
@@ -867,12 +882,12 @@
         "preview": {
           "staffTitle": "Staff summary",
           "candidateTitle": "Candidate view",
-          "questionCount": "{count} questions",
-          "duration": "Duration: {minutes} min",
-          "attempts": "Attempts: {count}",
-          "expiry": "Typical assignment expiry: {days} days",
-          "totalPoints": "Total score: {points}",
-          "dimensions": "Dimensions: {list}",
+          "questionCount": "<value>{count}</value> <label>questions</label>",
+          "duration": "<label>Duration</label> <value>{minutes} min</value>",
+          "attempts": "<label>Attempts</label> <value>{count}</value>",
+          "expiry": "<label>Typical assignment expiry</label> <value>{days} days</value>",
+          "totalPoints": "<label>Total score</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensions</label> <value>{list}</value>",
           "noDimensions": "No dimensions",
           "candidateHint": "This is how the candidate will see the questions. Correct answers and internal scores are hidden."
         },
@@ -903,6 +918,12 @@
           "published": "Evaluation published.",
           "cloned": "A draft was created from the published version.",
           "error": "The action could not be completed."
+        },
+        "discard": {
+          "title": "Discard changes",
+          "description": "There are unsaved changes. If you leave now, they will be lost.",
+          "confirm": "Discard",
+          "cancel": "Keep editing"
         },
         "detailEditDraft": "Edit and create draft"
       }

@@ -726,12 +726,13 @@
       "confirmPublish": {
         "title": "Publicar evaluación",
         "description": "Se congela una versión inmutable. Editar después no altera este snapshot.",
+        "archivedDescription": "Volverá a publicada. Si no hay borrador, se recupera la versión ya publicada y se reactivan los vínculos. Si hay borrador, se publica ese borrador.",
         "confirm": "Publicar",
         "cancel": "Cancelar"
       },
       "confirmArchive": {
         "title": "Archivar evaluación",
-        "description": "La evaluación pasará a Archivada. Podrás seguir viéndola y duplicándola.",
+        "description": "La evaluación pasará a Archivada y se apagarán los vínculos que estaban activos.",
         "confirm": "Archivar",
         "cancel": "Cancelar"
       },
@@ -743,6 +744,12 @@
       },
       "errors": {
         "not_found": "No se encontró la evaluación.",
+        "already_archived": "La evaluación ya está archivada.",
+        "duplicate_title_blank": "El título de la copia no puede estar vacío.",
+        "duplicate_no_version": "No se puede duplicar: la evaluación no tiene ninguna versión que copiar.",
+        "publish_conflict": "No se puede publicar: no está archivada y no tiene borrador.",
+        "draft_incomplete": "El borrador está incompleto.",
+        "draft_incomplete_archived": "El borrador está incompleto. La evaluación sigue archivada y los vínculos no cambian.",
         "not_draft": "Solo se puede editar un borrador.",
         "not_published": "Solo se puede abrir un borrador desde una evaluación publicada.",
         "test_archived": "La evaluación está archivada y no se puede publicar.",
@@ -823,7 +830,13 @@
           "questions": "Preguntas",
           "preview": "Vista previa",
           "publish": "Publicación",
-          "navLabel": "Pasos del asistente"
+          "navLabel": "Pasos del asistente",
+          "progress": "Paso {step} de {total} · {label}",
+          "infoHint": "Nombre y descripción que verá el equipo.",
+          "configHint": "Instrucciones, duración e intentos de la prueba.",
+          "questionsHint": "Añade al menos una pregunta compatible.",
+          "previewHint": "Revisa el resumen antes de publicar.",
+          "publishHint": "Publicar congela esta versión."
         },
         "fields": {
           "title": "Nombre",
@@ -859,7 +872,9 @@
           "remove": "Quitar",
           "moveUp": "Subir",
           "moveDown": "Bajar",
-          "addNew": "Crear pregunta mínima",
+          "addNew": "Agregar pregunta",
+          "edit": "Editar",
+          "preview": "Vista previa",
           "emptyBank": "No hay preguntas compatibles disponibles.",
           "emptyAttached": "Aún no hay preguntas en esta evaluación.",
           "incompatibleBadge": "Incompatible"
@@ -867,12 +882,12 @@
         "preview": {
           "staffTitle": "Resumen para el personal",
           "candidateTitle": "Vista del candidato",
-          "questionCount": "{count} preguntas",
-          "duration": "Duración: {minutes} min",
-          "attempts": "Intentos: {count}",
-          "expiry": "Caducidad típica de asignación: {days} días",
-          "totalPoints": "Puntaje total: {points}",
-          "dimensions": "Dimensiones: {list}",
+          "questionCount": "<value>{count}</value> <label>preguntas</label>",
+          "duration": "<label>Duración</label> <value>{minutes} min</value>",
+          "attempts": "<label>Intentos</label> <value>{count}</value>",
+          "expiry": "<label>Caducidad típica de asignación</label> <value>{days} días</value>",
+          "totalPoints": "<label>Puntaje total</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensiones</label> <value>{list}</value>",
           "noDimensions": "Sin dimensiones",
           "candidateHint": "Así verá el candidato las preguntas. No se muestran respuestas correctas ni puntuaciones internas."
         },
@@ -903,6 +918,12 @@
           "published": "Evaluación publicada.",
           "cloned": "Se creó un borrador a partir de la versión publicada.",
           "error": "No se pudo completar la acción."
+        },
+        "discard": {
+          "title": "Descartar cambios",
+          "description": "Hay cambios sin guardar. Si sales ahora, se perderán.",
+          "confirm": "Descartar",
+          "cancel": "Seguir editando"
         },
         "detailEditDraft": "Editar y crear borrador"
       }

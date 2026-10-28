@@ -63,7 +63,31 @@ describe("normalizeAssessmentTest", () => {
       lifecycleStatus: "published",
       companyId: "co-1",
       draftVersion: 2,
+      createdAt: "2026-10-01T00:00:00Z",
     })
+  })
+
+  it("keeps CreatedAtUtc and created_at without inventing epoch", () => {
+    expect(
+      normalizeAssessmentTest({
+        id: "pascal",
+        title: "Pascal",
+        CreatedAtUtc: "2026-03-02T15:04:00Z",
+      })?.createdAt,
+    ).toBe("2026-03-02T15:04:00Z")
+    expect(
+      normalizeAssessmentTest({
+        id: "snake",
+        title: "Snake",
+        created_at: "2026-04-03T08:00:00Z",
+      })?.createdAt,
+    ).toBe("2026-04-03T08:00:00Z")
+    expect(
+      normalizeAssessmentTest({
+        id: "missing",
+        title: "Missing",
+      })?.createdAt,
+    ).toBe("")
   })
 })
 
@@ -173,6 +197,22 @@ describe("normalizeAssessmentTestsList", () => {
         { id: "b", title: "B", type: "Psychometric", status: "Archived" },
       ]),
     ).toHaveLength(1)
+  })
+
+  it("keeps createdAtUtc and ignores updatedAtUtc on a summary item", () => {
+    const [test] = normalizeAssessmentTestsList({
+      items: [
+        {
+          id: "summary-1",
+          title: "Resumen",
+          type: "Technical",
+          status: "Draft",
+          createdAtUtc: "2026-01-02T03:04:00Z",
+          updatedAtUtc: "2026-05-06T07:08:00Z",
+        },
+      ],
+    })
+    expect(test?.createdAt).toBe("2026-01-02T03:04:00Z")
   })
 })
 

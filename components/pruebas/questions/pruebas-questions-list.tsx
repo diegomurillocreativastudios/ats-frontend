@@ -237,7 +237,7 @@ export function PruebasQuestionsList() {
           description={t("states.noTestsDescription")}
           action={
             <Link
-              href={`${PRUEBAS_HOME_HREF}/evaluaciones/nueva`}
+              href={`${PRUEBAS_HOME_HREF}/evaluaciones?crear=1`}
               className="inline-flex h-11 items-center justify-center rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
             >
               {t("states.createTest")}

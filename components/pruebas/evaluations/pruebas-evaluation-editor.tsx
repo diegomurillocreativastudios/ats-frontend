@@ -4,24 +4,26 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react"
+import { Check, ChevronDown, ChevronUp, Eye, Pencil, Plus, Trash2 } from "lucide-react"
 
+import { QuestionFormFields } from "@/components/pruebas/questions/question-form-fields"
+import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { Button } from "@/components/ui/Button"
+import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
 import {
-  buildCompatibleQuestionDraft,
-  createAssessmentQuestion,
   createAssessmentTest,
   deleteAssessmentQuestion,
   getAssessmentApiErrorCode,
@@ -45,6 +47,7 @@ import {
   DURATION_MAX,
   DURATION_MIN,
   EDITOR_STEPS,
+  TECHNICAL_QUESTION_KINDS,
   TITLE_MAX,
   emptyEditorForm,
   formsEqual,
@@ -64,6 +67,14 @@ import {
 } from "@/lib/pruebas/evaluation-editor"
 import { resolveCurrentVersion } from "@/lib/pruebas/evaluations"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
+import {
+  blankQuestion,
+  isQuestionValid,
+  normalizeQuestionForSave,
+  questionsEqual,
+  validateQuestion,
+  type QuestionFieldErrors,
+} from "@/lib/pruebas/question-editor"
 import type { MockQuestion } from "@/lib/pruebas/types"
 
 const CONTROL_CLASS =
@@ -78,10 +89,36 @@ type SnackbarState = {
   message: string
 }
 
+type QuestionDialogState = {
+  mode: "create" | "edit"
+  draft: MockQuestion
+  baseline: MockQuestion
+}
+
+export interface EvaluationPersistNotice {
+  published: boolean
+}
+
 interface PruebasEvaluationEditorProps {
   mode: "create" | "edit"
   testId?: string
+  presentation?: "page" | "modal"
+  onRequestClose?: () => void
+  onPersisted?: (notice: EvaluationPersistNotice) => void
 }
+
+const FIELD_ERROR_ORDER: EditorFieldErrorKey[] = [
+  "titleRequired",
+  "titleTooLong",
+  "descriptionRequired",
+  "descriptionTooLong",
+  "kindRequired",
+  "instructionsRequired",
+  "durationInvalid",
+  "attemptsInvalid",
+  "questionsRequired",
+  "questionsIncompatible",
+]
 
 function fieldErrorMessage(
   key: EditorFieldErrorKey,
@@ -107,12 +144,25 @@ function fieldErrorMessage(
   }
 }
 
+function validationToastMessage(
+  errors: StepFieldErrors,
+  t: ReturnType<typeof useTranslations>,
+): string {
+  return FIELD_ERROR_ORDER.filter((key) => errors[key])
+    .map((key) => fieldErrorMessage(key, t))
+    .join(" ")
+}
+
 export function PruebasEvaluationEditor({
   mode,
   testId: initialTestId,
+  presentation = "page",
+  onRequestClose,
+  onPersisted,
 }: PruebasEvaluationEditorProps) {
   const t = useTranslations("PruebasPortal.evaluations.editor")
   const tEval = useTranslations("PruebasPortal.evaluations")
+  const tBank = useTranslations("PruebasPortal.questionsBank")
   const router = useRouter()
 
   const [isBooting, setIsBooting] = useState(true)
@@ -128,10 +178,17 @@ export function PruebasEvaluationEditor({
     emptyEditorForm(),
   )
   const [step, setStep] = useState<EditorStepId>("info")
-  const [fieldErrors, setFieldErrors] = useState<StepFieldErrors>({})
   const [isSaving, setIsSaving] = useState(false)
   const [isPublishing, setIsPublishing] = useState(false)
   const [showPublishConfirm, setShowPublishConfirm] = useState(false)
+  const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
+  const [questionDialog, setQuestionDialog] = useState<QuestionDialogState | null>(
+    null,
+  )
+  const [questionErrors, setQuestionErrors] = useState<QuestionFieldErrors>({})
+  const [showQuestionDiscard, setShowQuestionDiscard] = useState(false)
+  const [previewQuestion, setPreviewQuestion] = useState<MockQuestion | null>(null)
+  const serverQuestionIdsRef = useRef<Set<string>>(new Set())
   const [awaitingClone, setAwaitingClone] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
   const [isMutatingQuestion, setIsMutatingQuestion] = useState(false)
@@ -146,6 +203,15 @@ export function PruebasEvaluationEditor({
       setSnackbar({ open: true, variant, message })
     },
     [],
+  )
+
+  const reportValidationErrors = useCallback(
+    (errors: StepFieldErrors) => {
+      const message = validationToastMessage(errors, t)
+      if (!message) return
+      showToast("error", message)
+    },
+    [showToast, t],
   )
 
   const hydrateFromDetail = useCallback(
@@ -174,6 +240,9 @@ export function PruebasEvaluationEditor({
       setTestId(detail.test.id)
       setVersions(detail.versions)
       setQuestions(detail.currentQuestions)
+      serverQuestionIdsRef.current = new Set(
+        detail.currentQuestions.map((question) => question.id),
+      )
       setForm(nextForm)
       setSavedSnapshot(nextForm)
     },
@@ -187,6 +256,7 @@ export function PruebasEvaluationEditor({
       setIsBooting(true)
       setBootError(null)
       setQuestions([])
+      serverQuestionIdsRef.current = new Set()
       setIsBooting(false)
     }
 
@@ -260,7 +330,6 @@ export function PruebasEvaluationEditor({
 
   const patchForm = useCallback((patch: Partial<EvaluationEditorForm>) => {
     setForm((current) => ({ ...current, ...patch }))
-    setFieldErrors({})
   }, [])
 
   const handleCloneConfirm = useCallback(async () => {
@@ -291,7 +360,9 @@ export function PruebasEvaluationEditor({
         id = created.id
         setTest(created)
         setTestId(created.id)
-        router.replace(`${PRUEBAS_HOME_HREF}/evaluaciones/${created.id}/editar`)
+        if (presentation !== "modal") {
+          router.replace(`${PRUEBAS_HOME_HREF}/evaluaciones/${created.id}/editar`)
+        }
       }
 
       const updated = await updateAssessmentTest(id, {
@@ -305,20 +376,17 @@ export function PruebasEvaluationEditor({
       const detail = await getAssessmentTestDetail(id)
       setTest(updated)
       setVersions(detail.versions)
-      setQuestions(detail.currentQuestions)
       const snapshot: EvaluationEditorForm = {
         ...form,
         title: form.title.trim(),
         description: form.description.trim(),
         instructions: form.instructions.trim(),
-        questionIds:
-          detail.currentQuestions.length > 0
-            ? detail.currentQuestions.map((question) => question.id)
-            : form.questionIds,
+        questionIds: form.questionIds,
       }
       setForm(snapshot)
       setSavedSnapshot(snapshot)
       showToast("success", t("toasts.saved"))
+      onPersisted?.({ published: false })
       return id
     } catch (error) {
       showToast("error", resolveAssessmentErrorMessage(error, tEval))
@@ -326,7 +394,7 @@ export function PruebasEvaluationEditor({
     } finally {
       setIsSaving(false)
     }
-  }, [form, router, showToast, t, tEval, testId])
+  }, [form, onPersisted, presentation, router, showToast, t, tEval, testId])
 
   const handleSaveDraft = useCallback(async () => {
     const errors = validateStep(step, form, questions)
@@ -334,34 +402,31 @@ export function PruebasEvaluationEditor({
       Object.keys(errors).length > 0 &&
       (step === "info" || step === "config" || step === "questions")
     ) {
-      setFieldErrors(errors)
+      reportValidationErrors(errors)
       return
     }
     const infoErrors = validateStep("info", form, questions)
     if (Object.keys(infoErrors).length > 0) {
       setStep("info")
-      setFieldErrors(infoErrors)
+      reportValidationErrors(infoErrors)
       return
     }
     await persistDraft()
-  }, [form, persistDraft, questions, step])
+  }, [form, persistDraft, questions, reportValidationErrors, step])
 
   const handleNext = useCallback(() => {
     const errors = validateStep(step, form, questions)
     if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors)
+      reportValidationErrors(errors)
       return
     }
     const next = EDITOR_STEPS[stepIndex + 1]
     if (next) setStep(next)
-  }, [form, questions, step, stepIndex])
+  }, [form, questions, reportValidationErrors, step, stepIndex])
 
   const handleBack = useCallback(() => {
     const prev = EDITOR_STEPS[stepIndex - 1]
-    if (prev) {
-      setFieldErrors({})
-      setStep(prev)
-    }
+    if (prev) setStep(prev)
   }, [stepIndex])
 
   const handlePublish = useCallback(async () => {
@@ -370,7 +435,7 @@ export function PruebasEvaluationEditor({
       if (!isStepValid("info", form, questions)) setStep("info")
       else if (!isStepValid("config", form, questions)) setStep("config")
       else if (!isStepValid("questions", form, questions)) setStep("questions")
-      setFieldErrors(errors)
+      reportValidationErrors(errors)
       setShowPublishConfirm(false)
       return
     }
@@ -389,52 +454,85 @@ export function PruebasEvaluationEditor({
       await publishAssessmentTest(id)
       showToast("success", t("toasts.published"))
       setShowPublishConfirm(false)
-      router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${id}`)
+      if (presentation === "modal") {
+        onPersisted?.({ published: true })
+      } else {
+        router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${id}`)
+      }
     } catch (error) {
       showToast("error", resolveAssessmentErrorMessage(error, tEval))
       setShowPublishConfirm(false)
     } finally {
       setIsPublishing(false)
     }
-  }, [form, isDirty, persistDraft, questions, router, showToast, t, tEval, testId])
+  }, [
+    form,
+    isDirty,
+    onPersisted,
+    persistDraft,
+    presentation,
+    questions,
+    reportValidationErrors,
+    router,
+    showToast,
+    t,
+    tEval,
+    testId,
+  ])
 
-  const ensureTestId = useCallback(async (): Promise<string | null> => {
-    if (testId) return testId
-    const infoErrors = validateStep("info", form, questions)
-    if (Object.keys(infoErrors).length > 0) {
-      setStep("info")
-      setFieldErrors(infoErrors)
-      showToast("error", t("errors.saveFailed"))
-      return null
-    }
-    return persistDraft()
-  }, [form, persistDraft, questions, showToast, t, testId])
+  const openCreateQuestion = useCallback(() => {
+    const draft = blankQuestion("single_choice", "", crypto.randomUUID())
+    setQuestionErrors({})
+    setShowQuestionDiscard(false)
+    setQuestionDialog({ mode: "create", draft, baseline: draft })
+  }, [])
 
-  const handleAddNewQuestion = useCallback(async () => {
-    setIsMutatingQuestion(true)
-    try {
-      const id = await ensureTestId()
-      if (!id) return
-      const draft = buildCompatibleQuestionDraft(form.kind)
-      const created = await createAssessmentQuestion(id, draft)
-      setQuestions((current) => [...current, created])
-      patchForm({
-        questionIds: [...form.questionIds, created.id],
-      })
-      setSavedSnapshot((current) => ({
-        ...current,
-        questionIds: [...current.questionIds, created.id],
-      }))
-    } catch (error) {
-      showToast("error", resolveAssessmentErrorMessage(error, tEval))
-    } finally {
-      setIsMutatingQuestion(false)
+  const openEditQuestion = useCallback((question: MockQuestion) => {
+    const draft = structuredClone(question)
+    setQuestionErrors({})
+    setShowQuestionDiscard(false)
+    setQuestionDialog({
+      mode: "edit",
+      draft,
+      baseline: structuredClone(question),
+    })
+  }, [])
+
+  const requestCloseQuestion = useCallback(() => {
+    if (!questionDialog) return
+    if (!questionsEqual(questionDialog.draft, questionDialog.baseline)) {
+      setShowQuestionDiscard(true)
+      return
     }
-  }, [ensureTestId, form.kind, form.questionIds, patchForm, showToast, tEval])
+    setQuestionDialog(null)
+    setQuestionErrors({})
+  }, [questionDialog])
+
+  const saveLocalQuestion = useCallback(() => {
+    if (!questionDialog) return
+    const errors = validateQuestion(questionDialog.draft)
+    setQuestionErrors(errors)
+    if (!isQuestionValid(questionDialog.draft)) return
+    const saved = normalizeQuestionForSave(questionDialog.draft)
+    setQuestions((current) => {
+      const index = current.findIndex((item) => item.id === saved.id)
+      if (index === -1) return [...current, saved]
+      const next = [...current]
+      next[index] = { ...current[index], ...saved }
+      return next
+    })
+    setForm((current) =>
+      current.questionIds.includes(saved.id)
+        ? current
+        : { ...current, questionIds: [...current.questionIds, saved.id] },
+    )
+    setQuestionDialog(null)
+    setQuestionErrors({})
+  }, [questionDialog])
 
   const handleRemoveQuestion = useCallback(
     async (questionId: string) => {
-      if (!testId) {
+      if (!testId || !serverQuestionIdsRef.current.has(questionId)) {
         patchForm({
           questionIds: removeQuestionId(form.questionIds, questionId),
         })
@@ -469,7 +567,10 @@ export function PruebasEvaluationEditor({
       const nextIds = reorderQuestionIds(form.questionIds, index, direction)
       if (nextIds.every((id, i) => id === form.questionIds[i])) return
       patchForm({ questionIds: nextIds })
-      if (!testId) return
+      const allOnServer = nextIds.every((id) =>
+        serverQuestionIdsRef.current.has(id),
+      )
+      if (!testId || !allOnServer) return
       setIsMutatingQuestion(true)
       try {
         await reorderAssessmentQuestions(
@@ -490,7 +591,38 @@ export function PruebasEvaluationEditor({
     [form.questionIds, patchForm, questions, showToast, tEval, testId],
   )
 
+  const requestClose = useCallback(() => {
+    if (isSaving || isPublishing || isMutatingQuestion) return
+    if (isDirty) {
+      setShowDiscardConfirm(true)
+      return
+    }
+    onRequestClose?.()
+  }, [isDirty, isMutatingQuestion, isPublishing, isSaving, onRequestClose])
+
+  const blockDismiss =
+    showDiscardConfirm ||
+    showPublishConfirm ||
+    questionDialog !== null ||
+    showQuestionDiscard ||
+    previewQuestion !== null ||
+    isSaving ||
+    isPublishing
+
   if (isBooting) {
+    if (presentation === "modal") {
+      return (
+        <Modal
+          isOpen
+          onClose={() => onRequestClose?.()}
+          title={t("createTitle")}
+          description={t("createDescription")}
+          size="screen"
+        >
+          <LoadingSkeleton rows={4} />
+        </Modal>
+      )
+    }
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
         <LoadingSkeleton rows={4} />
@@ -565,18 +697,29 @@ export function PruebasEvaluationEditor({
     )
   }
 
-  return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-      <PortalPageHeader
-        id="pruebas-evaluation-editor"
-        title={mode === "create" && !testId ? t("createTitle") : t("editTitle")}
-        description={
-          mode === "create" && !testId
-            ? t("createDescription")
-            : t("editDescription")
-        }
-      />
+  const isModal = presentation === "modal"
+  const editorTitle =
+    isModal || (mode === "create" && !testId)
+      ? t("createTitle")
+      : t("editTitle")
 
+  const wizardBody = (
+    <>
+      {isModal ? null : (
+        <PortalPageHeader
+          id="pruebas-evaluation-editor"
+          title={editorTitle}
+          description={
+            mode === "create" && !testId
+              ? t("createDescription")
+              : t("editDescription")
+          }
+        />
+      )}
+
+      {isModal ? (
+        <ModalStepTrack step={step} stepIndex={stepIndex} t={t} />
+      ) : (
       <nav aria-label={t("steps.navLabel")}>
         <ol className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:gap-3">
           {EDITOR_STEPS.map((id, index) => {
@@ -601,28 +744,24 @@ export function PruebasEvaluationEditor({
           })}
         </ol>
       </nav>
+      )}
 
-      <div className="glass-card flex flex-col gap-6 p-4 md:p-6">
+      <div
+        className={
+          isModal
+            ? "flex min-h-0 flex-1 flex-col gap-6 rounded-xl border border-border bg-card p-4 md:p-6"
+            : "glass-card flex flex-col gap-6 p-4 md:p-6"
+        }
+      >
         {step === "info" ? (
-          <InfoStep
-            form={form}
-            errors={fieldErrors}
-            t={t}
-            onChange={patchForm}
-          />
+          <InfoStep form={form} t={t} onChange={patchForm} />
         ) : null}
         {step === "config" ? (
-          <ConfigStep
-            form={form}
-            errors={fieldErrors}
-            t={t}
-            onChange={patchForm}
-          />
+          <ConfigStep form={form} t={t} onChange={patchForm} />
         ) : null}
         {step === "questions" ? (
           <QuestionsStep
             form={form}
-            errors={fieldErrors}
             attachedQuestions={attachedQuestions}
             badQuestionIds={badQuestionIds}
             disabled={isMutatingQuestion || isSaving}
@@ -634,8 +773,14 @@ export function PruebasEvaluationEditor({
             onMove={(index, direction) => {
               void handleMoveQuestion(index, direction)
             }}
-            onAddNew={() => {
-              void handleAddNewQuestion()
+            onAddNew={openCreateQuestion}
+            onEdit={(id) => {
+              const question = questions.find((item) => item.id === id)
+              if (question) openEditQuestion(question)
+            }}
+            onPreview={(id) => {
+              const question = questions.find((item) => item.id === id)
+              if (question) setPreviewQuestion(question)
             }}
           />
         ) : null}
@@ -650,9 +795,11 @@ export function PruebasEvaluationEditor({
           <PublishStep form={form} nextVersion={nextVersion} t={t} />
         ) : null}
       </div>
+    </>
+  )
 
-      <div className="flex flex-col gap-4 border-t border-border pt-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+  const wizardActions = (
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
@@ -680,10 +827,10 @@ export function PruebasEvaluationEditor({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button
-              variant="outline"
               className="min-h-11"
               disabled={isSaving || isPublishing || isMutatingQuestion}
               loading={isSaving}
+              variant={isModal ? "ghost" : "outline"}
               onClick={() => {
                 void handleSaveDraft()
               }}
@@ -702,8 +849,10 @@ export function PruebasEvaluationEditor({
             ) : null}
           </div>
         </div>
-      </div>
+  )
 
+  const wizardDialogs = (
+    <>
       <ConfirmDialog
         isOpen={showPublishConfirm}
         title={t("publish.confirmTitle")}
@@ -713,6 +862,7 @@ export function PruebasEvaluationEditor({
         confirmLabel={t("publish.confirm")}
         cancelLabel={t("publish.cancel")}
         isConfirmLoading={isPublishing}
+        overlayZIndexClass="z-[60]"
         onConfirm={() => {
           void handlePublish()
         }}
@@ -721,72 +871,240 @@ export function PruebasEvaluationEditor({
         }}
       />
 
+      {presentation === "modal" ? (
+        <ConfirmDialog
+          isOpen={showDiscardConfirm}
+          title={t("discard.title")}
+          description={t("discard.description")}
+          confirmLabel={t("discard.confirm")}
+          cancelLabel={t("discard.cancel")}
+          overlayZIndexClass="z-[60]"
+          onConfirm={() => {
+            setShowDiscardConfirm(false)
+            onRequestClose?.()
+          }}
+          onClose={() => setShowDiscardConfirm(false)}
+        />
+      ) : null}
+
+      {questionDialog ? (
+        <Modal
+          isOpen
+          title={
+            questionDialog.mode === "create"
+              ? t("questions.addNew")
+              : t("questions.edit")
+          }
+          size="xl"
+          overlayZIndexClass="z-[60]"
+          closeOnEscape={!showQuestionDiscard}
+          closeOnOverlayClick={!showQuestionDiscard}
+          onClose={requestCloseQuestion}
+          footer={
+            <>
+              <Button
+                variant="outline"
+                className="min-h-11"
+                onClick={requestCloseQuestion}
+              >
+                {tBank("actions.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                className="min-h-11"
+                onClick={saveLocalQuestion}
+              >
+                {tBank("actions.save")}
+              </Button>
+            </>
+          }
+        >
+          <QuestionFormFields
+            form={questionDialog.draft}
+            fieldErrors={questionErrors}
+            kinds={TECHNICAL_QUESTION_KINDS}
+            onChange={(next) => {
+              setQuestionDialog((current) =>
+                current ? { ...current, draft: next } : current,
+              )
+              if (next.kind !== questionDialog.draft.kind) {
+                setQuestionErrors({})
+              }
+            }}
+          />
+        </Modal>
+      ) : null}
+
+      <ConfirmDialog
+        isOpen={showQuestionDiscard}
+        title={t("discard.title")}
+        description={t("discard.description")}
+        confirmLabel={t("discard.confirm")}
+        cancelLabel={t("discard.cancel")}
+        overlayZIndexClass="z-[70]"
+        onConfirm={() => {
+          setShowQuestionDiscard(false)
+          setQuestionDialog(null)
+          setQuestionErrors({})
+        }}
+        onClose={() => setShowQuestionDiscard(false)}
+      />
+
+      <Modal
+        isOpen={previewQuestion !== null}
+        title={t("questions.preview")}
+        size="md"
+        overlayZIndexClass="z-[60]"
+        onClose={() => setPreviewQuestion(null)}
+      >
+        {previewQuestion ? (
+          <QuestionCandidatePreview question={previewQuestion} />
+        ) : null}
+      </Modal>
+
       <Snackbar
         open={snackbar.open}
         variant={snackbar.variant}
         message={snackbar.message}
         onClose={() => setSnackbar((current) => ({ ...current, open: false }))}
       />
+    </>
+  )
+
+  if (isModal) {
+    return (
+      <>
+        <Modal
+          isOpen
+          onClose={requestClose}
+          title={editorTitle}
+          description={t("createDescription")}
+          size="screen"
+          closeOnEscape={!blockDismiss}
+          closeOnOverlayClick={!blockDismiss}
+          footer={wizardActions}
+        >
+          <div className="flex min-h-0 flex-1 flex-col gap-6">{wizardBody}</div>
+        </Modal>
+        {wizardDialogs}
+      </>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
+      {wizardBody}
+      <div className="border-t border-border pt-4">{wizardActions}</div>
+      {wizardDialogs}
+    </div>
+  )
+}
+
+function ModalStepTrack({
+  step,
+  stepIndex,
+  t,
+}: {
+  step: EditorStepId
+  stepIndex: number
+  t: ReturnType<typeof useTranslations>
+}) {
+  const label = t(`steps.${step}`)
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p
+        className="font-sans text-sm font-medium text-foreground"
+        aria-live="polite"
+      >
+        {t("steps.progress", {
+          step: stepIndex + 1,
+          total: EDITOR_STEPS.length,
+          label,
+        })}
+      </p>
+      <nav aria-label={t("steps.navLabel")} className="hidden md:flex">
+        <ol className="flex w-full items-center">
+          {EDITOR_STEPS.map((id, index) => {
+            const isCurrent = id === step
+            const isPast = index < stepIndex
+            const isLast = index === EDITOR_STEPS.length - 1
+            return (
+              <li
+                key={id}
+                className={`flex min-w-0 items-center ${isLast ? "" : "flex-1"}`}
+              >
+                <span
+                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-xs font-semibold ${
+                    isCurrent
+                      ? "bg-vo-purple text-white"
+                      : isPast
+                        ? "bg-emerald-100 text-emerald-900"
+                        : "border border-border bg-background text-muted-foreground"
+                  }`}
+                  aria-current={isCurrent ? "step" : undefined}
+                >
+                  {isPast ? <Check className="size-4" aria-hidden /> : index + 1}
+                  <span className="sr-only">{t(`steps.${id}`)}</span>
+                </span>
+                <span
+                  className={`ml-2 hidden truncate font-sans text-xs font-medium lg:inline ${
+                    isCurrent ? "text-foreground" : "text-muted-foreground"
+                  }`}
+                >
+                  {t(`steps.${id}`)}
+                </span>
+                {isLast ? null : (
+                  <span
+                    aria-hidden
+                    className={`mx-3 h-px min-w-4 flex-1 ${
+                      isPast ? "bg-vo-purple" : "bg-border"
+                    }`}
+                  />
+                )}
+              </li>
+            )
+          })}
+        </ol>
+      </nav>
+      <div>
+        <h3 className="font-sans text-base font-semibold text-foreground">
+          {label}
+        </h3>
+        <p className="mt-1 font-sans text-sm leading-6 text-muted-foreground">
+          {t(`steps.${step}Hint`)}
+        </p>
+      </div>
     </div>
   )
 }
 
 function InfoStep({
   form,
-  errors,
   t,
   onChange,
 }: {
   form: EvaluationEditorForm
-  errors: StepFieldErrors
   t: ReturnType<typeof useTranslations>
   onChange: (patch: Partial<EvaluationEditorForm>) => void
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <Field
-        id="editor-title"
-        label={t("fields.title")}
-        error={
-          errors.titleRequired || errors.titleTooLong
-            ? fieldErrorMessage(
-                errors.titleRequired ? "titleRequired" : "titleTooLong",
-                t,
-              )
-            : undefined
-        }
-      >
+      <Field id="editor-title" label={t("fields.title")}>
         <input
           id="editor-title"
           className={CONTROL_CLASS}
           value={form.title}
           maxLength={TITLE_MAX + 20}
           onChange={(event) => onChange({ title: event.target.value })}
-          aria-invalid={Boolean(errors.titleRequired || errors.titleTooLong)}
         />
       </Field>
-      <Field
-        id="editor-description"
-        label={t("fields.description")}
-        error={
-          errors.descriptionRequired || errors.descriptionTooLong
-            ? fieldErrorMessage(
-                errors.descriptionRequired
-                  ? "descriptionRequired"
-                  : "descriptionTooLong",
-                t,
-              )
-            : undefined
-        }
-      >
+      <Field id="editor-description" label={t("fields.description")}>
         <textarea
           id="editor-description"
           className={TEXTAREA_CLASS}
           value={form.description}
           onChange={(event) => onChange({ description: event.target.value })}
-          aria-invalid={Boolean(
-            errors.descriptionRequired || errors.descriptionTooLong,
-          )}
         />
       </Field>
     </div>
@@ -795,44 +1113,25 @@ function InfoStep({
 
 function ConfigStep({
   form,
-  errors,
   t,
   onChange,
 }: {
   form: EvaluationEditorForm
-  errors: StepFieldErrors
   t: ReturnType<typeof useTranslations>
   onChange: (patch: Partial<EvaluationEditorForm>) => void
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <Field
-        id="editor-instructions"
-        label={t("fields.instructions")}
-        error={
-          errors.instructionsRequired
-            ? fieldErrorMessage("instructionsRequired", t)
-            : undefined
-        }
-      >
+      <Field id="editor-instructions" label={t("fields.instructions")}>
         <textarea
           id="editor-instructions"
           className={TEXTAREA_CLASS}
           value={form.instructions}
           onChange={(event) => onChange({ instructions: event.target.value })}
-          aria-invalid={Boolean(errors.instructionsRequired)}
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field
-          id="editor-duration"
-          label={t("fields.duration")}
-          error={
-            errors.durationInvalid
-              ? fieldErrorMessage("durationInvalid", t)
-              : undefined
-          }
-        >
+        <Field id="editor-duration" label={t("fields.duration")}>
           <input
             id="editor-duration"
             type="number"
@@ -845,18 +1144,9 @@ function ConfigStep({
                 durationMinutes: Number.parseInt(event.target.value, 10) || 0,
               })
             }
-            aria-invalid={Boolean(errors.durationInvalid)}
           />
         </Field>
-        <Field
-          id="editor-attempts"
-          label={t("fields.maxAttempts")}
-          error={
-            errors.attemptsInvalid
-              ? fieldErrorMessage("attemptsInvalid", t)
-              : undefined
-          }
-        >
+        <Field id="editor-attempts" label={t("fields.maxAttempts")}>
           <input
             id="editor-attempts"
             type="number"
@@ -869,7 +1159,6 @@ function ConfigStep({
                 maxAttempts: Number.parseInt(event.target.value, 10) || 0,
               })
             }
-            aria-invalid={Boolean(errors.attemptsInvalid)}
           />
         </Field>
       </div>
@@ -882,7 +1171,6 @@ function ConfigStep({
 
 function QuestionsStep({
   form,
-  errors,
   attachedQuestions,
   badQuestionIds,
   disabled,
@@ -891,9 +1179,10 @@ function QuestionsStep({
   onRemove,
   onMove,
   onAddNew,
+  onEdit,
+  onPreview,
 }: {
   form: EvaluationEditorForm
-  errors: StepFieldErrors
   attachedQuestions: MockQuestion[]
   badQuestionIds: string[]
   disabled: boolean
@@ -902,22 +1191,13 @@ function QuestionsStep({
   onRemove: (id: string) => void
   onMove: (index: number, direction: "up" | "down") => void
   onAddNew: () => void
+  onEdit: (id: string) => void
+  onPreview: (id: string) => void
 }) {
   const badSet = new Set(badQuestionIds)
 
   return (
     <div className="flex flex-col gap-6">
-      {(errors.questionsRequired || errors.questionsIncompatible) && (
-        <p className="font-sans text-sm text-destructive" role="alert">
-          {fieldErrorMessage(
-            errors.questionsRequired
-              ? "questionsRequired"
-              : "questionsIncompatible",
-            t,
-          )}
-        </p>
-      )}
-
       <section className="flex flex-col gap-3" aria-labelledby="attached-title">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2
@@ -970,6 +1250,20 @@ function QuestionsStep({
                   </div>
                   <div className="flex flex-wrap gap-1">
                     <IconAction
+                      label={t("questions.edit")}
+                      disabled={disabled || !question}
+                      onClick={() => onEdit(id)}
+                    >
+                      <Pencil className="size-4" />
+                    </IconAction>
+                    <IconAction
+                      label={t("questions.preview")}
+                      disabled={disabled || !question}
+                      onClick={() => onPreview(id)}
+                    >
+                      <Eye className="size-4" />
+                    </IconAction>
+                    <IconAction
                       label={t("questions.moveUp")}
                       disabled={disabled || index === 0}
                       onClick={() => onMove(index, "up")}
@@ -1014,64 +1308,115 @@ function PreviewStep({
 }) {
   const points = totalTechnicalPoints(attachedQuestions)
   const dimensions = uniqueDimensions(attachedQuestions)
+  const rich = {
+    label: (chunks: ReactNode) => (
+      <span className="font-sans text-sm italic text-muted-foreground">
+        {chunks}
+      </span>
+    ),
+    value: (chunks: ReactNode) => (
+      <span className="font-sans text-sm font-bold text-emerald-900">{chunks}</span>
+    ),
+  }
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2">
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-muted/30 p-4">
-        <h2 className="font-display text-base font-semibold text-foreground">
+      <section className="flex flex-col gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 md:p-5">
+        <h2 className="flex items-center gap-2 font-display text-base font-bold text-emerald-900">
+          <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
           {t("preview.staffTitle")}
         </h2>
-        <ul className="flex flex-col gap-2 font-sans text-sm text-foreground">
-          <li>{form.title}</li>
-          <li>{t("preview.questionCount", { count: form.questionIds.length })}</li>
-          <li>{t("preview.duration", { minutes: form.durationMinutes })}</li>
-          <li>{t("preview.attempts", { count: form.maxAttempts })}</li>
-          <li>{t("preview.expiry", { days: DEMO_EXPIRY_DAYS })}</li>
+        <p className="font-display text-lg font-bold leading-snug text-emerald-950">
+          {form.title}
+        </p>
+        <ul className="flex flex-col gap-2">
+          <li>
+            {t.rich("preview.questionCount", {
+              count: form.questionIds.length,
+              ...rich,
+            })}
+          </li>
+          <li>
+            {t.rich("preview.duration", {
+              minutes: form.durationMinutes,
+              ...rich,
+            })}
+          </li>
+          <li>
+            {t.rich("preview.attempts", { count: form.maxAttempts, ...rich })}
+          </li>
+          <li>
+            {t.rich("preview.expiry", { days: DEMO_EXPIRY_DAYS, ...rich })}
+          </li>
           {form.kind === "technical" ? (
-            <li>{t("preview.totalPoints", { points })}</li>
+            <li>{t.rich("preview.totalPoints", { points, ...rich })}</li>
           ) : (
             <li>
               {dimensions.length > 0
-                ? t("preview.dimensions", { list: dimensions.join(", ") })
-                : t("preview.noDimensions")}
+                ? t.rich("preview.dimensions", {
+                    list: dimensions.join(", "),
+                    ...rich,
+                  })
+                : (
+                    <span className="font-sans text-sm italic text-muted-foreground">
+                      {t("preview.noDimensions")}
+                    </span>
+                  )}
             </li>
           )}
         </ul>
       </section>
-      <section className="flex flex-col gap-3 rounded-md border border-border bg-background p-4">
-        <h2 className="font-display text-base font-semibold text-foreground">
+      <section className="flex flex-col gap-4 rounded-xl border border-emerald-200 bg-card p-4 md:p-5">
+        <h2 className="flex items-center gap-2 font-display text-base font-bold text-emerald-900">
+          <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
           {t("preview.candidateTitle")}
         </h2>
-        <p className="font-sans text-sm text-muted-foreground">
+        <p className="font-sans text-sm italic leading-6 text-muted-foreground">
           {t("preview.candidateHint")}
         </p>
-        <p className="font-sans text-sm text-foreground">{form.instructions}</p>
-        <ol className="flex list-decimal flex-col gap-3 pl-5">
+        <p className="font-serif text-base font-semibold italic leading-7 text-emerald-900">
+          {form.instructions}
+        </p>
+        <ol className="flex list-decimal flex-col gap-4 pl-5 marker:font-bold marker:text-emerald-700">
           {attachedQuestions.map((question) => (
-            <li key={question.id} className="font-sans text-sm text-foreground">
-              {question.prompt}
+            <li key={question.id} className="font-sans text-sm">
+              <p className="font-bold leading-6 text-emerald-950">
+                {question.prompt}
+              </p>
               {question.kind === "single_choice" ||
               question.kind === "multiple_choice" ? (
-                <ul className="mt-2 list-none space-y-1 pl-0">
+                <ul className="mt-2 list-none space-y-1.5 pl-0">
                   {question.options.map((option) => (
                     <li
                       key={option.id}
-                      className="rounded-md border border-border px-3 py-2"
+                      className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200"
                     >
-                      {option.label}
+                      <span
+                        className="size-2 shrink-0 rounded-full bg-emerald-500"
+                        aria-hidden
+                      />
+                      <span className="font-medium text-emerald-950">
+                        {option.label}
+                      </span>
                     </li>
                   ))}
                 </ul>
               ) : null}
               {question.kind === "true_false" ? (
-                <ul className="mt-2 list-none space-y-1 pl-0">
-                  <li className="rounded-md border border-border px-3 py-2">
-                    V / F
+                <ul className="mt-2 list-none space-y-1.5 pl-0">
+                  <li className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-200">
+                    <span
+                      className="size-2 shrink-0 rounded-full bg-emerald-500"
+                      aria-hidden
+                    />
+                    <span className="font-medium italic text-emerald-950">
+                      V / F
+                    </span>
                   </li>
                 </ul>
               ) : null}
               {question.kind === "likert" ? (
-                <p className="mt-2 text-muted-foreground">
+                <p className="mt-2 font-sans text-sm italic text-emerald-800">
                   {question.scaleMin} – {question.scaleMax}
                 </p>
               ) : null}
@@ -1108,26 +1453,18 @@ function PublishStep({
 function Field({
   id,
   label,
-  error,
   children,
 }: {
   id: string
   label: string
-  error?: string
   children: ReactNode
 }) {
-  const errorId = `${id}-error`
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="font-sans text-sm font-medium text-foreground">
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={errorId} className="font-sans text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
     </div>
   )
 }

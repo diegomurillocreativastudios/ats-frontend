@@ -63,6 +63,7 @@ describe("evaluation action matrix", () => {
     expect(canPerformEvaluationAction("published", "edit")).toBe(false)
     expect(canPerformEvaluationAction("published", "publish")).toBe(false)
     expect(canPerformEvaluationAction("archived", "archive")).toBe(false)
+    expect(canPerformEvaluationAction("archived", "publish")).toBe(true)
     expect(canPerformEvaluationAction("draft", "publish")).toBe(true)
   })
 })

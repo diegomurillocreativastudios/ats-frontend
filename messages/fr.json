@@ -726,12 +726,13 @@
       "confirmPublish": {
         "title": "Publier l'évaluation",
         "description": "Une version immuable est figée. Une modification ultérieure n’altère pas ce snapshot.",
+        "archivedDescription": "Elle redeviendra publiée. S’il n’y a pas de brouillon, la version déjà publiée est rétablie et les liens sont réactivés. S’il y a un brouillon, ce brouillon est publié.",
         "confirm": "Publier",
         "cancel": "Annuler"
       },
       "confirmArchive": {
         "title": "Archiver l'évaluation",
-        "description": "L’évaluation passera à Archivée. Vous pourrez toujours la consulter et la dupliquer.",
+        "description": "L’évaluation passera à Archivée et les liens actifs seront désactivés.",
         "confirm": "Archiver",
         "cancel": "Annuler"
       },
@@ -743,6 +744,12 @@
       },
       "errors": {
         "not_found": "L'évaluation est introuvable.",
+        "already_archived": "L’évaluation est déjà archivée.",
+        "duplicate_title_blank": "Le titre de la copie ne peut pas être vide.",
+        "duplicate_no_version": "Duplication impossible : l'évaluation n'a aucune version à copier.",
+        "publish_conflict": "Publication impossible : elle n’est pas archivée et n’a pas de brouillon.",
+        "draft_incomplete": "Le brouillon est incomplet.",
+        "draft_incomplete_archived": "Le brouillon est incomplet. L’évaluation reste archivée et les liens ne changent pas.",
         "not_draft": "Seul un brouillon peut être modifié.",
         "not_published": "Un brouillon ne peut être ouvert qu’à partir d’une évaluation publiée.",
         "test_archived": "L'évaluation est archivée et ne peut pas être publiée.",
@@ -823,7 +830,13 @@
           "questions": "Questions",
           "preview": "Aperçu",
           "publish": "Publication",
-          "navLabel": "Étapes de l'assistant"
+          "navLabel": "Étapes de l'assistant",
+          "progress": "Étape {step} sur {total} · {label}",
+          "infoHint": "Nom et description que verra l'équipe.",
+          "configHint": "Instructions, durée et tentatives de l'épreuve.",
+          "questionsHint": "Ajoutez au moins une question compatible.",
+          "previewHint": "Relisez le résumé avant de publier.",
+          "publishHint": "Publier fige cette version."
         },
         "fields": {
           "title": "Nom",
@@ -859,7 +872,9 @@
           "remove": "Retirer",
           "moveUp": "Monter",
           "moveDown": "Descendre",
-          "addNew": "Créer une question minimale",
+          "addNew": "Ajouter une question",
+          "edit": "Modifier",
+          "preview": "Aperçu",
           "emptyBank": "Aucune question compatible disponible.",
           "emptyAttached": "Aucune question dans cette évaluation pour l'instant.",
           "incompatibleBadge": "Incompatible"
@@ -867,12 +882,12 @@
         "preview": {
           "staffTitle": "Résumé pour le personnel",
           "candidateTitle": "Vue candidat",
-          "questionCount": "{count} questions",
-          "duration": "Durée : {minutes} min",
-          "attempts": "Tentatives : {count}",
-          "expiry": "Expiration typique d’affectation : {days} jours",
-          "totalPoints": "Score total : {points}",
-          "dimensions": "Dimensions : {list}",
+          "questionCount": "<value>{count}</value> <label>questions</label>",
+          "duration": "<label>Durée</label> <value>{minutes} min</value>",
+          "attempts": "<label>Tentatives</label> <value>{count}</value>",
+          "expiry": "<label>Expiration typique d’affectation</label> <value>{days} jours</value>",
+          "totalPoints": "<label>Score total</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensions</label> <value>{list}</value>",
           "noDimensions": "Aucune dimension",
           "candidateHint": "Ainsi le candidat verra les questions. Les réponses correctes et scores internes sont masqués."
         },
@@ -903,6 +918,12 @@
           "published": "Évaluation publiée.",
           "cloned": "Un brouillon a été créé à partir de la version publiée.",
           "error": "L’action n’a pas pu être terminée."
+        },
+        "discard": {
+          "title": "Abandonner les modifications",
+          "description": "Il y a des modifications non enregistrées. Si vous quittez maintenant, elles seront perdues.",
+          "confirm": "Abandonner",
+          "cancel": "Continuer l’édition"
         },
         "detailEditDraft": "Modifier et créer un brouillon"
       }
