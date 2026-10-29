@@ -699,11 +699,14 @@
       },
       "actions": {
         "view": "Voir",
+        "preview": "Aperçu",
         "edit": "Modifier le brouillon",
+        "openEdit": "Modifier",
         "duplicate": "Dupliquer",
         "publish": "Publier",
         "archive": "Archiver",
-        "versions": "Versions"
+        "versions": "Versions",
+        "delete": "Supprimer"
       },
       "status": {
         "draft": "Brouillon",
@@ -736,9 +739,16 @@
         "confirm": "Archiver",
         "cancel": "Annuler"
       },
+      "confirmDelete": {
+        "title": "Supprimer l'évaluation",
+        "description": "Elle disparaîtra de la liste, du détail et du sélecteur de versions. L’historique des candidats est conservé. Les liens actifs sont désactivés ; publier une archive ne les réactive pas.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler"
+      },
       "toasts": {
         "published": "Évaluation publiée.",
         "archived": "Évaluation archivée.",
+        "deleted": "Évaluation supprimée.",
         "duplicated": "Une copie en brouillon a été créée.",
         "error": "L’action n’a pas pu être terminée."
       },
@@ -805,7 +815,21 @@
         "dimension": "Dimension : {dimension}",
         "createdAt": "Créée",
         "openVersions": "Voir les versions",
+        "questionCount": "{count} questions",
+        "versionCaption": "Version",
         "linksCtaDescription": "Les liens se gèrent depuis Liens, associés à une offre."
+      },
+      "candidatePreview": {
+        "notice": "Aperçu pour le personnel. Voici comment le candidat verra l'épreuve. Aucune tentative n'est envoyée.",
+        "emptyQuestions": "Cette évaluation n'a pas encore de questions.",
+        "start": "Commencer",
+        "next": "Suivant",
+        "previous": "Précédent",
+        "progress": "Question {current} sur {total}",
+        "psychometricNotice": "Il n'y a pas de bonnes ou de mauvaises réponses. Répondez selon votre première impression.",
+        "closeTitle": "Fin de l'aperçu",
+        "closeDescription": "Voici comment l'épreuve se termine pour le candidat. Aucune tentative n'a été envoyée et aucun score n'est affiché.",
+        "restart": "Revenir à la présentation"
       },
       "versions": {
         "title": "Versions",
@@ -961,7 +985,8 @@
         "kind": "Type",
         "actions": "Actions",
         "preview": "Aperçu",
-        "edit": "Modifier"
+        "edit": "Modifier",
+        "openActions": "Ouvrir les actions de {prompt}"
       },
       "pagination": {
         "perPage": "Par page",

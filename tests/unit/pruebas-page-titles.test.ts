@@ -23,6 +23,11 @@ describe("getPageTitle — Portal Pruebas", () => {
       "ApplicanTree | Portal Pruebas | Evaluaciones",
     )
     expect(
+      getPageTitle(
+        "/portal-pruebas/evaluaciones/test-razonamiento/vista-previa",
+      ),
+    ).toBe("ApplicanTree | Portal Pruebas | Evaluaciones | Vista previa")
+    expect(
       getPageTitle("/portal-pruebas/revision/asg-diego-pending-review"),
     ).toBe("ApplicanTree | Portal Pruebas | Revisión")
   })

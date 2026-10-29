@@ -699,11 +699,14 @@
       },
       "actions": {
         "view": "Ver",
+        "preview": "Vista previa",
         "edit": "Editar borrador",
+        "openEdit": "Editar",
         "duplicate": "Duplicar",
         "publish": "Publicar",
         "archive": "Archivar",
-        "versions": "Versiones"
+        "versions": "Versiones",
+        "delete": "Eliminar"
       },
       "status": {
         "draft": "Borrador",
@@ -736,9 +739,16 @@
         "confirm": "Archivar",
         "cancel": "Cancelar"
       },
+      "confirmDelete": {
+        "title": "Eliminar evaluación",
+        "description": "Desaparecerá del listado, del detalle y del selector de versiones. El historial de candidatos se conserva. Los vínculos activos se apagan; publicar un archivo no los vuelve a activar.",
+        "confirm": "Eliminar",
+        "cancel": "Cancelar"
+      },
       "toasts": {
         "published": "Evaluación publicada.",
         "archived": "Evaluación archivada.",
+        "deleted": "Evaluación eliminada.",
         "duplicated": "Se creó una copia en borrador.",
         "error": "No se pudo completar la acción."
       },
@@ -805,7 +815,21 @@
         "points": "{points} pts",
         "dimension": "Dimensión: {dimension}",
         "createdAt": "Creada",
-        "openVersions": "Ver versiones"
+        "openVersions": "Ver versiones",
+        "questionCount": "{count} preguntas",
+        "versionCaption": "Versión"
+      },
+      "candidatePreview": {
+        "notice": "Vista para el personal. Así verá el candidato la prueba. No se envía ningún intento.",
+        "emptyQuestions": "Esta evaluación aún no tiene preguntas.",
+        "start": "Comenzar",
+        "next": "Siguiente",
+        "previous": "Anterior",
+        "progress": "Pregunta {current} de {total}",
+        "psychometricNotice": "No hay respuestas correctas ni incorrectas. Responde con tu primera impresión.",
+        "closeTitle": "Fin de la vista previa",
+        "closeDescription": "Así termina la prueba para el candidato. No se envió ningún intento y no se muestra ningún puntaje.",
+        "restart": "Volver a la presentación"
       },
       "versions": {
         "title": "Versiones",
@@ -961,7 +985,8 @@
         "kind": "Tipo",
         "actions": "Acciones",
         "preview": "Vista previa",
-        "edit": "Editar"
+        "edit": "Editar",
+        "openActions": "Abrir acciones de {prompt}"
       },
       "pagination": {
         "perPage": "Por página",

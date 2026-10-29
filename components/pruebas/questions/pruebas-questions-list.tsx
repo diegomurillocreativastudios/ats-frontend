@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 
+import { QuestionActionsMenu } from "@/components/pruebas/questions/question-actions-menu"
 import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
@@ -34,6 +35,9 @@ import type { QuestionKind } from "@/lib/pruebas/types"
 const CONTROL_CLASS =
   "h-11 w-full rounded-md border border-border bg-background px-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
+const KIND_BADGE_CLASS =
+  "inline-flex w-fit shrink-0 items-center rounded-full border border-vo-purple/40 bg-vo-purple/10 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900"
+
 const EMPTY_FILTERS: QuestionListFilters = {
   query: "",
   kind: null,
@@ -41,6 +45,51 @@ const EMPTY_FILTERS: QuestionListFilters = {
 
 function filtersHaveValues(filters: QuestionListFilters): boolean {
   return Boolean(filters.query.trim() || filters.kind)
+}
+
+function TestSelect({
+  id,
+  label,
+  placeholder,
+  tests,
+  value,
+  disabled,
+  onChange,
+  className,
+}: {
+  id: string
+  label: string
+  placeholder: string
+  tests: AssessmentTestView[]
+  value: string
+  disabled: boolean
+  onChange: (testId: string) => void
+  className: string
+}) {
+  return (
+    <div className={className}>
+      <label
+        htmlFor={id}
+        className="font-sans text-sm font-medium text-foreground"
+      >
+        {label}
+      </label>
+      <select
+        id={id}
+        className={CONTROL_CLASS}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        disabled={disabled}
+      >
+        <option value="">{placeholder}</option>
+        {tests.map((test) => (
+          <option key={test.id} value={test.id}>
+            {test.title}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
 }
 
 export function PruebasQuestionsList() {
@@ -183,6 +232,17 @@ export function PruebasQuestionsList() {
 
   const isLoading = isLoadingTests || (Boolean(selectedTestId) && isLoadingQuestions)
 
+  const questionActions = (question: AssessmentQuestionBankView) => (
+    <QuestionActionsMenu
+      prompt={question.prompt}
+      openLabel={t("table.openActions", { prompt: question.prompt })}
+      previewLabel={t("table.preview")}
+      editLabel={t("table.edit")}
+      editHref={`${PRUEBAS_HOME_HREF}/preguntas/${question.id}/editar?testId=${encodeURIComponent(selectedTestId)}`}
+      onPreview={() => setPreviewQuestion(question)}
+    />
+  )
+
   if (isLoadingTests && tests.length === 0 && !loadError) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
@@ -229,13 +289,10 @@ export function PruebasQuestionsList() {
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
         <PortalPageHeader
           id="pruebas-questions"
+          layout="split"
           title={t("title")}
           description={t("description")}
-        />
-        <EmptyState
-          title={t("states.noTestsTitle")}
-          description={t("states.noTestsDescription")}
-          action={
+          actions={
             <Link
               href={`${PRUEBAS_HOME_HREF}/evaluaciones?crear=1`}
               className="inline-flex h-11 items-center justify-center rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
@@ -244,14 +301,29 @@ export function PruebasQuestionsList() {
             </Link>
           }
         />
+        <EmptyState
+          title={t("states.noTestsTitle")}
+          description={t("states.noTestsDescription")}
+        />
       </div>
     )
   }
 
+  const testSelectProps = {
+    label: t("filters.test"),
+    placeholder: t("filters.selectTest"),
+    tests,
+    value: selectedTestId,
+    disabled: isLoadingTests,
+    onChange: selectTest,
+  }
+
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-4 py-6 md:px-6 lg:px-8">
       <PortalPageHeader
+        className="shrink-0"
         id="pruebas-questions"
+        layout="split"
         title={t("title")}
         description={t("description")}
         actions={
@@ -270,61 +342,26 @@ export function PruebasQuestionsList() {
         }
       />
 
-      <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3 md:p-4 sm:max-w-md">
-        <label
-          htmlFor="pruebas-q-test"
-          className="font-sans text-sm font-medium text-foreground"
-        >
-          {t("filters.test")}
-        </label>
-        <select
-          id="pruebas-q-test"
-          className={CONTROL_CLASS}
-          value={selectedTestId}
-          onChange={(event) => selectTest(event.target.value)}
-          disabled={isLoadingTests}
-        >
-          <option value="">{t("filters.selectTest")}</option>
-          {tests.map((test) => (
-            <option key={test.id} value={test.id}>
-              {test.title}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {!selectedTestId ? (
-        <EmptyState
-          title={t("states.selectTestTitle")}
-          description={t("states.selectTestDescription")}
+      <div className="flex shrink-0 flex-col gap-3">
+        <TestSelect
+          id="pruebas-q-test-mobile"
+          className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3 md:p-4 lg:hidden"
+          {...testSelectProps}
         />
-      ) : loadError ? (
-        <ErrorState
-          title={t("states.errorTitle")}
-          description={loadError || t("states.errorDescription")}
-          action={
-            <button
-              type="button"
-              onClick={() => void loadQuestions()}
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
-              {t("states.retry")}
-            </button>
-          }
-        />
-      ) : isLoadingQuestions && questions.length === 0 ? (
-        <LoadingSkeleton rows={4} />
-      ) : (
-        <>
-          <ResponsiveFilters
-            toggleLabel={t("filters.toggle")}
-            title={t("filters.title")}
-            regionLabel={t("filters.regionLabel")}
-            hasActiveFilters={filtersHaveValues(filters)}
-            disabled={isLoading}
-            desktopClassName="w-full rounded-xl border border-border bg-card p-3 md:p-4"
-          >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ResponsiveFilters
+          toggleLabel={t("filters.toggle")}
+          title={t("filters.title")}
+          regionLabel={t("filters.regionLabel")}
+          hasActiveFilters={filtersHaveValues(filters)}
+          disabled={isLoading}
+          desktopClassName="w-full rounded-xl border border-border bg-card p-3 md:p-4"
+        >
+          <TestSelect
+            id="pruebas-q-test"
+            className="mb-3 hidden flex-col gap-1.5 lg:flex"
+            {...testSelectProps}
+          />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <label
                   htmlFor="pruebas-q-search"
@@ -381,163 +418,153 @@ export function PruebasQuestionsList() {
               </div>
             ) : null}
           </ResponsiveFilters>
+      </div>
 
-          {filtered.length === 0 ? (
-            <EmptyState
-              title={
-                filtersHaveValues(filters)
-                  ? t("states.filterEmptyTitle")
-                  : t("states.emptyTitle")
-              }
-              description={
-                filtersHaveValues(filters)
-                  ? t("states.filterEmptyDescription")
-                  : t("states.emptyDescription")
-              }
-              action={
-                filtersHaveValues(filters) ? (
-                  <button
-                    type="button"
-                    onClick={handleClearFilters}
-                    className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                  >
-                    {t("filters.clear")}
-                  </button>
-                ) : (
-                  <Link
-                    href={createHref}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                  >
-                    <Plus className="size-4" aria-hidden />
-                    {t("create")}
-                  </Link>
-                )
-              }
-            />
-          ) : (
-            <>
-              <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
-                <table className="w-full min-w-[640px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t("table.prompt")}
-                      </th>
-                      <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t("table.kind")}
-                      </th>
-                      <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {t("table.actions")}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pageItems.map((question) => {
-                      const editHref = `${PRUEBAS_HOME_HREF}/preguntas/${question.id}/editar?testId=${encodeURIComponent(selectedTestId)}`
-                      return (
-                        <tr
-                          key={question.id}
-                          className="border-b border-border last:border-b-0"
-                          data-testid="question-row"
-                          data-kind={question.kind}
-                        >
-                          <td className="px-4 py-3 font-sans text-sm font-medium text-foreground">
-                            <span className="line-clamp-2">{question.prompt}</span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
-                              {t(`kind.${question.kind}`)}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <button
-                                type="button"
-                                className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                                onClick={() => setPreviewQuestion(question)}
-                              >
-                                {t("table.preview")}
-                              </button>
-                              <Link
-                                href={editHref}
-                                className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                              >
-                                {t("table.edit")}
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-
-              <ul
-                className="grid grid-cols-1 gap-3 lg:hidden"
-                data-testid="question-cards"
+      {!selectedTestId ? (
+        <EmptyState
+          title={t("states.selectTestTitle")}
+          description={t("states.selectTestDescription")}
+        />
+      ) : loadError ? (
+        <ErrorState
+          title={t("states.errorTitle")}
+          description={loadError || t("states.errorDescription")}
+          action={
+            <button
+              type="button"
+              onClick={() => void loadQuestions()}
+              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+            >
+              {t("states.retry")}
+            </button>
+          }
+        />
+      ) : isLoadingQuestions && questions.length === 0 ? (
+        <LoadingSkeleton rows={4} />
+      ) : filtered.length === 0 ? (
+        <EmptyState
+          title={
+            filtersHaveValues(filters)
+              ? t("states.filterEmptyTitle")
+              : t("states.emptyTitle")
+          }
+          description={
+            filtersHaveValues(filters)
+              ? t("states.filterEmptyDescription")
+              : t("states.emptyDescription")
+          }
+          action={
+            filtersHaveValues(filters) ? (
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
               >
-                {pageItems.map((question) => {
-                  const editHref = `${PRUEBAS_HOME_HREF}/preguntas/${question.id}/editar?testId=${encodeURIComponent(selectedTestId)}`
-                  return (
-                    <li key={question.id}>
-                      <article
-                        className="glass-card flex flex-col gap-3 rounded-2xl p-4"
-                        data-testid="question-card"
-                        data-kind={question.kind}
-                      >
-                        <p className="font-sans text-sm font-medium text-foreground">
-                          {question.prompt}
-                        </p>
-                        <span className="inline-flex w-fit rounded-full bg-emerald-100 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
+                {t("filters.clear")}
+              </button>
+            ) : (
+              <Link
+                href={createHref}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+              >
+                <Plus className="size-4" aria-hidden />
+                {t("create")}
+              </Link>
+            )
+          }
+        />
+      ) : (
+        <>
+          <div className="min-h-0 flex-1 overflow-auto">
+            <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border">
+                    <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t("table.prompt")}
+                    </th>
+                    <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t("table.kind")}
+                    </th>
+                    <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {t("table.actions")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageItems.map((question) => (
+                    <tr
+                      key={question.id}
+                      className="border-b border-border last:border-b-0"
+                      data-testid="question-row"
+                      data-kind={question.kind}
+                    >
+                      <td className="px-4 py-3 font-sans text-sm font-medium text-foreground">
+                        <span className="line-clamp-2">{question.prompt}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={KIND_BADGE_CLASS}>
                           {t(`kind.${question.kind}`)}
                         </span>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                            onClick={() => setPreviewQuestion(question)}
-                          >
-                            {t("table.preview")}
-                          </button>
-                          <Link
-                            href={editHref}
-                            className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                          >
-                            {t("table.edit")}
-                          </Link>
-                        </div>
-                      </article>
-                    </li>
-                  )
-                })}
-              </ul>
+                      </td>
+                      <td className="px-4 py-3">{questionActions(question)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-              <ListPaginationBar
-                page={safePage}
-                pageSize={pageSize}
-                totalCount={filtered.length}
-                loading={isLoading}
-                onPageChange={setPage}
-                onPageSizeChange={(size) => {
-                  setPageSize(size)
-                  setPage(1)
-                }}
-                labels={{
-                  perPage: t("pagination.perPage"),
-                  pageSizeAria: t("pagination.pageSizeAria"),
-                  regionAria: t("pagination.regionAria"),
-                  summary: t("pagination.summary", {
-                    page: safePage,
-                    totalPages,
-                  }),
-                  prev: t("pagination.prev"),
-                  next: t("pagination.next"),
-                  count: t("pagination.count", { count: filtered.length }),
-                }}
-              />
-            </>
-          )}
+            <ul
+              className="grid grid-cols-1 gap-3 lg:hidden"
+              data-testid="question-cards"
+            >
+              {pageItems.map((question) => (
+                <li key={question.id}>
+                  <article
+                    className="glass-card flex flex-col gap-3 rounded-2xl p-4"
+                    data-testid="question-card"
+                    data-kind={question.kind}
+                  >
+                    <p className="line-clamp-3 font-display text-lg font-semibold text-foreground">
+                      {question.prompt}
+                    </p>
+                    <span className={KIND_BADGE_CLASS}>
+                      {t(`kind.${question.kind}`)}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {questionActions(question)}
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="shrink-0">
+            <ListPaginationBar
+              page={safePage}
+              pageSize={pageSize}
+              totalCount={filtered.length}
+              loading={isLoading}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
+              labels={{
+                perPage: t("pagination.perPage"),
+                pageSizeAria: t("pagination.pageSizeAria"),
+                regionAria: t("pagination.regionAria"),
+                summary: t("pagination.summary", {
+                  page: safePage,
+                  totalPages,
+                }),
+                prev: t("pagination.prev"),
+                next: t("pagination.next"),
+                count: t("pagination.count", { count: filtered.length }),
+              }}
+            />
+          </div>
         </>
       )}
 

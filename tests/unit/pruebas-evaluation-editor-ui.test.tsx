@@ -408,4 +408,42 @@ describe("PruebasEvaluationEditor UI", () => {
       expect(screen.getByText("Evaluación no encontrada")).toBeInTheDocument()
     })
   })
+
+  it("edits a published test in the modal and opens a draft only on save", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce(publishedDetail())
+    openAssessmentTestDraft.mockResolvedValueOnce(draftAfterClone())
+
+    renderEditor({
+      mode: "edit",
+      testId: "t-pub",
+      presentation: "modal",
+    })
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Editar evaluación",
+    })
+    expect(
+      screen.queryByRole("dialog", {
+        name: /Crear borrador desde la versión publicada/i,
+      }),
+    ).not.toBeInTheDocument()
+    expect(within(dialog).getByLabelText("Nombre")).toHaveValue(
+      "Razonamiento lógico",
+    )
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
+
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Guardar borrador" }),
+    )
+
+    await waitFor(() => {
+      expect(openAssessmentTestDraft).toHaveBeenCalledWith("t-pub")
+      expect(updateAssessmentTest).toHaveBeenCalled()
+    })
+    expect(openAssessmentTestDraft.mock.invocationCallOrder[0]).toBeLessThan(
+      updateAssessmentTest.mock.invocationCallOrder[0]!,
+    )
+    expect(replaceMock).not.toHaveBeenCalled()
+    expect(pushMock).not.toHaveBeenCalled()
+  })
 })

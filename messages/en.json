@@ -699,11 +699,14 @@
       },
       "actions": {
         "view": "View",
+        "preview": "Preview",
         "edit": "Edit draft",
+        "openEdit": "Edit",
         "duplicate": "Duplicate",
         "publish": "Publish",
         "archive": "Archive",
-        "versions": "Versions"
+        "versions": "Versions",
+        "delete": "Delete"
       },
       "status": {
         "draft": "Draft",
@@ -736,9 +739,16 @@
         "confirm": "Archive",
         "cancel": "Cancel"
       },
+      "confirmDelete": {
+        "title": "Delete assessment",
+        "description": "It will disappear from the list, the detail, and the version selector. Candidate history is kept. Active links are turned off; publishing an archived assessment does not turn them back on.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      },
       "toasts": {
         "published": "Evaluation published.",
         "archived": "Evaluation archived.",
+        "deleted": "Assessment deleted.",
         "duplicated": "A draft copy was created.",
         "error": "The action could not be completed."
       },
@@ -805,7 +815,21 @@
         "dimension": "Dimension: {dimension}",
         "createdAt": "Created",
         "openVersions": "View versions",
+        "questionCount": "{count} questions",
+        "versionCaption": "Version",
         "linksCtaDescription": "Links are managed from Links, associated with a vacancy."
+      },
+      "candidatePreview": {
+        "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",
+        "emptyQuestions": "This evaluation does not have questions yet.",
+        "start": "Start",
+        "next": "Next",
+        "previous": "Back",
+        "progress": "Question {current} of {total}",
+        "psychometricNotice": "There are no right or wrong answers. Go with your first impression.",
+        "closeTitle": "End of the preview",
+        "closeDescription": "This is how the test ends for the candidate. No attempt was submitted and no score is shown.",
+        "restart": "Back to the introduction"
       },
       "versions": {
         "title": "Versions",
@@ -961,7 +985,8 @@
         "kind": "Type",
         "actions": "Actions",
         "preview": "Preview",
-        "edit": "Edit"
+        "edit": "Edit",
+        "openActions": "Open actions for {prompt}"
       },
       "pagination": {
         "perPage": "Per page",

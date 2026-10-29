@@ -10,11 +10,13 @@ import type {
 
 export type EvaluationAction =
   | "view"
+  | "preview"
   | "edit"
   | "duplicate"
   | "publish"
   | "archive"
   | "versions"
+  | "delete"
 
 export interface EvaluationListFilters {
   query: string
@@ -26,9 +28,32 @@ export const EVALUATION_ACTIONS_BY_STATUS: Record<
   AssessmentLifecycleStatus,
   readonly EvaluationAction[]
 > = {
-  draft: ["view", "edit", "duplicate", "publish", "archive", "versions"],
-  published: ["view", "duplicate", "archive", "versions"],
-  archived: ["view", "duplicate", "publish", "versions"],
+  draft: [
+    "view",
+    "preview",
+    "edit",
+    "duplicate",
+    "publish",
+    "versions",
+    "delete",
+  ],
+  published: [
+    "view",
+    "preview",
+    "edit",
+    "duplicate",
+    "archive",
+    "versions",
+    "delete",
+  ],
+  archived: [
+    "view",
+    "preview",
+    "duplicate",
+    "publish",
+    "versions",
+    "delete",
+  ],
 } as const
 
 export function getEvaluationActions(

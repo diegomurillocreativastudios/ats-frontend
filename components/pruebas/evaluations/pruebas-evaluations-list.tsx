@@ -23,6 +23,7 @@ import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import Snackbar from "@/components/ui/Snackbar"
 import {
   archiveAssessmentTest,
+  deleteAssessmentTest,
   duplicateAssessmentTest,
   listAssessmentTests,
   publishAssessmentTest,
@@ -30,7 +31,6 @@ import {
   type AssessmentTestView,
 } from "@/lib/api/recruiter-assessments-tests"
 import {
-  canPerformEvaluationAction,
   filterEvaluations,
   getEvaluationActions,
   paginateEvaluations,
@@ -51,7 +51,7 @@ const EMPTY_FILTERS: EvaluationListFilters = {
   lifecycleStatus: null,
 }
 
-type ConfirmKind = "publish" | "archive" | null
+type ConfirmKind = "publish" | "archive" | "delete" | null
 
 type SnackbarState = {
   open: boolean
@@ -79,16 +79,17 @@ function readHttpStatus(error: unknown): number | null {
 
 function confirmActionErrorMessage(
   error: unknown,
-  action: "publish" | "archive",
+  action: Exclude<ConfirmKind, null>,
   lifecycleStatus: AssessmentTestView["lifecycleStatus"],
   t: (key: string) => string,
 ): string {
   const status = readHttpStatus(error)
   if (status === 404) return t("errors.not_found")
-  if (status === 409) {
-    return action === "archive"
-      ? t("errors.already_archived")
-      : t("errors.publish_conflict")
+  if (status === 409 && action === "archive") {
+    return t("errors.already_archived")
+  }
+  if (status === 409 && action === "publish") {
+    return t("errors.publish_conflict")
   }
   if (status === 400 && action === "publish") {
     return lifecycleStatus === "archived"
@@ -96,6 +97,43 @@ function confirmActionErrorMessage(
       : t("errors.draft_incomplete")
   }
   return resolveAssessmentErrorMessage(error, t)
+}
+
+function confirmDialogCopy(
+  kind: ConfirmKind,
+  lifecycleStatus: AssessmentTestView["lifecycleStatus"] | undefined,
+  t: (key: string) => string,
+): {
+  title: string
+  description: string
+  confirmLabel: string
+  cancelLabel: string
+} {
+  if (kind === "delete") {
+    return {
+      title: t("confirmDelete.title"),
+      description: t("confirmDelete.description"),
+      confirmLabel: t("confirmDelete.confirm"),
+      cancelLabel: t("confirmDelete.cancel"),
+    }
+  }
+  if (kind === "archive") {
+    return {
+      title: t("confirmArchive.title"),
+      description: t("confirmArchive.description"),
+      confirmLabel: t("confirmArchive.confirm"),
+      cancelLabel: t("confirmArchive.cancel"),
+    }
+  }
+  return {
+    title: t("confirmPublish.title"),
+    description:
+      lifecycleStatus === "archived"
+        ? t("confirmPublish.archivedDescription")
+        : t("confirmPublish.description"),
+    confirmLabel: t("confirmPublish.confirm"),
+    cancelLabel: t("confirmPublish.cancel"),
+  }
 }
 
 function duplicateActionErrorMessage(
@@ -124,6 +162,7 @@ export function PruebasEvaluationsList({
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [isCreateOpen, setIsCreateOpen] = useState(initialCreateOpen)
+  const [editingTestId, setEditingTestId] = useState<string | null>(null)
   const sessionPersistedRef = useRef(false)
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null)
   const [confirmTest, setConfirmTest] = useState<AssessmentTestView | null>(
@@ -157,8 +196,9 @@ export function PruebasEvaluationsList({
     void load()
   }, [load])
 
-  const closeCreate = useCallback(() => {
+  const closeEditor = useCallback(() => {
     setIsCreateOpen(false)
+    setEditingTestId(null)
     const shouldReload = sessionPersistedRef.current
     sessionPersistedRef.current = false
     if (shouldReload) {
@@ -171,10 +211,10 @@ export function PruebasEvaluationsList({
     (notice: EvaluationPersistNotice) => {
       sessionPersistedRef.current = true
       if (notice.published) {
-        closeCreate()
+        closeEditor()
       }
     },
-    [closeCreate],
+    [closeEditor],
   )
 
   const filtered = useMemo(
@@ -213,6 +253,11 @@ export function PruebasEvaluationsList({
     action: EvaluationAction,
     test: AssessmentTestView,
   ) => {
+    if (action === "edit") {
+      setIsCreateOpen(false)
+      setEditingTestId(test.id)
+      return
+    }
     if (action === "publish") {
       setConfirmKind("publish")
       setConfirmTest(test)
@@ -220,6 +265,11 @@ export function PruebasEvaluationsList({
     }
     if (action === "archive") {
       setConfirmKind("archive")
+      setConfirmTest(test)
+      return
+    }
+    if (action === "delete") {
+      setConfirmKind("delete")
       setConfirmTest(test)
       return
     }
@@ -244,9 +294,12 @@ export function PruebasEvaluationsList({
       if (confirmKind === "publish") {
         await publishAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.published"))
-      } else {
+      } else if (confirmKind === "archive") {
         await archiveAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.archived"))
+      } else {
+        await deleteAssessmentTest(confirmTest.id)
+        showToast("success", t("toasts.deleted"))
       }
       setConfirmKind(null)
       setConfirmTest(null)
@@ -268,14 +321,19 @@ export function PruebasEvaluationsList({
 
   const actionLabels = {
     view: t("actions.view"),
-    edit: t("actions.edit"),
+    preview: t("actions.preview"),
+    edit: t("actions.openEdit"),
     duplicate: t("actions.duplicate"),
     publish: t("actions.publish"),
     archive: t("actions.archive"),
     versions: t("actions.versions"),
+    delete: t("actions.delete"),
   }
 
-  const openCreate = () => setIsCreateOpen(true)
+  const openCreate = () => {
+    setEditingTestId(null)
+    setIsCreateOpen(true)
+  }
 
   const createButton = (
     <button
@@ -288,11 +346,20 @@ export function PruebasEvaluationsList({
     </button>
   )
 
-  const createModal = isCreateOpen ? (
+  const editorModal = isCreateOpen ? (
     <PruebasEvaluationEditor
       mode="create"
       presentation="modal"
-      onRequestClose={closeCreate}
+      onRequestClose={closeEditor}
+      onPersisted={handlePersisted}
+    />
+  ) : editingTestId ? (
+    <PruebasEvaluationEditor
+      key={editingTestId}
+      mode="edit"
+      testId={editingTestId}
+      presentation="modal"
+      onRequestClose={closeEditor}
       onPersisted={handlePersisted}
     />
   ) : null
@@ -309,7 +376,7 @@ export function PruebasEvaluationsList({
           {t("states.loading")}
         </p>
         <LoadingSkeleton rows={5} />
-        {createModal}
+        {editorModal}
       </div>
     )
   }
@@ -335,7 +402,7 @@ export function PruebasEvaluationsList({
             </button>
           }
         />
-        {createModal}
+        {editorModal}
       </div>
     )
   }
@@ -354,7 +421,7 @@ export function PruebasEvaluationsList({
           title={t("states.emptyTitle")}
           description={t("states.emptyDescription")}
         />
-        {createModal}
+        {editorModal}
       </div>
     )
   }
@@ -517,12 +584,7 @@ export function PruebasEvaluationsList({
                           labels={actionLabels}
                           actionLinks={{
                             view: detailHref,
-                            edit: canPerformEvaluationAction(
-                              test.lifecycleStatus,
-                              "edit",
-                            )
-                              ? `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
-                              : undefined,
+                            preview: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`,
                             versions: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`,
                           }}
                           onAction={(action) =>
@@ -579,12 +641,7 @@ export function PruebasEvaluationsList({
                         labels={actionLabels}
                         actionLinks={{
                           view: detailHref,
-                          edit: canPerformEvaluationAction(
-                            test.lifecycleStatus,
-                            "edit",
-                          )
-                            ? `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
-                            : undefined,
+                          preview: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`,
                           versions: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`,
                         }}
                         onAction={(action) =>
@@ -629,28 +686,7 @@ export function PruebasEvaluationsList({
 
       <ConfirmDialog
         isOpen={confirmKind !== null}
-        title={
-          confirmKind === "archive"
-            ? t("confirmArchive.title")
-            : t("confirmPublish.title")
-        }
-        description={
-          confirmKind === "archive"
-            ? t("confirmArchive.description")
-            : confirmTest?.lifecycleStatus === "archived"
-              ? t("confirmPublish.archivedDescription")
-              : t("confirmPublish.description")
-        }
-        confirmLabel={
-          confirmKind === "archive"
-            ? t("confirmArchive.confirm")
-            : t("confirmPublish.confirm")
-        }
-        cancelLabel={
-          confirmKind === "archive"
-            ? t("confirmArchive.cancel")
-            : t("confirmPublish.cancel")
-        }
+        {...confirmDialogCopy(confirmKind, confirmTest?.lifecycleStatus, t)}
         onConfirm={() => void handleConfirm()}
         onClose={() => {
           if (!isConfirmLoading) {
@@ -667,7 +703,7 @@ export function PruebasEvaluationsList({
         message={snackbar.message}
         onClose={() => setSnackbar((current) => ({ ...current, open: false }))}
       />
-      {createModal}
+      {editorModal}
     </div>
   )
 }

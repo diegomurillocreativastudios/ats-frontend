@@ -26,17 +26,19 @@ export interface EvaluationActionsMenuProps {
 
 const MENU_ACTIONS: readonly EvaluationAction[] = [
   "view",
+  "preview",
   "edit",
   "duplicate",
   "publish",
   "archive",
   "versions",
+  "delete",
 ]
 
 /** Debajo de los modales (`z-50`) y por encima de la tabla, que recorta overflow. */
 const MENU_Z_CLASS = "z-[49]"
 const MENU_GAP_PX = 4
-const MENU_ESTIMATED_HEIGHT_PX = 280
+const MENU_ESTIMATED_HEIGHT_PX = 372
 
 function getMenuStyle(anchor: HTMLElement | null): CSSProperties {
   if (!anchor) return { top: MENU_GAP_PX, right: MENU_GAP_PX }
@@ -147,11 +149,14 @@ export function EvaluationActionsMenu({
                 const href = actionLinks[action]
                 const label = labels[action]
                 if (href) {
+                  const opensInNewTab = action === "preview"
                   return (
                     <li key={action} role="none">
                       <Link
                         role="menuitem"
                         href={href}
+                        target={opensInNewTab ? "_blank" : undefined}
+                        rel={opensInNewTab ? "noopener noreferrer" : undefined}
                         className="block min-h-11 px-3 py-2 font-sans text-sm text-foreground hover:bg-muted focus:outline-none focus-visible:bg-muted"
                         onClick={() => setIsOpen(false)}
                       >
@@ -165,7 +170,11 @@ export function EvaluationActionsMenu({
                     <button
                       type="button"
                       role="menuitem"
-                      className="flex min-h-11 w-full items-center px-3 py-2 text-left font-sans text-sm text-foreground hover:bg-muted focus:outline-none focus-visible:bg-muted"
+                      className={`flex min-h-11 w-full items-center px-3 py-2 text-left font-sans text-sm hover:bg-muted focus:outline-none focus-visible:bg-muted ${
+                        action === "delete"
+                          ? "text-destructive"
+                          : "text-foreground"
+                      }`}
                       onClick={() => {
                         setIsOpen(false)
                         onAction(action)

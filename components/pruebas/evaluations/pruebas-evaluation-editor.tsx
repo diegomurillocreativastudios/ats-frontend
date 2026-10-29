@@ -189,6 +189,7 @@ export function PruebasEvaluationEditor({
   const [showQuestionDiscard, setShowQuestionDiscard] = useState(false)
   const [previewQuestion, setPreviewQuestion] = useState<MockQuestion | null>(null)
   const serverQuestionIdsRef = useRef<Set<string>>(new Set())
+  const needsOpenDraftRef = useRef(false)
   const [awaitingClone, setAwaitingClone] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
   const [isMutatingQuestion, setIsMutatingQuestion] = useState(false)
@@ -261,6 +262,7 @@ export function PruebasEvaluationEditor({
     }
 
     async function bootEdit() {
+      needsOpenDraftRef.current = false
       if (!initialTestId) {
         setBootError("not_found")
         setIsBooting(false)
@@ -280,6 +282,12 @@ export function PruebasEvaluationEditor({
           detail.test.lifecycleStatus === "published" &&
           !detail.openDraft
         ) {
+          if (presentation === "modal") {
+            needsOpenDraftRef.current = true
+            hydrateFromDetail(detail)
+            setIsBooting(false)
+            return
+          }
           setTest(detail.test)
           setVersions(detail.versions)
           setQuestions(detail.currentQuestions)
@@ -306,7 +314,7 @@ export function PruebasEvaluationEditor({
     return () => {
       cancelled = true
     }
-  }, [hydrateFromDetail, initialTestId, mode])
+  }, [hydrateFromDetail, initialTestId, mode, presentation])
 
   const stepIndex = EDITOR_STEPS.indexOf(step)
   const nextVersion = useMemo(
@@ -347,9 +355,25 @@ export function PruebasEvaluationEditor({
     }
   }, [hydrateFromDetail, initialTestId, showToast, t, tEval])
 
+  const ensureOpenDraft = useCallback(async (): Promise<boolean> => {
+    if (!needsOpenDraftRef.current) return true
+    const id = initialTestId ?? testId
+    if (!id) return true
+    try {
+      await openAssessmentTestDraft(id)
+      needsOpenDraftRef.current = false
+      return true
+    } catch (error) {
+      showToast("error", resolveAssessmentErrorMessage(error, tEval))
+      return false
+    }
+  }, [initialTestId, showToast, tEval, testId])
+
   const persistDraft = useCallback(async (): Promise<string | null> => {
     setIsSaving(true)
     try {
+      const opened = await ensureOpenDraft()
+      if (!opened) return null
       let id = testId
       if (!id) {
         const created = await createAssessmentTest({
@@ -394,7 +418,7 @@ export function PruebasEvaluationEditor({
     } finally {
       setIsSaving(false)
     }
-  }, [form, onPersisted, presentation, router, showToast, t, tEval, testId])
+  }, [ensureOpenDraft, form, onPersisted, presentation, router, showToast, t, tEval, testId])
 
   const handleSaveDraft = useCallback(async () => {
     const errors = validateStep(step, form, questions)
@@ -442,6 +466,11 @@ export function PruebasEvaluationEditor({
 
     setIsPublishing(true)
     try {
+      const opened = await ensureOpenDraft()
+      if (!opened) {
+        setShowPublishConfirm(false)
+        return
+      }
       let id = testId
       if (isDirty || !id) {
         id = await persistDraft()
@@ -467,6 +496,7 @@ export function PruebasEvaluationEditor({
     }
   }, [
     form,
+    ensureOpenDraft,
     isDirty,
     onPersisted,
     persistDraft,
@@ -543,6 +573,8 @@ export function PruebasEvaluationEditor({
       }
       setIsMutatingQuestion(true)
       try {
+        const opened = await ensureOpenDraft()
+        if (!opened) return
         await deleteAssessmentQuestion(testId, questionId)
         const nextIds = removeQuestionId(form.questionIds, questionId)
         setQuestions((current) =>
@@ -559,7 +591,7 @@ export function PruebasEvaluationEditor({
         setIsMutatingQuestion(false)
       }
     },
-    [form.questionIds, patchForm, showToast, tEval, testId],
+    [ensureOpenDraft, form.questionIds, patchForm, showToast, tEval, testId],
   )
 
   const handleMoveQuestion = useCallback(
@@ -573,6 +605,11 @@ export function PruebasEvaluationEditor({
       if (!testId || !allOnServer) return
       setIsMutatingQuestion(true)
       try {
+        const opened = await ensureOpenDraft()
+        if (!opened) {
+          patchForm({ questionIds: form.questionIds })
+          return
+        }
         await reorderAssessmentQuestions(
           testId,
           resolveVersionQuestionOrderIds(nextIds, questions),
@@ -588,7 +625,7 @@ export function PruebasEvaluationEditor({
         setIsMutatingQuestion(false)
       }
     },
-    [form.questionIds, patchForm, questions, showToast, tEval, testId],
+    [ensureOpenDraft, form.questionIds, patchForm, questions, showToast, tEval, testId],
   )
 
   const requestClose = useCallback(() => {
@@ -609,14 +646,24 @@ export function PruebasEvaluationEditor({
     isSaving ||
     isPublishing
 
+  const isModal = presentation === "modal"
+  const editorTitle =
+    mode === "edit" || (!isModal && Boolean(testId))
+      ? t("editTitle")
+      : t("createTitle")
+  const editorDescription =
+    mode === "edit" || (!isModal && Boolean(testId))
+      ? t("editDescription")
+      : t("createDescription")
+
   if (isBooting) {
-    if (presentation === "modal") {
+    if (isModal) {
       return (
         <Modal
           isOpen
           onClose={() => onRequestClose?.()}
-          title={t("createTitle")}
-          description={t("createDescription")}
+          title={editorTitle}
+          description={editorDescription}
           size="screen"
         >
           <LoadingSkeleton rows={4} />
@@ -631,40 +678,72 @@ export function PruebasEvaluationEditor({
   }
 
   if (bootError === "not_found" || (mode === "edit" && !initialTestId)) {
+    const notFound = (
+      <EmptyState
+        title={t("errors.notFoundTitle")}
+        description={t("errors.notFoundDescription")}
+        action={
+          <Link
+            href={`${PRUEBAS_HOME_HREF}/evaluaciones`}
+            className="inline-flex h-11 items-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+          >
+            {t("errors.backToList")}
+          </Link>
+        }
+      />
+    )
+    if (isModal) {
+      return (
+        <Modal
+          isOpen
+          onClose={() => onRequestClose?.()}
+          title={editorTitle}
+          description={editorDescription}
+          size="screen"
+        >
+          {notFound}
+        </Modal>
+      )
+    }
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <EmptyState
-          title={t("errors.notFoundTitle")}
-          description={t("errors.notFoundDescription")}
-          action={
-            <Link
-              href={`${PRUEBAS_HOME_HREF}/evaluaciones`}
-              className="inline-flex h-11 items-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
-              {t("errors.backToList")}
-            </Link>
-          }
-        />
+        {notFound}
       </div>
     )
   }
 
   if (bootError === "load") {
+    const loadError = (
+      <ErrorState
+        title={tEval("states.errorTitle")}
+        description={tEval("states.errorDescription")}
+        action={
+          <Button
+            variant="outline"
+            className="min-h-11"
+            onClick={() => window.location.reload()}
+          >
+            {tEval("states.retry")}
+          </Button>
+        }
+      />
+    )
+    if (isModal) {
+      return (
+        <Modal
+          isOpen
+          onClose={() => onRequestClose?.()}
+          title={editorTitle}
+          description={editorDescription}
+          size="screen"
+        >
+          {loadError}
+        </Modal>
+      )
+    }
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <ErrorState
-          title={tEval("states.errorTitle")}
-          description={tEval("states.errorDescription")}
-          action={
-            <Button
-              variant="outline"
-              className="min-h-11"
-              onClick={() => window.location.reload()}
-            >
-              {tEval("states.retry")}
-            </Button>
-          }
-        />
+        {loadError}
       </div>
     )
   }
@@ -697,23 +776,13 @@ export function PruebasEvaluationEditor({
     )
   }
 
-  const isModal = presentation === "modal"
-  const editorTitle =
-    isModal || (mode === "create" && !testId)
-      ? t("createTitle")
-      : t("editTitle")
-
   const wizardBody = (
     <>
       {isModal ? null : (
         <PortalPageHeader
           id="pruebas-evaluation-editor"
           title={editorTitle}
-          description={
-            mode === "create" && !testId
-              ? t("createDescription")
-              : t("editDescription")
-          }
+          description={editorDescription}
         />
       )}
 
@@ -978,7 +1047,7 @@ export function PruebasEvaluationEditor({
           isOpen
           onClose={requestClose}
           title={editorTitle}
-          description={t("createDescription")}
+          description={editorDescription}
           size="screen"
           closeOnEscape={!blockDismiss}
           closeOnOverlayClick={!blockDismiss}

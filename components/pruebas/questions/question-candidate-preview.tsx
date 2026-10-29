@@ -7,6 +7,7 @@ import { LIKERT_SCALE_MAX, LIKERT_SCALE_MIN } from "@/lib/pruebas/question-edito
 
 type QuestionCandidatePreviewProps = {
   question: MockQuestion
+  showHint?: boolean
 }
 
 /**
@@ -14,6 +15,7 @@ type QuestionCandidatePreviewProps = {
  */
 export function QuestionCandidatePreview({
   question,
+  showHint = true,
 }: QuestionCandidatePreviewProps) {
   const t = useTranslations("PruebasPortal.questionsBank.preview")
 
@@ -22,7 +24,9 @@ export function QuestionCandidatePreview({
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4"
       data-testid="question-candidate-preview"
     >
-      <p className="font-sans text-sm text-muted-foreground">{t("hint")}</p>
+      {showHint ? (
+        <p className="font-sans text-sm text-muted-foreground">{t("hint")}</p>
+      ) : null}
       <p className="font-sans text-base font-medium text-foreground">
         {question.prompt.trim() || t("emptyPrompt")}
       </p>

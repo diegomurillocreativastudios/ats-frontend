@@ -140,8 +140,11 @@ describe("PruebasQuestionsList UI", () => {
 
     const rows = screen.getAllByTestId("question-row")
     fireEvent.click(
-      within(rows[0]!).getByRole("button", { name: "Vista previa" }),
+      within(rows[0]!).getByRole("button", {
+        name: "Abrir acciones de ¿Cuál es la respuesta?",
+      }),
     )
+    fireEvent.click(screen.getByRole("menuitem", { name: "Vista previa" }))
     expect(
       await screen.findByTestId("question-candidate-preview"),
     ).toBeInTheDocument()

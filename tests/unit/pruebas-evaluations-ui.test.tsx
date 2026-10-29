@@ -11,7 +11,10 @@ import { waitForDialogClosed } from "@/tests/helpers/wait-for-dialog-closed"
 const listAssessmentTests = vi.fn()
 const publishAssessmentTest = vi.fn()
 const archiveAssessmentTest = vi.fn()
+const deleteAssessmentTest = vi.fn()
 const duplicateAssessmentTest = vi.fn()
+const getAssessmentTestDetail = vi.fn()
+const openAssessmentTestDraft = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   const actual = await vi.importActual<
@@ -22,8 +25,13 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
     listAssessmentTests: (...args: unknown[]) => listAssessmentTests(...args),
     publishAssessmentTest: (...args: unknown[]) => publishAssessmentTest(...args),
     archiveAssessmentTest: (...args: unknown[]) => archiveAssessmentTest(...args),
+    deleteAssessmentTest: (...args: unknown[]) => deleteAssessmentTest(...args),
     duplicateAssessmentTest: (...args: unknown[]) =>
       duplicateAssessmentTest(...args),
+    getAssessmentTestDetail: (...args: unknown[]) =>
+      getAssessmentTestDetail(...args),
+    openAssessmentTestDraft: (...args: unknown[]) =>
+      openAssessmentTestDraft(...args),
   }
 })
 
@@ -105,11 +113,37 @@ beforeEach(() => {
   listAssessmentTests.mockReset()
   publishAssessmentTest.mockReset()
   archiveAssessmentTest.mockReset()
+  deleteAssessmentTest.mockReset()
   duplicateAssessmentTest.mockReset()
+  getAssessmentTestDetail.mockReset()
+  openAssessmentTestDraft.mockReset()
   listAssessmentTests.mockResolvedValue(sampleTests)
   publishAssessmentTest.mockResolvedValue(null)
   archiveAssessmentTest.mockResolvedValue(sampleTests[0])
+  deleteAssessmentTest.mockResolvedValue(undefined)
   duplicateAssessmentTest.mockResolvedValue(sampleTests[0])
+  openAssessmentTestDraft.mockResolvedValue(null)
+  getAssessmentTestDetail.mockImplementation(async (id: string) => {
+    const test = sampleTests.find((item) => item.id === id) ?? sampleTests[0]!
+    return {
+      test,
+      openDraft: null,
+      versions: [
+        {
+          id: "v1",
+          testId: test.id,
+          versionNumber: 1,
+          instructions: "Lee con calma.",
+          durationMinutes: 30,
+          maxAttempts: 1,
+          publishedAt:
+            test.lifecycleStatus === "published" ? test.createdAt : null,
+          questionIds: [],
+        },
+      ],
+      currentQuestions: [],
+    }
+  })
 })
 
 afterEach(() => {
@@ -196,6 +230,96 @@ describe("PruebasEvaluationsList UI", () => {
     expect(screen.getByLabelText("Nombre")).toBeInTheDocument()
   })
 
+  it("opens edit in the create wizard for draft and published evaluations", async () => {
+    renderList()
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId("evaluation-row").length).toBeGreaterThan(0)
+    })
+
+    const archivedRow = screen
+      .getAllByTestId("evaluation-row")
+      .find((row) => row.getAttribute("data-lifecycle") === "archived")
+    expect(archivedRow).toBeTruthy()
+    fireEvent.click(
+      within(archivedRow!).getByRole("button", {
+        name: /Abrir acciones de Prueba técnica archivada/i,
+      }),
+    )
+    expect(
+      screen.getByRole("menuitem", { name: "Vista previa" }),
+    ).toHaveAttribute(
+      "href",
+      "/portal-pruebas/evaluaciones/t-arch/vista-previa",
+    )
+    expect(
+      screen.queryByRole("menuitem", { name: "Editar" }),
+    ).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: "Escape" })
+
+    const draftRow = screen
+      .getAllByTestId("evaluation-row")
+      .find((row) => row.getAttribute("data-lifecycle") === "draft")
+    expect(draftRow).toBeTruthy()
+    fireEvent.click(
+      within(draftRow!).getByRole("button", {
+        name: /Abrir acciones de Borrador de comunicación/i,
+      }),
+    )
+    const draftItems = screen.getAllByRole("menuitem")
+    expect(draftItems[1]).toHaveAccessibleName("Vista previa")
+    expect(draftItems[1]).toHaveAttribute(
+      "href",
+      "/portal-pruebas/evaluaciones/t-draft/vista-previa",
+    )
+    const draftEdit = screen.getByRole("menuitem", { name: "Editar" })
+    expect(draftEdit).not.toHaveAttribute("href")
+    fireEvent.click(draftEdit)
+
+    let dialog = await screen.findByRole("dialog", { name: "Editar evaluación" })
+    expect(within(dialog).getByLabelText("Nombre")).toHaveValue(
+      "Borrador de comunicación",
+    )
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Cerrar modal" }),
+    )
+    await waitForDialogClosed()
+
+    const publishedRow = screen
+      .getAllByTestId("evaluation-row")
+      .find((row) => row.getAttribute("data-lifecycle") === "published")
+    expect(publishedRow).toBeTruthy()
+    fireEvent.click(
+      within(publishedRow!).getByRole("button", {
+        name: /Abrir acciones de Prueba técnica publicada/i,
+      }),
+    )
+    const publishedItems = screen.getAllByRole("menuitem")
+    expect(publishedItems.map((item) => item.textContent)).toEqual([
+      "Ver",
+      "Vista previa",
+      "Editar",
+      "Duplicar",
+      "Archivar",
+      "Versiones",
+      "Eliminar",
+    ])
+    expect(publishedItems[1]).toHaveAttribute(
+      "href",
+      "/portal-pruebas/evaluaciones/t-pub-tech/vista-previa",
+    )
+    expect(publishedItems[1]).toHaveAttribute("target", "_blank")
+    expect(publishedItems[1]).toHaveAttribute("rel", "noopener noreferrer")
+    expect(publishedItems[0]).not.toHaveAttribute("target", "_blank")
+    fireEvent.click(screen.getByRole("menuitem", { name: "Editar" }))
+
+    dialog = await screen.findByRole("dialog", { name: "Editar evaluación" })
+    expect(within(dialog).getByLabelText("Nombre")).toHaveValue(
+      "Prueba técnica publicada",
+    )
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
+  })
+
   it("publishes a draft after confirmation", async () => {
     listAssessmentTests
       .mockResolvedValueOnce(sampleTests)
@@ -253,27 +377,37 @@ describe("PruebasEvaluationsList UI", () => {
     return screen.findByRole("dialog")
   }
 
-  it("archives a draft and a published evaluation, then reloads the list", async () => {
+  it("hides archive on a draft and archives a published evaluation", async () => {
     renderList()
 
-    const draftDialog = await openMenuAction("Borrador de comunicación", "Archivar")
-    expect(
-      within(draftDialog).getByText(
-        "La evaluación pasará a Archivada y se apagarán los vínculos que estaban activos.",
-      ),
-    ).toBeInTheDocument()
-    fireEvent.click(within(draftDialog).getByRole("button", { name: "Archivar" }))
-
     await waitFor(() => {
-      expect(archiveAssessmentTest).toHaveBeenCalledWith("t-draft")
-      expect(screen.getByText("Evaluación archivada.")).toBeInTheDocument()
+      expect(screen.getAllByTestId("evaluation-row").length).toBeGreaterThan(0)
     })
-    await waitForDialogClosed()
+    const draftRow = screen.getAllByTestId("evaluation-row").find((item) =>
+      within(item).queryByRole("button", {
+        name: /Abrir acciones de Borrador de comunicación/i,
+      }),
+    )
+    expect(draftRow).toBeTruthy()
+    fireEvent.click(
+      within(draftRow!).getByRole("button", {
+        name: /Abrir acciones de Borrador de comunicación/i,
+      }),
+    )
+    expect(
+      screen.queryByRole("menuitem", { name: "Archivar" }),
+    ).not.toBeInTheDocument()
+    fireEvent.keyDown(document, { key: "Escape" })
 
     const publishedDialog = await openMenuAction(
       "Prueba técnica publicada",
       "Archivar",
     )
+    expect(
+      within(publishedDialog).getByText(
+        "La evaluación pasará a Archivada y se apagarán los vínculos que estaban activos.",
+      ),
+    ).toBeInTheDocument()
     fireEvent.click(
       within(publishedDialog).getByRole("button", { name: "Archivar" }),
     )
@@ -311,7 +445,7 @@ describe("PruebasEvaluationsList UI", () => {
 
     archiveAssessmentTest.mockRejectedValueOnce(withStatus(404))
     renderList()
-    let dialog = await openMenuAction("Borrador de comunicación", "Archivar")
+    let dialog = await openMenuAction("Prueba técnica publicada", "Archivar")
     fireEvent.click(within(dialog).getByRole("button", { name: "Archivar" }))
     expect(
       await screen.findByText("No se encontró la evaluación."),
@@ -359,6 +493,50 @@ describe("PruebasEvaluationsList UI", () => {
     dialog = await openMenuAction("Borrador de comunicación", "Publicar")
     fireEvent.click(within(dialog).getByRole("button", { name: "Publicar" }))
     expect(await screen.findByText("El borrador está incompleto.")).toBeInTheDocument()
+  })
+
+  it("deletes draft, published, and archived evaluations, then reloads the list", async () => {
+    renderList()
+
+    const cases = [
+      ["Borrador de comunicación", "t-draft"],
+      ["Prueba técnica publicada", "t-pub-tech"],
+      ["Prueba técnica archivada", "t-arch"],
+    ] as const
+
+    for (const [title, id] of cases) {
+      const dialog = await openMenuAction(title, "Eliminar")
+      expect(
+        within(dialog).getByText(
+          "Desaparecerá del listado, del detalle y del selector de versiones. El historial de candidatos se conserva. Los vínculos activos se apagan; publicar un archivo no los vuelve a activar.",
+        ),
+      ).toBeInTheDocument()
+      fireEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }))
+
+      await waitFor(() => {
+        expect(deleteAssessmentTest).toHaveBeenCalledWith(id)
+        expect(screen.getByText("Evaluación eliminada.")).toBeInTheDocument()
+      })
+      await waitForDialogClosed()
+    }
+
+    expect(listAssessmentTests.mock.calls.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it("keeps the dialog open when delete returns not found", async () => {
+    deleteAssessmentTest.mockRejectedValueOnce(
+      Object.assign(new Error("missing"), { status: 404 }),
+    )
+    renderList()
+
+    const dialog = await openMenuAction("Borrador de comunicación", "Eliminar")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Eliminar" }))
+
+    expect(
+      await screen.findByText("No se encontró la evaluación."),
+    ).toBeInTheDocument()
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
+    expect(listAssessmentTests).toHaveBeenCalledTimes(1)
   })
 
   async function clickDuplicate(title: string) {

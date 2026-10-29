@@ -699,11 +699,14 @@
       },
       "actions": {
         "view": "Ansehen",
+        "preview": "Vorschau",
         "edit": "Entwurf bearbeiten",
+        "openEdit": "Bearbeiten",
         "duplicate": "Duplizieren",
         "publish": "Veröffentlichen",
         "archive": "Archivieren",
-        "versions": "Versionen"
+        "versions": "Versionen",
+        "delete": "Löschen"
       },
       "status": {
         "draft": "Entwurf",
@@ -736,9 +739,16 @@
         "confirm": "Archivieren",
         "cancel": "Abbrechen"
       },
+      "confirmDelete": {
+        "title": "Bewertung löschen",
+        "description": "Sie verschwindet aus der Liste, der Detailansicht und der Versionsauswahl. Der Kandidatenverlauf bleibt erhalten. Aktive Verknüpfungen werden deaktiviert; das Veröffentlichen eines Archivs schaltet sie nicht wieder ein.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen"
+      },
       "toasts": {
         "published": "Bewertung veröffentlicht.",
         "archived": "Bewertung archiviert.",
+        "deleted": "Bewertung gelöscht.",
         "duplicated": "Eine Entwurfs-Kopie wurde erstellt.",
         "error": "Die Aktion konnte nicht abgeschlossen werden."
       },
@@ -805,7 +815,21 @@
         "dimension": "Dimension: {dimension}",
         "createdAt": "Erstellt",
         "openVersions": "Versionen ansehen",
+        "questionCount": "{count} Fragen",
+        "versionCaption": "Version",
         "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet."
+      },
+      "candidatePreview": {
+        "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",
+        "emptyQuestions": "Diese Bewertung hat noch keine Fragen.",
+        "start": "Beginnen",
+        "next": "Weiter",
+        "previous": "Zurück",
+        "progress": "Frage {current} von {total}",
+        "psychometricNotice": "Es gibt keine richtigen oder falschen Antworten. Antworten Sie mit Ihrem ersten Eindruck.",
+        "closeTitle": "Ende der Vorschau",
+        "closeDescription": "So endet die Prüfung für den Kandidaten. Es wurde kein Versuch gesendet und es wird keine Punktzahl angezeigt.",
+        "restart": "Zurück zur Vorstellung"
       },
       "versions": {
         "title": "Versionen",
@@ -961,7 +985,8 @@
         "kind": "Typ",
         "actions": "Aktionen",
         "preview": "Vorschau",
-        "edit": "Bearbeiten"
+        "edit": "Bearbeiten",
+        "openActions": "Aktionen für {prompt} öffnen"
       },
       "pagination": {
         "perPage": "Pro Seite",

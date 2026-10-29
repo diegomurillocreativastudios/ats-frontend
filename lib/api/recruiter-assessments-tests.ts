@@ -860,6 +860,10 @@ export async function archiveAssessmentTest(
   return (await getAssessmentTestDetail(testId)).test
 }
 
+export async function deleteAssessmentTest(testId: string): Promise<void> {
+  await apiClient.delete(testPath(testId))
+}
+
 export async function duplicateAssessmentTest(
   testId: string,
   title: string,

@@ -60,4 +60,22 @@ describe("PruebasPortalShell", () => {
     expect(screen.getByRole("button", { name: "Abrir menú" })).toBeInTheDocument()
     expect(screen.getByRole("navigation", { name: "Migas de pan" })).toBeInTheDocument()
   })
+
+  it("omite el menú y la barra en la vista previa del candidato", () => {
+    usePathnameMock.mockReturnValue(
+      "/portal-pruebas/evaluaciones/t-1/vista-previa",
+    )
+    renderShell()
+
+    expect(screen.getByText("Contenido de prueba")).toBeInTheDocument()
+    expect(
+      screen.queryByRole("navigation", { name: "Menú pruebas" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Abrir menú" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("navigation", { name: "Migas de pan" }),
+    ).not.toBeInTheDocument()
+  })
 })

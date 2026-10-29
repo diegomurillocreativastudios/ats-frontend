@@ -699,11 +699,14 @@
       },
       "actions": {
         "view": "Vedi",
+        "preview": "Anteprima",
         "edit": "Modifica bozza",
+        "openEdit": "Modifica",
         "duplicate": "Duplica",
         "publish": "Pubblica",
         "archive": "Archivia",
-        "versions": "Versioni"
+        "versions": "Versioni",
+        "delete": "Elimina"
       },
       "status": {
         "draft": "Bozza",
@@ -736,9 +739,16 @@
         "confirm": "Archivia",
         "cancel": "Annulla"
       },
+      "confirmDelete": {
+        "title": "Elimina valutazione",
+        "description": "Scomparirà dall’elenco, dal dettaglio e dal selettore delle versioni. La cronologia dei candidati viene conservata. I collegamenti attivi si disattivano; pubblicare un archivio non li riattiva.",
+        "confirm": "Elimina",
+        "cancel": "Annulla"
+      },
       "toasts": {
         "published": "Valutazione pubblicata.",
         "archived": "Valutazione archiviata.",
+        "deleted": "Valutazione eliminata.",
         "duplicated": "È stata creata una copia in bozza.",
         "error": "Impossibile completare l’azione."
       },
@@ -805,7 +815,21 @@
         "dimension": "Dimensione: {dimension}",
         "createdAt": "Creata",
         "openVersions": "Vedi versioni",
+        "questionCount": "{count} domande",
+        "versionCaption": "Versione",
         "linksCtaDescription": "I collegamenti si gestiscono da Collegamenti, associati a una posizione."
+      },
+      "candidatePreview": {
+        "notice": "Anteprima per il personale. Così il candidato vedrà la prova. Non viene inviato alcun tentativo.",
+        "emptyQuestions": "Questa valutazione non ha ancora domande.",
+        "start": "Inizia",
+        "next": "Successivo",
+        "previous": "Precedente",
+        "progress": "Domanda {current} di {total}",
+        "psychometricNotice": "Non ci sono risposte giuste o sbagliate. Rispondi con la tua prima impressione.",
+        "closeTitle": "Fine dell'anteprima",
+        "closeDescription": "Così termina la prova per il candidato. Non è stato inviato alcun tentativo e non viene mostrato alcun punteggio.",
+        "restart": "Torna alla presentazione"
       },
       "versions": {
         "title": "Versioni",
@@ -961,7 +985,8 @@
         "kind": "Tipo",
         "actions": "Azioni",
         "preview": "Anteprima",
-        "edit": "Modifica"
+        "edit": "Modifica",
+        "openActions": "Apri azioni di {prompt}"
       },
       "pagination": {
         "perPage": "Per pagina",
