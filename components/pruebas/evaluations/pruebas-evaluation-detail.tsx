@@ -12,6 +12,7 @@ import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import {
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
+  getAssessmentVersionSnapshot,
   type AssessmentQuestionView,
   type AssessmentTestView,
   type AssessmentVersionView,
@@ -46,6 +47,7 @@ export function PruebasEvaluationDetail({
   const [test, setTest] = useState<AssessmentTestView | null>(null)
   const [versions, setVersions] = useState<AssessmentVersionView[]>([])
   const [questions, setQuestions] = useState<AssessmentQuestionView[]>([])
+  const [skipSnapshot, setSkipSnapshot] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const [errorCode, setErrorCode] = useState<string | null>(null)
 
@@ -57,6 +59,7 @@ export function PruebasEvaluationDetail({
       setTest(detail.test)
       setVersions(detail.versions)
       setQuestions(detail.currentQuestions)
+      setSkipSnapshot(detail.currentQuestions.length > 0)
     } catch (error) {
       setTest(null)
       const code = getAssessmentApiErrorCode(error)
@@ -74,6 +77,30 @@ export function PruebasEvaluationDetail({
     () => resolveCurrentVersion(versions, testId),
     [versions, testId],
   )
+
+  useEffect(() => {
+    if (isLoading || !test || skipSnapshot || !currentVersion) return
+    let cancelled = false
+
+    async function loadSnapshot() {
+      try {
+        const snapshot = await getAssessmentVersionSnapshot(
+          testId,
+          currentVersion.id,
+        )
+        if (cancelled) return
+        setQuestions(snapshot.questions)
+      } catch {
+        if (cancelled) return
+        setQuestions([])
+      }
+    }
+
+    void loadSnapshot()
+    return () => {
+      cancelled = true
+    }
+  }, [currentVersion, isLoading, skipSnapshot, test, testId])
 
   const versionQuestions = useMemo(() => {
     if (questions.length > 0) return questions

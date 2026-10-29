@@ -263,6 +263,45 @@ describe("normalizeAssessmentTestDetail", () => {
     expect(detail?.versions.some((version) => version.id === "vd")).toBe(true)
   })
 
+  it("keeps a nested question that only has the wrapper id", () => {
+    const detail = normalizeAssessmentTestDetail({
+      id: "t1",
+      title: "Prueba",
+      description: "d",
+      type: "Technical",
+      status: "Draft",
+      createdAtUtc: "2026-10-01T00:00:00Z",
+      openDraft: {
+        id: "vd",
+        versionNumber: 1,
+        isPublished: false,
+        instructions: "i",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [
+          {
+            id: "link-1",
+            question: {
+              type: "SingleChoice",
+              prompt: "Pregunta 1",
+              points: 1,
+              options: [
+                { id: "a", label: "Sí", isCorrect: true },
+                { id: "b", label: "No", isCorrect: false },
+              ],
+            },
+          },
+        ],
+      },
+    })
+    expect(detail?.currentQuestions[0]).toMatchObject({
+      id: "link-1",
+      prompt: "Pregunta 1",
+      kind: "single_choice",
+    })
+    expect(detail?.openDraft?.questionIds).toEqual(["link-1"])
+  })
+
   it("reads nested Questions from a published version", () => {
     const detail = normalizeAssessmentTestDetail({
       id: "t-pub",

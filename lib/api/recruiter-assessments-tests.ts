@@ -394,7 +394,7 @@ export function normalizeAssessmentQuestion(
     pickString(wrapper, ["questionId", "QuestionId"]) ??
     pickString(record, ["questionId", "QuestionId"]) ??
     pickString(record, ["id", "Id"]) ??
-    (nestedQuestion ? null : pickString(wrapper, ["id", "Id"]))
+    pickString(wrapper, ["id", "Id"])
   if (!id) return null
   const typeRaw = record.type ?? record.Type ?? record.kind ?? record.Kind ??
     record.questionType ?? record.QuestionType

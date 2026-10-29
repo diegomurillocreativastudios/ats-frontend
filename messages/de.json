@@ -838,6 +838,7 @@
         "selectPrompt": "Wählen Sie eine Version, um den Snapshot anzuzeigen.",
         "publishedAt": "Veröffentlicht {date}",
         "draftLabel": "Entwurf",
+        "unpublished": "Nicht veröffentlicht",
         "versionNumber": "Version {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "Diese veröffentlichte Version kann hier nicht bearbeitet werden.",
@@ -908,7 +909,7 @@
         "preview": {
           "staffTitle": "Zusammenfassung für Personal",
           "candidateTitle": "Kandidatensicht",
-          "questionCount": "<value>{count}</value> <label>Fragen</label>",
+          "questionCount": "<label>Fragen</label> <value>{count}</value>",
           "duration": "<label>Dauer</label> <value>{minutes} Min.</value>",
           "attempts": "<label>Versuche</label> <value>{count}</value>",
           "expiry": "<label>Typische Ablaufzeit der Zuweisung</label> <value>{days} Tage</value>",

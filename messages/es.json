@@ -838,6 +838,7 @@
         "selectPrompt": "Selecciona una versión para ver el snapshot.",
         "publishedAt": "Publicada {date}",
         "draftLabel": "Borrador",
+        "unpublished": "Sin publicar",
         "versionNumber": "Versión {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "Esta versión publicada no se puede editar aquí.",
@@ -908,7 +909,7 @@
         "preview": {
           "staffTitle": "Resumen para el personal",
           "candidateTitle": "Vista del candidato",
-          "questionCount": "<value>{count}</value> <label>preguntas</label>",
+          "questionCount": "<label>Preguntas</label> <value>{count}</value>",
           "duration": "<label>Duración</label> <value>{minutes} min</value>",
           "attempts": "<label>Intentos</label> <value>{count}</value>",
           "expiry": "<label>Caducidad típica de asignación</label> <value>{days} días</value>",

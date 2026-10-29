@@ -838,6 +838,7 @@
         "selectPrompt": "Seleziona una versione per vedere lo snapshot.",
         "publishedAt": "Pubblicata {date}",
         "draftLabel": "Bozza",
+        "unpublished": "Non pubblicata",
         "versionNumber": "Versione {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "Questa versione pubblicata non può essere modificata qui.",
@@ -908,7 +909,7 @@
         "preview": {
           "staffTitle": "Riepilogo per il personale",
           "candidateTitle": "Vista candidato",
-          "questionCount": "<value>{count}</value> <label>domande</label>",
+          "questionCount": "<label>Domande</label> <value>{count}</value>",
           "duration": "<label>Durata</label> <value>{minutes} min</value>",
           "attempts": "<label>Tentativi</label> <value>{count}</value>",
           "expiry": "<label>Scadenza tipica dell’assegnazione</label> <value>{days} giorni</value>",

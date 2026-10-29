@@ -29,6 +29,7 @@ import {
   deleteAssessmentQuestion,
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
+  getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
   publishAssessmentTest,
   reorderAssessmentQuestions,
@@ -57,7 +58,6 @@ import {
   TITLE_MAX,
   emptyEditorForm,
   formsEqual,
-  incompatibleQuestionIds,
   isQuestionCompatible,
   isStepValid,
   nextPublishedVersionNumber,
@@ -196,6 +196,8 @@ export function PruebasEvaluationEditor({
   const [showQuestionDiscard, setShowQuestionDiscard] = useState(false)
   const [previewQuestion, setPreviewQuestion] = useState<MockQuestion | null>(null)
   const serverQuestionIdsRef = useRef<Set<string>>(new Set())
+  const questionsRef = useRef(questions)
+  questionsRef.current = questions
   const needsOpenDraftRef = useRef(false)
   const [awaitingClone, setAwaitingClone] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
@@ -233,9 +235,19 @@ export function PruebasEvaluationEditor({
       currentQuestions: AssessmentQuestionView[]
     }) => {
       const current = resolveCurrentVersion(detail.versions, detail.test.id)
-      const questionIds =
+      const localQuestions = questionsRef.current
+      const keepLocal =
+        detail.currentQuestions.length === 0 &&
+        localQuestions.some((question) => question.prompt.trim().length > 0)
+      const storedQuestions =
         detail.currentQuestions.length > 0
-          ? detail.currentQuestions.map((question) => question.id)
+          ? detail.currentQuestions
+          : keepLocal
+            ? localQuestions
+            : []
+      const questionIds =
+        storedQuestions.length > 0
+          ? storedQuestions.map((question) => question.id)
           : current
             ? [...current.questionIds]
             : []
@@ -251,14 +263,50 @@ export function PruebasEvaluationEditor({
       setTest(detail.test)
       setTestId(detail.test.id)
       setVersions(detail.versions)
-      setQuestions(detail.currentQuestions)
-      serverQuestionIdsRef.current = new Set(
-        detail.currentQuestions.map((question) => question.id),
-      )
+      setQuestions(storedQuestions)
+      if (!keepLocal) {
+        serverQuestionIdsRef.current = new Set(
+          storedQuestions.map((question) => question.id),
+        )
+      }
       setForm(nextForm)
       setSavedSnapshot(nextForm)
     },
     [],
+  )
+
+  const adoptDetail = useCallback(
+    async (
+      detail: {
+        test: AssessmentTestView
+        versions: AssessmentVersionView[]
+        currentQuestions: AssessmentQuestionView[]
+      },
+      isCancelled: () => boolean = () => false,
+    ) => {
+      const keepLocal =
+        detail.currentQuestions.length === 0 &&
+        questionsRef.current.some((question) => question.prompt.trim().length > 0)
+      hydrateFromDetail(detail)
+      if (isCancelled() || detail.currentQuestions.length > 0 || keepLocal) return
+      const current = resolveCurrentVersion(detail.versions, detail.test.id)
+      if (!current || current.questionIds.length === 0) return
+      try {
+        const snapshot = await getAssessmentVersionSnapshot(
+          detail.test.id,
+          current.id,
+        )
+        if (isCancelled() || snapshot.questions.length === 0) return
+        const ids = snapshot.questions.map((question) => question.id)
+        setQuestions(snapshot.questions)
+        serverQuestionIdsRef.current = new Set(ids)
+        setForm((formState) => ({ ...formState, questionIds: ids }))
+        setSavedSnapshot((saved) => ({ ...saved, questionIds: ids }))
+      } catch {
+        // The version ids stay without bodies. The row does not invent a prompt.
+      }
+    },
+    [hydrateFromDetail],
   )
 
   useEffect(() => {
@@ -307,7 +355,8 @@ export function PruebasEvaluationEditor({
         ) {
           if (presentation === "modal") {
             needsOpenDraftRef.current = true
-            hydrateFromDetail(detail)
+            await adoptDetail(detail, () => cancelled)
+            if (cancelled) return
             setIsBooting(false)
             return
           }
@@ -318,7 +367,8 @@ export function PruebasEvaluationEditor({
           setIsBooting(false)
           return
         }
-        hydrateFromDetail(detail)
+        await adoptDetail(detail, () => cancelled)
+        if (cancelled) return
         setIsBooting(false)
       } catch (error) {
         if (cancelled) return
@@ -337,7 +387,7 @@ export function PruebasEvaluationEditor({
     return () => {
       cancelled = true
     }
-  }, [hydrateFromDetail, initialTestId, mode, presentation])
+  }, [adoptDetail, initialTestId, mode, presentation])
 
   const stepIndex = EDITOR_STEPS.indexOf(step)
   const nextVersion = useMemo(
@@ -351,11 +401,6 @@ export function PruebasEvaluationEditor({
       .map((id) => byId.get(id))
       .filter((question): question is MockQuestion => Boolean(question))
   }, [form.questionIds, questions])
-
-  const badQuestionIds = useMemo(
-    () => incompatibleQuestionIds(form.kind, form.questionIds, questions),
-    [form.kind, form.questionIds, questions],
-  )
 
   const isDirty = !formsEqual(form, savedSnapshot)
 
@@ -373,7 +418,7 @@ export function PruebasEvaluationEditor({
     setIsCloning(true)
     try {
       const detail = await openAssessmentTestDraft(initialTestId)
-      hydrateFromDetail(detail)
+      await adoptDetail(detail)
       setAwaitingClone(false)
       showToast("success", t("toasts.cloned"))
     } catch (error) {
@@ -381,7 +426,7 @@ export function PruebasEvaluationEditor({
     } finally {
       setIsCloning(false)
     }
-  }, [hydrateFromDetail, initialTestId, showToast, t, tEval])
+  }, [adoptDetail, initialTestId, showToast, t, tEval])
 
   const ensureOpenDraft = useCallback(async (): Promise<boolean> => {
     if (!needsOpenDraftRef.current) return true
@@ -440,7 +485,7 @@ export function PruebasEvaluationEditor({
             "La evaluación se creó sin las preguntas enviadas. Revisa el borrador e inténtalo de nuevo.",
           )
         }
-        hydrateFromDetail(detail)
+        await adoptDetail(detail)
         if (presentation !== "modal") {
           router.replace(
             `${PRUEBAS_HOME_HREF}/evaluaciones/${detail.test.id}/editar`,
@@ -527,8 +572,8 @@ export function PruebasEvaluationEditor({
   }, [
     companyOptions.length,
     ensureOpenDraft,
+    adoptDetail,
     form,
-    hydrateFromDetail,
     mode,
     onPersisted,
     ownerCompanyId,
@@ -944,8 +989,8 @@ export function PruebasEvaluationEditor({
       <div
         className={
           isModal
-            ? "flex min-h-0 flex-1 flex-col gap-6 rounded-xl border border-border bg-card p-4 md:p-6"
-            : "glass-card flex flex-col gap-6 p-4 md:p-6"
+            ? "flex w-full min-w-0 flex-col gap-6 rounded-xl border border-border bg-card p-4 md:p-6"
+            : "glass-card flex min-w-0 flex-col gap-6 p-4 md:p-6"
         }
       >
         {step === "info" ? (
@@ -969,7 +1014,6 @@ export function PruebasEvaluationEditor({
           <QuestionsStep
             form={form}
             attachedQuestions={attachedQuestions}
-            badQuestionIds={badQuestionIds}
             disabled={isMutatingQuestion || isSaving}
             t={t}
             tEval={tEval}
@@ -1190,7 +1234,7 @@ export function PruebasEvaluationEditor({
           closeOnOverlayClick={!blockDismiss}
           footer={wizardActions}
         >
-          <div className="flex min-h-0 flex-1 flex-col gap-6">{wizardBody}</div>
+          <div className="flex w-full min-w-0 flex-col gap-6">{wizardBody}</div>
         </Modal>
         {wizardDialogs}
       </>
@@ -1400,7 +1444,6 @@ function ConfigStep({
 function QuestionsStep({
   form,
   attachedQuestions,
-  badQuestionIds,
   disabled,
   t,
   tEval,
@@ -1412,7 +1455,6 @@ function QuestionsStep({
 }: {
   form: EvaluationEditorForm
   attachedQuestions: MockQuestion[]
-  badQuestionIds: string[]
   disabled: boolean
   t: ReturnType<typeof useTranslations>
   tEval: ReturnType<typeof useTranslations>
@@ -1422,8 +1464,6 @@ function QuestionsStep({
   onEdit: (id: string) => void
   onPreview: (id: string) => void
 }) {
-  const badSet = new Set(badQuestionIds)
-
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3" aria-labelledby="attached-title">
@@ -1453,10 +1493,8 @@ function QuestionsStep({
             {form.questionIds.map((id, index) => {
               const question = attachedQuestions.find((item) => item.id === id)
               const incompatible =
-                badSet.has(id) ||
-                (question
-                  ? !isQuestionCompatible(form.kind, question.kind)
-                  : true)
+                question != null &&
+                !isQuestionCompatible(form.kind, question.kind)
               return (
                 <li
                   key={id}
@@ -1536,20 +1574,23 @@ function PreviewStep({
 }) {
   const points = totalTechnicalPoints(attachedQuestions)
   const dimensions = uniqueDimensions(attachedQuestions)
+  const metricRowClass = "flex items-baseline gap-4"
   const rich = {
     label: (chunks: ReactNode) => (
-      <span className="font-sans text-sm italic text-muted-foreground">
+      <span className="min-w-0 font-sans text-sm text-emerald-900/80">
         {chunks}
       </span>
     ),
     value: (chunks: ReactNode) => (
-      <span className="font-sans text-sm font-bold text-emerald-900">{chunks}</span>
+      <span className="ml-auto shrink-0 font-sans text-sm font-semibold text-emerald-950">
+        {chunks}
+      </span>
     ),
   }
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2">
-      <section className="flex flex-col gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 md:p-5">
+    <div className="grid min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 md:p-5">
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-emerald-900">
           <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
           {t("preview.staffTitle")}
@@ -1558,28 +1599,30 @@ function PreviewStep({
           {form.title}
         </p>
         <ul className="flex flex-col gap-2">
-          <li>
+          <li className={metricRowClass}>
             {t.rich("preview.questionCount", {
               count: form.questionIds.length,
               ...rich,
             })}
           </li>
-          <li>
+          <li className={metricRowClass}>
             {t.rich("preview.duration", {
               minutes: form.durationMinutes,
               ...rich,
             })}
           </li>
-          <li>
+          <li className={metricRowClass}>
             {t.rich("preview.attempts", { count: form.maxAttempts, ...rich })}
           </li>
-          <li>
+          <li className={metricRowClass}>
             {t.rich("preview.expiry", { days: DEMO_EXPIRY_DAYS, ...rich })}
           </li>
           {form.kind === "technical" ? (
-            <li>{t.rich("preview.totalPoints", { points, ...rich })}</li>
+            <li className={metricRowClass}>
+              {t.rich("preview.totalPoints", { points, ...rich })}
+            </li>
           ) : (
-            <li>
+            <li className={dimensions.length > 0 ? metricRowClass : undefined}>
               {dimensions.length > 0
                 ? t.rich("preview.dimensions", {
                     list: dimensions.join(", "),
@@ -1594,7 +1637,7 @@ function PreviewStep({
           )}
         </ul>
       </section>
-      <section className="flex flex-col gap-4 rounded-xl border border-emerald-200 bg-card p-4 md:p-5">
+      <section className="flex min-w-0 flex-col gap-4 rounded-xl border border-emerald-200 bg-card p-4 md:p-5">
         <h2 className="flex items-center gap-2 font-display text-base font-bold text-emerald-900">
           <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
           {t("preview.candidateTitle")}
@@ -1602,10 +1645,16 @@ function PreviewStep({
         <p className="font-sans text-sm italic leading-6 text-muted-foreground">
           {t("preview.candidateHint")}
         </p>
+        <h3 className="font-display text-lg font-bold leading-snug text-emerald-950">
+          {form.title}
+        </h3>
+        <p className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {t("fields.instructions")}
+        </p>
         <p className="font-serif text-base font-semibold italic leading-7 text-emerald-900">
           {form.instructions}
         </p>
-        <ol className="flex list-decimal flex-col gap-4 pl-5 marker:font-bold marker:text-emerald-700">
+        <ol className="flex min-w-0 list-decimal flex-col gap-4 pl-5 marker:font-bold marker:text-emerald-700">
           {attachedQuestions.map((question) => (
             <li key={question.id} className="font-sans text-sm">
               <p className="font-bold leading-6 text-emerald-950">

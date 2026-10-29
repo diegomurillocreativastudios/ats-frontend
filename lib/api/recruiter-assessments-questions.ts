@@ -1,8 +1,9 @@
 /**
- * Question-bank helpers scoped to a test draft.
+ * Question-bank helpers scoped to a test.
  *
- * There is no top-level GET /assessments/questions. Questions live under
- * GET /assessments/tests/{testId} → openDraft.questions.
+ * There is no top-level GET /assessments/questions. Bodies come from the test
+ * detail when it embeds them, otherwise from the version snapshot. Listing
+ * does not open a draft.
  *
  * BFF note: resolveBffUrl("/api/recruiter/...") → "/api/bff/api/recruiter/..."
  * is intentional (bridge prefix + backend path), not a double-prefix bug.
@@ -12,12 +13,15 @@ import type { ApiClientError } from "@/lib/api"
 import {
   createAssessmentQuestion,
   getAssessmentTestDetail,
+  getAssessmentVersionSnapshot,
   listAssessmentTests,
   openAssessmentTestDraft,
   updateAssessmentQuestion,
   type AssessmentQuestionView,
+  type AssessmentTestDetailView,
   type AssessmentTestView,
 } from "@/lib/api/recruiter-assessments-tests"
+import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import type { MockQuestion, QuestionKind } from "@/lib/pruebas/types"
 
 export type AssessmentQuestionBankView = AssessmentQuestionView
@@ -48,20 +52,43 @@ export async function listAssessmentTestsForBank(): Promise<
   return listAssessmentTests({ page: 1, pageSize: 100 })
 }
 
+async function questionsFromDetail(
+  testId: string,
+  detail: AssessmentTestDetailView,
+): Promise<AssessmentQuestionView[]> {
+  if (detail.currentQuestions.length > 0) return detail.currentQuestions
+  if (detail.openDraft) {
+    if (detail.openDraft.questionIds.length === 0) return []
+    const snapshot = await getAssessmentVersionSnapshot(
+      testId,
+      detail.openDraft.id,
+    )
+    return snapshot.questions
+  }
+  const publishedId = resolveLatestPublishedVersionId(testId, detail.versions)
+  if (!publishedId) return []
+  const snapshot = await getAssessmentVersionSnapshot(testId, publishedId)
+  return snapshot.questions
+}
+
 /**
- * Loads questions for a test. Opens a draft version when the test has none.
+ * Loads questions for a test without opening a draft.
  */
 export async function listQuestionsForTest(
   testId: string,
 ): Promise<AssessmentQuestionsForTestResult> {
-  let detail = await getAssessmentTestDetail(testId)
-  if (!detail.openDraft) {
-    detail = await openAssessmentTestDraft(testId)
-  }
+  const detail = await getAssessmentTestDetail(testId)
   return {
     test: detail.test,
-    questions: detail.currentQuestions,
+    questions: await questionsFromDetail(testId, detail),
     hasOpenDraft: Boolean(detail.openDraft),
+  }
+}
+
+async function ensureOpenDraft(testId: string): Promise<void> {
+  const detail = await getAssessmentTestDetail(testId)
+  if (!detail.openDraft) {
+    await openAssessmentTestDraft(testId)
   }
 }
 
@@ -81,8 +108,7 @@ export async function createQuestionForTest(
   testId: string,
   question: MockQuestion,
 ): Promise<AssessmentQuestionBankView> {
-  // Ensure a draft exists before mutating.
-  await listQuestionsForTest(testId)
+  await ensureOpenDraft(testId)
   return createAssessmentQuestion(testId, question)
 }
 
@@ -91,7 +117,7 @@ export async function updateQuestionForTest(
   questionId: string,
   question: MockQuestion,
 ): Promise<AssessmentQuestionBankView> {
-  await listQuestionsForTest(testId)
+  await ensureOpenDraft(testId)
   return updateAssessmentQuestion(testId, questionId, question)
 }
 

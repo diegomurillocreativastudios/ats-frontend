@@ -838,6 +838,7 @@
         "selectPrompt": "Select a version to view the snapshot.",
         "publishedAt": "Published {date}",
         "draftLabel": "Draft",
+        "unpublished": "Not published",
         "versionNumber": "Version {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "This published version cannot be edited here.",
@@ -908,7 +909,7 @@
         "preview": {
           "staffTitle": "Staff summary",
           "candidateTitle": "Candidate view",
-          "questionCount": "<value>{count}</value> <label>questions</label>",
+          "questionCount": "<label>Questions</label> <value>{count}</value>",
           "duration": "<label>Duration</label> <value>{minutes} min</value>",
           "attempts": "<label>Attempts</label> <value>{count}</value>",
           "expiry": "<label>Typical assignment expiry</label> <value>{days} days</value>",

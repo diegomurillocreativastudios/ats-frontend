@@ -15,6 +15,7 @@ const openAssessmentTestDraft = vi.fn()
 const publishAssessmentTest = vi.fn()
 const deleteAssessmentQuestion = vi.fn()
 const reorderAssessmentQuestions = vi.fn()
+const getAssessmentVersionSnapshot = vi.fn()
 const listRecruiterCompanies = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
@@ -37,6 +38,8 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
       deleteAssessmentQuestion(...args),
     reorderAssessmentQuestions: (...args: unknown[]) =>
       reorderAssessmentQuestions(...args),
+    getAssessmentVersionSnapshot: (...args: unknown[]) =>
+      getAssessmentVersionSnapshot(...args),
   }
 })
 
@@ -166,6 +169,19 @@ beforeEach(() => {
   publishAssessmentTest.mockReset()
   deleteAssessmentQuestion.mockReset()
   reorderAssessmentQuestions.mockReset()
+  getAssessmentVersionSnapshot.mockReset()
+  getAssessmentVersionSnapshot.mockResolvedValue({
+    version: {
+      id: "vd",
+      testId: "t-new",
+      versionNumber: 1,
+      instructions: "",
+      durationMinutes: 45,
+      maxAttempts: 1,
+      questionIds: [],
+    },
+    questions: [],
+  })
   listRecruiterCompanies.mockReset()
   listRecruiterCompanies.mockResolvedValue([
     { id: "co-1", name: "Una", isActive: true },
@@ -375,6 +391,55 @@ describe("PruebasEvaluationEditor UI", () => {
     expect(screen.getByText("¿Cuál es la capital de España?")).toBeInTheDocument()
   })
 
+  it("shows the title, instructions label, and instructions text on preview", async () => {
+    renderEditor({ mode: "create" })
+
+    await waitFor(() => {
+      expect(screen.getByLabelText("Nombre")).toBeInTheDocument()
+    })
+
+    fireEvent.change(screen.getByLabelText("Nombre"), {
+      target: { value: "Prueba técnica demo" },
+    })
+    fireEvent.change(screen.getByLabelText("Descripción"), {
+      target: { value: "Descripción de demostración" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+
+    const instructions = await screen.findByLabelText("Instrucciones")
+    fireEvent.change(instructions, { target: { value: "Lee con calma." } })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+
+    await screen.findByText("Preguntas de la evaluación")
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Cuál es la capital de Francia?" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "París" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "Lyon" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+
+    await screen.findByText("¿Cuál es la capital de Francia?")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+
+    expect(
+      await screen.findByRole("heading", { name: "Prueba técnica demo" }),
+    ).toBeInTheDocument()
+    expect(screen.getByText("Instrucciones")).toBeInTheDocument()
+    expect(screen.getByText("Lee con calma.")).toBeInTheDocument()
+    expect(screen.getByText("Lee con calma.")).not.toHaveTextContent(
+      "Prueba técnica demo",
+    )
+  })
+
   it("sends the selected company when the recruiter has several", async () => {
     listRecruiterCompanies.mockResolvedValue([
       { id: "co-1", name: "Uno", isActive: true },
@@ -520,6 +585,77 @@ describe("PruebasEvaluationEditor UI", () => {
     await waitFor(() => {
       expect(screen.getByText("Evaluación no encontrada")).toBeInTheDocument()
     })
+  })
+
+  it("shows the saved prompt and enables edit when the detail has only ids", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce({
+      test: {
+        id: "t-edit",
+        title: "Prueba 3",
+        description: "Desc",
+        kind: "technical",
+        lifecycleStatus: "draft",
+        draftVersion: 1,
+        createdAt: "2026-10-01T00:00:00Z",
+      },
+      openDraft: {
+        id: "vd",
+        testId: "t-edit",
+        versionNumber: 1,
+        instructions: "Lee con calma.",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questionIds: ["q-missing"],
+      },
+      versions: [
+        {
+          id: "vd",
+          testId: "t-edit",
+          versionNumber: 1,
+          instructions: "Lee con calma.",
+          durationMinutes: 45,
+          maxAttempts: 1,
+          questionIds: ["q-missing"],
+        },
+      ],
+      currentQuestions: [],
+    })
+    getAssessmentVersionSnapshot.mockResolvedValueOnce({
+      version: {
+        id: "vd",
+        testId: "t-edit",
+        versionNumber: 1,
+        instructions: "Lee con calma.",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questionIds: ["q1"],
+      },
+      questions: [
+        {
+          id: "q1",
+          kind: "single_choice",
+          prompt: "Pregunta 1",
+          options: [
+            { id: "a", label: "Sí" },
+            { id: "b", label: "No" },
+          ],
+          correctOptionId: "a",
+          points: 1,
+        },
+      ],
+    })
+
+    renderEditor({ mode: "edit", testId: "t-edit" })
+
+    await screen.findByLabelText("Nombre")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByLabelText("Instrucciones")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+
+    expect(await screen.findByText("Pregunta 1")).toBeInTheDocument()
+    expect(screen.queryByText("q-missing")).not.toBeInTheDocument()
+    expect(screen.queryByText(/Incompatible/)).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Editar" })).toBeEnabled()
   })
 
   it("edits a published test in the modal and opens a draft only on save", async () => {

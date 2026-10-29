@@ -838,6 +838,7 @@
         "selectPrompt": "Sélectionnez une version pour voir l'instantané.",
         "publishedAt": "Publiée {date}",
         "draftLabel": "Brouillon",
+        "unpublished": "Non publiée",
         "versionNumber": "Version {number}",
         "snapshot": "Instantané",
         "readonlyNotice": "Cette version publiée ne peut pas être modifiée ici.",
@@ -908,7 +909,7 @@
         "preview": {
           "staffTitle": "Résumé pour le personnel",
           "candidateTitle": "Vue candidat",
-          "questionCount": "<value>{count}</value> <label>questions</label>",
+          "questionCount": "<label>Questions</label> <value>{count}</value>",
           "duration": "<label>Durée</label> <value>{minutes} min</value>",
           "attempts": "<label>Tentatives</label> <value>{count}</value>",
           "expiry": "<label>Expiration typique d’affectation</label> <value>{days} jours</value>",

@@ -7,6 +7,7 @@ import { PruebasEvaluationDetail } from "@/components/pruebas/evaluations/prueba
 import esMessages from "@/messages/es.json"
 
 const getAssessmentTestDetail = vi.fn()
+const getAssessmentVersionSnapshot = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   const actual = await vi.importActual<
@@ -16,6 +17,8 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
     ...actual,
     getAssessmentTestDetail: (...args: unknown[]) =>
       getAssessmentTestDetail(...args),
+    getAssessmentVersionSnapshot: (...args: unknown[]) =>
+      getAssessmentVersionSnapshot(...args),
   }
 })
 
@@ -86,6 +89,7 @@ function detail(lifecycleStatus: "published" | "draft" | "archived") {
 
 beforeEach(() => {
   getAssessmentTestDetail.mockReset()
+  getAssessmentVersionSnapshot.mockReset()
 })
 
 afterEach(() => {
@@ -114,6 +118,26 @@ describe("PruebasEvaluationDetail", () => {
     expect(screen.getByText("Lee con calma.")).toHaveClass("font-serif")
     expect(screen.getByText("1 preguntas")).toBeInTheDocument()
     expect(screen.getByText("2")).toBeInTheDocument()
+    expect(getAssessmentVersionSnapshot).not.toHaveBeenCalled()
+  })
+
+  it("shows snapshot prompts when the published detail has no question bodies", async () => {
+    getAssessmentTestDetail.mockResolvedValue({
+      ...detail("published"),
+      currentQuestions: [],
+    })
+    getAssessmentVersionSnapshot.mockResolvedValue({
+      version: { id: "v1" },
+      questions: detail("published").currentQuestions,
+    })
+
+    renderDetail()
+
+    expect(await screen.findByText("¿Cuál es la capital?")).toBeInTheDocument()
+    expect(
+      screen.queryByText("Esta versión no tiene preguntas."),
+    ).not.toBeInTheDocument()
+    expect(getAssessmentVersionSnapshot).toHaveBeenCalledWith("t-pub", "v1")
   })
 
   it("keeps edit draft as the filled action on a draft", async () => {
