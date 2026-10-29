@@ -865,6 +865,7 @@
         "fields": {
           "title": "Name",
           "description": "Description",
+          "company": "Company",
           "kind": "Type",
           "kindTechnical": "Technical",
           "kindPsychometric": "Psychometric",
@@ -878,6 +879,7 @@
           "titleTooLong": "The name cannot exceed {max} characters.",
           "descriptionRequired": "Enter a description.",
           "descriptionTooLong": "The description cannot exceed {max} characters.",
+          "companyRequired": "Choose a company.",
           "kindRequired": "Choose the evaluation type.",
           "instructionsRequired": "Enter the instructions.",
           "durationInvalid": "Duration must be an integer between {min} and {max}.",

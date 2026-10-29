@@ -99,6 +99,17 @@ describe("step validation", () => {
         }),
       ),
     ).toHaveLength(0)
+
+    expect(
+      validateInfoStep(
+        {
+          title: "Title",
+          description: "Description",
+          kind: "technical",
+        },
+        { requireCompany: true, ownerCompanyId: "  " },
+      ),
+    ).toEqual({ companyRequired: true })
   })
 
   it("validates config integers and instructions", () => {

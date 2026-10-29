@@ -865,6 +865,7 @@
         "fields": {
           "title": "Name",
           "description": "Beschreibung",
+          "company": "Unternehmen",
           "kind": "Typ",
           "kindTechnical": "Technisch",
           "kindPsychometric": "Psychometrisch",
@@ -878,6 +879,7 @@
           "titleTooLong": "Der Name darf {max} Zeichen nicht überschreiten.",
           "descriptionRequired": "Gib eine Beschreibung ein.",
           "descriptionTooLong": "Die Beschreibung darf {max} Zeichen nicht überschreiten.",
+          "companyRequired": "Wähle ein Unternehmen.",
           "kindRequired": "Wähle den Bewertungstyp.",
           "instructionsRequired": "Gib die Anweisungen ein.",
           "durationInvalid": "Die Dauer muss eine ganze Zahl zwischen {min} und {max} sein.",

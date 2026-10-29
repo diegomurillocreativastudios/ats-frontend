@@ -15,6 +15,7 @@ const openAssessmentTestDraft = vi.fn()
 const publishAssessmentTest = vi.fn()
 const deleteAssessmentQuestion = vi.fn()
 const reorderAssessmentQuestions = vi.fn()
+const listRecruiterCompanies = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   const actual = await vi.importActual<
@@ -41,6 +42,10 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
 
 const replaceMock = vi.fn()
 const pushMock = vi.fn()
+
+vi.mock("@/lib/api/recruiter-companies", () => ({
+  listRecruiterCompanies: (...args: unknown[]) => listRecruiterCompanies(...args),
+}))
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -161,16 +166,58 @@ beforeEach(() => {
   publishAssessmentTest.mockReset()
   deleteAssessmentQuestion.mockReset()
   reorderAssessmentQuestions.mockReset()
+  listRecruiterCompanies.mockReset()
+  listRecruiterCompanies.mockResolvedValue([
+    { id: "co-1", name: "Una", isActive: true },
+  ])
 
-  createAssessmentTest.mockResolvedValue({
-    id: "t-new",
-    title: "Prueba técnica demo",
-    description: "Descripción",
-    kind: "technical",
-    lifecycleStatus: "draft",
-    draftVersion: 0,
-    createdAt: "2026-10-14T00:00:00Z",
-  })
+  createAssessmentTest.mockImplementation(
+    async (input: {
+      title: string
+      description: string
+      instructions?: string
+      durationMinutes?: number
+      maxAttempts?: number
+      questions?: Array<Record<string, unknown>>
+    }) => {
+      const posted = input.questions ?? []
+      const currentQuestions = posted.map((question, index) => ({
+        ...question,
+        id: `srv-${index + 1}`,
+        versionQuestionId: `vq-${index + 1}`,
+      }))
+      const openDraft = {
+        id: "v-new",
+        testId: "t-new",
+        versionNumber: 1,
+        instructions: input.instructions ?? "",
+        durationMinutes: input.durationMinutes ?? 45,
+        maxAttempts: input.maxAttempts ?? 1,
+        questionIds: currentQuestions.map((question) => question.id),
+      }
+      return {
+        test: {
+          id: "t-new",
+          title: input.title,
+          description: input.description,
+          kind: "technical",
+          lifecycleStatus: "draft",
+          draftVersion: 1,
+          createdAt: "2026-10-14T00:00:00Z",
+        },
+        openDraft,
+        versions: [openDraft],
+        currentQuestions,
+      }
+    },
+  )
+  createAssessmentQuestion.mockImplementation(
+    async (_testId: string, question: Record<string, unknown>) => ({
+      ...question,
+      id: "srv-extra",
+      versionQuestionId: "vq-extra",
+    }),
+  )
   updateAssessmentTest.mockImplementation(async (id: string, input: { title?: string }) => ({
     id,
     title: input.title ?? "Prueba técnica demo",
@@ -201,17 +248,6 @@ beforeEach(() => {
     },
     versions: [],
     currentQuestions: [],
-  })
-  createAssessmentQuestion.mockResolvedValue({
-    id: "q-new",
-    kind: "single_choice",
-    prompt: "Selecciona la opción correcta.",
-    options: [
-      { id: "opt-a", label: "Opción A" },
-      { id: "opt-b", label: "Opción B" },
-    ],
-    correctOptionId: "opt-a",
-    points: 1,
   })
 })
 
@@ -286,6 +322,83 @@ describe("PruebasEvaluationEditor UI", () => {
     })
     expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
     expect(replaceMock).toHaveBeenCalled()
+    expect(updateAssessmentTest).not.toHaveBeenCalled()
+    expect(getAssessmentTestDetail).not.toHaveBeenCalled()
+    expect(createAssessmentQuestion).not.toHaveBeenCalled()
+    expect(createAssessmentTest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "Prueba técnica demo",
+        instructions: "Lee con calma.",
+        questions: [
+          expect.objectContaining({
+            prompt: "¿Cuál es la capital de Francia?",
+          }),
+        ],
+      }),
+    )
+    expect(createAssessmentTest.mock.calls[0]?.[0]).not.toHaveProperty(
+      "ownerCompanyId",
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+    const secondDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(secondDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Cuál es la capital de España?" },
+    })
+    fireEvent.change(within(secondDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "Madrid" },
+    })
+    fireEvent.change(within(secondDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "Sevilla" },
+    })
+    fireEvent.click(within(secondDialog).getByRole("button", { name: "Guardar" }))
+
+    await waitFor(() => {
+      expect(screen.getByText("¿Cuál es la capital de España?")).toBeInTheDocument()
+    })
+
+    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+
+    await waitFor(() => {
+      expect(updateAssessmentTest).toHaveBeenCalledTimes(1)
+    })
+    expect(createAssessmentTest).toHaveBeenCalledTimes(1)
+    expect(createAssessmentQuestion).toHaveBeenCalledTimes(1)
+    expect(getAssessmentTestDetail).not.toHaveBeenCalled()
+    expect(reorderAssessmentQuestions).not.toHaveBeenCalled()
+    expect(createAssessmentQuestion.mock.calls[0]?.[1]).toMatchObject({
+      prompt: "¿Cuál es la capital de España?",
+    })
+    expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
+    expect(screen.getByText("¿Cuál es la capital de España?")).toBeInTheDocument()
+  })
+
+  it("sends the selected company when the recruiter has several", async () => {
+    listRecruiterCompanies.mockResolvedValue([
+      { id: "co-1", name: "Uno", isActive: true },
+      { id: "co-2", name: "Dos", isActive: true },
+    ])
+    renderEditor({ mode: "create" })
+
+    const company = await screen.findByLabelText("Empresa")
+    expect(company).toHaveValue("co-1")
+    fireEvent.change(company, { target: { value: "co-2" } })
+    fireEvent.change(screen.getByLabelText("Nombre"), {
+      target: { value: "Con empresa" },
+    })
+    fireEvent.change(screen.getByLabelText("Descripción"), {
+      target: { value: "Desc" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+
+    await waitFor(() => {
+      expect(createAssessmentTest).toHaveBeenCalledWith(
+        expect.objectContaining({ ownerCompanyId: "co-2", questions: [] }),
+      )
+    })
+    expect(updateAssessmentTest).not.toHaveBeenCalled()
   })
 
   it("keeps form values when save fails", async () => {

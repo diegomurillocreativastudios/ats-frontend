@@ -865,6 +865,7 @@
         "fields": {
           "title": "Nom",
           "description": "Description",
+          "company": "Entreprise",
           "kind": "Type",
           "kindTechnical": "Technique",
           "kindPsychometric": "Psychométrique",
@@ -878,6 +879,7 @@
           "titleTooLong": "Le nom ne peut pas dépasser {max} caractères.",
           "descriptionRequired": "Saisissez une description.",
           "descriptionTooLong": "La description ne peut pas dépasser {max} caractères.",
+          "companyRequired": "Choisissez une entreprise.",
           "kindRequired": "Choisissez le type d'évaluation.",
           "instructionsRequired": "Saisissez les instructions.",
           "durationInvalid": "La durée doit être un entier entre {min} et {max}.",

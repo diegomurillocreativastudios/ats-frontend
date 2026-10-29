@@ -24,6 +24,7 @@ import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
 import {
+  createAssessmentQuestion,
   createAssessmentTest,
   deleteAssessmentQuestion,
   getAssessmentApiErrorCode,
@@ -38,6 +39,10 @@ import {
   type AssessmentTestView,
   type AssessmentVersionView,
 } from "@/lib/api/recruiter-assessments-tests"
+import {
+  listRecruiterCompanies,
+  type RecruiterCompanyOption,
+} from "@/lib/api/recruiter-companies"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
 import {
   ATTEMPTS_MAX,
@@ -48,6 +53,7 @@ import {
   DURATION_MIN,
   EDITOR_STEPS,
   TECHNICAL_QUESTION_KINDS,
+  type CompanySelection,
   TITLE_MAX,
   emptyEditorForm,
   formsEqual,
@@ -112,6 +118,7 @@ const FIELD_ERROR_ORDER: EditorFieldErrorKey[] = [
   "titleTooLong",
   "descriptionRequired",
   "descriptionTooLong",
+  "companyRequired",
   "kindRequired",
   "instructionsRequired",
   "durationInvalid",
@@ -193,6 +200,10 @@ export function PruebasEvaluationEditor({
   const [awaitingClone, setAwaitingClone] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
   const [isMutatingQuestion, setIsMutatingQuestion] = useState(false)
+  const [companyOptions, setCompanyOptions] = useState<RecruiterCompanyOption[]>(
+    [],
+  )
+  const [ownerCompanyId, setOwnerCompanyId] = useState("")
   const [snackbar, setSnackbar] = useState<SnackbarState>({
     open: false,
     variant: "success",
@@ -258,7 +269,19 @@ export function PruebasEvaluationEditor({
       setBootError(null)
       setQuestions([])
       serverQuestionIdsRef.current = new Set()
-      setIsBooting(false)
+      try {
+        const companies = await listRecruiterCompanies()
+        if (cancelled) return
+        setCompanyOptions(companies)
+        setOwnerCompanyId(companies.length > 1 ? (companies[0]?.id ?? "") : "")
+        setIsBooting(false)
+      } catch {
+        if (cancelled) return
+        setCompanyOptions([])
+        setOwnerCompanyId("")
+        setBootError("load")
+        setIsBooting(false)
+      }
     }
 
     async function bootEdit() {
@@ -336,6 +359,11 @@ export function PruebasEvaluationEditor({
 
   const isDirty = !formsEqual(form, savedSnapshot)
 
+  const companySelection = useMemo((): CompanySelection | undefined => {
+    if (mode !== "create" || testId || companyOptions.length <= 1) return undefined
+    return { requireCompany: true, ownerCompanyId }
+  }, [companyOptions.length, mode, ownerCompanyId, testId])
+
   const patchForm = useCallback((patch: Partial<EvaluationEditorForm>) => {
     setForm((current) => ({ ...current, ...patch }))
   }, [])
@@ -374,54 +402,148 @@ export function PruebasEvaluationEditor({
     try {
       const opened = await ensureOpenDraft()
       if (!opened) return null
-      let id = testId
-      if (!id) {
-        const created = await createAssessmentTest({
-          title: form.title.trim(),
-          description: form.description.trim(),
-          kind: PORTAL_ASSESSMENT_KIND,
-        })
-        id = created.id
-        setTest(created)
-        setTestId(created.id)
-        if (presentation !== "modal") {
-          router.replace(`${PRUEBAS_HOME_HREF}/evaluaciones/${created.id}/editar`)
-        }
-      }
-
-      const updated = await updateAssessmentTest(id, {
+      const content = {
         title: form.title.trim(),
         description: form.description.trim(),
         kind: PORTAL_ASSESSMENT_KIND,
         instructions: form.instructions.trim(),
         durationMinutes: form.durationMinutes,
         maxAttempts: form.maxAttempts,
-      })
-      const detail = await getAssessmentTestDetail(id)
+      }
+
+      if (!testId) {
+        const questionsToCreate = form.questionIds
+          .map((questionId) =>
+            questions.find((question) => question.id === questionId),
+          )
+          .filter((question): question is AssessmentQuestionView =>
+            Boolean(question),
+          )
+        let detail = await createAssessmentTest({
+          ...content,
+          questions: questionsToCreate,
+          ...(companyOptions.length > 1 && ownerCompanyId.trim()
+            ? { ownerCompanyId: ownerCompanyId.trim() }
+            : {}),
+        })
+        if (
+          questionsToCreate.length > 0 &&
+          detail.currentQuestions.length === 0
+        ) {
+          detail = await getAssessmentTestDetail(detail.test.id)
+        }
+        if (
+          questionsToCreate.length > 0 &&
+          detail.currentQuestions.length === 0
+        ) {
+          throw new Error(
+            "La evaluación se creó sin las preguntas enviadas. Revisa el borrador e inténtalo de nuevo.",
+          )
+        }
+        hydrateFromDetail(detail)
+        if (presentation !== "modal") {
+          router.replace(
+            `${PRUEBAS_HOME_HREF}/evaluaciones/${detail.test.id}/editar`,
+          )
+        }
+        showToast("success", t("toasts.saved"))
+        onPersisted?.({ published: false })
+        return detail.test.id
+      }
+
+      const updated = await updateAssessmentTest(testId, content)
+      const questionIds =
+        mode === "create"
+          ? await createLocalQuestions(testId)
+          : form.questionIds
+      if (mode === "edit") {
+        const detail = await getAssessmentTestDetail(testId)
+        setVersions(detail.versions)
+      }
       setTest(updated)
-      setVersions(detail.versions)
       const snapshot: EvaluationEditorForm = {
         ...form,
-        title: form.title.trim(),
-        description: form.description.trim(),
-        instructions: form.instructions.trim(),
-        questionIds: form.questionIds,
+        title: content.title,
+        description: content.description,
+        instructions: content.instructions,
+        questionIds,
       }
       setForm(snapshot)
       setSavedSnapshot(snapshot)
       showToast("success", t("toasts.saved"))
       onPersisted?.({ published: false })
-      return id
+      return testId
     } catch (error) {
       showToast("error", resolveAssessmentErrorMessage(error, tEval))
       return null
     } finally {
       setIsSaving(false)
     }
-  }, [ensureOpenDraft, form, onPersisted, presentation, router, showToast, t, tEval, testId])
+
+    async function createLocalQuestions(id: string): Promise<string[]> {
+      const known = new Set(serverQuestionIdsRef.current)
+      const previousIds = savedSnapshot.questionIds.filter((questionId) =>
+        known.has(questionId),
+      )
+      const byId = new Map(questions.map((question) => [question.id, question]))
+      const previousVersionIds = resolveVersionQuestionOrderIds(
+        previousIds,
+        previousIds
+          .map((questionId) => byId.get(questionId))
+          .filter((question): question is AssessmentQuestionView =>
+            Boolean(question),
+          ),
+      )
+      const createdVersionIds: string[] = []
+      let nextQuestions = [...questions]
+      let nextIds = [...form.questionIds]
+
+      for (const localId of form.questionIds) {
+        if (serverQuestionIdsRef.current.has(localId)) continue
+        const local = nextQuestions.find((question) => question.id === localId)
+        if (!local) continue
+        const created = await createAssessmentQuestion(id, local)
+        serverQuestionIdsRef.current.add(created.id)
+        createdVersionIds.push(created.versionQuestionId ?? created.id)
+        nextQuestions = nextQuestions.map((question) =>
+          question.id === localId ? created : question,
+        )
+        nextIds = nextIds.map((questionId) =>
+          questionId === localId ? created.id : questionId,
+        )
+      }
+
+      const desired = resolveVersionQuestionOrderIds(nextIds, nextQuestions)
+      const expected = [...previousVersionIds, ...createdVersionIds]
+      const sameOrder =
+        desired.length === expected.length &&
+        desired.every((value, index) => value === expected[index])
+      if (!sameOrder && desired.length > 0) {
+        await reorderAssessmentQuestions(id, desired)
+      }
+      setQuestions(nextQuestions)
+      return nextIds
+    }
+  }, [
+    companyOptions.length,
+    ensureOpenDraft,
+    form,
+    hydrateFromDetail,
+    mode,
+    onPersisted,
+    ownerCompanyId,
+    presentation,
+    questions,
+    router,
+    savedSnapshot.questionIds,
+    showToast,
+    t,
+    tEval,
+    testId,
+  ])
 
   const handleSaveDraft = useCallback(async () => {
-    const errors = validateStep(step, form, questions)
+    const errors = validateStep(step, form, questions, companySelection)
     if (
       Object.keys(errors).length > 0 &&
       (step === "info" || step === "config" || step === "questions")
@@ -429,24 +551,24 @@ export function PruebasEvaluationEditor({
       reportValidationErrors(errors)
       return
     }
-    const infoErrors = validateStep("info", form, questions)
+    const infoErrors = validateStep("info", form, questions, companySelection)
     if (Object.keys(infoErrors).length > 0) {
       setStep("info")
       reportValidationErrors(infoErrors)
       return
     }
     await persistDraft()
-  }, [form, persistDraft, questions, reportValidationErrors, step])
+  }, [companySelection, form, persistDraft, questions, reportValidationErrors, step])
 
   const handleNext = useCallback(() => {
-    const errors = validateStep(step, form, questions)
+    const errors = validateStep(step, form, questions, companySelection)
     if (Object.keys(errors).length > 0) {
       reportValidationErrors(errors)
       return
     }
     const next = EDITOR_STEPS[stepIndex + 1]
     if (next) setStep(next)
-  }, [form, questions, reportValidationErrors, step, stepIndex])
+  }, [companySelection, form, questions, reportValidationErrors, step, stepIndex])
 
   const handleBack = useCallback(() => {
     const prev = EDITOR_STEPS[stepIndex - 1]
@@ -454,11 +576,14 @@ export function PruebasEvaluationEditor({
   }, [stepIndex])
 
   const handlePublish = useCallback(async () => {
-    const errors = validateStep("publish", form, questions)
+    const errors = validateStep("publish", form, questions, companySelection)
     if (Object.keys(errors).length > 0) {
-      if (!isStepValid("info", form, questions)) setStep("info")
-      else if (!isStepValid("config", form, questions)) setStep("config")
-      else if (!isStepValid("questions", form, questions)) setStep("questions")
+      if (!isStepValid("info", form, questions, companySelection)) setStep("info")
+      else if (!isStepValid("config", form, questions, companySelection)) {
+        setStep("config")
+      } else if (!isStepValid("questions", form, questions, companySelection)) {
+        setStep("questions")
+      }
       reportValidationErrors(errors)
       setShowPublishConfirm(false)
       return
@@ -496,6 +621,7 @@ export function PruebasEvaluationEditor({
     }
   }, [
     form,
+    companySelection,
     ensureOpenDraft,
     isDirty,
     onPersisted,
@@ -823,7 +949,18 @@ export function PruebasEvaluationEditor({
         }
       >
         {step === "info" ? (
-          <InfoStep form={form} t={t} onChange={patchForm} />
+          <InfoStep
+            form={form}
+            t={t}
+            companies={
+              mode === "create" && !testId && companyOptions.length > 1
+                ? companyOptions
+                : []
+            }
+            ownerCompanyId={ownerCompanyId}
+            onChange={patchForm}
+            onCompanyChange={setOwnerCompanyId}
+          />
         ) : null}
         {step === "config" ? (
           <ConfigStep form={form} t={t} onChange={patchForm} />
@@ -1151,11 +1288,17 @@ function ModalStepTrack({
 function InfoStep({
   form,
   t,
+  companies,
+  ownerCompanyId,
   onChange,
+  onCompanyChange,
 }: {
   form: EvaluationEditorForm
   t: ReturnType<typeof useTranslations>
+  companies: readonly RecruiterCompanyOption[]
+  ownerCompanyId: string
   onChange: (patch: Partial<EvaluationEditorForm>) => void
+  onCompanyChange: (companyId: string) => void
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -1176,6 +1319,22 @@ function InfoStep({
           onChange={(event) => onChange({ description: event.target.value })}
         />
       </Field>
+      {companies.length > 1 ? (
+        <Field id="editor-company" label={t("fields.company")}>
+          <select
+            id="editor-company"
+            className={CONTROL_CLASS}
+            value={ownerCompanyId}
+            onChange={(event) => onCompanyChange(event.target.value)}
+          >
+            {companies.map((company) => (
+              <option key={company.id} value={company.id}>
+                {company.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
     </div>
   )
 }

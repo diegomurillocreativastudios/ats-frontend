@@ -46,11 +46,17 @@ export interface EvaluationEditorForm {
   questionIds: string[]
 }
 
+export interface CompanySelection {
+  requireCompany: boolean
+  ownerCompanyId: string
+}
+
 export type EditorFieldErrorKey =
   | "titleRequired"
   | "titleTooLong"
   | "descriptionRequired"
   | "descriptionTooLong"
+  | "companyRequired"
   | "kindRequired"
   | "instructionsRequired"
   | "durationInvalid"
@@ -113,6 +119,7 @@ export function incompatibleQuestionIds(
 
 export function validateInfoStep(
   form: Pick<EvaluationEditorForm, "title" | "description" | "kind">,
+  company?: CompanySelection,
 ): StepFieldErrors {
   const errors: StepFieldErrors = {}
   const title = form.title.trim()
@@ -122,6 +129,9 @@ export function validateInfoStep(
   if (!description) errors.descriptionRequired = true
   else if (description.length > DESCRIPTION_MAX) {
     errors.descriptionTooLong = true
+  }
+  if (company?.requireCompany && !company.ownerCompanyId.trim()) {
+    errors.companyRequired = true
   }
   if (form.kind !== "technical" && form.kind !== "psychometric") {
     errors.kindRequired = true
@@ -175,10 +185,11 @@ export function validateStep(
   step: EditorStepId,
   form: EvaluationEditorForm,
   questions: readonly MockQuestion[],
+  company?: CompanySelection,
 ): StepFieldErrors {
   switch (step) {
     case "info":
-      return validateInfoStep(form)
+      return validateInfoStep(form, company)
     case "config":
       return validateConfigStep(form)
     case "questions":
@@ -186,7 +197,7 @@ export function validateStep(
     case "preview":
     case "publish":
       return {
-        ...validateInfoStep(form),
+        ...validateInfoStep(form, company),
         ...validateConfigStep(form),
         ...validateQuestionsStep(form, questions),
       }
@@ -197,8 +208,9 @@ export function isStepValid(
   step: EditorStepId,
   form: EvaluationEditorForm,
   questions: readonly MockQuestion[],
+  company?: CompanySelection,
 ): boolean {
-  return Object.keys(validateStep(step, form, questions)).length === 0
+  return Object.keys(validateStep(step, form, questions, company)).length === 0
 }
 
 export function nextPublishedVersionNumber(

@@ -46,6 +46,10 @@ export interface CreateAssessmentTestInput {
   description: string
   kind: AssessmentKind
   ownerCompanyId?: string | null
+  instructions?: string
+  durationMinutes?: number
+  maxAttempts?: number
+  questions?: readonly MockQuestion[]
 }
 
 export interface UpdateAssessmentTestInput {
@@ -212,6 +216,21 @@ export function getAssessmentApiErrorCode(error: unknown): string | null {
   return KNOWN_ERROR_CODES.has(snake) ? snake : normalized
 }
 
+function validationListMessage(error: unknown): string | null {
+  if (typeof error !== "object" || error === null || !("body" in error)) {
+    return null
+  }
+  const record = asRecord((error as ApiClientError).body)
+  if (!record || !Array.isArray(record.errors)) return null
+  const messages = record.errors.flatMap((item) => {
+    const row = asRecord(item)
+    const message = row ? pickString(row, ["message", "Message"]) : null
+    return message ? [message] : []
+  })
+  if (messages.length === 0) return null
+  return messages.join(" ")
+}
+
 export function resolveAssessmentErrorMessage(
   error: unknown,
   t: (key: string) => string,
@@ -219,6 +238,10 @@ export function resolveAssessmentErrorMessage(
   const code = getAssessmentApiErrorCode(error)
   if (code && KNOWN_ERROR_CODES.has(code)) {
     return t(`errors.${code}`)
+  }
+  if (code === "validation") {
+    const listed = validationListMessage(error)
+    if (listed) return listed
   }
   if (
     typeof error === "object" &&
@@ -317,6 +340,28 @@ function pickOptionsRaw(record: Record<string, unknown>): unknown {
   return record.options ?? record.Options
 }
 
+function correctFromTrueFalseOptions(raw: unknown): boolean | null {
+  if (!Array.isArray(raw)) return null
+  for (const item of raw) {
+    const record = asRecord(item)
+    if (!record) continue
+    const value = pickString(record, [
+      "value",
+      "Value",
+      "label",
+      "Label",
+      "text",
+      "Text",
+    ])
+    if (!value || value.toLowerCase() !== "true") continue
+    return (
+      pickBoolean(record, ["isCorrect", "IsCorrect", "correct", "Correct"]) ??
+      false
+    )
+  }
+  return null
+}
+
 function correctIdsFromOptions(raw: unknown): string[] {
   if (!Array.isArray(raw)) return []
   return raw
@@ -335,18 +380,21 @@ function correctIdsFromOptions(raw: unknown): string[] {
 export function normalizeAssessmentQuestion(
   raw: unknown,
 ): AssessmentQuestionView | null {
-  const wrapped = asRecord(raw)
-  const nestedQuestion = wrapped
-    ? (asRecord(wrapped.question) ?? asRecord(wrapped.Question))
-    : null
-  const record = nestedQuestion ?? wrapped
-  if (!record) return null
+  const wrapper = asRecord(raw)
+  if (!wrapper) return null
+  const nestedQuestion =
+    asRecord(wrapper.question) ?? asRecord(wrapper.Question)
+  // Content lives on the nested question; link ids stay on the wrapper.
+  const record = nestedQuestion ?? wrapper
   const versionQuestionId =
-    pickString(record, ["versionQuestionId", "VersionQuestionId"]) ?? undefined
-  // Prefer questionId when the DTO is a version link (also has versionQuestionId / id).
+    pickString(wrapper, ["versionQuestionId", "VersionQuestionId"]) ??
+    pickString(record, ["versionQuestionId", "VersionQuestionId"]) ??
+    undefined
   const id =
+    pickString(wrapper, ["questionId", "QuestionId"]) ??
     pickString(record, ["questionId", "QuestionId"]) ??
-    pickString(record, ["id", "Id"])
+    pickString(record, ["id", "Id"]) ??
+    (nestedQuestion ? null : pickString(wrapper, ["id", "Id"]))
   if (!id) return null
   const typeRaw = record.type ?? record.Type ?? record.kind ?? record.Kind ??
     record.questionType ?? record.QuestionType
@@ -424,15 +472,16 @@ export function normalizeAssessmentQuestion(
       }
     }
     case "true_false": {
+      const explicit = pickBoolean(record, [
+        "correct",
+        "isCorrect",
+        "expected",
+        "Correct",
+        "IsCorrect",
+        "Expected",
+      ])
       const correct =
-        pickBoolean(record, [
-          "correct",
-          "isCorrect",
-          "expected",
-          "Correct",
-          "IsCorrect",
-          "Expected",
-        ]) ?? true
+        explicit ?? correctFromTrueFalseOptions(optionsRaw) ?? true
       return {
         id,
         kind,
@@ -536,16 +585,30 @@ export function normalizeAssessmentVersion(
     ? (pickString(record, ["publishedAtUtc", "publishedAt"]) ?? undefined)
     : undefined
 
-  const questionsRaw = Array.isArray(record.questions) ? record.questions : []
+  const questionsRaw = Array.isArray(record.questions)
+    ? record.questions
+    : Array.isArray(record.Questions)
+      ? record.Questions
+      : []
   const questionIdsFromObjects = questionsRaw
     .map((item) => {
       const q = asRecord(item)
-      return q ? pickString(q, ["id", "questionId"]) : null
+      if (!q) return null
+      const nested = asRecord(q.question) ?? asRecord(q.Question)
+      return (
+        pickString(q, ["questionId", "QuestionId"]) ??
+        (nested
+          ? pickString(nested, ["questionId", "QuestionId", "id", "Id"])
+          : null) ??
+        pickString(q, ["id", "Id"])
+      )
     })
     .filter((value): value is string => Boolean(value))
   const questionIdsArray = Array.isArray(record.questionIds)
     ? record.questionIds.map((value) => String(value)).filter(Boolean)
-    : []
+    : Array.isArray(record.QuestionIds)
+      ? record.QuestionIds.map((value) => String(value)).filter(Boolean)
+      : []
 
   return {
     id,
@@ -573,8 +636,13 @@ export function normalizeAssessmentVersion(
 
 function extractQuestionsFromVersion(raw: unknown): AssessmentQuestionView[] {
   const record = asRecord(raw)
-  if (!record || !Array.isArray(record.questions)) return []
-  return record.questions
+  if (!record) return []
+  const questionsRaw = Array.isArray(record.questions)
+    ? record.questions
+    : Array.isArray(record.Questions)
+      ? record.Questions
+      : []
+  return questionsRaw
     .map((item) => normalizeAssessmentQuestion(item))
     .filter((item): item is AssessmentQuestionView => item != null)
 }
@@ -629,6 +697,11 @@ export function normalizeAssessmentTestDetail(
   }
   if (currentQuestions.length === 0 && Array.isArray(root.questions)) {
     currentQuestions = root.questions
+      .map((item) => normalizeAssessmentQuestion(item))
+      .filter((item): item is AssessmentQuestionView => item != null)
+  }
+  if (currentQuestions.length === 0 && Array.isArray(root.Questions)) {
+    currentQuestions = root.Questions
       .map((item) => normalizeAssessmentQuestion(item))
       .filter((item): item is AssessmentQuestionView => item != null)
   }
@@ -798,21 +871,31 @@ export async function getAssessmentTestDetail(
 
 export async function createAssessmentTest(
   input: CreateAssessmentTestInput,
-): Promise<AssessmentTestView> {
+): Promise<AssessmentTestDetailView> {
   const body: Record<string, unknown> = {
     title: input.title,
     description: input.description,
     type: KIND_TO_API[input.kind],
+    instructions: input.instructions?.trim() ?? "",
+    questions: (input.questions ?? []).map((question) =>
+      questionToApiBody(question),
+    ),
   }
   if (input.ownerCompanyId) {
     body.ownerCompanyId = input.ownerCompanyId
   }
+  if (input.durationMinutes !== undefined) {
+    body.durationMinutes = input.durationMinutes
+  }
+  if (input.maxAttempts !== undefined) {
+    body.maxAttempts = input.maxAttempts
+  }
   const raw = await apiClient.post(TESTS_PATH, body)
-  const test = normalizeAssessmentTest(raw)
-  if (!test) {
+  const detail = normalizeAssessmentTestDetail(raw)
+  if (!detail) {
     throw new Error("Respuesta de creación inválida")
   }
-  return test
+  return detail
 }
 
 export async function updateAssessmentTest(

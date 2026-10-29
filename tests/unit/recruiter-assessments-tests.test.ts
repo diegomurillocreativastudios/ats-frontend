@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest"
 
+import { apiClient } from "@/lib/api"
 import {
   buildAssessmentTestsQuery,
+  createAssessmentTest,
   getAssessmentApiErrorCode,
   normalizeAssessmentQuestion,
   normalizeAssessmentTest,
@@ -9,7 +11,9 @@ import {
   normalizeAssessmentTestsList,
   normalizeAssessmentVersion,
   normalizeVersionSnapshot,
+  resolveAssessmentErrorMessage,
 } from "@/lib/api/recruiter-assessments-tests"
+import type { MockQuestion } from "@/lib/pruebas/types"
 
 vi.mock("@/lib/api", () => ({
   apiClient: {
@@ -123,6 +127,81 @@ describe("normalizeAssessmentQuestion", () => {
     })
   })
 
+  it("maps OpenText points to maxPoints when maxPoints is absent", () => {
+    const question = normalizeAssessmentQuestion({
+      id: "q-open",
+      type: "OpenText",
+      prompt: "Explain",
+      rubric: "Clear",
+      points: 5,
+    })
+    expect(question).toMatchObject({
+      kind: "open",
+      rubric: "Clear",
+      maxPoints: 5,
+    })
+  })
+
+  it("keeps an explicit true/false answer", () => {
+    const question = normalizeAssessmentQuestion({
+      id: "q-tf",
+      type: "TrueFalse",
+      prompt: "True?",
+      correct: true,
+      points: 1,
+      options: [
+        { id: "o1", value: "true", isCorrect: false },
+        { id: "o2", value: "false", isCorrect: true },
+      ],
+    })
+    expect(question).toMatchObject({ kind: "true_false", correct: true })
+  })
+
+  it("reads true/false from the option whose value is true", () => {
+    const question = normalizeAssessmentQuestion({
+      questionId: "q-tf",
+      versionQuestionId: "vq-tf",
+      type: "TrueFalse",
+      prompt: "¿Sí?",
+      points: 1,
+      options: [
+        { id: "o1", label: "Verdadero", value: "true", isCorrect: false },
+        { id: "o2", label: "Falso", value: "false", isCorrect: true },
+      ],
+    })
+    expect(question).toMatchObject({
+      id: "q-tf",
+      versionQuestionId: "vq-tf",
+      kind: "true_false",
+      correct: false,
+      points: 1,
+    })
+  })
+
+  it("reads link ids from the wrapper when content is nested under question", () => {
+    const question = normalizeAssessmentQuestion({
+      id: "link-1",
+      questionId: "q-nested",
+      versionQuestionId: "vq-nested",
+      question: {
+        type: "SingleChoice",
+        prompt: "Capital?",
+        points: 1,
+        options: [
+          { id: "o1", label: "París", value: "París", isCorrect: true },
+          { id: "o2", label: "Lyon", value: "Lyon", isCorrect: false },
+        ],
+      },
+    })
+    expect(question).toMatchObject({
+      id: "q-nested",
+      versionQuestionId: "vq-nested",
+      kind: "single_choice",
+      prompt: "Capital?",
+      correctOptionId: "o1",
+    })
+  })
+
   it("maps dimensionKey and reverseScored for Likert", () => {
     const question = normalizeAssessmentQuestion({
       id: "qL",
@@ -182,6 +261,50 @@ describe("normalizeAssessmentTestDetail", () => {
     expect(detail?.currentQuestions).toHaveLength(1)
     expect(detail?.currentQuestions[0]?.kind).toBe("likert")
     expect(detail?.versions.some((version) => version.id === "vd")).toBe(true)
+  })
+
+  it("reads nested Questions from a published version", () => {
+    const detail = normalizeAssessmentTestDetail({
+      id: "t-pub",
+      title: "Published",
+      description: "d",
+      type: "Technical",
+      status: "Published",
+      createdAtUtc: "2026-10-01T00:00:00Z",
+      versions: [
+        {
+          id: "vp",
+          versionNumber: 1,
+          isPublished: true,
+          publishedAtUtc: "2026-10-02T00:00:00Z",
+          instructions: "i",
+          durationMinutes: 30,
+          maxAttempts: 1,
+          Questions: [
+            {
+              questionId: "q1",
+              versionQuestionId: "vq1",
+              Question: {
+                type: "TrueFalse",
+                prompt: "¿OK?",
+                points: 1,
+                options: [
+                  { id: "o1", value: "true", isCorrect: true },
+                  { id: "o2", value: "false", isCorrect: false },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    })
+    expect(detail?.currentQuestions).toHaveLength(1)
+    expect(detail?.currentQuestions[0]).toMatchObject({
+      id: "q1",
+      versionQuestionId: "vq1",
+      kind: "true_false",
+      correct: true,
+    })
   })
 })
 
@@ -249,5 +372,179 @@ describe("getAssessmentApiErrorCode", () => {
       body: { message: "Archived", code: "test_archived" },
     })
     expect(getAssessmentApiErrorCode(error)).toBe("test_archived")
+  })
+})
+
+const sampleQuestion: MockQuestion = {
+  id: "local-1",
+  kind: "single_choice",
+  prompt: "¿Cuál?",
+  options: [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" },
+  ],
+  correctOptionId: "b",
+  points: 2,
+}
+
+describe("createAssessmentTest", () => {
+  it("posts content and questions and reads the 201 detail", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      id: "t1",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+      createdAtUtc: "2026-10-29T00:00:00Z",
+      openDraft: {
+        id: "v1",
+        versionNumber: 1,
+        isPublished: false,
+        instructions: "Lee",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [
+          {
+            questionId: "q1",
+            versionQuestionId: "vq1",
+            type: "TrueFalse",
+            prompt: "¿Sí?",
+            points: 1,
+            options: [
+              { id: "o1", label: "Verdadero", value: "true", isCorrect: true },
+              { id: "o2", label: "Falso", value: "false", isCorrect: false },
+            ],
+          },
+        ],
+      },
+    })
+
+    const detail = await createAssessmentTest({
+      title: "Java",
+      description: "Backend",
+      kind: "technical",
+      instructions: "Lee",
+      durationMinutes: 45,
+      maxAttempts: 1,
+      questions: [sampleQuestion],
+    })
+
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests",
+      {
+        title: "Java",
+        description: "Backend",
+        type: "Technical",
+        instructions: "Lee",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [
+          {
+            type: "SingleChoice",
+            prompt: "¿Cuál?",
+            points: 2,
+            options: [
+              { label: "A", value: "A", isCorrect: false, weight: 1 },
+              { label: "B", value: "B", isCorrect: true, weight: 1 },
+            ],
+          },
+        ],
+      },
+    )
+    expect(detail.test.id).toBe("t1")
+    expect(detail.currentQuestions[0]).toMatchObject({
+      id: "q1",
+      versionQuestionId: "vq1",
+      kind: "true_false",
+      correct: true,
+    })
+  })
+
+  it("sends ownerCompanyId only when provided", async () => {
+    vi.mocked(apiClient.post).mockResolvedValue({
+      id: "t2",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+      openDraft: {
+        id: "v2",
+        versionNumber: 1,
+        isPublished: false,
+        instructions: "",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [],
+      },
+    })
+
+    await createAssessmentTest({
+      title: "Java",
+      description: "Backend",
+      kind: "technical",
+      ownerCompanyId: "co-2",
+      questions: [],
+    })
+
+    expect(apiClient.post).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests",
+      expect.objectContaining({ ownerCompanyId: "co-2", questions: [] }),
+    )
+  })
+
+  it("rejects a 201 that is not a test detail", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({})
+    await expect(
+      createAssessmentTest({
+        title: "Java",
+        description: "Backend",
+        kind: "technical",
+      }),
+    ).rejects.toThrow("Respuesta de creación inválida")
+  })
+})
+
+describe("resolveAssessmentErrorMessage", () => {
+  const translate = (key: string) => `t:${key}`
+
+  it("joins validation error messages and does not translate the code", () => {
+    const error = Object.assign(new Error("x"), {
+      status: 400,
+      body: {
+        code: "validation",
+        message: "Prompt is required.",
+        errors: [
+          { field: "questions[0].prompt", message: "Prompt is required." },
+          { field: "title", message: "Title is required." },
+        ],
+      },
+    })
+    expect(resolveAssessmentErrorMessage(error, translate)).toBe(
+      "Prompt is required. Title is required.",
+    )
+  })
+
+  it("uses message when validation has no error list", () => {
+    const error = Object.assign(new Error("x"), {
+      status: 400,
+      body: { code: "validation", message: "Title is required." },
+    })
+    expect(resolveAssessmentErrorMessage(error, translate)).toBe(
+      "Title is required.",
+    )
+  })
+
+  it("keeps translated codes ahead of the validation list", () => {
+    const error = Object.assign(new Error("x"), {
+      status: 400,
+      body: {
+        code: "questions_required",
+        message: "Questions are required.",
+        errors: [{ message: "Questions are required." }],
+      },
+    })
+    expect(resolveAssessmentErrorMessage(error, translate)).toBe(
+      "t:errors.questions_required",
+    )
   })
 })
