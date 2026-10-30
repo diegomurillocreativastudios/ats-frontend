@@ -846,22 +846,22 @@
       },
       "editor": {
         "createTitle": "Neue Bewertung",
-        "createDescription": "Erstellen und veröffentlichen Sie einen technischen Test.",
+        "createDescription": "Erstellen Sie einen technischen Test. Veröffentlichen oder archivieren erfolgt über das Menü.",
         "editTitle": "Bewertung bearbeiten",
-        "editDescription": "Bearbeiten Sie den Entwurf. Veröffentlichen friert eine unveränderliche Version ein.",
+        "editDescription": "Bearbeiten Sie die Bewertung. Veröffentlichen oder archivieren erfolgt über das Menü.",
         "steps": {
           "info": "Informationen",
           "config": "Konfiguration",
           "questions": "Fragen",
           "preview": "Vorschau",
-          "publish": "Veröffentlichung",
+          "publish": "Speichern",
           "navLabel": "Assistentenschritte",
           "progress": "Schritt {step} von {total} · {label}",
           "infoHint": "Name und Beschreibung, die das Team sieht.",
           "configHint": "Anweisungen, Dauer und Versuche der Prüfung.",
           "questionsHint": "Füge mindestens eine passende Frage hinzu.",
-          "previewHint": "Prüfe die Zusammenfassung vor dem Veröffentlichen.",
-          "publishHint": "Veröffentlichen friert diese Version ein."
+          "previewHint": "Prüfe die Zusammenfassung vor dem Speichern.",
+          "publishHint": "Speichern sichert die Bewertung. Veröffentlichen oder archivieren erfolgt über das Menü."
         },
         "fields": {
           "title": "Name",
@@ -919,8 +919,8 @@
           "candidateHint": "So sieht die Kandidatin die Fragen. Korrekte Antworten und interne Punkte werden nicht angezeigt."
         },
         "publish": {
-          "summaryTitle": "Bereit zur Veröffentlichung",
-          "versionNotice": "Version {number} wird veröffentlicht. Dieser Snapshot wird eingefroren. Späteres Bearbeiten erstellt einen neuen Entwurf.",
+          "summaryTitle": "Bereit zum Speichern",
+          "versionNotice": "Die Bewertung wird gespeichert. Veröffentlichen oder archivieren erfolgt über das Menü der Bewertung.",
           "confirmTitle": "Bewertung veröffentlichen",
           "confirmDescription": "Version {number} wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
           "confirm": "Veröffentlichen",
@@ -935,13 +935,11 @@
         "actions": {
           "back": "Zurück",
           "next": "Weiter",
-          "saveDraft": "Entwurf speichern",
-          "publish": "Veröffentlichen",
-          "saving": "Wird gespeichert…",
-          "publishing": "Wird veröffentlicht…"
+          "save": "Speichern",
+          "saving": "Wird gespeichert…"
         },
         "toasts": {
-          "saved": "Entwurf gespeichert.",
+          "saved": "Bewertung gespeichert.",
           "published": "Bewertung veröffentlicht.",
           "cloned": "Aus der veröffentlichten Version wurde ein Entwurf erstellt.",
           "error": "Die Aktion konnte nicht abgeschlossen werden."

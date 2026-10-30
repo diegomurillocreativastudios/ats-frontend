@@ -73,6 +73,49 @@ vi.mock("next/link", () => ({
   ),
 }))
 
+function choiceQuestion(id: string, prompt: string) {
+  return {
+    id,
+    kind: "single_choice" as const,
+    prompt,
+    options: [
+      { id: `${id}-a`, label: "A" },
+      { id: `${id}-b`, label: "B" },
+    ],
+    correctOptionId: `${id}-a`,
+    points: 1,
+  }
+}
+
+function openDraftDetail(
+  questions: AssessmentTestDetailView["currentQuestions"],
+): AssessmentTestDetailView {
+  const questionIds = questions.map((question) => question.id)
+  const version = {
+    id: "vd",
+    testId: "t-draft",
+    versionNumber: 1,
+    instructions: "Lee",
+    durationMinutes: 45,
+    maxAttempts: 1,
+    questionIds,
+  }
+  return {
+    test: {
+      id: "t-draft",
+      title: "Borrador",
+      description: "Desc",
+      kind: "technical",
+      lifecycleStatus: "draft",
+      draftVersion: 1,
+      createdAt: "2026-10-01T00:00:00Z",
+    },
+    openDraft: version,
+    versions: [version],
+    currentQuestions: questions,
+  }
+}
+
 function publishedDetail(): AssessmentTestDetailView {
   return {
     test: {
@@ -158,6 +201,14 @@ function renderEditor(
   )
 }
 
+async function saveFromHere() {
+  for (let step = 0; step < 4; step += 1) {
+    if (screen.queryByRole("button", { name: "Guardar" })) break
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+  }
+  fireEvent.click(await screen.findByRole("button", { name: "Guardar" }))
+}
+
 beforeEach(() => {
   replaceMock.mockReset()
   pushMock.mockReset()
@@ -234,15 +285,54 @@ beforeEach(() => {
       versionQuestionId: "vq-extra",
     }),
   )
-  updateAssessmentTest.mockImplementation(async (id: string, input: { title?: string }) => ({
-    id,
-    title: input.title ?? "Prueba técnica demo",
-    description: "Descripción",
-    kind: "technical" as const,
-    lifecycleStatus: "draft" as const,
-    draftVersion: 0,
-    createdAt: "2026-10-14T00:00:00Z",
-  }))
+  updateAssessmentTest.mockImplementation(
+    async (
+      id: string,
+      input: {
+        title?: string
+        description?: string
+        instructions?: string
+        durationMinutes?: number
+        maxAttempts?: number
+        questions?: Array<{ id?: string; prompt?: string }>
+        serverQuestionIds?: Set<string>
+      },
+    ) => {
+      const known = input.serverQuestionIds ?? new Set<string>()
+      const currentQuestions = (input.questions ?? []).map((question, index) => {
+        const serverId =
+          question.id && known.has(question.id) ? question.id : `srv-${index + 1}`
+        return {
+          ...question,
+          id: serverId,
+          versionQuestionId: `vq-${serverId}`,
+        }
+      })
+      const openDraft = {
+        id: "vd",
+        testId: id,
+        versionNumber: 1,
+        instructions: input.instructions ?? "",
+        durationMinutes: input.durationMinutes ?? 45,
+        maxAttempts: input.maxAttempts ?? 1,
+        questionIds: currentQuestions.map((question) => question.id),
+      }
+      return {
+        test: {
+          id,
+          title: input.title ?? "Prueba técnica demo",
+          description: input.description ?? "Descripción",
+          kind: "technical" as const,
+          lifecycleStatus: "draft" as const,
+          draftVersion: 1,
+          createdAt: "2026-10-14T00:00:00Z",
+        },
+        openDraft,
+        versions: [openDraft],
+        currentQuestions,
+      }
+    },
+  )
   getAssessmentTestDetail.mockResolvedValue({
     test: {
       id: "t-new",
@@ -331,30 +421,33 @@ describe("PruebasEvaluationEditor UI", () => {
     })
     expect(createAssessmentQuestion).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+    await saveFromHere()
 
     await waitFor(() => {
-      expect(screen.getByText("Borrador guardado.")).toBeInTheDocument()
+      expect(createAssessmentTest).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Prueba técnica demo",
+          instructions: "Lee con calma.",
+          questions: [
+            expect.objectContaining({
+              prompt: "¿Cuál es la capital de Francia?",
+            }),
+          ],
+        }),
+      )
     })
-    expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
-    expect(replaceMock).toHaveBeenCalled()
+    expect(pushMock).toHaveBeenCalledWith("/portal-pruebas/evaluaciones/t-new")
+    expect(replaceMock).not.toHaveBeenCalled()
     expect(updateAssessmentTest).not.toHaveBeenCalled()
     expect(getAssessmentTestDetail).not.toHaveBeenCalled()
     expect(createAssessmentQuestion).not.toHaveBeenCalled()
-    expect(createAssessmentTest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: "Prueba técnica demo",
-        instructions: "Lee con calma.",
-        questions: [
-          expect.objectContaining({
-            prompt: "¿Cuál es la capital de Francia?",
-          }),
-        ],
-      }),
-    )
     expect(createAssessmentTest.mock.calls[0]?.[0]).not.toHaveProperty(
       "ownerCompanyId",
     )
+
+    fireEvent.click(screen.getByRole("button", { name: "Atrás" }))
+    fireEvent.click(screen.getByRole("button", { name: "Atrás" }))
+    await screen.findByText("Preguntas de la evaluación")
 
     fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
     const secondDialog = await screen.findByRole("dialog", {
@@ -375,20 +468,28 @@ describe("PruebasEvaluationEditor UI", () => {
       expect(screen.getByText("¿Cuál es la capital de España?")).toBeInTheDocument()
     })
 
-    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+    await saveFromHere()
 
     await waitFor(() => {
       expect(updateAssessmentTest).toHaveBeenCalledTimes(1)
     })
     expect(createAssessmentTest).toHaveBeenCalledTimes(1)
-    expect(createAssessmentQuestion).toHaveBeenCalledTimes(1)
+    expect(createAssessmentQuestion).not.toHaveBeenCalled()
     expect(getAssessmentTestDetail).not.toHaveBeenCalled()
     expect(reorderAssessmentQuestions).not.toHaveBeenCalled()
-    expect(createAssessmentQuestion.mock.calls[0]?.[1]).toMatchObject({
-      prompt: "¿Cuál es la capital de España?",
-    })
-    expect(screen.getByText("¿Cuál es la capital de Francia?")).toBeInTheDocument()
-    expect(screen.getByText("¿Cuál es la capital de España?")).toBeInTheDocument()
+    const secondSave = updateAssessmentTest.mock.calls[0]?.[1] as {
+      questions: Array<{ id: string; prompt: string }>
+      serverQuestionIds: Set<string>
+    }
+    expect(secondSave.questions).toHaveLength(2)
+    expect(secondSave.questions[0]?.prompt).toBe("¿Cuál es la capital de Francia?")
+    expect(secondSave.serverQuestionIds.has(secondSave.questions[0]!.id)).toBe(
+      true,
+    )
+    expect(secondSave.questions[1]?.prompt).toBe("¿Cuál es la capital de España?")
+    expect(secondSave.serverQuestionIds.has(secondSave.questions[1]!.id)).toBe(
+      false,
+    )
   })
 
   it("shows the title, instructions label, and instructions text on preview", async () => {
@@ -456,11 +557,31 @@ describe("PruebasEvaluationEditor UI", () => {
     fireEvent.change(screen.getByLabelText("Descripción"), {
       target: { value: "Desc" },
     })
-    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    const instructions = await screen.findByLabelText("Instrucciones")
+    fireEvent.change(instructions, { target: { value: "Lee." } })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Preguntas de la evaluación")
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Listo?" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "Sí" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "No" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+    await screen.findByText("¿Listo?")
+    await saveFromHere()
 
     await waitFor(() => {
       expect(createAssessmentTest).toHaveBeenCalledWith(
-        expect.objectContaining({ ownerCompanyId: "co-2", questions: [] }),
+        expect.objectContaining({ ownerCompanyId: "co-2" }),
       )
     })
     expect(updateAssessmentTest).not.toHaveBeenCalled()
@@ -480,12 +601,33 @@ describe("PruebasEvaluationEditor UI", () => {
     fireEvent.change(screen.getByLabelText("Descripción"), {
       target: { value: "Conservar descripción" },
     })
-    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    const instructions = await screen.findByLabelText("Instrucciones")
+    fireEvent.change(instructions, { target: { value: "Lee." } })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Preguntas de la evaluación")
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Listo?" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "Sí" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "No" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+    await screen.findByText("¿Listo?")
+    await saveFromHere()
 
     await waitFor(() => {
       expect(screen.getByText("boom")).toBeInTheDocument()
     })
-    expect(screen.getByLabelText("Nombre")).toHaveValue("Conservar título")
+    expect(screen.getByText("Conservar título")).toBeInTheDocument()
+    expect(pushMock).not.toHaveBeenCalled()
     expect(replaceMock).not.toHaveBeenCalled()
   })
 
@@ -511,9 +653,7 @@ describe("PruebasEvaluationEditor UI", () => {
     expect(screen.getByRole("button", { name: "Siguiente" })).toHaveClass(
       "bg-vo-purple",
     )
-    expect(
-      screen.getByRole("button", { name: "Guardar borrador" }),
-    ).not.toHaveClass("bg-vo-purple")
+    expect(screen.queryByRole("button", { name: "Guardar" })).not.toBeInTheDocument()
 
     fireEvent.change(screen.getByLabelText("Nombre"), {
       target: { value: "Prueba técnica demo" },
@@ -521,7 +661,27 @@ describe("PruebasEvaluationEditor UI", () => {
     fireEvent.change(screen.getByLabelText("Descripción"), {
       target: { value: "Descripción de demostración" },
     })
-    fireEvent.click(screen.getByRole("button", { name: "Guardar borrador" }))
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    const instructions = await screen.findByLabelText("Instrucciones")
+    fireEvent.change(instructions, { target: { value: "Lee con calma." } })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Preguntas de la evaluación")
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "¿Listo?" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "Sí" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "No" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+    await screen.findByText("¿Listo?")
+    await saveFromHere()
 
     await waitFor(() => {
       expect(onPersisted).toHaveBeenCalledWith({ published: false })
@@ -658,7 +818,7 @@ describe("PruebasEvaluationEditor UI", () => {
     expect(screen.getByRole("button", { name: "Editar" })).toBeEnabled()
   })
 
-  it("edits a published test in the modal and opens a draft only on save", async () => {
+  it("saves a published test in the modal with one patch", async () => {
     getAssessmentTestDetail.mockResolvedValueOnce(publishedDetail())
     openAssessmentTestDraft.mockResolvedValueOnce(draftAfterClone())
 
@@ -681,18 +841,128 @@ describe("PruebasEvaluationEditor UI", () => {
     )
     expect(openAssessmentTestDraft).not.toHaveBeenCalled()
 
-    fireEvent.click(
-      within(dialog).getByRole("button", { name: "Guardar borrador" }),
-    )
+    await saveFromHere()
 
     await waitFor(() => {
-      expect(openAssessmentTestDraft).toHaveBeenCalledWith("t-pub")
-      expect(updateAssessmentTest).toHaveBeenCalled()
+      expect(updateAssessmentTest).toHaveBeenCalledWith(
+        "t-pub",
+        expect.objectContaining({
+          title: "Razonamiento lógico",
+          questions: [expect.objectContaining({ id: "q1", prompt: "Q1" })],
+        }),
+      )
     })
-    expect(openAssessmentTestDraft.mock.invocationCallOrder[0]).toBeLessThan(
-      updateAssessmentTest.mock.invocationCallOrder[0]!,
-    )
+    const payload = updateAssessmentTest.mock.calls[0]?.[1] as {
+      serverQuestionIds: Set<string>
+    }
+    expect(payload.serverQuestionIds.has("q1")).toBe(true)
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
     expect(replaceMock).not.toHaveBeenCalled()
     expect(pushMock).not.toHaveBeenCalled()
+  })
+
+  it("sends an edited prompt on save and does not skip it when publishing", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce(
+      openDraftDetail([choiceQuestion("q1", "Pregunta original")]),
+    )
+
+    renderEditor({ mode: "edit", testId: "t-draft" })
+
+    await screen.findByLabelText("Nombre")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByLabelText("Instrucciones")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Pregunta original")
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }))
+    const questionDialog = await screen.findByRole("dialog", { name: "Editar" })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "Pregunta editada" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+    await screen.findByText("Pregunta editada")
+
+    await saveFromHere()
+
+    await waitFor(() => {
+      expect(updateAssessmentTest).toHaveBeenCalled()
+    })
+    expect(publishAssessmentTest).not.toHaveBeenCalled()
+    const payload = updateAssessmentTest.mock.calls[0]?.[1] as {
+      questions: Array<{ id: string; prompt: string }>
+      serverQuestionIds: Set<string>
+    }
+    expect(payload.questions[0]).toMatchObject({
+      id: "q1",
+      prompt: "Pregunta editada",
+    })
+    expect(payload.serverQuestionIds.has("q1")).toBe(true)
+    expect(pushMock).toHaveBeenCalledWith("/portal-pruebas/evaluaciones/t-draft")
+  })
+
+  it("keeps a removed question local until save sends the remaining list", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce(
+      openDraftDetail([
+        choiceQuestion("q1", "Primera"),
+        choiceQuestion("q2", "Segunda"),
+      ]),
+    )
+
+    renderEditor({ mode: "edit", testId: "t-draft" })
+
+    await screen.findByLabelText("Nombre")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByLabelText("Instrucciones")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Primera")
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Quitar" })[0]!)
+    expect(screen.queryByText("Primera")).not.toBeInTheDocument()
+    expect(deleteAssessmentQuestion).not.toHaveBeenCalled()
+
+    await saveFromHere()
+
+    await waitFor(() => {
+      expect(updateAssessmentTest).toHaveBeenCalled()
+    })
+    const payload = updateAssessmentTest.mock.calls[0]?.[1] as {
+      questions: Array<{ id: string }>
+    }
+    expect(payload.questions.map((question) => question.id)).toEqual(["q2"])
+    expect(deleteAssessmentQuestion).not.toHaveBeenCalled()
+  })
+
+  it("keeps a reorder local until save sends the new order", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce(
+      openDraftDetail([
+        choiceQuestion("q1", "Primera"),
+        choiceQuestion("q2", "Segunda"),
+      ]),
+    )
+
+    renderEditor({ mode: "edit", testId: "t-draft" })
+
+    await screen.findByLabelText("Nombre")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByLabelText("Instrucciones")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Primera")
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Bajar" })[0]!)
+    expect(reorderAssessmentQuestions).not.toHaveBeenCalled()
+
+    await saveFromHere()
+
+    await waitFor(() => {
+      expect(updateAssessmentTest).toHaveBeenCalled()
+    })
+    const payload = updateAssessmentTest.mock.calls[0]?.[1] as {
+      questions: Array<{ id: string }>
+    }
+    expect(payload.questions.map((question) => question.id)).toEqual([
+      "q2",
+      "q1",
+    ])
+    expect(reorderAssessmentQuestions).not.toHaveBeenCalled()
   })
 })

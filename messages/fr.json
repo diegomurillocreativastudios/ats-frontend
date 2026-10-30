@@ -846,22 +846,22 @@
       },
       "editor": {
         "createTitle": "Nouvelle évaluation",
-        "createDescription": "Créez et publiez un test technique.",
+        "createDescription": "Créez un test technique. Publier ou archiver se fait depuis le menu.",
         "editTitle": "Modifier l'évaluation",
-        "editDescription": "Modifiez le brouillon. Publier fige une version immuable.",
+        "editDescription": "Modifiez l'évaluation. Publier ou archiver se fait depuis le menu.",
         "steps": {
           "info": "Informations",
           "config": "Configuration",
           "questions": "Questions",
           "preview": "Aperçu",
-          "publish": "Publication",
+          "publish": "Enregistrer",
           "navLabel": "Étapes de l'assistant",
           "progress": "Étape {step} sur {total} · {label}",
           "infoHint": "Nom et description que verra l'équipe.",
           "configHint": "Instructions, durée et tentatives de l'épreuve.",
           "questionsHint": "Ajoutez au moins une question compatible.",
-          "previewHint": "Relisez le résumé avant de publier.",
-          "publishHint": "Publier fige cette version."
+          "previewHint": "Relisez le résumé avant d'enregistrer.",
+          "publishHint": "Enregistrer conserve l'évaluation. Publier ou archiver se fait depuis le menu."
         },
         "fields": {
           "title": "Nom",
@@ -919,8 +919,8 @@
           "candidateHint": "Ainsi le candidat verra les questions. Les réponses correctes et scores internes sont masqués."
         },
         "publish": {
-          "summaryTitle": "Prêt à publier",
-          "versionNotice": "La version {number} sera publiée. Ce snapshot sera figé. Une modification ultérieure créera un nouveau brouillon.",
+          "summaryTitle": "Prêt à enregistrer",
+          "versionNotice": "L'évaluation sera enregistrée. Publier ou archiver se fait depuis le menu de l'évaluation.",
           "confirmTitle": "Publier l'évaluation",
           "confirmDescription": "La version {number} sera figée. Une modification ultérieure n’altère pas ce snapshot.",
           "confirm": "Publier",
@@ -935,13 +935,11 @@
         "actions": {
           "back": "Retour",
           "next": "Suivant",
-          "saveDraft": "Enregistrer le brouillon",
-          "publish": "Publier",
-          "saving": "Enregistrement…",
-          "publishing": "Publication…"
+          "save": "Enregistrer",
+          "saving": "Enregistrement…"
         },
         "toasts": {
-          "saved": "Brouillon enregistré.",
+          "saved": "Évaluation enregistrée.",
           "published": "Évaluation publiée.",
           "cloned": "Un brouillon a été créé à partir de la version publiée.",
           "error": "L’action n’a pas pu être terminée."

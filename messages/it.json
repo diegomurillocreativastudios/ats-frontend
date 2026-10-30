@@ -846,22 +846,22 @@
       },
       "editor": {
         "createTitle": "Nuova valutazione",
-        "createDescription": "Crea e pubblica una prova tecnica.",
+        "createDescription": "Crea una prova tecnica. Pubblicare o archiviare si fa dal menu.",
         "editTitle": "Modifica valutazione",
-        "editDescription": "Modifica la bozza. Pubblicare congela una versione immutabile.",
+        "editDescription": "Modifica la valutazione. Pubblicare o archiviare si fa dal menu.",
         "steps": {
           "info": "Informazioni",
           "config": "Configurazione",
           "questions": "Domande",
           "preview": "Anteprima",
-          "publish": "Pubblicazione",
+          "publish": "Salva",
           "navLabel": "Passaggi della procedura",
           "progress": "Passo {step} di {total} · {label}",
           "infoHint": "Nome e descrizione che vedrà il team.",
           "configHint": "Istruzioni, durata e tentativi della prova.",
           "questionsHint": "Aggiungi almeno una domanda compatibile.",
-          "previewHint": "Rivedi il riepilogo prima di pubblicare.",
-          "publishHint": "Pubblicare congela questa versione."
+          "previewHint": "Rivedi il riepilogo prima di salvare.",
+          "publishHint": "Salvare conserva la valutazione. Pubblicare o archiviare si fa dal menu."
         },
         "fields": {
           "title": "Nome",
@@ -919,8 +919,8 @@
           "candidateHint": "Così il candidato vedrà le domande. Non si mostrano risposte corrette né punteggi interni."
         },
         "publish": {
-          "summaryTitle": "Pronto per pubblicare",
-          "versionNotice": "Verrà pubblicata la versione {number}. Questo snapshot resterà congelato. Modificare dopo creerà una nuova bozza.",
+          "summaryTitle": "Pronto per salvare",
+          "versionNotice": "La valutazione verrà salvata. Pubblicare o archiviare si fa dal menu della valutazione.",
           "confirmTitle": "Pubblica valutazione",
           "confirmDescription": "Si congela la versione {number}. Modificare dopo non altera questo snapshot.",
           "confirm": "Pubblica",
@@ -935,13 +935,11 @@
         "actions": {
           "back": "Indietro",
           "next": "Avanti",
-          "saveDraft": "Salva bozza",
-          "publish": "Pubblica",
-          "saving": "Salvataggio…",
-          "publishing": "Pubblicazione…"
+          "save": "Salva",
+          "saving": "Salvataggio…"
         },
         "toasts": {
-          "saved": "Bozza salvata.",
+          "saved": "Valutazione salvata.",
           "published": "Valutazione pubblicata.",
           "cloned": "È stata creata una bozza dalla versione pubblicata.",
           "error": "Impossibile completare l’azione."

@@ -846,22 +846,22 @@
       },
       "editor": {
         "createTitle": "Nueva evaluación",
-        "createDescription": "Crea y publica una prueba técnica.",
+        "createDescription": "Crea una prueba técnica. Publicar o archivar se hace desde el menú.",
         "editTitle": "Editar evaluación",
-        "editDescription": "Edita el borrador. Publicar congela una versión inmutable.",
+        "editDescription": "Edita la evaluación. Publicar o archivar se hace desde el menú.",
         "steps": {
           "info": "Información",
           "config": "Configuración",
           "questions": "Preguntas",
           "preview": "Vista previa",
-          "publish": "Publicación",
+          "publish": "Guardar",
           "navLabel": "Pasos del asistente",
           "progress": "Paso {step} de {total} · {label}",
           "infoHint": "Nombre y descripción que verá el equipo.",
           "configHint": "Instrucciones, duración e intentos de la prueba.",
           "questionsHint": "Añade al menos una pregunta compatible.",
-          "previewHint": "Revisa el resumen antes de publicar.",
-          "publishHint": "Publicar congela esta versión."
+          "previewHint": "Revisa el resumen antes de guardar.",
+          "publishHint": "Guardar deja la evaluación lista. Publicar o archivar se hace desde el menú."
         },
         "fields": {
           "title": "Nombre",
@@ -919,8 +919,8 @@
           "candidateHint": "Así verá el candidato las preguntas. No se muestran respuestas correctas ni puntuaciones internas."
         },
         "publish": {
-          "summaryTitle": "Listo para publicar",
-          "versionNotice": "Se publicará la versión {number}. Este snapshot quedará congelado. Editar después creará un borrador nuevo.",
+          "summaryTitle": "Listo para guardar",
+          "versionNotice": "Se guardará la evaluación. Publicar o archivar se hace desde el menú de la evaluación.",
           "confirmTitle": "Publicar evaluación",
           "confirmDescription": "Se congela la versión {number}. Editar después no altera este snapshot.",
           "confirm": "Publicar",
@@ -935,13 +935,11 @@
         "actions": {
           "back": "Atrás",
           "next": "Siguiente",
-          "saveDraft": "Guardar borrador",
-          "publish": "Publicar",
-          "saving": "Guardando…",
-          "publishing": "Publicando…"
+          "save": "Guardar",
+          "saving": "Guardando…"
         },
         "toasts": {
-          "saved": "Borrador guardado.",
+          "saved": "Evaluación guardada.",
           "published": "Evaluación publicada.",
           "cloned": "Se creó un borrador a partir de la versión publicada.",
           "error": "No se pudo completar la acción."

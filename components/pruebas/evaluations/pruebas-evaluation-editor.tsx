@@ -24,17 +24,12 @@ import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
 import {
-  createAssessmentQuestion,
   createAssessmentTest,
-  deleteAssessmentQuestion,
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
   getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
-  publishAssessmentTest,
-  reorderAssessmentQuestions,
   resolveAssessmentErrorMessage,
-  resolveVersionQuestionOrderIds,
   updateAssessmentTest,
   type AssessmentQuestionView,
   type AssessmentTestView,
@@ -60,7 +55,6 @@ import {
   formsEqual,
   isQuestionCompatible,
   isStepValid,
-  nextPublishedVersionNumber,
   removeQuestionId,
   reorderQuestionIds,
   totalTechnicalPoints,
@@ -178,16 +172,16 @@ export function PruebasEvaluationEditor({
     mode === "edit" ? (initialTestId ?? null) : null,
   )
   const [test, setTest] = useState<AssessmentTestView | null>(null)
-  const [versions, setVersions] = useState<AssessmentVersionView[]>([])
   const [questions, setQuestions] = useState<AssessmentQuestionView[]>([])
   const [form, setForm] = useState<EvaluationEditorForm>(emptyEditorForm())
   const [savedSnapshot, setSavedSnapshot] = useState<EvaluationEditorForm>(
     emptyEditorForm(),
   )
+  const [savedQuestions, setSavedQuestions] = useState<AssessmentQuestionView[]>(
+    [],
+  )
   const [step, setStep] = useState<EditorStepId>("info")
   const [isSaving, setIsSaving] = useState(false)
-  const [isPublishing, setIsPublishing] = useState(false)
-  const [showPublishConfirm, setShowPublishConfirm] = useState(false)
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
   const [questionDialog, setQuestionDialog] = useState<QuestionDialogState | null>(
     null,
@@ -198,10 +192,8 @@ export function PruebasEvaluationEditor({
   const serverQuestionIdsRef = useRef<Set<string>>(new Set())
   const questionsRef = useRef(questions)
   questionsRef.current = questions
-  const needsOpenDraftRef = useRef(false)
   const [awaitingClone, setAwaitingClone] = useState(false)
   const [isCloning, setIsCloning] = useState(false)
-  const [isMutatingQuestion, setIsMutatingQuestion] = useState(false)
   const [companyOptions, setCompanyOptions] = useState<RecruiterCompanyOption[]>(
     [],
   )
@@ -262,8 +254,8 @@ export function PruebasEvaluationEditor({
       }
       setTest(detail.test)
       setTestId(detail.test.id)
-      setVersions(detail.versions)
       setQuestions(storedQuestions)
+      setSavedQuestions(storedQuestions)
       if (!keepLocal) {
         serverQuestionIdsRef.current = new Set(
           storedQuestions.map((question) => question.id),
@@ -299,6 +291,7 @@ export function PruebasEvaluationEditor({
         if (isCancelled() || snapshot.questions.length === 0) return
         const ids = snapshot.questions.map((question) => question.id)
         setQuestions(snapshot.questions)
+        setSavedQuestions(snapshot.questions)
         serverQuestionIdsRef.current = new Set(ids)
         setForm((formState) => ({ ...formState, questionIds: ids }))
         setSavedSnapshot((saved) => ({ ...saved, questionIds: ids }))
@@ -333,7 +326,6 @@ export function PruebasEvaluationEditor({
     }
 
     async function bootEdit() {
-      needsOpenDraftRef.current = false
       if (!initialTestId) {
         setBootError("not_found")
         setIsBooting(false)
@@ -354,14 +346,12 @@ export function PruebasEvaluationEditor({
           !detail.openDraft
         ) {
           if (presentation === "modal") {
-            needsOpenDraftRef.current = true
             await adoptDetail(detail, () => cancelled)
             if (cancelled) return
             setIsBooting(false)
             return
           }
           setTest(detail.test)
-          setVersions(detail.versions)
           setQuestions(detail.currentQuestions)
           setAwaitingClone(true)
           setIsBooting(false)
@@ -390,10 +380,6 @@ export function PruebasEvaluationEditor({
   }, [adoptDetail, initialTestId, mode, presentation])
 
   const stepIndex = EDITOR_STEPS.indexOf(step)
-  const nextVersion = useMemo(
-    () => (testId ? nextPublishedVersionNumber(versions, testId) : 1),
-    [testId, versions],
-  )
 
   const attachedQuestions = useMemo(() => {
     const byId = new Map(questions.map((question) => [question.id, question]))
@@ -402,7 +388,19 @@ export function PruebasEvaluationEditor({
       .filter((question): question is MockQuestion => Boolean(question))
   }, [form.questionIds, questions])
 
-  const isDirty = !formsEqual(form, savedSnapshot)
+  const isDirty = useMemo(() => {
+    if (!formsEqual(form, savedSnapshot)) return true
+    const savedById = new Map(
+      savedQuestions.map((question) => [question.id, question]),
+    )
+    const byId = new Map(questions.map((question) => [question.id, question]))
+    return form.questionIds.some((id) => {
+      const current = byId.get(id)
+      const saved = savedById.get(id)
+      if (!current || !saved) return true
+      return !questionsEqual(current, saved)
+    })
+  }, [form, questions, savedQuestions, savedSnapshot])
 
   const companySelection = useMemo((): CompanySelection | undefined => {
     if (mode !== "create" || testId || companyOptions.length <= 1) return undefined
@@ -428,25 +426,9 @@ export function PruebasEvaluationEditor({
     }
   }, [adoptDetail, initialTestId, showToast, t, tEval])
 
-  const ensureOpenDraft = useCallback(async (): Promise<boolean> => {
-    if (!needsOpenDraftRef.current) return true
-    const id = initialTestId ?? testId
-    if (!id) return true
-    try {
-      await openAssessmentTestDraft(id)
-      needsOpenDraftRef.current = false
-      return true
-    } catch (error) {
-      showToast("error", resolveAssessmentErrorMessage(error, tEval))
-      return false
-    }
-  }, [initialTestId, showToast, tEval, testId])
-
   const persistDraft = useCallback(async (): Promise<string | null> => {
     setIsSaving(true)
     try {
-      const opened = await ensureOpenDraft()
-      if (!opened) return null
       const content = {
         title: form.title.trim(),
         description: form.description.trim(),
@@ -455,30 +437,30 @@ export function PruebasEvaluationEditor({
         durationMinutes: form.durationMinutes,
         maxAttempts: form.maxAttempts,
       }
+      const orderedQuestions = form.questionIds
+        .map((questionId) =>
+          questions.find((question) => question.id === questionId),
+        )
+        .filter((question): question is AssessmentQuestionView =>
+          Boolean(question),
+        )
 
       if (!testId) {
-        const questionsToCreate = form.questionIds
-          .map((questionId) =>
-            questions.find((question) => question.id === questionId),
-          )
-          .filter((question): question is AssessmentQuestionView =>
-            Boolean(question),
-          )
         let detail = await createAssessmentTest({
           ...content,
-          questions: questionsToCreate,
+          questions: orderedQuestions,
           ...(companyOptions.length > 1 && ownerCompanyId.trim()
             ? { ownerCompanyId: ownerCompanyId.trim() }
             : {}),
         })
         if (
-          questionsToCreate.length > 0 &&
+          orderedQuestions.length > 0 &&
           detail.currentQuestions.length === 0
         ) {
           detail = await getAssessmentTestDetail(detail.test.id)
         }
         if (
-          questionsToCreate.length > 0 &&
+          orderedQuestions.length > 0 &&
           detail.currentQuestions.length === 0
         ) {
           throw new Error(
@@ -486,37 +468,23 @@ export function PruebasEvaluationEditor({
           )
         }
         await adoptDetail(detail)
-        if (presentation !== "modal") {
-          router.replace(
-            `${PRUEBAS_HOME_HREF}/evaluaciones/${detail.test.id}/editar`,
-          )
-        }
-        showToast("success", t("toasts.saved"))
-        onPersisted?.({ published: false })
         return detail.test.id
       }
 
-      const updated = await updateAssessmentTest(testId, content)
-      const questionIds =
-        mode === "create"
-          ? await createLocalQuestions(testId)
-          : form.questionIds
-      if (mode === "edit") {
-        const detail = await getAssessmentTestDetail(testId)
-        setVersions(detail.versions)
+      let detail = await updateAssessmentTest(testId, {
+        ...content,
+        questions: orderedQuestions,
+        serverQuestionIds: serverQuestionIdsRef.current,
+      })
+      if (orderedQuestions.length > 0 && detail.currentQuestions.length === 0) {
+        detail = await getAssessmentTestDetail(testId)
       }
-      setTest(updated)
-      const snapshot: EvaluationEditorForm = {
-        ...form,
-        title: content.title,
-        description: content.description,
-        instructions: content.instructions,
-        questionIds,
+      if (orderedQuestions.length > 0 && detail.currentQuestions.length === 0) {
+        throw new Error(
+          "La evaluación se guardó sin las preguntas enviadas. Revisa el borrador e inténtalo de nuevo.",
+        )
       }
-      setForm(snapshot)
-      setSavedSnapshot(snapshot)
-      showToast("success", t("toasts.saved"))
-      onPersisted?.({ published: false })
+      await adoptDetail(detail)
       return testId
     } catch (error) {
       showToast("error", resolveAssessmentErrorMessage(error, tEval))
@@ -524,86 +492,16 @@ export function PruebasEvaluationEditor({
     } finally {
       setIsSaving(false)
     }
-
-    async function createLocalQuestions(id: string): Promise<string[]> {
-      const known = new Set(serverQuestionIdsRef.current)
-      const previousIds = savedSnapshot.questionIds.filter((questionId) =>
-        known.has(questionId),
-      )
-      const byId = new Map(questions.map((question) => [question.id, question]))
-      const previousVersionIds = resolveVersionQuestionOrderIds(
-        previousIds,
-        previousIds
-          .map((questionId) => byId.get(questionId))
-          .filter((question): question is AssessmentQuestionView =>
-            Boolean(question),
-          ),
-      )
-      const createdVersionIds: string[] = []
-      let nextQuestions = [...questions]
-      let nextIds = [...form.questionIds]
-
-      for (const localId of form.questionIds) {
-        if (serverQuestionIdsRef.current.has(localId)) continue
-        const local = nextQuestions.find((question) => question.id === localId)
-        if (!local) continue
-        const created = await createAssessmentQuestion(id, local)
-        serverQuestionIdsRef.current.add(created.id)
-        createdVersionIds.push(created.versionQuestionId ?? created.id)
-        nextQuestions = nextQuestions.map((question) =>
-          question.id === localId ? created : question,
-        )
-        nextIds = nextIds.map((questionId) =>
-          questionId === localId ? created.id : questionId,
-        )
-      }
-
-      const desired = resolveVersionQuestionOrderIds(nextIds, nextQuestions)
-      const expected = [...previousVersionIds, ...createdVersionIds]
-      const sameOrder =
-        desired.length === expected.length &&
-        desired.every((value, index) => value === expected[index])
-      if (!sameOrder && desired.length > 0) {
-        await reorderAssessmentQuestions(id, desired)
-      }
-      setQuestions(nextQuestions)
-      return nextIds
-    }
   }, [
     companyOptions.length,
-    ensureOpenDraft,
     adoptDetail,
     form,
-    mode,
-    onPersisted,
     ownerCompanyId,
-    presentation,
     questions,
-    router,
-    savedSnapshot.questionIds,
     showToast,
-    t,
     tEval,
     testId,
   ])
-
-  const handleSaveDraft = useCallback(async () => {
-    const errors = validateStep(step, form, questions, companySelection)
-    if (
-      Object.keys(errors).length > 0 &&
-      (step === "info" || step === "config" || step === "questions")
-    ) {
-      reportValidationErrors(errors)
-      return
-    }
-    const infoErrors = validateStep("info", form, questions, companySelection)
-    if (Object.keys(infoErrors).length > 0) {
-      setStep("info")
-      reportValidationErrors(infoErrors)
-      return
-    }
-    await persistDraft()
-  }, [companySelection, form, persistDraft, questions, reportValidationErrors, step])
 
   const handleNext = useCallback(() => {
     const errors = validateStep(step, form, questions, companySelection)
@@ -620,7 +518,7 @@ export function PruebasEvaluationEditor({
     if (prev) setStep(prev)
   }, [stepIndex])
 
-  const handlePublish = useCallback(async () => {
+  const handleSave = useCallback(async () => {
     const errors = validateStep("publish", form, questions, companySelection)
     if (Object.keys(errors).length > 0) {
       if (!isStepValid("info", form, questions, companySelection)) setStep("info")
@@ -630,55 +528,25 @@ export function PruebasEvaluationEditor({
         setStep("questions")
       }
       reportValidationErrors(errors)
-      setShowPublishConfirm(false)
       return
     }
 
-    setIsPublishing(true)
-    try {
-      const opened = await ensureOpenDraft()
-      if (!opened) {
-        setShowPublishConfirm(false)
-        return
-      }
-      let id = testId
-      if (isDirty || !id) {
-        id = await persistDraft()
-        if (!id) {
-          setIsPublishing(false)
-          setShowPublishConfirm(false)
-          return
-        }
-      }
-      await publishAssessmentTest(id)
-      showToast("success", t("toasts.published"))
-      setShowPublishConfirm(false)
-      if (presentation === "modal") {
-        onPersisted?.({ published: true })
-      } else {
-        router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${id}`)
-      }
-    } catch (error) {
-      showToast("error", resolveAssessmentErrorMessage(error, tEval))
-      setShowPublishConfirm(false)
-    } finally {
-      setIsPublishing(false)
+    const id = await persistDraft()
+    if (!id) return
+    if (presentation === "modal") {
+      onPersisted?.({ published: false })
+    } else {
+      router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${id}`)
     }
   }, [
-    form,
     companySelection,
-    ensureOpenDraft,
-    isDirty,
+    form,
     onPersisted,
     persistDraft,
     presentation,
     questions,
     reportValidationErrors,
     router,
-    showToast,
-    t,
-    tEval,
-    testId,
   ])
 
   const openCreateQuestion = useCallback(() => {
@@ -732,90 +600,41 @@ export function PruebasEvaluationEditor({
   }, [questionDialog])
 
   const handleRemoveQuestion = useCallback(
-    async (questionId: string) => {
-      if (!testId || !serverQuestionIdsRef.current.has(questionId)) {
-        patchForm({
-          questionIds: removeQuestionId(form.questionIds, questionId),
-        })
-        setQuestions((current) =>
-          current.filter((question) => question.id !== questionId),
-        )
-        return
-      }
-      setIsMutatingQuestion(true)
-      try {
-        const opened = await ensureOpenDraft()
-        if (!opened) return
-        await deleteAssessmentQuestion(testId, questionId)
-        const nextIds = removeQuestionId(form.questionIds, questionId)
-        setQuestions((current) =>
-          current.filter((question) => question.id !== questionId),
-        )
-        patchForm({ questionIds: nextIds })
-        setSavedSnapshot((current) => ({
-          ...current,
-          questionIds: nextIds,
-        }))
-      } catch (error) {
-        showToast("error", resolveAssessmentErrorMessage(error, tEval))
-      } finally {
-        setIsMutatingQuestion(false)
-      }
+    (questionId: string) => {
+      patchForm({
+        questionIds: removeQuestionId(form.questionIds, questionId),
+      })
+      setQuestions((current) =>
+        current.filter((question) => question.id !== questionId),
+      )
     },
-    [ensureOpenDraft, form.questionIds, patchForm, showToast, tEval, testId],
+    [form.questionIds, patchForm],
   )
 
   const handleMoveQuestion = useCallback(
-    async (index: number, direction: "up" | "down") => {
+    (index: number, direction: "up" | "down") => {
       const nextIds = reorderQuestionIds(form.questionIds, index, direction)
       if (nextIds.every((id, i) => id === form.questionIds[i])) return
       patchForm({ questionIds: nextIds })
-      const allOnServer = nextIds.every((id) =>
-        serverQuestionIdsRef.current.has(id),
-      )
-      if (!testId || !allOnServer) return
-      setIsMutatingQuestion(true)
-      try {
-        const opened = await ensureOpenDraft()
-        if (!opened) {
-          patchForm({ questionIds: form.questionIds })
-          return
-        }
-        await reorderAssessmentQuestions(
-          testId,
-          resolveVersionQuestionOrderIds(nextIds, questions),
-        )
-        setSavedSnapshot((current) => ({
-          ...current,
-          questionIds: nextIds,
-        }))
-      } catch (error) {
-        patchForm({ questionIds: form.questionIds })
-        showToast("error", resolveAssessmentErrorMessage(error, tEval))
-      } finally {
-        setIsMutatingQuestion(false)
-      }
     },
-    [ensureOpenDraft, form.questionIds, patchForm, questions, showToast, tEval, testId],
+    [form.questionIds, patchForm],
   )
 
   const requestClose = useCallback(() => {
-    if (isSaving || isPublishing || isMutatingQuestion) return
+    if (isSaving) return
     if (isDirty) {
       setShowDiscardConfirm(true)
       return
     }
     onRequestClose?.()
-  }, [isDirty, isMutatingQuestion, isPublishing, isSaving, onRequestClose])
+  }, [isDirty, isSaving, onRequestClose])
 
   const blockDismiss =
     showDiscardConfirm ||
-    showPublishConfirm ||
     questionDialog !== null ||
     showQuestionDiscard ||
     previewQuestion !== null ||
-    isSaving ||
-    isPublishing
+    isSaving
 
   const isModal = presentation === "modal"
   const editorTitle =
@@ -1014,7 +833,7 @@ export function PruebasEvaluationEditor({
           <QuestionsStep
             form={form}
             attachedQuestions={attachedQuestions}
-            disabled={isMutatingQuestion || isSaving}
+            disabled={isSaving}
             t={t}
             tEval={tEval}
             onRemove={(id) => {
@@ -1042,7 +861,7 @@ export function PruebasEvaluationEditor({
           />
         ) : null}
         {step === "publish" ? (
-          <PublishStep form={form} nextVersion={nextVersion} t={t} />
+          <PublishStep form={form} t={t} />
         ) : null}
       </div>
     </>
@@ -1054,12 +873,7 @@ export function PruebasEvaluationEditor({
             <Button
               variant="outline"
               className="min-h-11"
-              disabled={
-                stepIndex === 0 ||
-                isSaving ||
-                isPublishing ||
-                isMutatingQuestion
-              }
+              disabled={stepIndex === 0 || isSaving}
               onClick={handleBack}
             >
               {t("actions.back")}
@@ -1068,7 +882,7 @@ export function PruebasEvaluationEditor({
               <Button
                 variant="primary"
                 className="min-h-11"
-                disabled={isSaving || isPublishing || isMutatingQuestion}
+                disabled={isSaving}
                 onClick={handleNext}
               >
                 {t("actions.next")}
@@ -1076,25 +890,17 @@ export function PruebasEvaluationEditor({
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button
-              className="min-h-11"
-              disabled={isSaving || isPublishing || isMutatingQuestion}
-              loading={isSaving}
-              variant={isModal ? "ghost" : "outline"}
-              onClick={() => {
-                void handleSaveDraft()
-              }}
-            >
-              {isSaving ? t("actions.saving") : t("actions.saveDraft")}
-            </Button>
             {step === "publish" ? (
               <Button
                 variant="primary"
                 className="min-h-11"
-                disabled={isSaving || isPublishing || isMutatingQuestion}
-                onClick={() => setShowPublishConfirm(true)}
+                disabled={isSaving}
+                loading={isSaving}
+                onClick={() => {
+                  void handleSave()
+                }}
               >
-                {t("actions.publish")}
+                {isSaving ? t("actions.saving") : t("actions.save")}
               </Button>
             ) : null}
           </div>
@@ -1103,24 +909,6 @@ export function PruebasEvaluationEditor({
 
   const wizardDialogs = (
     <>
-      <ConfirmDialog
-        isOpen={showPublishConfirm}
-        title={t("publish.confirmTitle")}
-        description={t("publish.confirmDescription", {
-          number: nextVersion,
-        })}
-        confirmLabel={t("publish.confirm")}
-        cancelLabel={t("publish.cancel")}
-        isConfirmLoading={isPublishing}
-        overlayZIndexClass="z-[60]"
-        onConfirm={() => {
-          void handlePublish()
-        }}
-        onClose={() => {
-          if (!isPublishing) setShowPublishConfirm(false)
-        }}
-      />
-
       {presentation === "modal" ? (
         <ConfirmDialog
           isOpen={showDiscardConfirm}
@@ -1707,11 +1495,9 @@ function PreviewStep({
 
 function PublishStep({
   form,
-  nextVersion,
   t,
 }: {
   form: EvaluationEditorForm
-  nextVersion: number
   t: ReturnType<typeof useTranslations>
 }) {
   return (
@@ -1721,7 +1507,7 @@ function PublishStep({
       </h2>
       <p className="font-sans text-sm text-foreground">{form.title}</p>
       <p className="rounded-md border border-border bg-muted/40 px-3 py-3 font-sans text-sm text-muted-foreground">
-        {t("publish.versionNotice", { number: nextVersion })}
+        {t("publish.versionNotice")}
       </p>
     </div>
   )

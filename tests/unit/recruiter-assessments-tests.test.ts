@@ -12,6 +12,7 @@ import {
   normalizeAssessmentVersion,
   normalizeVersionSnapshot,
   resolveAssessmentErrorMessage,
+  updateAssessmentTest,
 } from "@/lib/api/recruiter-assessments-tests"
 import type { MockQuestion } from "@/lib/pruebas/types"
 
@@ -540,6 +541,134 @@ describe("createAssessmentTest", () => {
         kind: "technical",
       }),
     ).rejects.toThrow("Respuesta de creación inválida")
+  })
+})
+
+describe("updateAssessmentTest", () => {
+  it("patches metadata only when questions are omitted", async () => {
+    vi.mocked(apiClient.patch).mockResolvedValueOnce({
+      id: "t1",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+    })
+
+    const test = await updateAssessmentTest("t1", { title: "Java" })
+
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests/t1",
+      { title: "Java" },
+    )
+    expect(test).toMatchObject({ id: "t1", title: "Java" })
+  })
+
+  it("sends questionId only for known server ids and reads the detail", async () => {
+    vi.mocked(apiClient.patch).mockResolvedValueOnce({
+      id: "t1",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+      openDraft: {
+        id: "v1",
+        versionNumber: 2,
+        isPublished: false,
+        instructions: "Lee",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [
+          {
+            questionId: "q-server",
+            versionQuestionId: "vq-server",
+            type: "SingleChoice",
+            prompt: "¿Cuál?",
+            points: 2,
+            options: [
+              { id: "o1", label: "A", value: "A", isCorrect: false },
+              { id: "o2", label: "B", value: "B", isCorrect: true },
+            ],
+          },
+        ],
+      },
+    })
+
+    const detail = await updateAssessmentTest("t1", {
+      title: "Java",
+      description: "Backend",
+      kind: "technical",
+      instructions: "Lee",
+      durationMinutes: 45,
+      maxAttempts: 1,
+      questions: [
+        { ...sampleQuestion, id: "q-server" },
+        sampleQuestion,
+      ],
+      serverQuestionIds: new Set(["q-server"]),
+    })
+
+    const body = vi.mocked(apiClient.patch).mock.calls.at(-1)?.[1] as {
+      questions: Array<Record<string, unknown>>
+    }
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests/t1",
+      expect.objectContaining({
+        title: "Java",
+        type: "Technical",
+        instructions: "Lee",
+      }),
+    )
+    expect(body.questions[0]).toMatchObject({
+      questionId: "q-server",
+      type: "SingleChoice",
+      prompt: "¿Cuál?",
+    })
+    expect(body.questions[1]).not.toHaveProperty("questionId")
+    expect(body.questions[1]).toMatchObject({
+      type: "SingleChoice",
+      prompt: "¿Cuál?",
+    })
+    expect(detail.currentQuestions[0]).toMatchObject({
+      id: "q-server",
+      versionQuestionId: "vq-server",
+    })
+  })
+
+  it("sends an empty question list", async () => {
+    vi.mocked(apiClient.patch).mockResolvedValueOnce({
+      id: "t1",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+      openDraft: {
+        id: "v1",
+        versionNumber: 1,
+        isPublished: false,
+        instructions: "",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [],
+      },
+    })
+
+    const detail = await updateAssessmentTest("t1", {
+      questions: [],
+      serverQuestionIds: new Set(),
+    })
+
+    expect(apiClient.patch).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests/t1",
+      { questions: [] },
+    )
+    expect(detail.currentQuestions).toEqual([])
+  })
+
+  it("rejects a patch that is not a test detail when questions are sent", async () => {
+    vi.mocked(apiClient.patch).mockResolvedValueOnce({})
+    await expect(
+      updateAssessmentTest("t1", { questions: [] }),
+    ).rejects.toThrow("Respuesta de actualización inválida")
   })
 })
 

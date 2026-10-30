@@ -846,22 +846,22 @@
       },
       "editor": {
         "createTitle": "New evaluation",
-        "createDescription": "Create and publish a technical test.",
+        "createDescription": "Create a technical test. Publish or archive it from the menu.",
         "editTitle": "Edit evaluation",
-        "editDescription": "Edit the draft. Publishing freezes an immutable version.",
+        "editDescription": "Edit the evaluation. Publish or archive it from the menu.",
         "steps": {
           "info": "Information",
           "config": "Configuration",
           "questions": "Questions",
           "preview": "Preview",
-          "publish": "Publication",
+          "publish": "Save",
           "navLabel": "Wizard steps",
           "progress": "Step {step} of {total} · {label}",
           "infoHint": "Name and description the team will see.",
           "configHint": "Instructions, duration, and attempts for the test.",
           "questionsHint": "Add at least one compatible question.",
-          "previewHint": "Review the summary before publishing.",
-          "publishHint": "Publishing freezes this version."
+          "previewHint": "Review the summary before saving.",
+          "publishHint": "Saving stores the evaluation. Publish or archive it from the menu."
         },
         "fields": {
           "title": "Name",
@@ -919,8 +919,8 @@
           "candidateHint": "This is how the candidate will see the questions. Correct answers and internal scores are hidden."
         },
         "publish": {
-          "summaryTitle": "Ready to publish",
-          "versionNotice": "Version {number} will be published. This snapshot will be frozen. Editing later creates a new draft.",
+          "summaryTitle": "Ready to save",
+          "versionNotice": "The evaluation will be saved. Publish or archive it from the evaluation menu.",
           "confirmTitle": "Publish evaluation",
           "confirmDescription": "Version {number} will be frozen. Editing later does not change this snapshot.",
           "confirm": "Publish",
@@ -935,13 +935,11 @@
         "actions": {
           "back": "Back",
           "next": "Next",
-          "saveDraft": "Save draft",
-          "publish": "Publish",
-          "saving": "Saving…",
-          "publishing": "Publishing…"
+          "save": "Save",
+          "saving": "Saving…"
         },
         "toasts": {
-          "saved": "Draft saved.",
+          "saved": "Evaluation saved.",
           "published": "Evaluation published.",
           "cloned": "A draft was created from the published version.",
           "error": "The action could not be completed."

@@ -9,7 +9,6 @@ import { Plus } from "lucide-react"
 import { EvaluationActionsMenu } from "@/components/pruebas/evaluations/evaluation-actions-menu"
 import {
   PruebasEvaluationEditor,
-  type EvaluationPersistNotice,
 } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
@@ -207,15 +206,15 @@ export function PruebasEvaluationsList({
     router.replace(`${PRUEBAS_HOME_HREF}/evaluaciones`)
   }, [load, router])
 
-  const handlePersisted = useCallback(
-    (notice: EvaluationPersistNotice) => {
-      sessionPersistedRef.current = true
-      if (notice.published) {
-        closeEditor()
-      }
-    },
-    [closeEditor],
-  )
+  const handlePersisted = useCallback(() => {
+    sessionPersistedRef.current = true
+    setSnackbar({
+      open: true,
+      variant: "success",
+      message: t("editor.toasts.saved"),
+    })
+    closeEditor()
+  }, [closeEditor, t])
 
   const filtered = useMemo(
     () => filterEvaluations(tests, filters),

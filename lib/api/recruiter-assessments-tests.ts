@@ -60,6 +60,10 @@ export interface UpdateAssessmentTestInput {
   instructions?: string
   durationMinutes?: number
   maxAttempts?: number
+  /** Full draft list. Omit to keep the metadata-only patch. */
+  questions?: readonly MockQuestion[]
+  /** Ids already returned by the server. Only those are sent as questionId. */
+  serverQuestionIds?: ReadonlySet<string>
 }
 
 const KIND_TO_API: Record<AssessmentKind, string> = {
@@ -900,8 +904,16 @@ export async function createAssessmentTest(
 
 export async function updateAssessmentTest(
   testId: string,
+  input: UpdateAssessmentTestInput & { questions: readonly MockQuestion[] },
+): Promise<AssessmentTestDetailView>
+export async function updateAssessmentTest(
+  testId: string,
   input: UpdateAssessmentTestInput,
-): Promise<AssessmentTestView> {
+): Promise<AssessmentTestView>
+export async function updateAssessmentTest(
+  testId: string,
+  input: UpdateAssessmentTestInput,
+): Promise<AssessmentTestView | AssessmentTestDetailView> {
   const body: Record<string, unknown> = {}
   if (input.title !== undefined) body.title = input.title
   if (input.description !== undefined) body.description = input.description
@@ -914,7 +926,22 @@ export async function updateAssessmentTest(
     body.durationMinutes = input.durationMinutes
   }
   if (input.maxAttempts !== undefined) body.maxAttempts = input.maxAttempts
+  if (input.questions !== undefined) {
+    const known = input.serverQuestionIds
+    body.questions = input.questions.map((question) => {
+      const row = questionToApiBody(question)
+      if (known?.has(question.id)) row.questionId = question.id
+      return row
+    })
+  }
   const raw = await apiClient.patch(testPath(testId), body)
+  if (input.questions !== undefined) {
+    const detail = normalizeAssessmentTestDetail(raw)
+    if (!detail) {
+      throw new Error("Respuesta de actualización inválida")
+    }
+    return detail
+  }
   const test = normalizeAssessmentTest(raw) ??
     (await getAssessmentTestDetail(testId)).test
   return test
