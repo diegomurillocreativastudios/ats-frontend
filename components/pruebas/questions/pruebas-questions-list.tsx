@@ -356,56 +356,56 @@ export function PruebasQuestionsList() {
           disabled={isLoading}
           desktopClassName="w-full rounded-xl border border-border bg-card p-3 md:p-4"
         >
-          <TestSelect
-            id="pruebas-q-test"
-            className="mb-3 hidden flex-col gap-1.5 lg:flex"
-            {...testSelectProps}
-          />
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <label
-                  htmlFor="pruebas-q-search"
-                  className="font-sans text-sm font-medium text-foreground"
-                >
-                  {t("search")}
-                </label>
-                <input
-                  id="pruebas-q-search"
-                  type="search"
-                  className={CONTROL_CLASS}
-                  placeholder={t("searchPlaceholder")}
-                  value={filters.query}
-                  onChange={(event) =>
-                    patchFilters({ query: event.target.value })
-                  }
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="pruebas-q-kind"
-                  className="font-sans text-sm font-medium text-foreground"
-                >
-                  {t("filters.kind")}
-                </label>
-                <select
-                  id="pruebas-q-kind"
-                  className={CONTROL_CLASS}
-                  value={filters.kind ?? ""}
-                  onChange={(event) =>
-                    patchFilters({
-                      kind: (event.target.value || null) as QuestionKind | null,
-                    })
-                  }
-                >
-                  <option value="">{t("filters.all")}</option>
-                  {BANK_QUESTION_KINDS.map((kind) => (
-                    <option key={kind} value={kind}>
-                      {t(`kind.${kind}`)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.75fr)]">
+            <TestSelect
+              id="pruebas-q-test"
+              className="hidden min-w-0 flex-col gap-1.5 lg:flex"
+              {...testSelectProps}
+            />
+            <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
+              <label
+                htmlFor="pruebas-q-search"
+                className="font-sans text-sm font-medium text-foreground"
+              >
+                {t("search")}
+              </label>
+              <input
+                id="pruebas-q-search"
+                type="search"
+                className={CONTROL_CLASS}
+                placeholder={t("searchPlaceholder")}
+                value={filters.query}
+                onChange={(event) =>
+                  patchFilters({ query: event.target.value })
+                }
+              />
             </div>
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <label
+                htmlFor="pruebas-q-kind"
+                className="font-sans text-sm font-medium text-foreground"
+              >
+                {t("filters.kind")}
+              </label>
+              <select
+                id="pruebas-q-kind"
+                className={CONTROL_CLASS}
+                value={filters.kind ?? ""}
+                onChange={(event) =>
+                  patchFilters({
+                    kind: (event.target.value || null) as QuestionKind | null,
+                  })
+                }
+              >
+                <option value="">{t("filters.all")}</option>
+                {BANK_QUESTION_KINDS.map((kind) => (
+                  <option key={kind} value={kind}>
+                    {t(`kind.${kind}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
             {filtersHaveValues(filters) ? (
               <div className="mt-3">
                 <button
