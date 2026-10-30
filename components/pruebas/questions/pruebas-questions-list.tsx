@@ -1,10 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
-import Link from "next/link"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Plus } from "lucide-react"
 
 import { QuestionActionsMenu } from "@/components/pruebas/questions/question-actions-menu"
 import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
@@ -18,18 +16,18 @@ import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import Snackbar from "@/components/ui/Snackbar"
 import { getApiErrorMessage } from "@/lib/api-error"
 import {
-  filterQuestionsLocally,
-  listAssessmentTestsForBank,
-  listQuestionsForTest,
+  listReusableQuestions,
   paginateQuestionsLocally,
   type AssessmentQuestionBankView,
 } from "@/lib/api/recruiter-assessments-questions"
-import type { AssessmentTestView } from "@/lib/api/recruiter-assessments-tests"
+import {
+  listRecruiterCompanies,
+  type RecruiterCompanyOption,
+} from "@/lib/api/recruiter-companies"
 import {
   BANK_QUESTION_KINDS,
   type QuestionListFilters,
 } from "@/lib/pruebas/question-editor"
-import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import type { QuestionKind } from "@/lib/pruebas/types"
 
 const CONTROL_CLASS =
@@ -47,62 +45,15 @@ function filtersHaveValues(filters: QuestionListFilters): boolean {
   return Boolean(filters.query.trim() || filters.kind)
 }
 
-function TestSelect({
-  id,
-  label,
-  placeholder,
-  tests,
-  value,
-  disabled,
-  onChange,
-  className,
-}: {
-  id: string
-  label: string
-  placeholder: string
-  tests: AssessmentTestView[]
-  value: string
-  disabled: boolean
-  onChange: (testId: string) => void
-  className: string
-}) {
-  return (
-    <div className={className}>
-      <label
-        htmlFor={id}
-        className="font-sans text-sm font-medium text-foreground"
-      >
-        {label}
-      </label>
-      <select
-        id={id}
-        className={CONTROL_CLASS}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        disabled={disabled}
-      >
-        <option value="">{placeholder}</option>
-        {tests.map((test) => (
-          <option key={test.id} value={test.id}>
-            {test.title}
-          </option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
 export function PruebasQuestionsList() {
   const t = useTranslations("PruebasPortal.questionsBank")
   const searchParams = useSearchParams()
-  const router = useRouter()
 
-  const selectedTestId = searchParams.get("testId") ?? ""
-
-  const [tests, setTests] = useState<AssessmentTestView[]>([])
+  const [companies, setCompanies] = useState<RecruiterCompanyOption[]>([])
+  const [ownerCompanyId, setOwnerCompanyId] = useState("")
+  const [companiesReady, setCompaniesReady] = useState(false)
   const [questions, setQuestions] = useState<AssessmentQuestionBankView[]>([])
-  const [isLoadingTests, setIsLoadingTests] = useState(true)
-  const [isLoadingQuestions, setIsLoadingQuestions] = useState(false)
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [filters, setFilters] = useState<QuestionListFilters>(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
@@ -115,46 +66,25 @@ export function PruebasQuestionsList() {
     message: "",
   })
 
-  const selectTest = useCallback(
-    (testId: string) => {
-      const params = new URLSearchParams(searchParams.toString())
-      if (testId) {
-        params.set("testId", testId)
-      } else {
-        params.delete("testId")
-      }
-      params.delete("saved")
-      params.delete("cloned")
-      const qs = params.toString()
-      router.replace(
-        qs
-          ? `${PRUEBAS_HOME_HREF}/preguntas?${qs}`
-          : `${PRUEBAS_HOME_HREF}/preguntas`,
-      )
-      setPage(1)
-    },
-    [router, searchParams],
-  )
+  const needsCompany = companies.length > 1
+  const companyReady = !needsCompany || Boolean(ownerCompanyId)
 
-  const loadTests = useCallback(async () => {
-    setIsLoadingTests(true)
+  const loadCompanies = useCallback(async () => {
     setLoadError(null)
     try {
-      const rows = await listAssessmentTestsForBank()
-      setTests(rows)
-      if (!selectedTestId && rows[0]) {
-        selectTest(rows[0].id)
-      }
+      const rows = await listRecruiterCompanies()
+      setCompanies(rows)
+      setOwnerCompanyId(rows.length > 1 ? (rows[0]?.id ?? "") : "")
     } catch (error) {
-      setTests([])
+      setCompanies([])
       setLoadError(getApiErrorMessage(error) || t("toasts.error"))
     } finally {
-      setIsLoadingTests(false)
+      setCompaniesReady(true)
     }
-  }, [selectTest, selectedTestId, t])
+  }, [t])
 
   const loadQuestions = useCallback(async () => {
-    if (!selectedTestId) {
+    if (!companiesReady || !companyReady) {
       setQuestions([])
       setIsLoadingQuestions(false)
       return
@@ -162,21 +92,33 @@ export function PruebasQuestionsList() {
     setIsLoadingQuestions(true)
     setLoadError(null)
     try {
-      const result = await listQuestionsForTest(selectedTestId)
-      setQuestions(result.questions)
+      const rows = await listReusableQuestions({
+        ...(needsCompany && ownerCompanyId
+          ? { ownerCompanyId }
+          : {}),
+        ...(filters.query.trim() ? { search: filters.query.trim() } : {}),
+        ...(filters.kind ? { type: filters.kind } : {}),
+      })
+      setQuestions(rows)
     } catch (error) {
       setQuestions([])
       setLoadError(getApiErrorMessage(error) || t("toasts.error"))
     } finally {
       setIsLoadingQuestions(false)
     }
-  }, [selectedTestId, t])
+  }, [
+    companiesReady,
+    companyReady,
+    filters.kind,
+    filters.query,
+    needsCompany,
+    ownerCompanyId,
+    t,
+  ])
 
   useEffect(() => {
-    void loadTests()
-    // Only on mount / explicit retry — selectTest may update URL.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- initial load
-  }, [])
+    void loadCompanies()
+  }, [loadCompanies])
 
   useEffect(() => {
     void loadQuestions()
@@ -200,10 +142,7 @@ export function PruebasQuestionsList() {
     }
   }, [searchParams, t])
 
-  const filtered = useMemo(
-    () => filterQuestionsLocally(questions, filters),
-    [questions, filters],
-  )
+  const filtered = questions
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize) || 1)
   const safePage = Math.min(page, totalPages)
@@ -226,24 +165,18 @@ export function PruebasQuestionsList() {
     setPage(1)
   }
 
-  const createHref = selectedTestId
-    ? `${PRUEBAS_HOME_HREF}/preguntas/nueva?testId=${encodeURIComponent(selectedTestId)}`
-    : `${PRUEBAS_HOME_HREF}/preguntas/nueva`
-
-  const isLoading = isLoadingTests || (Boolean(selectedTestId) && isLoadingQuestions)
+  const isLoading = !companiesReady || isLoadingQuestions
 
   const questionActions = (question: AssessmentQuestionBankView) => (
     <QuestionActionsMenu
       prompt={question.prompt}
       openLabel={t("table.openActions", { prompt: question.prompt })}
       previewLabel={t("table.preview")}
-      editLabel={t("table.edit")}
-      editHref={`${PRUEBAS_HOME_HREF}/preguntas/${question.id}/editar?testId=${encodeURIComponent(selectedTestId)}`}
       onPreview={() => setPreviewQuestion(question)}
     />
   )
 
-  if (isLoadingTests && tests.length === 0 && !loadError) {
+  if (!companiesReady && !loadError) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
         <PortalPageHeader
@@ -259,7 +192,7 @@ export function PruebasQuestionsList() {
     )
   }
 
-  if (loadError && tests.length === 0) {
+  if (loadError && questions.length === 0 && !companiesReady) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
         <PortalPageHeader
@@ -273,7 +206,10 @@ export function PruebasQuestionsList() {
           action={
             <button
               type="button"
-              onClick={() => void loadTests()}
+              onClick={() => {
+                void loadCompanies()
+                void loadQuestions()
+              }}
               className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
             >
               {t("states.retry")}
@@ -284,84 +220,50 @@ export function PruebasQuestionsList() {
     )
   }
 
-  if (tests.length === 0) {
-    return (
-      <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <PortalPageHeader
-          id="pruebas-questions"
-          layout="split"
-          title={t("title")}
-          description={t("description")}
-          actions={
-            <Link
-              href={`${PRUEBAS_HOME_HREF}/evaluaciones?crear=1`}
-              className="inline-flex h-11 items-center justify-center rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
-              {t("states.createTest")}
-            </Link>
-          }
-        />
-        <EmptyState
-          title={t("states.noTestsTitle")}
-          description={t("states.noTestsDescription")}
-        />
-      </div>
-    )
-  }
-
-  const testSelectProps = {
-    label: t("filters.test"),
-    placeholder: t("filters.selectTest"),
-    tests,
-    value: selectedTestId,
-    disabled: isLoadingTests,
-    onChange: selectTest,
-  }
-
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-4 py-6 md:px-6 lg:px-8">
       <PortalPageHeader
         className="shrink-0"
         id="pruebas-questions"
-        layout="split"
         title={t("title")}
         description={t("description")}
-        actions={
-          <Link
-            href={createHref}
-            aria-disabled={!selectedTestId}
-            className={`inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 ${
-              selectedTestId
-                ? "hover:bg-vo-purple"
-                : "pointer-events-none opacity-50"
-            }`}
-          >
-            <Plus className="size-4" aria-hidden />
-            {t("create")}
-          </Link>
-        }
       />
 
       <div className="flex shrink-0 flex-col gap-3">
-        <TestSelect
-          id="pruebas-q-test-mobile"
-          className="flex flex-col gap-1.5 rounded-xl border border-border bg-card p-3 md:p-4 lg:hidden"
-          {...testSelectProps}
-        />
         <ResponsiveFilters
           toggleLabel={t("filters.toggle")}
           title={t("filters.title")}
           regionLabel={t("filters.regionLabel")}
-          hasActiveFilters={filtersHaveValues(filters)}
+          hasActiveFilters={filtersHaveValues(filters) || needsCompany}
           disabled={isLoading}
           desktopClassName="w-full rounded-xl border border-border bg-card p-3 md:p-4"
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,0.75fr)]">
-            <TestSelect
-              id="pruebas-q-test"
-              className="hidden min-w-0 flex-col gap-1.5 lg:flex"
-              {...testSelectProps}
-            />
+            {needsCompany ? (
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label
+                  htmlFor="pruebas-q-company"
+                  className="font-sans text-sm font-medium text-foreground"
+                >
+                  {t("filters.company")}
+                </label>
+                <select
+                  id="pruebas-q-company"
+                  className={CONTROL_CLASS}
+                  value={ownerCompanyId}
+                  onChange={(event) => {
+                    setOwnerCompanyId(event.target.value)
+                    setPage(1)
+                  }}
+                >
+                  {companies.map((company) => (
+                    <option key={company.id} value={company.id}>
+                      {company.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2 lg:col-span-1">
               <label
                 htmlFor="pruebas-q-search"
@@ -420,12 +322,7 @@ export function PruebasQuestionsList() {
           </ResponsiveFilters>
       </div>
 
-      {!selectedTestId ? (
-        <EmptyState
-          title={t("states.selectTestTitle")}
-          description={t("states.selectTestDescription")}
-        />
-      ) : loadError ? (
+      {loadError ? (
         <ErrorState
           title={t("states.errorTitle")}
           description={loadError || t("states.errorDescription")}
@@ -462,15 +359,7 @@ export function PruebasQuestionsList() {
               >
                 {t("filters.clear")}
               </button>
-            ) : (
-              <Link
-                href={createHref}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-              >
-                <Plus className="size-4" aria-hidden />
-                {t("create")}
-              </Link>
-            )
+            ) : undefined
           }
         />
       ) : (

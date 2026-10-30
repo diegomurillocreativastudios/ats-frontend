@@ -1,9 +1,9 @@
 /**
- * Question-bank helpers scoped to a test.
+ * Question catalog and per-test editors.
  *
- * There is no top-level GET /assessments/questions. Bodies come from the test
- * detail when it embeds them, otherwise from the version snapshot. Listing
- * does not open a draft.
+ * The company catalog is GET /api/recruiter/assessments/questions. Linking a
+ * catalog id happens on the evaluation draft save, not from this list.
+ * Create and edit of a single question still go through tests/{testId}.
  *
  * BFF note: resolveBffUrl("/api/recruiter/...") → "/api/bff/api/recruiter/..."
  * is intentional (bridge prefix + backend path), not a double-prefix bug.
@@ -15,6 +15,7 @@ import {
   getAssessmentTestDetail,
   getAssessmentVersionSnapshot,
   listAssessmentTests,
+  listReusableQuestions,
   openAssessmentTestDraft,
   updateAssessmentQuestion,
   type AssessmentQuestionView,
@@ -25,6 +26,8 @@ import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import type { MockQuestion, QuestionKind } from "@/lib/pruebas/types"
 
 export type AssessmentQuestionBankView = AssessmentQuestionView
+
+export { listReusableQuestions }
 
 export interface AssessmentQuestionsForTestResult {
   test: AssessmentTestView

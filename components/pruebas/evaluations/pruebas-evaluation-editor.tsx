@@ -11,7 +11,7 @@ import {
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Check, ChevronDown, ChevronUp, Eye, Pencil, Plus, Trash2 } from "lucide-react"
+import { Check, ChevronDown, ChevronUp, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 
 import { QuestionFormFields } from "@/components/pruebas/questions/question-form-fields"
 import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
@@ -30,6 +30,7 @@ import {
   getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
   resolveAssessmentErrorMessage,
+  updateAssessmentQuestion,
   updateAssessmentTest,
   type AssessmentQuestionView,
   type AssessmentTestView,
@@ -39,6 +40,7 @@ import {
   listRecruiterCompanies,
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies"
+import { listReusableQuestions } from "@/lib/api/recruiter-assessments-questions"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
 import {
   ATTEMPTS_MAX,
@@ -75,10 +77,42 @@ import {
   validateQuestion,
   type QuestionFieldErrors,
 } from "@/lib/pruebas/question-editor"
-import type { MockQuestion } from "@/lib/pruebas/types"
+import type { MockQuestion, QuestionKind } from "@/lib/pruebas/types"
+
+function questionWithLinkScore(
+  question: AssessmentQuestionView,
+): AssessmentQuestionView {
+  if (question.kind === "open") return { ...question, maxPoints: 1 }
+  if (question.kind === "likert") return { ...question, reversed: false }
+  return { ...question, points: 1 }
+}
 
 const CONTROL_CLASS =
   "h-11 w-full rounded-md border border-border bg-background px-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+
+const CATALOG_SEARCH_CLASS =
+  "h-11 w-full rounded-md border border-border bg-background pl-10 pr-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+
+const KIND_BADGE_CLASS =
+  "inline-flex w-fit shrink-0 items-center rounded-full border border-vo-purple/40 bg-vo-purple/10 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900"
+
+function catalogQuestionMeta(
+  question: AssessmentQuestionView,
+  t: ReturnType<typeof useTranslations>,
+): string | null {
+  const pointsLabel = (points: number) =>
+    t("questions.catalogMetaPoints", { points })
+
+  if (question.kind === "single_choice" || question.kind === "multiple_choice") {
+    return [
+      t("questions.catalogMetaOptions", { count: question.options.length }),
+      pointsLabel(question.points),
+    ].join(" · ")
+  }
+  if (question.kind === "true_false") return pointsLabel(question.points)
+  if (question.kind === "open") return pointsLabel(question.maxPoints)
+  return null
+}
 
 const TEXTAREA_CLASS =
   "min-h-24 w-full rounded-md border border-border bg-background px-3 py-2 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
@@ -190,6 +224,15 @@ export function PruebasEvaluationEditor({
   const [showQuestionDiscard, setShowQuestionDiscard] = useState(false)
   const [previewQuestion, setPreviewQuestion] = useState<MockQuestion | null>(null)
   const serverQuestionIdsRef = useRef<Set<string>>(new Set())
+  const linkQuestionIdsRef = useRef<Set<string>>(new Set())
+  const [catalogOpen, setCatalogOpen] = useState(false)
+  const [catalogQuery, setCatalogQuery] = useState("")
+  const [catalogKind, setCatalogKind] = useState<QuestionKind | null>(null)
+  const [catalogQuestions, setCatalogQuestions] = useState<
+    AssessmentQuestionView[]
+  >([])
+  const [catalogLoading, setCatalogLoading] = useState(false)
+  const [catalogError, setCatalogError] = useState<string | null>(null)
   const questionsRef = useRef(questions)
   questionsRef.current = questions
   const [awaitingClone, setAwaitingClone] = useState(false)
@@ -257,9 +300,9 @@ export function PruebasEvaluationEditor({
       setQuestions(storedQuestions)
       setSavedQuestions(storedQuestions)
       if (!keepLocal) {
-        serverQuestionIdsRef.current = new Set(
-          storedQuestions.map((question) => question.id),
-        )
+        const ids = new Set(storedQuestions.map((question) => question.id))
+        serverQuestionIdsRef.current = ids
+        linkQuestionIdsRef.current = new Set(ids)
       }
       setForm(nextForm)
       setSavedSnapshot(nextForm)
@@ -293,6 +336,7 @@ export function PruebasEvaluationEditor({
         setQuestions(snapshot.questions)
         setSavedQuestions(snapshot.questions)
         serverQuestionIdsRef.current = new Set(ids)
+        linkQuestionIdsRef.current = new Set(ids)
         setForm((formState) => ({ ...formState, questionIds: ids }))
         setSavedSnapshot((saved) => ({ ...saved, questionIds: ids }))
       } catch {
@@ -310,6 +354,7 @@ export function PruebasEvaluationEditor({
       setBootError(null)
       setQuestions([])
       serverQuestionIdsRef.current = new Set()
+      linkQuestionIdsRef.current = new Set()
       try {
         const companies = await listRecruiterCompanies()
         if (cancelled) return
@@ -449,6 +494,7 @@ export function PruebasEvaluationEditor({
         let detail = await createAssessmentTest({
           ...content,
           questions: orderedQuestions,
+          linkQuestionIds: linkQuestionIdsRef.current,
           ...(companyOptions.length > 1 && ownerCompanyId.trim()
             ? { ownerCompanyId: ownerCompanyId.trim() }
             : {}),
@@ -475,6 +521,7 @@ export function PruebasEvaluationEditor({
         ...content,
         questions: orderedQuestions,
         serverQuestionIds: serverQuestionIdsRef.current,
+        linkQuestionIds: linkQuestionIdsRef.current,
       })
       if (orderedQuestions.length > 0 && detail.currentQuestions.length === 0) {
         detail = await getAssessmentTestDetail(testId)
@@ -577,27 +624,154 @@ export function PruebasEvaluationEditor({
     setQuestionErrors({})
   }, [questionDialog])
 
-  const saveLocalQuestion = useCallback(() => {
+  const saveLocalQuestion = useCallback(async () => {
     if (!questionDialog) return
     const errors = validateQuestion(questionDialog.draft)
     setQuestionErrors(errors)
     if (!isQuestionValid(questionDialog.draft)) return
     const saved = normalizeQuestionForSave(questionDialog.draft)
+    const sourceId = questionDialog.baseline.id
+    const alreadyOnServer = serverQuestionIdsRef.current.has(sourceId)
+    let nextQuestion: AssessmentQuestionView = saved
+
+    if (alreadyOnServer && testId) {
+      setIsSaving(true)
+      try {
+        const updated = await updateAssessmentQuestion(testId, sourceId, saved)
+        nextQuestion = updated
+        if (updated.id !== sourceId) {
+          serverQuestionIdsRef.current.delete(sourceId)
+          serverQuestionIdsRef.current.add(updated.id)
+          linkQuestionIdsRef.current.delete(sourceId)
+          linkQuestionIdsRef.current.add(updated.id)
+          showToast("success", tBank("toasts.cloned"))
+        }
+      } catch (error) {
+        showToast("error", resolveAssessmentErrorMessage(error, tEval))
+        setIsSaving(false)
+        return
+      }
+      setIsSaving(false)
+    }
+
     setQuestions((current) => {
-      const index = current.findIndex((item) => item.id === saved.id)
-      if (index === -1) return [...current, saved]
+      const index = current.findIndex((item) => item.id === sourceId)
+      if (index === -1) return [...current, nextQuestion]
       const next = [...current]
-      next[index] = { ...current[index], ...saved }
+      next[index] = { ...current[index], ...nextQuestion }
       return next
     })
-    setForm((current) =>
-      current.questionIds.includes(saved.id)
-        ? current
-        : { ...current, questionIds: [...current.questionIds, saved.id] },
-    )
+    if (alreadyOnServer) {
+      setSavedQuestions((current) => {
+        const index = current.findIndex((item) => item.id === sourceId)
+        if (index === -1) return [...current, nextQuestion]
+        const next = [...current]
+        next[index] = nextQuestion
+        return next
+      })
+    }
+    setForm((current) => ({
+      ...current,
+      questionIds: current.questionIds.includes(sourceId)
+        ? current.questionIds.map((id) => (id === sourceId ? nextQuestion.id : id))
+        : [...current.questionIds, nextQuestion.id],
+    }))
+    if (alreadyOnServer && nextQuestion.id !== sourceId) {
+      setSavedSnapshot((saved) => ({
+        ...saved,
+        questionIds: saved.questionIds.map((id) =>
+          id === sourceId ? nextQuestion.id : id,
+        ),
+      }))
+    }
     setQuestionDialog(null)
     setQuestionErrors({})
-  }, [questionDialog])
+  }, [questionDialog, showToast, tBank, tEval, testId])
+
+  const attachCatalogQuestion = useCallback(
+    (question: AssessmentQuestionView) => {
+      if (form.questionIds.includes(question.id)) return
+      const linked = questionWithLinkScore(question)
+      linkQuestionIdsRef.current.add(linked.id)
+      setQuestions((current) =>
+        current.some((item) => item.id === linked.id)
+          ? current
+          : [...current, linked],
+      )
+      patchForm({ questionIds: [...form.questionIds, linked.id] })
+      setCatalogOpen(false)
+    },
+    [form.questionIds, patchForm],
+  )
+
+  const canEditQuestion = useCallback((id: string) => {
+    if (serverQuestionIdsRef.current.has(id)) return true
+    return !linkQuestionIdsRef.current.has(id)
+  }, [])
+
+  const catalogOwnerId =
+    companyOptions.length > 1
+      ? ownerCompanyId.trim()
+      : (test?.companyId ?? "")
+
+  const catalogRequestId = useRef(0)
+
+  const loadCatalog = useCallback(async () => {
+    const requestId = ++catalogRequestId.current
+    setCatalogLoading(true)
+    setCatalogError(null)
+    try {
+      const rows = await listReusableQuestions(
+        catalogOwnerId ? { ownerCompanyId: catalogOwnerId } : {},
+      )
+      if (catalogRequestId.current !== requestId) return
+      setCatalogQuestions(rows)
+    } catch (error) {
+      if (catalogRequestId.current !== requestId) return
+      setCatalogQuestions([])
+      setCatalogError(
+        resolveAssessmentErrorMessage(error, tEval) ||
+          t("questions.catalogError"),
+      )
+    } finally {
+      if (catalogRequestId.current === requestId) setCatalogLoading(false)
+    }
+  }, [catalogOwnerId, t, tEval])
+
+  useEffect(() => {
+    if (!catalogOpen) return
+    void loadCatalog()
+  }, [catalogOpen, loadCatalog])
+
+  const clearCatalogFilters = useCallback(() => {
+    setCatalogQuery("")
+    setCatalogKind(null)
+  }, [])
+
+  const closeCatalog = useCallback(() => {
+    setCatalogOpen(false)
+    setCatalogQuery("")
+    setCatalogKind(null)
+  }, [])
+
+  const catalogChoices = useMemo(() => {
+    const attached = new Set(form.questionIds)
+    const compatible = catalogQuestions.filter(
+      (question) =>
+        isQuestionCompatible(PORTAL_ASSESSMENT_KIND, question.kind) &&
+        !attached.has(question.id) &&
+        (catalogKind == null || question.kind === catalogKind),
+    )
+    const query = catalogQuery.trim().toLowerCase()
+    return compatible
+      .filter((question) =>
+        query ? question.prompt.toLowerCase().includes(query) : true,
+      )
+      .slice()
+      .sort((a, b) =>
+        a.prompt.localeCompare(b.prompt, undefined, { sensitivity: "base" }),
+      )
+  }, [catalogKind, catalogQuery, catalogQuestions, form.questionIds])
 
   const handleRemoveQuestion = useCallback(
     (questionId: string) => {
@@ -634,6 +808,7 @@ export function PruebasEvaluationEditor({
     questionDialog !== null ||
     showQuestionDiscard ||
     previewQuestion !== null ||
+    catalogOpen ||
     isSaving
 
   const isModal = presentation === "modal"
@@ -843,9 +1018,11 @@ export function PruebasEvaluationEditor({
               void handleMoveQuestion(index, direction)
             }}
             onAddNew={openCreateQuestion}
+            onAddFromCatalog={() => setCatalogOpen(true)}
+            canEdit={canEditQuestion}
             onEdit={(id) => {
               const question = questions.find((item) => item.id === id)
-              if (question) openEditQuestion(question)
+              if (question && canEditQuestion(id)) openEditQuestion(question)
             }}
             onPreview={(id) => {
               const question = questions.find((item) => item.id === id)
@@ -950,13 +1127,23 @@ export function PruebasEvaluationEditor({
               <Button
                 variant="primary"
                 className="min-h-11"
-                onClick={saveLocalQuestion}
+                disabled={isSaving}
+                loading={isSaving}
+                onClick={() => {
+                  void saveLocalQuestion()
+                }}
               >
                 {tBank("actions.save")}
               </Button>
             </>
           }
         >
+          {questionDialog.mode === "edit" &&
+          serverQuestionIdsRef.current.has(questionDialog.baseline.id) ? (
+            <p className="mb-4 rounded-md border border-border bg-muted/40 px-3 py-3 font-sans text-sm text-muted-foreground">
+              {t("questions.sharedEditWarning")}
+            </p>
+          ) : null}
           <QuestionFormFields
             form={questionDialog.draft}
             fieldErrors={questionErrors}
@@ -987,6 +1174,151 @@ export function PruebasEvaluationEditor({
         }}
         onClose={() => setShowQuestionDiscard(false)}
       />
+
+      <Modal
+        isOpen={catalogOpen}
+        title={t("questions.bankTitle")}
+        description={t("questions.bankDescription")}
+        size="xl"
+        fillHeight
+        overlayZIndexClass="z-[60]"
+        onClose={closeCatalog}
+      >
+        <div className="flex flex-col gap-4">
+          <div className="sticky top-0 z-10 -mx-6 -mt-5 flex flex-col gap-3 bg-background px-6 pb-4 pt-5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_12rem]">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label
+                  htmlFor="editor-catalog-search"
+                  className="font-sans text-sm font-medium text-foreground"
+                >
+                  {t("questions.catalogSearch")}
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    aria-hidden
+                  />
+                  <input
+                    id="editor-catalog-search"
+                    type="search"
+                    className={CATALOG_SEARCH_CLASS}
+                    placeholder={t("questions.catalogPlaceholder")}
+                    value={catalogQuery}
+                    onChange={(event) => setCatalogQuery(event.target.value)}
+                  />
+                </div>
+              </div>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <label
+                  htmlFor="editor-catalog-kind"
+                  className="font-sans text-sm font-medium text-foreground"
+                >
+                  {t("questions.catalogKind")}
+                </label>
+                <select
+                  id="editor-catalog-kind"
+                  className={CONTROL_CLASS}
+                  value={catalogKind ?? ""}
+                  onChange={(event) =>
+                    setCatalogKind(
+                      (event.target.value || null) as QuestionKind | null,
+                    )
+                  }
+                >
+                  <option value="">{t("questions.catalogAllKinds")}</option>
+                  {TECHNICAL_QUESTION_KINDS.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {tEval(`questionKind.${kind}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {catalogLoading || catalogError ? null : (
+              <p className="font-sans text-sm text-muted-foreground">
+                {t("questions.catalogCount", { count: catalogChoices.length })}
+              </p>
+            )}
+          </div>
+          {catalogLoading ? (
+            <LoadingSkeleton rows={4} />
+          ) : catalogError ? (
+            <ErrorState
+              title={t("questions.catalogErrorTitle")}
+              description={catalogError}
+              action={
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    void loadCatalog()
+                  }}
+                >
+                  {t("questions.catalogRetry")}
+                </Button>
+              }
+            />
+          ) : catalogChoices.length === 0 ? (
+            catalogQuery.trim() || catalogKind != null ? (
+              <EmptyState
+                title={t("questions.catalogNoMatchesTitle")}
+                description={t("questions.catalogNoMatchesDescription")}
+                action={
+                  <Button
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={clearCatalogFilters}
+                  >
+                    {t("questions.catalogClear")}
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState title={t("questions.emptyBank")} />
+            )
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {catalogChoices.map((question) => {
+                const meta = catalogQuestionMeta(question, t)
+                return (
+                  <li
+                    key={question.id}
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-vo-purple/40 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 font-sans text-sm font-medium text-foreground">
+                        {question.prompt}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <span className={KIND_BADGE_CLASS}>
+                          {tEval(`questionKind.${question.kind}`)}
+                        </span>
+                        {meta ? (
+                          <span className="font-sans text-xs text-muted-foreground">
+                            {meta}
+                          </span>
+                        ) : null}
+                      </div>
+                    </div>
+                    <Button
+                      variant="primary"
+                      className="min-h-11 shrink-0"
+                      aria-label={t("questions.attachNamed", {
+                        prompt: question.prompt,
+                      })}
+                      onClick={() => attachCatalogQuestion(question)}
+                    >
+                      <Plus className="size-4" aria-hidden />
+                      {t("questions.attach")}
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      </Modal>
 
       <Modal
         isOpen={previewQuestion !== null}
@@ -1238,6 +1570,8 @@ function QuestionsStep({
   onRemove,
   onMove,
   onAddNew,
+  onAddFromCatalog,
+  canEdit,
   onEdit,
   onPreview,
 }: {
@@ -1249,6 +1583,8 @@ function QuestionsStep({
   onRemove: (id: string) => void
   onMove: (index: number, direction: "up" | "down") => void
   onAddNew: () => void
+  onAddFromCatalog: () => void
+  canEdit: (id: string) => boolean
   onEdit: (id: string) => void
   onPreview: (id: string) => void
 }) {
@@ -1262,15 +1598,25 @@ function QuestionsStep({
           >
             {t("questions.attachedTitle")}
           </h2>
-          <Button
-            variant="outline"
-            className="min-h-11"
-            disabled={disabled}
-            onClick={onAddNew}
-          >
-            <Plus className="size-4" aria-hidden />
-            {t("questions.addNew")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={disabled}
+              onClick={onAddFromCatalog}
+            >
+              {t("questions.addFromCatalog")}
+            </Button>
+            <Button
+              variant="outline"
+              className="min-h-11"
+              disabled={disabled}
+              onClick={onAddNew}
+            >
+              <Plus className="size-4" aria-hidden />
+              {t("questions.addNew")}
+            </Button>
+          </div>
         </div>
         {form.questionIds.length === 0 ? (
           <p className="font-sans text-sm text-muted-foreground">
@@ -1305,7 +1651,7 @@ function QuestionsStep({
                   <div className="flex flex-wrap gap-1">
                     <IconAction
                       label={t("questions.edit")}
-                      disabled={disabled || !question}
+                      disabled={disabled || !question || !canEdit(id)}
                       onClick={() => onEdit(id)}
                     >
                       <Pencil className="size-4" />

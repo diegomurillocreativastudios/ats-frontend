@@ -11,6 +11,8 @@ const createAssessmentTest = vi.fn()
 const updateAssessmentTest = vi.fn()
 const getAssessmentTestDetail = vi.fn()
 const createAssessmentQuestion = vi.fn()
+const listReusableQuestions = vi.fn()
+const updateAssessmentQuestion = vi.fn()
 const openAssessmentTestDraft = vi.fn()
 const publishAssessmentTest = vi.fn()
 const deleteAssessmentQuestion = vi.fn()
@@ -30,6 +32,10 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
       getAssessmentTestDetail(...args),
     createAssessmentQuestion: (...args: unknown[]) =>
       createAssessmentQuestion(...args),
+    listReusableQuestions: (...args: unknown[]) =>
+      listReusableQuestions(...args),
+    updateAssessmentQuestion: (...args: unknown[]) =>
+      updateAssessmentQuestion(...args),
     openAssessmentTestDraft: (...args: unknown[]) =>
       openAssessmentTestDraft(...args),
     publishAssessmentTest: (...args: unknown[]) =>
@@ -283,6 +289,19 @@ beforeEach(() => {
       ...question,
       id: "srv-extra",
       versionQuestionId: "vq-extra",
+    }),
+  )
+  listReusableQuestions.mockReset()
+  listReusableQuestions.mockResolvedValue([])
+  updateAssessmentQuestion.mockReset()
+  updateAssessmentQuestion.mockImplementation(
+    async (
+      _testId: string,
+      questionId: string,
+      question: Record<string, unknown>,
+    ) => ({
+      ...question,
+      id: questionId,
     }),
   )
   updateAssessmentTest.mockImplementation(
@@ -879,8 +898,18 @@ describe("PruebasEvaluationEditor UI", () => {
     fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
       target: { value: "Pregunta editada" },
     })
+    expect(
+      within(questionDialog).getByText(
+        "Si otra evaluación usa esta pregunta, guardar crea una copia solo en este borrador. Las demás no cambian.",
+      ),
+    ).toBeInTheDocument()
     fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
     await screen.findByText("Pregunta editada")
+    expect(updateAssessmentQuestion).toHaveBeenCalledWith(
+      "t-draft",
+      "q1",
+      expect.objectContaining({ prompt: "Pregunta editada" }),
+    )
 
     await saveFromHere()
 
@@ -964,5 +993,217 @@ describe("PruebasEvaluationEditor UI", () => {
       "q1",
     ])
     expect(reorderAssessmentQuestions).not.toHaveBeenCalled()
+  })
+
+  it("links a catalog question on save and keeps the server prompt", async () => {
+    listReusableQuestions.mockResolvedValue([
+      {
+        id: "cat-1",
+        kind: "single_choice",
+        prompt: "Del catálogo",
+        options: [
+          { id: "a", label: "Sí" },
+          { id: "b", label: "No" },
+        ],
+        correctOptionId: "a",
+        points: 4,
+      },
+      {
+        id: "likert-1",
+        kind: "likert",
+        prompt: "Escala oculta",
+        scaleMin: 1,
+        scaleMax: 5,
+        dimension: "Análisis",
+        reversed: true,
+      },
+    ])
+    createAssessmentTest.mockImplementationOnce(
+      async (input: {
+        title: string
+        description: string
+        instructions?: string
+        durationMinutes?: number
+        maxAttempts?: number
+        questions?: Array<{ id?: string; prompt?: string }>
+      }) => {
+        const posted = input.questions ?? []
+        const currentQuestions = posted.map((question, index) => ({
+          ...question,
+          id: question.id === "cat-1" ? "cat-1" : `srv-${index + 1}`,
+          prompt:
+            question.id === "cat-1" ? "Texto guardado" : question.prompt,
+          versionQuestionId: `vq-${index + 1}`,
+        }))
+        const openDraft = {
+          id: "v-new",
+          testId: "t-new",
+          versionNumber: 1,
+          instructions: input.instructions ?? "",
+          durationMinutes: input.durationMinutes ?? 45,
+          maxAttempts: input.maxAttempts ?? 1,
+          questionIds: currentQuestions.map((question) => question.id),
+        }
+        return {
+          test: {
+            id: "t-new",
+            title: input.title,
+            description: input.description,
+            kind: "technical",
+            lifecycleStatus: "draft",
+            draftVersion: 1,
+            createdAt: "2026-10-14T00:00:00Z",
+          },
+          openDraft,
+          versions: [openDraft],
+          currentQuestions,
+        }
+      },
+    )
+
+    renderEditor({ mode: "create" })
+    fireEvent.change(await screen.findByLabelText("Nombre"), {
+      target: { value: "Prueba técnica demo" },
+    })
+    fireEvent.change(screen.getByLabelText("Descripción"), {
+      target: { value: "Descripción de demostración" },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    fireEvent.change(await screen.findByLabelText("Instrucciones"), {
+      target: { value: "Lee con calma." },
+    })
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Preguntas de la evaluación")
+
+    fireEvent.click(screen.getByRole("button", { name: "Añadir del catálogo" }))
+    const catalog = await screen.findByRole("dialog", {
+      name: "Banco disponible",
+    })
+    expect(listReusableQuestions).toHaveBeenCalledWith({})
+    expect(
+      within(catalog).getByText(
+        "Elige una pregunta que ya existe. Se enlaza a esta evaluación; el banco no cambia.",
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(catalog).getByPlaceholderText("Texto de la pregunta"),
+    ).toBeInTheDocument()
+    expect(await within(catalog).findByText("Del catálogo")).toBeInTheDocument()
+    const catalogRow = within(catalog).getByText("Del catálogo").closest("li")
+    expect(catalogRow).not.toBeNull()
+    expect(
+      within(catalogRow as HTMLElement).getByText("Opción única"),
+    ).toBeInTheDocument()
+    expect(within(catalog).getByText("2 opciones · 4 pts")).toBeInTheDocument()
+    expect(within(catalog).getByText("1 disponibles")).toBeInTheDocument()
+    expect(within(catalog).queryByText("Escala oculta")).not.toBeInTheDocument()
+    expect(createAssessmentQuestion).not.toHaveBeenCalled()
+
+    fireEvent.change(within(catalog).getByLabelText("Tipo"), {
+      target: { value: "open" },
+    })
+    expect(await within(catalog).findByText("Sin resultados")).toBeInTheDocument()
+    expect(within(catalog).queryByText("Del catálogo")).not.toBeInTheDocument()
+    expect(within(catalog).getByText("0 disponibles")).toBeInTheDocument()
+
+    fireEvent.click(
+      within(catalog).getByRole("button", { name: "Limpiar búsqueda" }),
+    )
+    expect(await within(catalog).findByText("Del catálogo")).toBeInTheDocument()
+
+    fireEvent.click(
+      within(catalog).getByRole("button", { name: "Añadir Del catálogo" }),
+    )
+    expect(await screen.findByText("Del catálogo")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Editar" })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+    const questionDialog = await screen.findByRole("dialog", {
+      name: "Agregar pregunta",
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "Pregunta nueva" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 1"), {
+      target: { value: "Uno" },
+    })
+    fireEvent.change(within(questionDialog).getByLabelText("Texto de la opción 2"), {
+      target: { value: "Dos" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+    await screen.findByText("Pregunta nueva")
+    expect(createAssessmentQuestion).not.toHaveBeenCalled()
+
+    await saveFromHere()
+
+    await waitFor(() => {
+      expect(createAssessmentTest).toHaveBeenCalled()
+    })
+    const payload = createAssessmentTest.mock.calls[0]?.[0] as {
+      questions: Array<{ id: string; prompt: string; points?: number }>
+      linkQuestionIds: Set<string>
+    }
+    expect(payload.linkQuestionIds.has("cat-1")).toBe(true)
+    expect(payload.questions[0]).toMatchObject({
+      id: "cat-1",
+      prompt: "Del catálogo",
+      points: 1,
+    })
+    expect(payload.linkQuestionIds.has(payload.questions[1]!.id)).toBe(false)
+    expect(payload.questions[1]?.prompt).toBe("Pregunta nueva")
+
+    fireEvent.click(screen.getByRole("button", { name: "Atrás" }))
+    fireEvent.click(screen.getByRole("button", { name: "Atrás" }))
+    expect(await screen.findByText("Texto guardado")).toBeInTheDocument()
+    expect(screen.queryByText("Del catálogo")).not.toBeInTheDocument()
+  })
+
+  it("keeps the new question id when editing a shared question", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce(
+      openDraftDetail([choiceQuestion("q1", "Pregunta original")]),
+    )
+    updateAssessmentQuestion.mockResolvedValueOnce({
+      ...choiceQuestion("q-copy", "Pregunta copiada"),
+    })
+
+    renderEditor({ mode: "edit", testId: "t-draft" })
+    await screen.findByLabelText("Nombre")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByLabelText("Instrucciones")
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+    await screen.findByText("Pregunta original")
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }))
+    const questionDialog = await screen.findByRole("dialog", { name: "Editar" })
+    fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+      target: { value: "Pregunta editada" },
+    })
+    fireEvent.click(within(questionDialog).getByRole("button", { name: "Guardar" }))
+
+    expect(await screen.findByText("Pregunta copiada")).toBeInTheDocument()
+    expect(
+      await screen.findByText(
+        "Se guardó una copia de la pregunta porque estaba en uso en una versión publicada.",
+      ),
+    ).toBeInTheDocument()
+
+    await saveFromHere()
+
+    await waitFor(() => {
+      expect(updateAssessmentTest).toHaveBeenCalled()
+    })
+    const payload = updateAssessmentTest.mock.calls[0]?.[1] as {
+      questions: Array<{ id: string; prompt: string }>
+      serverQuestionIds: Set<string>
+      linkQuestionIds: Set<string>
+    }
+    expect(payload.questions[0]).toMatchObject({
+      id: "q-copy",
+      prompt: "Pregunta copiada",
+    })
+    expect(payload.serverQuestionIds.has("q-copy")).toBe(true)
+    expect(payload.serverQuestionIds.has("q1")).toBe(false)
+    expect(payload.linkQuestionIds.has("q-copy")).toBe(true)
+    expect(payload.linkQuestionIds.has("q1")).toBe(false)
   })
 })

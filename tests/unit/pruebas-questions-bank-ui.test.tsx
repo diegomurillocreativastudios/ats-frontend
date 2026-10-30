@@ -18,12 +18,16 @@ const searchParamsToString = vi.fn(() => "testId=t1")
 const {
   listTestsMock,
   listQuestionsMock,
+  listCatalogMock,
+  listCompaniesMock,
   getQuestionMock,
   createMock,
   updateMock,
 } = vi.hoisted(() => ({
   listTestsMock: vi.fn(),
   listQuestionsMock: vi.fn(),
+  listCatalogMock: vi.fn(),
+  listCompaniesMock: vi.fn(),
   getQuestionMock: vi.fn(),
   createMock: vi.fn(),
   updateMock: vi.fn(),
@@ -56,6 +60,10 @@ vi.mock("next/link", () => ({
   ),
 }))
 
+vi.mock("@/lib/api/recruiter-companies", () => ({
+  listRecruiterCompanies: (...args: unknown[]) => listCompaniesMock(...args),
+}))
+
 vi.mock("@/lib/api/recruiter-assessments-questions", async () => {
   const actual = await vi.importActual<
     typeof import("@/lib/api/recruiter-assessments-questions")
@@ -64,6 +72,7 @@ vi.mock("@/lib/api/recruiter-assessments-questions", async () => {
     ...actual,
     listAssessmentTestsForBank: (...args: unknown[]) => listTestsMock(...args),
     listQuestionsForTest: (...args: unknown[]) => listQuestionsMock(...args),
+    listReusableQuestions: (...args: unknown[]) => listCatalogMock(...args),
     getQuestionForTest: (...args: unknown[]) => getQuestionMock(...args),
     createQuestionForTest: (...args: unknown[]) => createMock(...args),
     updateQuestionForTest: (...args: unknown[]) => updateMock(...args),
@@ -100,6 +109,10 @@ beforeEach(() => {
   searchParamsToString.mockReturnValue("testId=t1")
   listTestsMock.mockReset()
   listQuestionsMock.mockReset()
+  listCatalogMock.mockReset()
+  listCompaniesMock.mockReset()
+  listCompaniesMock.mockResolvedValue([])
+  listCatalogMock.mockResolvedValue([sampleQuestion])
   getQuestionMock.mockReset()
   createMock.mockReset()
   updateMock.mockReset()
@@ -126,7 +139,7 @@ afterEach(() => {
 })
 
 describe("PruebasQuestionsList UI", () => {
-  it("lists questions for the selected test and opens preview", async () => {
+  it("lists the company catalog and opens preview", async () => {
     renderWithIntl(<PruebasQuestionsList />)
 
     await waitFor(() => {
@@ -136,7 +149,16 @@ describe("PruebasQuestionsList UI", () => {
     })
 
     expect(await screen.findAllByTestId("question-row")).toHaveLength(1)
-    expect(listQuestionsMock).toHaveBeenCalledWith("t1")
+    expect(listCatalogMock).toHaveBeenCalledWith({})
+    expect(listQuestionsMock).not.toHaveBeenCalled()
+    expect(listTestsMock).not.toHaveBeenCalled()
+    expect(
+      screen.queryByRole("link", { name: "Nueva pregunta" }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole("button", { name: "Nueva pregunta" }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByLabelText("Evaluación")).not.toBeInTheDocument()
 
     const rows = screen.getAllByTestId("question-row")
     fireEvent.click(
@@ -144,10 +166,28 @@ describe("PruebasQuestionsList UI", () => {
         name: "Abrir acciones de ¿Cuál es la respuesta?",
       }),
     )
+    expect(
+      screen.queryByRole("menuitem", { name: "Editar" }),
+    ).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole("menuitem", { name: "Vista previa" }))
     expect(
       await screen.findByTestId("question-candidate-preview"),
     ).toBeInTheDocument()
+  })
+
+  it("asks for the company when the recruiter has more than one", async () => {
+    listCompaniesMock.mockResolvedValue([
+      { id: "co-1", name: "Una", isActive: true },
+      { id: "co-2", name: "Otra", isActive: true },
+    ])
+
+    renderWithIntl(<PruebasQuestionsList />)
+
+    expect(await screen.findByLabelText("Empresa")).toBeInTheDocument()
+    await waitFor(() => {
+      expect(listCatalogMock).toHaveBeenCalledWith({ ownerCompanyId: "co-1" })
+    })
+    expect(screen.queryByLabelText("Evaluación")).not.toBeInTheDocument()
   })
 
   it("hides numeric from the kind filter", async () => {

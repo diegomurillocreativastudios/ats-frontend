@@ -21,7 +21,10 @@ import {
   questionPointsOrDimension,
   resolveCurrentVersion,
 } from "@/lib/pruebas/evaluations"
-import { formatDurationMinutes, formatMockDate } from "@/lib/pruebas/formatters"
+import {
+  formatDurationMinutes,
+  formatExplicitTimestamp,
+} from "@/lib/pruebas/formatters"
 import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
@@ -171,6 +174,7 @@ export function PruebasEvaluationDetail({
   const linkHref = latestPublishedVersionId
     ? `${PRUEBAS_HOME_HREF}/vinculaciones?version=${encodeURIComponent(latestPublishedVersionId)}`
     : `${PRUEBAS_HOME_HREF}/vinculaciones`
+  const createdAt = formatExplicitTimestamp(test.createdAt, locale)
   const versionValue = currentVersion
     ? currentVersion.publishedAt
       ? String(currentVersion.versionNumber)
@@ -239,7 +243,7 @@ export function PruebasEvaluationDetail({
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <DetailMetric
             label={t("detail.createdAt")}
-            value={formatMockDate(test.createdAt, locale)}
+            value={createdAt ? t("detail.createdAtValue", createdAt) : ""}
           />
           {currentVersion && versionValue ? (
             <>

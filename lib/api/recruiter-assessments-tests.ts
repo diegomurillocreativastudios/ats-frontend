@@ -11,6 +11,7 @@ import type {
 } from "@/lib/pruebas/types"
 
 const TESTS_PATH = "/api/recruiter/assessments/tests"
+const QUESTIONS_PATH = "/api/recruiter/assessments/questions"
 
 export type AssessmentTestView = MockAssessmentTest
 export type AssessmentVersionView = MockAssessmentVersion
@@ -50,6 +51,11 @@ export interface CreateAssessmentTestInput {
   durationMinutes?: number
   maxAttempts?: number
   questions?: readonly MockQuestion[]
+  /**
+   * Catalog ids to send as questionId. Local drafts are omitted.
+   * Unioned with serverQuestionIds on update.
+   */
+  linkQuestionIds?: ReadonlySet<string>
 }
 
 export interface UpdateAssessmentTestInput {
@@ -64,6 +70,14 @@ export interface UpdateAssessmentTestInput {
   questions?: readonly MockQuestion[]
   /** Ids already returned by the server. Only those are sent as questionId. */
   serverQuestionIds?: ReadonlySet<string>
+  /** Catalog links not yet on this draft. Also sent as questionId. */
+  linkQuestionIds?: ReadonlySet<string>
+}
+
+export interface ReusableQuestionsFilters {
+  ownerCompanyId?: string
+  search?: string
+  type?: QuestionKind | null
 }
 
 const KIND_TO_API: Record<AssessmentKind, string> = {
@@ -824,6 +838,64 @@ export function questionKindToApi(kind: QuestionKind): string {
   return QUESTION_KIND_TO_API[kind]
 }
 
+export function buildReusableQuestionsQuery(
+  filters: ReusableQuestionsFilters = {},
+): string {
+  const params = new URLSearchParams()
+  const owner = filters.ownerCompanyId?.trim()
+  if (owner) params.set("ownerCompanyId", owner)
+  const search = filters.search?.trim()
+  if (search) params.set("search", search)
+  if (filters.type) params.set("type", questionKindToApi(filters.type))
+  const qs = params.toString()
+  return qs === "" ? "" : `?${qs}`
+}
+
+function questionRowsForDraft(
+  questions: readonly MockQuestion[],
+  linkQuestionIds: ReadonlySet<string> | undefined,
+): Record<string, unknown>[] {
+  return questions.map((question) => {
+    const row = questionToApiBody(question)
+    if (!linkQuestionIds?.has(question.id)) return row
+    row.questionId = question.id
+    if (row.reverseScored === undefined) row.reverseScored = false
+    return row
+  })
+}
+
+function resolveLinkQuestionIds(input: {
+  serverQuestionIds?: ReadonlySet<string>
+  linkQuestionIds?: ReadonlySet<string>
+}): ReadonlySet<string> | undefined {
+  if (!input.serverQuestionIds && !input.linkQuestionIds) return undefined
+  const ids = new Set<string>()
+  input.serverQuestionIds?.forEach((id) => ids.add(id))
+  input.linkQuestionIds?.forEach((id) => ids.add(id))
+  return ids
+}
+
+function extractQuestionRows(raw: unknown): unknown[] {
+  if (Array.isArray(raw)) return raw
+  const record = asRecord(raw)
+  if (!record) return []
+  for (const key of ["questions", "Questions", "items", "Items"]) {
+    if (Array.isArray(record[key])) return record[key]
+  }
+  return []
+}
+
+export async function listReusableQuestions(
+  filters: ReusableQuestionsFilters = {},
+): Promise<AssessmentQuestionView[]> {
+  const raw = await apiClient.get(
+    `${QUESTIONS_PATH}${buildReusableQuestionsQuery(filters)}`,
+  )
+  return extractQuestionRows(raw)
+    .map((item) => normalizeAssessmentQuestion(item))
+    .filter((item): item is AssessmentQuestionView => item != null)
+}
+
 export function buildCompatibleQuestionDraft(
   kind: AssessmentKind,
 ): MockQuestion {
@@ -881,8 +953,9 @@ export async function createAssessmentTest(
     description: input.description,
     type: KIND_TO_API[input.kind],
     instructions: input.instructions?.trim() ?? "",
-    questions: (input.questions ?? []).map((question) =>
-      questionToApiBody(question),
+    questions: questionRowsForDraft(
+      input.questions ?? [],
+      input.linkQuestionIds,
     ),
   }
   if (input.ownerCompanyId) {
@@ -927,12 +1000,10 @@ export async function updateAssessmentTest(
   }
   if (input.maxAttempts !== undefined) body.maxAttempts = input.maxAttempts
   if (input.questions !== undefined) {
-    const known = input.serverQuestionIds
-    body.questions = input.questions.map((question) => {
-      const row = questionToApiBody(question)
-      if (known?.has(question.id)) row.questionId = question.id
-      return row
-    })
+    body.questions = questionRowsForDraft(
+      input.questions,
+      resolveLinkQuestionIds(input),
+    )
   }
   const raw = await apiClient.patch(testPath(testId), body)
   if (input.questions !== undefined) {

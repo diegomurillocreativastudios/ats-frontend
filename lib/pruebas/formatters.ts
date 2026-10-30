@@ -26,6 +26,39 @@ export function formatMockDate(
   }).format(date)
 }
 
+export interface ExplicitTimestamp {
+  date: string
+  time: string
+}
+
+/**
+ * Splits an ISO timestamp into a long date and a 24-hour clock, both in UTC.
+ * No product copy. Returns null when the timestamp is invalid.
+ */
+export function formatExplicitTimestamp(
+  iso: string,
+  locale: string,
+): ExplicitTimestamp | null {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) {
+    return null
+  }
+  return {
+    date: new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(date),
+    time: new Intl.DateTimeFormat(locale, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "UTC",
+    }).format(date),
+  }
+}
+
 /** Duration as a bare minute count (callers add labels via i18n later). */
 export function formatDurationMinutes(minutes: number): number {
   if (!Number.isFinite(minutes) || minutes < 0) {

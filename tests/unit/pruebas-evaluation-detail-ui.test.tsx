@@ -116,6 +116,9 @@ describe("PruebasEvaluationDetail", () => {
       2,
     )
     expect(screen.getByText("Lee con calma.")).toHaveClass("font-serif")
+    expect(
+      screen.getByText("1 de septiembre de 2026 a las 00:00"),
+    ).toBeInTheDocument()
     expect(screen.getByText("1 preguntas")).toBeInTheDocument()
     expect(screen.getByText("2")).toBeInTheDocument()
     expect(getAssessmentVersionSnapshot).not.toHaveBeenCalled()

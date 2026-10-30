@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from "vitest"
 import { apiClient } from "@/lib/api"
 import {
   buildAssessmentTestsQuery,
+  buildReusableQuestionsQuery,
   createAssessmentTest,
   getAssessmentApiErrorCode,
+  listReusableQuestions,
   normalizeAssessmentQuestion,
   normalizeAssessmentTest,
   normalizeAssessmentTestDetail,
@@ -427,6 +429,58 @@ const sampleQuestion: MockQuestion = {
   points: 2,
 }
 
+describe("buildReusableQuestionsQuery", () => {
+  it("omits empty filters", () => {
+    expect(buildReusableQuestionsQuery({})).toBe("")
+  })
+
+  it("maps company, search and type", () => {
+    const qs = buildReusableQuestionsQuery({
+      ownerCompanyId: " co-1 ",
+      search: " capital ",
+      type: "true_false",
+    })
+    const params = new URLSearchParams(qs.slice(1))
+    expect(params.get("ownerCompanyId")).toBe("co-1")
+    expect(params.get("search")).toBe("capital")
+    expect(params.get("type")).toBe("TrueFalse")
+  })
+})
+
+describe("listReusableQuestions", () => {
+  it("reads the company catalog without points", async () => {
+    vi.mocked(apiClient.get).mockResolvedValueOnce([
+      {
+        id: "q-cat",
+        type: "SingleChoice",
+        prompt: "Capital",
+        category: "Geo",
+        dimensionKey: null,
+        options: [
+          { id: "o1", label: "París", value: "París", isCorrect: true },
+          { id: "o2", label: "Lyon", value: "Lyon", isCorrect: false },
+        ],
+      },
+    ])
+
+    const rows = await listReusableQuestions({
+      ownerCompanyId: "co-1",
+      search: "cap",
+      type: "single_choice",
+    })
+
+    expect(apiClient.get).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/questions?ownerCompanyId=co-1&search=cap&type=SingleChoice",
+    )
+    expect(rows[0]).toMatchObject({
+      id: "q-cat",
+      kind: "single_choice",
+      prompt: "Capital",
+      correctOptionId: "o1",
+    })
+  })
+})
+
 describe("createAssessmentTest", () => {
   it("posts content and questions and reads the 201 detail", async () => {
     vi.mocked(apiClient.post).mockResolvedValueOnce({
@@ -623,7 +677,9 @@ describe("updateAssessmentTest", () => {
       type: "SingleChoice",
       prompt: "¿Cuál?",
     })
+    expect(body.questions[0]).toMatchObject({ reverseScored: false })
     expect(body.questions[1]).not.toHaveProperty("questionId")
+    expect(body.questions[1]).not.toHaveProperty("reverseScored")
     expect(body.questions[1]).toMatchObject({
       type: "SingleChoice",
       prompt: "¿Cuál?",
@@ -631,6 +687,63 @@ describe("updateAssessmentTest", () => {
     expect(detail.currentQuestions[0]).toMatchObject({
       id: "q-server",
       versionQuestionId: "vq-server",
+    })
+  })
+
+  it("sends questionId and reverseScored for catalog links only", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      id: "t1",
+      title: "Java",
+      description: "Backend",
+      type: "Technical",
+      status: "Draft",
+      openDraft: {
+        id: "v1",
+        versionNumber: 1,
+        isPublished: false,
+        instructions: "",
+        durationMinutes: 45,
+        maxAttempts: 1,
+        questions: [
+          {
+            questionId: "cat-1",
+            type: "SingleChoice",
+            prompt: "Guardada",
+            points: 1,
+            options: [
+              { id: "o1", label: "A", value: "A", isCorrect: false },
+              { id: "o2", label: "B", value: "B", isCorrect: true },
+            ],
+          },
+        ],
+      },
+    })
+
+    const detail = await createAssessmentTest({
+      title: "Java",
+      description: "Backend",
+      kind: "technical",
+      questions: [
+        { ...sampleQuestion, id: "cat-1" },
+        { ...sampleQuestion, id: "local-1", prompt: "Nueva" },
+      ],
+      linkQuestionIds: new Set(["cat-1"]),
+    })
+
+    const body = vi.mocked(apiClient.post).mock.calls.at(-1)?.[1] as {
+      questions: Array<Record<string, unknown>>
+    }
+    expect(body.questions[0]).toMatchObject({
+      questionId: "cat-1",
+      prompt: "¿Cuál?",
+      points: 2,
+      reverseScored: false,
+    })
+    expect(body.questions[1]).not.toHaveProperty("questionId")
+    expect(body.questions[1]).toMatchObject({ prompt: "Nueva" })
+    expect(detail.currentQuestions[0]).toMatchObject({
+      id: "cat-1",
+      prompt: "Guardada",
     })
   })
 

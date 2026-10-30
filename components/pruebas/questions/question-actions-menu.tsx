@@ -17,8 +17,8 @@ export interface QuestionActionsMenuProps {
   prompt: string
   openLabel: string
   previewLabel: string
-  editLabel: string
-  editHref: string
+  editLabel?: string
+  editHref?: string
   onPreview: () => void
 }
 
@@ -139,16 +139,18 @@ export function QuestionActionsMenu({
                   {previewLabel}
                 </button>
               </li>
-              <li role="none">
-                <Link
-                  role="menuitem"
-                  href={editHref}
-                  className="block min-h-11 px-3 py-2 font-sans text-sm text-foreground hover:bg-muted focus:outline-none focus-visible:bg-muted"
-                  onClick={() => setIsOpen(false)}
-                >
-                  {editLabel}
-                </Link>
-              </li>
+              {editHref ? (
+                <li role="none">
+                  <Link
+                    role="menuitem"
+                    href={editHref}
+                    className="block min-h-11 px-3 py-2 font-sans text-sm text-foreground hover:bg-muted focus:outline-none focus-visible:bg-muted"
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {editLabel}
+                  </Link>
+                </li>
+              ) : null}
             </ul>,
             document.body,
           )
