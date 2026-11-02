@@ -332,6 +332,11 @@
         "rateLimited": "Demasiados intentos. Esperá un momento e intentá de nuevo.",
         "server": "Error del servidor. Intenta más tarde."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Servicio no disponible",
+      "description": "No pudimos confirmar tu sesión porque el servicio no responde. Probá de nuevo en unos minutos.",
+      "retry": "Reintentar"
     }
   },
   "Validation": {

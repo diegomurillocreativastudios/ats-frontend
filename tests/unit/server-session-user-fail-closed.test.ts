@@ -139,4 +139,36 @@ describe("requirePortalCandidateUser", () => {
       expect(redirectMock).toHaveBeenCalledWith("/seleccion-portal")
     }
   })
+
+  it("redirige sesión no autenticada a recover-session", async () => {
+    cookiesMock.mockResolvedValue({
+      get: (name: string) =>
+        name === "ats_access_token" ? { value: "tok" } : undefined,
+    })
+    getServerBackendBaseUrlMock.mockReturnValue("https://api.example.com")
+    fetchBackendSessionUserMock.mockResolvedValue({
+      status: "unauthenticated",
+    })
+    const { requirePortalCandidateUser } = await import(
+      "@/lib/server-session-user"
+    )
+    await expect(requirePortalCandidateUser()).rejects.toThrow(
+      "REDIRECT:/api/auth/recover-session?next=%2Fseleccion-portal"
+    )
+  })
+
+  it("redirige API caído a servicio no disponible", async () => {
+    cookiesMock.mockResolvedValue({
+      get: (name: string) =>
+        name === "ats_access_token" ? { value: "tok" } : undefined,
+    })
+    getServerBackendBaseUrlMock.mockReturnValue("https://api.example.com")
+    fetchBackendSessionUserMock.mockResolvedValue({ status: "unavailable" })
+    const { requirePortalCandidateUser } = await import(
+      "@/lib/server-session-user"
+    )
+    await expect(requirePortalCandidateUser()).rejects.toThrow(
+      "REDIRECT:/auth/servicio-no-disponible"
+    )
+  })
 })

@@ -332,6 +332,11 @@
         "rateLimited": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
         "server": "Serverfehler. Bitte versuchen Sie es später erneut."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Dienst nicht verfügbar",
+      "description": "Wir konnten Ihre Sitzung nicht bestätigen, weil der Dienst nicht antwortet. Bitte versuchen Sie es in einigen Minuten erneut.",
+      "retry": "Erneut versuchen"
     }
   },
   "Validation": {

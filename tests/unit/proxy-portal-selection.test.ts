@@ -58,4 +58,10 @@ describe("proxy portal selection (no role from ats_user)", () => {
     expect(asCandidateOnRrhh.status).toBeLessThan(300)
     expect(asCandidateOnRrhh.headers.get("location")).toBeNull()
   })
+
+  it("does not bounce servicio-no-disponible to portal selection when cookie exists", () => {
+    const res = proxy(requestWithToken("/auth/servicio-no-disponible", "admin"))
+    expect(res.status).toBeLessThan(300)
+    expect(res.headers.get("location")).toBeNull()
+  })
 })

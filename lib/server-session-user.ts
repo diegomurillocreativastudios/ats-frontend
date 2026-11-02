@@ -2,6 +2,10 @@ import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 import { AUTH_COOKIES } from "@/lib/auth"
 import {
+  SERVICE_UNAVAILABLE_PATH,
+  SESSION_RECOVER_PATH,
+} from "@/lib/auth/session-recovery-paths"
+import {
   fetchBackendSessionUser,
   type BackendSessionLookupResult,
   type BackendSessionUserPayload,
@@ -39,9 +43,9 @@ function redirectForSessionFailure(
   result: Exclude<BackendSessionLookupResult, { status: "ok" }>
 ): never {
   if (result.status === "unavailable") {
-    redirect("/auth/iniciar-sesion?error=service-unavailable")
+    redirect(SERVICE_UNAVAILABLE_PATH)
   }
-  redirect("/auth/iniciar-sesion")
+  redirect(SESSION_RECOVER_PATH)
 }
 
 /** Exige sesión y rol admin; redirige a login o selección de portal. */

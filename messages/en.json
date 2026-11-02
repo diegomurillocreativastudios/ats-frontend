@@ -332,6 +332,11 @@
         "rateLimited": "Too many attempts. Please wait a moment and try again.",
         "server": "Server error. Please try again later."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Service unavailable",
+      "description": "We couldn't confirm your session because the service is not responding. Please try again in a few minutes.",
+      "retry": "Try again"
     }
   },
   "Validation": {
