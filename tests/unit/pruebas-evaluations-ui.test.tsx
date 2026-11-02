@@ -15,6 +15,7 @@ const deleteAssessmentTest = vi.fn()
 const duplicateAssessmentTest = vi.fn()
 const getAssessmentTestDetail = vi.fn()
 const openAssessmentTestDraft = vi.fn()
+const listRecruiterCompanies = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   const actual = await vi.importActual<
@@ -34,6 +35,11 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
       openAssessmentTestDraft(...args),
   }
 })
+
+vi.mock("@/lib/api/recruiter-companies", () => ({
+  listRecruiterCompanies: (...args: unknown[]) =>
+    listRecruiterCompanies(...args),
+}))
 
 vi.mock("next/link", () => ({
   default: ({
@@ -117,12 +123,16 @@ beforeEach(() => {
   duplicateAssessmentTest.mockReset()
   getAssessmentTestDetail.mockReset()
   openAssessmentTestDraft.mockReset()
+  listRecruiterCompanies.mockReset()
   listAssessmentTests.mockResolvedValue(sampleTests)
   publishAssessmentTest.mockResolvedValue(null)
   archiveAssessmentTest.mockResolvedValue(sampleTests[0])
   deleteAssessmentTest.mockResolvedValue(undefined)
   duplicateAssessmentTest.mockResolvedValue(sampleTests[0])
   openAssessmentTestDraft.mockResolvedValue(null)
+  listRecruiterCompanies.mockResolvedValue([
+    { id: "co-1", name: "Una", isActive: true },
+  ])
   getAssessmentTestDetail.mockImplementation(async (id: string) => {
     const test = sampleTests.find((item) => item.id === id) ?? sampleTests[0]!
     return {
@@ -227,7 +237,7 @@ describe("PruebasEvaluationsList UI", () => {
     expect(
       await screen.findByRole("dialog", { name: "Nueva evaluación" }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText("Nombre")).toBeInTheDocument()
+    expect(await screen.findByLabelText("Nombre")).toBeInTheDocument()
   })
 
   it("opens edit in the create wizard for draft and published evaluations", async () => {

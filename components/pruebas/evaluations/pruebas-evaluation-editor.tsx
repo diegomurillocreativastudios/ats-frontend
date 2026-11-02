@@ -35,6 +35,7 @@ import {
   type AssessmentQuestionView,
   type AssessmentTestView,
   type AssessmentVersionView,
+  type CreateAssessmentTestInput,
 } from "@/lib/api/recruiter-assessments-tests"
 import {
   listRecruiterCompanies,
@@ -474,7 +475,7 @@ export function PruebasEvaluationEditor({
   const persistDraft = useCallback(async (): Promise<string | null> => {
     setIsSaving(true)
     try {
-      const content = {
+      const content: CreateAssessmentTestInput = {
         title: form.title.trim(),
         description: form.description.trim(),
         kind: PORTAL_ASSESSMENT_KIND,

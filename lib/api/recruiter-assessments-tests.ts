@@ -53,7 +53,7 @@ export interface CreateAssessmentTestInput {
   questions?: readonly MockQuestion[]
   /**
    * Catalog ids to send as questionId. Local drafts are omitted.
-   * Unioned with serverQuestionIds on update.
+   * Combined with serverQuestionIds on update.
    */
   linkQuestionIds?: ReadonlySet<string>
 }

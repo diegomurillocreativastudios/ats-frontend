@@ -243,7 +243,14 @@ export function PruebasEvaluationDetail({
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <DetailMetric
             label={t("detail.createdAt")}
-            value={createdAt ? t("detail.createdAtValue", createdAt) : ""}
+            value={
+              createdAt
+                ? t("detail.createdAtValue", {
+                    date: createdAt.date,
+                    time: createdAt.time,
+                  })
+                : ""
+            }
           />
           {currentVersion && versionValue ? (
             <>
