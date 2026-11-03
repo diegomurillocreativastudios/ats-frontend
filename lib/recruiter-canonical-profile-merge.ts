@@ -45,6 +45,7 @@ export function candidateProfilePayloadToRecruiterNormalizedLayer(
   putStr("LastName", p.lastName)
   putStr("Email", p.email)
   putStr("PhoneNumber", p.phoneNumber)
+  putStr("NationalId", p.nationalId)
   putStr("Country", p.country)
   putStr("BirthCity", p.birthCity)
   putStr("Summary", p.summary)

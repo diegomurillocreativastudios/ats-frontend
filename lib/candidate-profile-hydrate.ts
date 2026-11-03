@@ -116,7 +116,7 @@ export const buildFullFormStateFromSources = (
     headline,
     summary: p?.summary ?? str(nd.Summary ?? nd.summary),
     resumeMarkdown,
-    nationalId: p?.nationalId ?? "",
+    nationalId: p?.nationalId || str(nd.NationalId ?? nd.nationalId) || "",
     firstName: p?.firstName ?? str(nd.FirstName ?? nd.firstName) ?? "",
     lastName: p?.lastName ?? str(nd.LastName ?? nd.lastName) ?? "",
     country: resolveCountrySelectValue(
