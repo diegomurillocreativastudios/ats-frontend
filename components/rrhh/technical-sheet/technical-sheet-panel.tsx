@@ -8,10 +8,20 @@ import { getApiErrorMessage } from "@/lib/api-error"
 import {
   downloadCandidateProfileTechnicalSheetPdf,
   downloadTechnicalSheetPdfFromNextRoute,
+  fetchTechnicalSheetDisplayCopy,
   fetchTechnicalSheetJson,
   slugifyVacancyForFilename,
   type TechnicalSheetPayload,
 } from "@/lib/api/technical-sheet"
+import {
+  applyNormalizedOnlyTitleCase,
+  applyTechnicalSheetDisplayCopyFields,
+  type TechnicalSheetDisplayCopyResponse,
+} from "@/lib/technical-sheet/apply-technical-sheet-display-copy"
+import {
+  isAbortError,
+  resolveProofreadNotice,
+} from "@/lib/technical-sheet/resolve-proofread-notice"
 import { paginateTechnicalSheetArticleToPageBodies } from "@/lib/technical-sheet/paginate-technical-sheet-article-dom"
 import { buildPaginatedTechnicalSheetSrcDoc } from "@/lib/technical-sheet/build-paginated-technical-sheet-src-doc"
 import { fetchVisibleLogoDataUriClient } from "@/lib/technical-sheet/fetch-visible-logo-data-uri-client"
@@ -47,6 +57,8 @@ export interface TechnicalSheetPanelProps {
   variant?: "modal" | "page"
   className?: string
   headerEnd?: ReactNode
+  /** Fired when display-copy persisted corrections (`applied` / `partial`). */
+  onDisplayCopySaved?: () => void
 }
 
 interface SheetPreviewMeta {
@@ -69,105 +81,257 @@ export function TechnicalSheetPanel({
   variant = "modal",
   className = "",
   headerEnd = null,
+  onDisplayCopySaved,
 }: TechnicalSheetPanelProps) {
   const t = useTranslations("RecruiterPortal.technicalSheet")
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const previewScrollRef = useRef<HTMLDivElement>(null)
+  const onDisplayCopySavedRef = useRef(onDisplayCopySaved)
+  onDisplayCopySavedRef.current = onDisplayCopySaved
   const [templateHtml, setTemplateHtml] = useState<string | null>(null)
   const [previewMeta, setPreviewMeta] = useState<SheetPreviewMeta | null>(null)
   const [paginatedSrcDoc, setPaginatedSrcDoc] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [proofreadNotice, setProofreadNotice] = useState<string | null>(null)
   const [pdfBusy, setPdfBusy] = useState(false)
   const [pdfActionError, setPdfActionError] = useState<string | null>(null)
 
   const isProfileSheet = providedPayload != null
 
-  const load = useCallback(async () => {
-    const cid = candidateProfileId?.trim()
-    if (!cid) return
-    if (!isProfileSheet && !vacancyId?.trim()) return
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      const cid = candidateProfileId?.trim()
+      if (!cid) return
+      if (!isProfileSheet && !vacancyId?.trim()) return
 
-    setLoading(true)
-    setError(null)
-    setTemplateHtml(null)
-    setPreviewMeta(null)
-    setPaginatedSrcDoc(null)
-    try {
-      const listPromise = fetchTemplatesList({ documentOnly: true })
-      const payloadPromise = isProfileSheet
-        ? Promise.resolve(providedPayload as TechnicalSheetPayload)
-        : fetchTechnicalSheetJson(vacancyId!.trim(), cid)
-      const companyBrandPromise =
-        !isProfileSheet && vacancyId?.trim()
-          ? fetchVacancyCompanyBrandForTechnicalSheet(vacancyId.trim())
-          : Promise.resolve(null)
+      const alive = () => !(signal?.aborted ?? false)
 
-      const [list, payload, companyBrand] = await Promise.all([
-        listPromise,
-        payloadPromise,
-        companyBrandPromise,
-      ])
-      const picked = findTechnicalSheetDocumentTemplate(list)
-      const rawTemplate = picked?.contentTemplate?.trim() ?? ""
-      if (!picked || rawTemplate === "") {
-        setError(t("errors.noTemplate"))
-        return
-      }
-      const windowOrigin =
-        typeof window !== "undefined" ? window.location.origin.replace(/\/$/, "") : ""
-      const publicBase = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "")
-      const origin = windowOrigin || publicBase
-      const logoUrl = origin ? await fetchVisibleLogoDataUriClient(origin) : ""
-      const ctx = buildTechnicalSheetTemplateContext(payload, {
-        vacancyTitleFallback: isProfileSheet ? null : (vacancyTitle ?? null),
-        logoUrl,
-      })
-      const headerRecord = ctx.header as Record<string, unknown> | undefined
-      setPreviewMeta({
-        header: {
-          fullName: String(headerRecord?.fullName ?? ""),
-          address: String(headerRecord?.address ?? ""),
-          englishLevel: String(headerRecord?.englishLevel ?? ""),
-        },
-        logoUrl: String(ctx.logoUrl ?? ""),
-        companyBrand: companyBrand
-          ? {
-              name: companyBrand.name,
-              logoDataUri: companyBrand.logoDataUri,
+      setLoading(true)
+      setError(null)
+      setProofreadNotice(null)
+      setTemplateHtml(null)
+      setPreviewMeta(null)
+      setPaginatedSrcDoc(null)
+      try {
+        const listPromise = fetchTemplatesList({ documentOnly: true })
+        const companyBrandPromise =
+          !isProfileSheet && vacancyId?.trim()
+            ? fetchVacancyCompanyBrandForTechnicalSheet(vacancyId.trim())
+            : Promise.resolve(null)
+
+        let displayCopy: TechnicalSheetDisplayCopyResponse | null = null
+        let displayCopyErrorStatus = 0
+        try {
+          displayCopy = await fetchTechnicalSheetDisplayCopy(cid, { signal })
+        } catch (displayErr: unknown) {
+          if (isAbortError(displayErr) || !alive()) return
+          displayCopyErrorStatus =
+            typeof displayErr === "object" &&
+            displayErr !== null &&
+            "status" in displayErr
+              ? Number((displayErr as { status?: number }).status)
+              : 0
+          if (displayCopyErrorStatus === 403) {
+            setError(t("errors.forbidden"))
+            return
+          }
+          if (displayCopyErrorStatus === 404 && isProfileSheet) {
+            setError(t("errors.generic"))
+            return
+          }
+          if (displayCopyErrorStatus === 404 && !isProfileSheet) {
+            // Vacancy sheet still loads via technical-sheet JSON; map 404 there.
+          } else if (displayCopyErrorStatus === 429) {
+            setProofreadNotice(resolveProofreadNotice(t, "quota"))
+          } else if (displayCopyErrorStatus !== 404) {
+            setProofreadNotice(resolveProofreadNotice(t, "unavailable"))
+          }
+        }
+
+        if (!alive()) return
+
+        let payload: TechnicalSheetPayload
+        if (isProfileSheet) {
+          payload = providedPayload as TechnicalSheetPayload
+          if (displayCopy) {
+            if (
+              displayCopy.status === "cached" ||
+              displayCopy.status === "applied" ||
+              displayCopy.status === "partial"
+            ) {
+              payload = applyTechnicalSheetDisplayCopyFields(
+                payload,
+                displayCopy.fields
+              )
+            } else if (displayCopy.status === "normalized_only") {
+              payload = applyTechnicalSheetDisplayCopyFields(
+                payload,
+                displayCopy.fields
+              )
+              payload = applyNormalizedOnlyTitleCase(payload)
+              setProofreadNotice(resolveProofreadNotice(t, "unavailable"))
             }
-          : null,
-      })
-      const { schema } = resolveTechnicalSheetSchema(rawTemplate)
-      setTemplateHtml(renderTechnicalSheetSchemaToHtml(schema, ctx))
-    } catch (err: unknown) {
-      const status =
-        typeof err === "object" && err !== null && "status" in err
-          ? Number((err as { status?: number }).status)
-          : 0
-      if (status === 404) {
-        setError(t("errors.notPosted"))
-      } else if (status === 403) {
-        setError(t("errors.forbidden"))
-      } else {
-        setError(getApiErrorMessage(err) || t("errors.generic"))
+            if (displayCopy.status === "partial") {
+              setProofreadNotice(resolveProofreadNotice(t, "partial"))
+            }
+            if (
+              displayCopy.status === "applied" ||
+              displayCopy.status === "partial"
+            ) {
+              onDisplayCopySavedRef.current?.()
+            }
+          } else if (
+            displayCopyErrorStatus === 429 ||
+            (displayCopyErrorStatus !== 0 &&
+              displayCopyErrorStatus !== 403 &&
+              displayCopyErrorStatus !== 404)
+          ) {
+            // Soft fail: title-case only; never treat profile as saved.
+            payload = applyNormalizedOnlyTitleCase(payload)
+          }
+        } else {
+          // Vacancy: proofread first (may persist profile), then load filtered sheet JSON.
+          if (displayCopy?.status === "partial") {
+            setProofreadNotice(resolveProofreadNotice(t, "partial"))
+          } else if (displayCopy?.status === "normalized_only") {
+            setProofreadNotice(resolveProofreadNotice(t, "unavailable"))
+          }
+          if (
+            displayCopy &&
+            (displayCopy.status === "applied" || displayCopy.status === "partial")
+          ) {
+            onDisplayCopySavedRef.current?.()
+          }
+          try {
+            payload = await fetchTechnicalSheetJson(vacancyId!.trim(), cid)
+          } catch (sheetErr: unknown) {
+            if (isAbortError(sheetErr) || !alive()) return
+            const sheetStatus =
+              typeof sheetErr === "object" &&
+              sheetErr !== null &&
+              "status" in sheetErr
+                ? Number((sheetErr as { status?: number }).status)
+                : 0
+            if (sheetStatus === 404) {
+              setError(t("errors.notPosted"))
+              return
+            }
+            if (sheetStatus === 403) {
+              setError(t("errors.forbidden"))
+              return
+            }
+            throw sheetErr
+          }
+          if (!alive()) return
+          if (displayCopy?.status === "normalized_only") {
+            payload = applyNormalizedOnlyTitleCase(payload)
+          } else if (
+            !displayCopy &&
+            (displayCopyErrorStatus === 429 ||
+              (displayCopyErrorStatus !== 0 &&
+                displayCopyErrorStatus !== 403 &&
+                displayCopyErrorStatus !== 404))
+          ) {
+            payload = applyNormalizedOnlyTitleCase(payload)
+          }
+        }
+
+        if (!alive()) return
+
+        const [list, companyBrand] = await Promise.all([
+          listPromise,
+          companyBrandPromise,
+        ])
+        if (!alive()) return
+        const picked = findTechnicalSheetDocumentTemplate(list)
+        const rawTemplate = picked?.contentTemplate?.trim() ?? ""
+        if (!picked || rawTemplate === "") {
+          setError(t("errors.noTemplate"))
+          return
+        }
+        const windowOrigin =
+          typeof window !== "undefined"
+            ? window.location.origin.replace(/\/$/, "")
+            : ""
+        const publicBase = (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(
+          /\/$/,
+          ""
+        )
+        const origin = windowOrigin || publicBase
+        const logoUrl = origin
+          ? await fetchVisibleLogoDataUriClient(origin)
+          : ""
+        if (!alive()) return
+        const ctx = buildTechnicalSheetTemplateContext(payload, {
+          vacancyTitleFallback: isProfileSheet ? null : (vacancyTitle ?? null),
+          logoUrl,
+        })
+        const headerRecord = ctx.header as Record<string, unknown> | undefined
+        const sheetFullName = String(headerRecord?.fullName ?? "").trim()
+        setPreviewMeta({
+          header: {
+            fullName: sheetFullName,
+            address: String(headerRecord?.address ?? ""),
+            englishLevel: String(headerRecord?.englishLevel ?? ""),
+          },
+          logoUrl: String(ctx.logoUrl ?? ""),
+          companyBrand: companyBrand
+            ? {
+                name: companyBrand.name,
+                logoDataUri: companyBrand.logoDataUri,
+              }
+            : null,
+        })
+        // Vacancy kanban (and stale labels): refresh parent when sheet name differs
+        // from the chrome label — includes display-copy `cached` after a prior heal.
+        const label = candidateLabel != null ? String(candidateLabel).trim() : ""
+        if (
+          !isProfileSheet &&
+          sheetFullName !== "" &&
+          label !== "" &&
+          sheetFullName !== label
+        ) {
+          onDisplayCopySavedRef.current?.()
+        }
+        const { schema } = resolveTechnicalSheetSchema(rawTemplate)
+        setTemplateHtml(renderTechnicalSheetSchemaToHtml(schema, ctx))
+      } catch (err: unknown) {
+        if (isAbortError(err) || !alive()) return
+        const status =
+          typeof err === "object" && err !== null && "status" in err
+            ? Number((err as { status?: number }).status)
+            : 0
+        if (status === 404) {
+          setError(isProfileSheet ? t("errors.generic") : t("errors.notPosted"))
+        } else if (status === 403) {
+          setError(t("errors.forbidden"))
+        } else {
+          setError(getApiErrorMessage(err) || t("errors.generic"))
+        }
+      } finally {
+        if (alive()) setLoading(false)
       }
-    } finally {
-      setLoading(false)
-    }
-  }, [
-    vacancyId,
-    candidateProfileId,
-    vacancyTitle,
-    providedPayload,
-    isProfileSheet,
-    t,
-  ])
+    },
+    [
+      vacancyId,
+      candidateProfileId,
+      vacancyTitle,
+      candidateLabel,
+      providedPayload,
+      isProfileSheet,
+      t,
+    ]
+  )
 
   useEffect(() => {
     if (!enabled) return
-    load().catch(() => {})
+    const controller = new AbortController()
+    load(controller.signal).catch(() => {})
+    return () => {
+      controller.abort()
+    }
   }, [enabled, load])
 
   useEffect(() => {
@@ -265,10 +429,14 @@ export function TechnicalSheetPanel({
       ? `min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-sm ${className}`
       : `relative h-[90vh] w-[90vw] max-h-[90vh] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl ring-1 ring-black/5 ${className}`
 
-  const candidateLine =
-    candidateLabel != null && String(candidateLabel).trim() !== ""
-      ? String(candidateLabel).trim()
-      : null
+  const candidateLine = (() => {
+    const fromSheet = previewMeta?.header.fullName?.trim()
+    if (fromSheet) return fromSheet
+    if (candidateLabel != null && String(candidateLabel).trim() !== "") {
+      return String(candidateLabel).trim()
+    }
+    return null
+  })()
 
   return (
     <div
@@ -313,6 +481,11 @@ export function TechnicalSheetPanel({
         {pdfActionError ? (
           <p className="px-5 pb-3 font-sans text-sm text-destructive" role="alert">
             {pdfActionError}
+          </p>
+        ) : null}
+        {proofreadNotice ? (
+          <p className="px-5 pb-3 font-sans text-sm text-muted-foreground" aria-live="polite">
+            {proofreadNotice}
           </p>
         ) : null}
       </div>

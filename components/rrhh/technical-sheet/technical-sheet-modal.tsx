@@ -16,6 +16,8 @@ export interface TechnicalSheetModalProps {
   candidateLabel?: string | null
   /** Profile sheet: pre-built payload (preview). PDF re-fetches on the server. */
   payload?: TechnicalSheetPayload | null
+  /** Fired when display-copy persisted corrections (`applied` / `partial`). */
+  onDisplayCopySaved?: () => void
 }
 
 export function TechnicalSheetModal({
@@ -26,6 +28,7 @@ export function TechnicalSheetModal({
   vacancyTitle,
   candidateLabel,
   payload = null,
+  onDisplayCopySaved,
 }: TechnicalSheetModalProps) {
   const t = useTranslations("RecruiterPortal.technicalSheet")
 
@@ -56,6 +59,7 @@ export function TechnicalSheetModal({
         vacancyTitle={vacancyTitle}
         candidateLabel={candidateLabel}
         payload={payload}
+        onDisplayCopySaved={onDisplayCopySaved}
         variant="modal"
         headerEnd={
           <button

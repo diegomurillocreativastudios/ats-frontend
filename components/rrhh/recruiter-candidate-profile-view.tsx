@@ -146,6 +146,8 @@ export interface RecruiterCandidateProfileViewProps {
   savingProfile: boolean
   saveProfileError: string | null
   clearSaveProfileError: () => void
+  /** Reload profile after display-copy persists (only when not editing). */
+  onDisplayCopySaved?: () => void
 }
 
 export function RecruiterCandidateProfileView({
@@ -156,6 +158,7 @@ export function RecruiterCandidateProfileView({
   savingProfile,
   saveProfileError,
   clearSaveProfileError,
+  onDisplayCopySaved,
 }: RecruiterCandidateProfileViewProps) {
   const t = useTranslations("RecruiterPortal.candidateDetail")
   const pathname = usePathname()
@@ -832,6 +835,13 @@ export function RecruiterCandidateProfileView({
         candidateProfileId={cvCandidateId}
         candidateLabel={displayName}
         payload={technicalSheetPayload}
+        onDisplayCopySaved={
+          onDisplayCopySaved && !isEditing
+            ? () => {
+                onDisplayCopySaved()
+              }
+            : undefined
+        }
       />
     ) : null}
     </>

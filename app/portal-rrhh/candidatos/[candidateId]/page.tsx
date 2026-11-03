@@ -27,6 +27,7 @@ export default function CandidatoDetallePage() {
     loading,
     fetchError,
     refetch,
+    reload,
     save,
     saving,
     saveError,
@@ -133,7 +134,7 @@ export default function CandidatoDetallePage() {
           {fetchError.canRetry ? (
             <button
               type="button"
-              onClick={() => void refetch()}
+              onClick={() => void reload()}
               className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded"
             >
               {t("actions.retry")}
@@ -170,6 +171,9 @@ export default function CandidatoDetallePage() {
             savingProfile={saving}
             saveProfileError={saveError}
             clearSaveProfileError={clearSaveError}
+            onDisplayCopySaved={() => {
+              void refetch()
+            }}
           />
         </>
       )}

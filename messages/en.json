@@ -4546,6 +4546,11 @@
         "pdfExportFailed": "Could not generate the PDF. Try again or open the browser console (F12) if the problem persists.",
         "missingParams": "Vacancy or applicant parameters are missing from the URL."
       },
+      "proofread": {
+        "partial": "Some texts could not be corrected and are shown as they were.",
+        "unavailable": "Automatic correction could not be completed. Showing text with basic formatting.",
+        "quota": "The daily correction quota was reached. Showing the current profile text."
+      },
       "page": {
         "breadcrumb": "Technical sheet"
       },

@@ -4546,6 +4546,11 @@
         "pdfExportFailed": "No se pudo generar el PDF. Probá de nuevo o abrí la consola del navegador (F12) si el problema continúa.",
         "missingParams": "Faltan parámetros de vacante o candidato en la URL."
       },
+      "proofread": {
+        "partial": "Algunos textos no se pudieron corregir y se muestran como estaban.",
+        "unavailable": "No se pudo completar la corrección automática. Se muestra el texto con formato básico.",
+        "quota": "Se alcanzó el cupo diario de corrección. Se muestra el texto actual del perfil."
+      },
       "page": {
         "breadcrumb": "Ficha técnica"
       },

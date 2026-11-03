@@ -4546,6 +4546,11 @@
         "pdfExportFailed": "Impossible de générer le PDF. Réessayez ou ouvrez la console du navigateur (F12) si le problème persiste.",
         "missingParams": "Paramètres d'offre ou de candidat manquants dans l'URL."
       },
+      "proofread": {
+        "partial": "Certains textes n'ont pas pu être corrigés et s'affichent tels quels.",
+        "unavailable": "La correction automatique n'a pas pu aboutir. Affichage du texte avec une mise en forme de base.",
+        "quota": "Le quota quotidien de correction est atteint. Affichage du texte actuel du profil."
+      },
       "page": {
         "breadcrumb": "Fiche technique"
       },

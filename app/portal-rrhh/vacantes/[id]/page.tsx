@@ -588,6 +588,7 @@ const KanbanCard = ({
   onPipelineDragStart,
   onPipelineDragEnd,
   onInterviewFeedbackComplete = () => {},
+  onTechnicalSheetDisplayCopySaved = () => {},
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
@@ -860,6 +861,7 @@ const KanbanCard = ({
           candidateProfileId={sheetCandidateProfileId}
           vacancyTitle={vacancyTitle}
           candidateLabel={candidateLabelForSheet}
+          onDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
         />
       ) : null}
       {showInterviewFeedbackButton && interviewFeedbackOpen ? (
@@ -962,6 +964,7 @@ const KanbanColumn = ({
   onPipelineDragStart,
   onPipelineDragEnd,
   onInterviewFeedbackComplete,
+  onTechnicalSheetDisplayCopySaved,
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const columnKind = getKanbanColumnKind(stageMeta);
@@ -1120,6 +1123,7 @@ const KanbanColumn = ({
             onPipelineDragStart={onPipelineDragStart}
             onPipelineDragEnd={onPipelineDragEnd}
             onInterviewFeedbackComplete={onInterviewFeedbackComplete}
+            onTechnicalSheetDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
           />
         ))}
       </div>
@@ -3966,6 +3970,9 @@ function VacanteDetallePage() {
                                 onPipelineDragStart={handleKanbanCardDragStart}
                                 onPipelineDragEnd={handleKanbanCardDragEnd}
                                 onInterviewFeedbackComplete={handleInterviewFeedbackComplete}
+                                onTechnicalSheetDisplayCopySaved={() => {
+                                  void fetchVacancy(true)
+                                }}
                               />
                               );
                             })}
@@ -4920,6 +4927,9 @@ function VacanteDetallePage() {
                               onPipelineDragStart={handleKanbanCardDragStart}
                               onPipelineDragEnd={handleKanbanCardDragEnd}
                               onInterviewFeedbackComplete={handleInterviewFeedbackComplete}
+                              onTechnicalSheetDisplayCopySaved={() => {
+                                void fetchVacancy(true)
+                              }}
                             />
                             );
                           })}

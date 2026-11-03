@@ -4546,6 +4546,11 @@
         "pdfExportFailed": "Das PDF konnte nicht erstellt werden. Versuchen Sie es erneut oder öffnen Sie die Browser-Konsole (F12), wenn das Problem weiterhin besteht.",
         "missingParams": "Stellen- oder Kandidatenparameter fehlen in der URL."
       },
+      "proofread": {
+        "partial": "Einige Texte konnten nicht korrigiert werden und werden unverändert angezeigt.",
+        "unavailable": "Die automatische Korrektur konnte nicht abgeschlossen werden. Der Text wird mit Basisformatierung angezeigt.",
+        "quota": "Das tägliche Korrekturkontingent ist erreicht. Der aktuelle Profiltext wird angezeigt."
+      },
       "page": {
         "breadcrumb": "Technisches Datenblatt"
       },
