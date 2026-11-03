@@ -3727,7 +3727,7 @@
         "score": "Score",
         "salaryExpectation": "Prétention salariale",
         "salaryExpectationUnset": "Pas encore enregistrée",
-        "viewProfile": "Voir le profil",
+        "viewProfile": "Voir l'analyse du profil",
         "uploadedPrefix": "Téléversé :",
         "viewTechnicalSheet": "Voir la fiche technique",
         "refreshAnalysis": "Actualiser l'analyse",
@@ -3796,8 +3796,8 @@
         },
         "kanban": {
           "score": "Score",
-          "analysis": "Analyse",
-          "analysisAria": "Voir l'analyse IA de {name}",
+          "analysis": "Voir l'analyse du profil",
+          "analysisAria": "Voir l'analyse du profil de {name}",
           "sourcePersonalAria": "Candidature personnelle (auto-candidature)",
           "sourceRecruiterAria": "Candidat ajouté par le recruteur",
           "columnAria": "Colonne {stage}",
@@ -3866,7 +3866,7 @@
           "selectAll": "Sélectionner tous les candidats",
           "deselectAll": "Désélectionner tous les candidats",
           "selectCandidate": "Sélectionner le candidat {name}",
-          "viewCandidate": "Voir le profil de {name}",
+          "viewCandidate": "Voir l'analyse du profil de {name}",
           "candidateCard": "Candidat {name}"
         },
         "toasts": {

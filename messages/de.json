@@ -3727,7 +3727,7 @@
         "score": "Punktzahl",
         "salaryExpectation": "Gehaltsvorstellung",
         "salaryExpectationUnset": "Noch nicht erfasst",
-        "viewProfile": "Profil anzeigen",
+        "viewProfile": "Profilanalyse anzeigen",
         "uploadedPrefix": "Hochgeladen:",
         "viewTechnicalSheet": "Technisches Datenblatt anzeigen",
         "refreshAnalysis": "Analyse aktualisieren",
@@ -3796,8 +3796,8 @@
         },
         "kanban": {
           "score": "Punktzahl",
-          "analysis": "Analyse",
-          "analysisAria": "KI-Analyse für {name} anzeigen",
+          "analysis": "Profilanalyse anzeigen",
+          "analysisAria": "Profilanalyse von {name} anzeigen",
           "sourcePersonalAria": "Persönliche Bewerbung (Selbstbewerbung)",
           "sourceRecruiterAria": "Vom Recruiter hochgeladener Kandidat",
           "columnAria": "Spalte {stage}",
@@ -3866,7 +3866,7 @@
           "selectAll": "Alle Kandidaten auswählen",
           "deselectAll": "Alle Kandidaten abwählen",
           "selectCandidate": "Kandidat {name} auswählen",
-          "viewCandidate": "Profil von {name} anzeigen",
+          "viewCandidate": "Profilanalyse von {name} anzeigen",
           "candidateCard": "Kandidat {name}"
         },
         "toasts": {
