@@ -5870,7 +5870,12 @@
   },
   "PrivacyPolicy": {
     "header": {
-      "homeAriaLabel": "Applicantree ATS Startseite"
+      "homeAriaLabel": "Zum Stellenportal"
+    },
+    "toc": {
+      "label": "Auf dieser Seite",
+      "openMenu": "Seitenmenü öffnen",
+      "closeMenu": "Menü schließen"
     },
     "footer": {
       "copyright": "Alle Rechte vorbehalten."

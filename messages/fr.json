@@ -5870,7 +5870,12 @@
   },
   "PrivacyPolicy": {
     "header": {
-      "homeAriaLabel": "Accueil Applicantree ATS"
+      "homeAriaLabel": "Aller au portail des opportunités"
+    },
+    "toc": {
+      "label": "Sur cette page",
+      "openMenu": "Ouvrir le menu de la page",
+      "closeMenu": "Fermer le menu"
     },
     "footer": {
       "copyright": "Tous droits réservés."
