@@ -13,6 +13,7 @@ describe("FE-SEC-019 AI controls pins", () => {
     "components/candidato/profile-tailoring/comparison/ComparisonInsights.tsx",
     "components/candidato/profile-tailoring/comparison/dashboard/AdaptationSummaryPanel.tsx",
     "components/rrhh/candidate-profile-modal.tsx",
+    "components/rrhh/recruiter-guide-section.tsx",
     "components/rrhh/vacancy-resultados/vacancy-resultados-candidates-block.tsx",
     "lib/reportes/report-template-context-registry.ts",
   ]
@@ -42,9 +43,17 @@ describe("FE-SEC-019 AI controls pins", () => {
     expect(modal).toMatch(/\{qualitativeReasoningPositive\}/)
     expect(modal).toMatch(/\{qualitativeReasoningNegative\}/)
     expect(modal).toMatch(/\{qualitativeReasoningLegacy\}/)
-    expect(modal).toMatch(/\{recruiterGuide\.probeFocus\}/)
-    expect(modal).toMatch(/\{recruiterGuide\.approach\}/)
-    expect(modal).toMatch(/\{recruiterGuide\.fitnessChecks\}/)
+    expect(modal).toMatch(/guide=\{recruiterGuide\}/)
+
+    const guideSection = readFileSync(
+      join(ROOT, "components/rrhh/recruiter-guide-section.tsx"),
+      "utf8"
+    )
+    expect(guideSection).toMatch(/guide\.probeFocus/)
+    expect(guideSection).toMatch(/guide\.approach/)
+    expect(guideSection).toMatch(/guide\.fitnessChecks/)
+    expect(guideSection).toMatch(/\{text\}/)
+    expect(guideSection).not.toMatch(/dangerouslySetInnerHTML/)
   })
 
   it("vacancy match and smart search do not call applications/start", () => {
