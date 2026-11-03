@@ -23,6 +23,16 @@ function matchingFeedback(messages: (typeof locales)[keyof typeof locales]) {
   ).RecruiterPortal.vacancies.matching.interviewFeedback
 }
 
+function matchingKanban(messages: (typeof locales)[keyof typeof locales]) {
+  return (
+    messages as {
+      RecruiterPortal: {
+        vacancies: { matching: { kanban: Record<string, string> } }
+      }
+    }
+  ).RecruiterPortal.vacancies.matching.kanban
+}
+
 function adminStageFields(messages: (typeof locales)[keyof typeof locales]) {
   return (
     messages as {
@@ -35,6 +45,11 @@ describe("interview feedback i18n", () => {
   it("exposes admin interview stage and Kanban feedback keys in all locales", () => {
     for (const [locale, messages] of Object.entries(locales)) {
       expect(adminStageFields(messages).interviewStage, locale).toBeTruthy()
+      const kanban = matchingKanban(messages)
+      expect(kanban.scheduleInterview, locale).toBeTruthy()
+      expect(kanban.scheduleInterviewAria, locale).toContain("{name}")
+      expect(kanban.manageInterview, locale).toBeTruthy()
+      expect(kanban.manageInterviewAria, locale).toContain("{name}")
       const feedback = matchingFeedback(messages)
       expect(feedback.button, locale).toBeTruthy()
       expect(feedback.conflictNotInterview, locale).toBeTruthy()

@@ -10,6 +10,8 @@ import {
   Ban,
   Briefcase,
   Building2,
+  Calendar,
+  CalendarCheck,
   CheckSquare,
   FileText,
   Gift,
@@ -87,6 +89,12 @@ import {
   InterviewFeedbackModal,
   type InterviewFeedbackCompletePayload,
 } from "@/components/rrhh/interview-feedback-modal"
+import { InterviewCreateModal } from "@/components/rrhh/interviews/interview-create-modal"
+import { InterviewDetailModal } from "@/components/rrhh/interviews/interview-detail-modal"
+import {
+  getInterviewsByVacancy,
+  type Interview,
+} from "@/lib/api/interviews"
 import {
   AiDisclosureBadge,
   AiDisclosureNotice,
@@ -122,12 +130,14 @@ import {
   validateStageMove,
 } from "@/lib/recruiter/stage-move-validation"
 import {
-  canShowInterviewFeedbackAction,
+  buildActiveInterviewIdByCandidate,
   isInterviewPipelineStage,
   readApplicationId,
   readHasInterviewFeedbackFromApplicant,
   readInterviewDoneFromApplicant,
+  resolveInterviewKanbanCardControls,
   validateInterviewStageLeaveMove,
+  type VacancyInterviewsLoadState,
 } from "@/lib/recruiter/interview-stage"
 import {
   downloadRecruiterCandidateCv,
@@ -602,12 +612,17 @@ const KanbanCard = ({
   onPipelineDragEnd,
   onInterviewFeedbackComplete = () => {},
   onTechnicalSheetDisplayCopySaved = () => {},
+  interviewsLoadState = "idle",
+  activeInterviewId = null,
+  onInterviewBoardRefresh = () => {},
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const locale = useLocale();
   const [technicalSheetOpen, setTechnicalSheetOpen] = useState(false);
   const [interviewFeedbackOpen, setInterviewFeedbackOpen] = useState(false);
+  const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
+  const [manageInterviewOpen, setManageInterviewOpen] = useState(false);
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
   const sheetCandidateProfileId =
     match.candidateProfileId != null && String(match.candidateProfileId).trim() !== ""
@@ -627,8 +642,16 @@ const KanbanCard = ({
   const applicationId = readApplicationId(match);
   const interviewDone = readInterviewDoneFromApplicant(match);
   const hasInterviewFeedback = readHasInterviewFeedbackFromApplicant(match);
-  const isStatusLockedByInterview =
-    isInterviewStage === true && interviewDone !== true;
+  const interviewControls = resolveInterviewKanbanCardControls({
+    isInterviewStage,
+    readOnly,
+    interviewsLoadState,
+    candidateProfileId: sheetCandidateProfileId,
+    activeInterviewId,
+    interviewDone,
+    hasInterviewFeedback,
+    applicationId,
+  });
 
   const handleDragStart = (e) => {
     if (readOnly) {
@@ -683,18 +706,18 @@ const KanbanCard = ({
 
   const displayName = emptyToDash(match.name);
   const showTechnicalSheetButton = Boolean(vacancyId && sheetCandidateProfileId);
-  const showInterviewFeedbackButton = canShowInterviewFeedbackAction({
-    isInterviewStage,
-    interviewDone,
-    applicationId,
-    readOnly,
-  });
+  const showInterviewFeedbackButton = interviewControls.showInterviewFeedback;
   const hasStatuses = statuses.length > 0;
+  const showStatusSelect =
+    hasStatuses &&
+    (isInterviewStage !== true || interviewControls.showStatusSelect);
   const visibleShortcutStages = Array.isArray(shortcutStages) ? shortcutStages : [];
   const canLeaveStageByStatus = isFinalApplicationStatus(currentStatusId, statuses);
   const showShortcutActions =
     !readOnly && canLeaveStageByStatus && visibleShortcutStages.length > 0;
   const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
+  const interviewPrimaryButtonClass =
+    "inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-vo-purple px-2.5 py-1.5 font-sans text-xs font-medium text-white transition-colors hover:bg-vo-purple/90 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
 
   return (
     <>
@@ -785,14 +808,71 @@ const KanbanCard = ({
           {tMatching("kanban.analysis")}
         </button>
 
-        {hasStatuses ? (
+        {interviewControls.showScheduleInterview && vacancyId && sheetCandidateProfileId ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setScheduleInterviewOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={interviewPrimaryButtonClass}
+            aria-label={tMatching("kanban.scheduleInterviewAria", {
+              name: displayName,
+            })}
+          >
+            <Calendar className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("kanban.scheduleInterview")}
+          </button>
+        ) : null}
+
+        {interviewControls.showManageInterview &&
+        interviewControls.activeInterviewId ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setManageInterviewOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={interviewPrimaryButtonClass}
+            aria-label={tMatching("kanban.manageInterviewAria", {
+              name: displayName,
+            })}
+          >
+            <CalendarCheck className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("kanban.manageInterview")}
+          </button>
+        ) : null}
+
+        {showInterviewFeedbackButton ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setInterviewFeedbackOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-sans text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+            aria-label={tMatching("interviewFeedback.buttonAria", {
+              name: displayName,
+            })}
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("interviewFeedback.button")}
+          </button>
+        ) : null}
+
+        {showStatusSelect ? (
           <select
             value={currentStatusId ?? ""}
             onChange={handleStatusChange}
             onMouseDown={handleSelectMouseDown}
             onClick={handleSelectClick}
             disabled={
-              statusSelectDisabled || readOnly || isStatusLockedByInterview
+              statusSelectDisabled ||
+              readOnly ||
+              interviewControls.isStatusSelectLockedByInterview
             }
             className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             aria-label={tMatching("kanban.statusAria", { name: displayName })}
@@ -847,24 +927,6 @@ const KanbanCard = ({
             ))}
           </select>
         ) : null}
-
-        {showInterviewFeedbackButton ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setInterviewFeedbackOpen(true);
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-sans text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-            aria-label={tMatching("interviewFeedback.buttonAria", {
-              name: displayName,
-            })}
-          >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-            {tMatching("interviewFeedback.button")}
-          </button>
-        ) : null}
       </div>
       {vacancyId && sheetCandidateProfileId && technicalSheetOpen ? (
         <TechnicalSheetModal
@@ -886,6 +948,34 @@ const KanbanCard = ({
           candidateLabel={displayName}
           vacancyLabel={vacancyTitle}
           onComplete={onInterviewFeedbackComplete}
+        />
+      ) : null}
+      {vacancyId && sheetCandidateProfileId && scheduleInterviewOpen ? (
+        <InterviewCreateModal
+          isOpen={scheduleInterviewOpen}
+          onClose={() => setScheduleInterviewOpen(false)}
+          vacancyId={vacancyId}
+          initialCandidateProfileId={sheetCandidateProfileId}
+          onCreated={() => {
+            onInterviewBoardRefresh();
+          }}
+        />
+      ) : null}
+      {manageInterviewOpen && interviewControls.activeInterviewId ? (
+        <InterviewDetailModal
+          isOpen={manageInterviewOpen}
+          onClose={() => setManageInterviewOpen(false)}
+          interviewId={interviewControls.activeInterviewId}
+          vacancyIdFromQuery={vacancyId}
+          candidateLabel={displayName}
+          vacancyTitle={vacancyTitle}
+          onSaved={() => {
+            onInterviewBoardRefresh();
+          }}
+          onDeleted={() => {
+            setManageInterviewOpen(false);
+            onInterviewBoardRefresh();
+          }}
         />
       ) : null}
       {analysisModalOpen ? (
@@ -979,6 +1069,9 @@ const KanbanColumn = ({
   onPipelineDragEnd,
   onInterviewFeedbackComplete,
   onTechnicalSheetDisplayCopySaved,
+  interviewsLoadState = "idle",
+  activeInterviewIdByCandidate = null,
+  onInterviewBoardRefresh,
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const columnKind = getKanbanColumnKind(stageMeta);
@@ -1117,7 +1210,17 @@ const KanbanColumn = ({
         data-stage={stage}
         data-drop-allowed={isDragActive ? String(canAcceptDrop) : undefined}
       >
-        {candidates.map(({ match, candidateId }) => (
+        {candidates.map(({ match, candidateId }) => {
+          const profileId =
+            match.candidateProfileId != null &&
+            String(match.candidateProfileId).trim() !== ""
+              ? String(match.candidateProfileId).trim()
+              : null
+          const cardActiveInterviewId =
+            profileId && activeInterviewIdByCandidate
+              ? activeInterviewIdByCandidate.get(profileId) ?? null
+              : null
+          return (
           <KanbanCard
             key={candidateId}
             match={match}
@@ -1138,8 +1241,12 @@ const KanbanColumn = ({
             onPipelineDragEnd={onPipelineDragEnd}
             onInterviewFeedbackComplete={onInterviewFeedbackComplete}
             onTechnicalSheetDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
+            interviewsLoadState={interviewsLoadState}
+            activeInterviewId={cardActiveInterviewId}
+            onInterviewBoardRefresh={onInterviewBoardRefresh}
           />
-        ))}
+          )
+        })}
       </div>
     </div>
   );
@@ -1249,6 +1356,10 @@ function VacanteDetallePage() {
   const [pendingStageMove, setPendingStageMove] = useState(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
+  const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
+  const [vacancyInterviewsLoadState, setVacancyInterviewsLoadState] =
+    useState<VacancyInterviewsLoadState>("idle");
+  const vacancyInterviewsRequestId = useRef(0);
   const [finishProcessModalOpen, setFinishProcessModalOpen] = useState(false);
   const [finishingProcess, setFinishingProcess] = useState(false);
   const [updatingPublication, setUpdatingPublication] = useState(false);
@@ -1515,6 +1626,53 @@ function VacanteDetallePage() {
   useEffect(() => {
     fetchVacancy();
   }, [fetchVacancy]);
+
+  const fetchVacancyInterviews = useCallback(
+    async (opts?: { soft?: boolean }) => {
+      if (!vacancyId) {
+        setVacancyInterviews([]);
+        setVacancyInterviewsLoadState("idle");
+        return;
+      }
+      const soft = opts?.soft === true;
+      const requestId = ++vacancyInterviewsRequestId.current;
+      if (soft) {
+        setVacancyInterviewsLoadState((prev) =>
+          prev === "ready" ? "ready" : "loading"
+        );
+      } else {
+        setVacancyInterviews([]);
+        setVacancyInterviewsLoadState("loading");
+      }
+      try {
+        const list = await getInterviewsByVacancy(vacancyId, {});
+        if (requestId !== vacancyInterviewsRequestId.current) return;
+        setVacancyInterviews(list);
+        setVacancyInterviewsLoadState("ready");
+      } catch {
+        if (requestId !== vacancyInterviewsRequestId.current) return;
+        // Keep prior successful list on soft refresh; first failure uses fallback UI.
+        setVacancyInterviewsLoadState((prev) =>
+          soft && prev === "ready" ? "ready" : "error"
+        );
+      }
+    },
+    [vacancyId]
+  );
+
+  useEffect(() => {
+    void fetchVacancyInterviews({ soft: false });
+  }, [fetchVacancyInterviews]);
+
+  const activeInterviewIdByCandidate = useMemo(
+    () => buildActiveInterviewIdByCandidate(vacancyInterviews),
+    [vacancyInterviews]
+  );
+
+  const refreshVacancyInterviewBoard = useCallback(() => {
+    void fetchVacancy(true);
+    void fetchVacancyInterviews({ soft: true });
+  }, [fetchVacancy, fetchVacancyInterviews]);
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -2788,10 +2946,10 @@ function VacanteDetallePage() {
         message: payload.message,
       });
       if (payload.shouldRefresh) {
-        void fetchVacancy(true);
+        refreshVacancyInterviewBoard();
       }
     },
-    [fetchVacancy]
+    [refreshVacancyInterviewBoard]
   );
 
   const getKanbanDropState = (stage) => {
@@ -4293,6 +4451,9 @@ function VacanteDetallePage() {
                                 onTechnicalSheetDisplayCopySaved={() => {
                                   void fetchVacancy(true)
                                 }}
+                                interviewsLoadState={vacancyInterviewsLoadState}
+                                activeInterviewIdByCandidate={activeInterviewIdByCandidate}
+                                onInterviewBoardRefresh={refreshVacancyInterviewBoard}
                               />
                               );
                             })}
@@ -5388,6 +5549,9 @@ function VacanteDetallePage() {
                               onTechnicalSheetDisplayCopySaved={() => {
                                 void fetchVacancy(true)
                               }}
+                              interviewsLoadState={vacancyInterviewsLoadState}
+                              activeInterviewIdByCandidate={activeInterviewIdByCandidate}
+                              onInterviewBoardRefresh={refreshVacancyInterviewBoard}
                             />
                             );
                           })}

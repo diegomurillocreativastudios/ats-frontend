@@ -2,14 +2,18 @@ import { describe, expect, it } from "vitest"
 import {
   applyInterviewDoneToggleLocal,
   applyInterviewStageToggleLocal,
+  buildActiveInterviewIdByCandidate,
   canEnableFinalOrHiredStage,
   canEnableInterviewStage,
   canShowInterviewFeedbackAction,
   isInterviewPipelineStage,
+  pickActiveInterviewForCandidate,
   readHasInterviewFeedbackFromApplicant,
   readInterviewDoneFromApplicant,
   readIsInterviewStageFromApi,
+  resolveInterviewKanbanCardControls,
   validateInterviewStageLeaveMove,
+  type InterviewCardRef,
 } from "@/lib/recruiter/interview-stage"
 
 const catalog = [
@@ -254,5 +258,279 @@ describe("canShowInterviewFeedbackAction", () => {
         readOnly: false,
       })
     ).toBe(false)
+  })
+})
+
+function interviewRef(
+  partial: Partial<InterviewCardRef> & Pick<InterviewCardRef, "id" | "status">
+): InterviewCardRef {
+  return {
+    candidateProfileId: "cand-1",
+    scheduledAtUtc: "2026-01-01T10:00:00.000Z",
+    createdAtUtc: "2026-01-01T09:00:00.000Z",
+    ...partial,
+  }
+}
+
+describe("pickActiveInterviewForCandidate", () => {
+  it("returns null without a candidate profile id", () => {
+    expect(
+      pickActiveInterviewForCandidate(
+        [interviewRef({ id: "i1", status: "Scheduled" })],
+        null
+      )
+    ).toBeNull()
+  })
+
+  it("ignores cancelled interviews and returns schedule when only cancelled", () => {
+    expect(
+      pickActiveInterviewForCandidate(
+        [interviewRef({ id: "i1", status: "Cancelled" })],
+        "cand-1"
+      )
+    ).toBeNull()
+  })
+
+  it("treats NoShow as an active interview", () => {
+    const active = pickActiveInterviewForCandidate(
+      [interviewRef({ id: "i1", status: "NoShow" })],
+      "cand-1"
+    )
+    expect(active?.id).toBe("i1")
+  })
+
+  it("picks the latest scheduled active interview for the candidate", () => {
+    const active = pickActiveInterviewForCandidate(
+      [
+        interviewRef({
+          id: "older",
+          status: "Scheduled",
+          scheduledAtUtc: "2026-01-01T10:00:00.000Z",
+        }),
+        interviewRef({
+          id: "newer",
+          status: "Completed",
+          scheduledAtUtc: "2026-02-01T10:00:00.000Z",
+        }),
+        interviewRef({
+          id: "other",
+          status: "Scheduled",
+          candidateProfileId: "cand-2",
+          scheduledAtUtc: "2026-03-01T10:00:00.000Z",
+        }),
+        interviewRef({
+          id: "cancelled-late",
+          status: "Cancelled",
+          scheduledAtUtc: "2026-04-01T10:00:00.000Z",
+        }),
+      ],
+      "cand-1"
+    )
+    expect(active?.id).toBe("newer")
+  })
+
+  it("breaks ties with createdAtUtc", () => {
+    const active = pickActiveInterviewForCandidate(
+      [
+        interviewRef({
+          id: "a",
+          status: "Scheduled",
+          scheduledAtUtc: "2026-01-01T10:00:00.000Z",
+          createdAtUtc: "2026-01-01T08:00:00.000Z",
+        }),
+        interviewRef({
+          id: "b",
+          status: "Scheduled",
+          scheduledAtUtc: "2026-01-01T10:00:00.000Z",
+          createdAtUtc: "2026-01-01T09:00:00.000Z",
+        }),
+      ],
+      "cand-1"
+    )
+    expect(active?.id).toBe("b")
+  })
+})
+
+describe("buildActiveInterviewIdByCandidate", () => {
+  it("maps each candidate to their active interview id", () => {
+    const map = buildActiveInterviewIdByCandidate([
+      interviewRef({
+        id: "i1",
+        status: "Scheduled",
+        candidateProfileId: "a",
+      }),
+      interviewRef({
+        id: "i2",
+        status: "Cancelled",
+        candidateProfileId: "b",
+      }),
+    ])
+    expect(map.get("a")).toBe("i1")
+    expect(map.has("b")).toBe(false)
+  })
+})
+
+describe("resolveInterviewKanbanCardControls", () => {
+  const base = {
+    isInterviewStage: true,
+    readOnly: false,
+    interviewsLoadState: "ready" as const,
+    candidateProfileId: "cand-1",
+    applicationId: "app-1",
+  }
+
+  it("shows schedule without status select when there is no active interview", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        activeInterviewId: null,
+        interviewDone: false,
+        hasInterviewFeedback: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: true,
+      showManageInterview: false,
+      showInterviewFeedback: false,
+      useGuidedInterviewActions: true,
+      showStatusSelect: false,
+      isStatusSelectLockedByInterview: false,
+    })
+  })
+
+  it("shows manage without status select when interview is not done", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        activeInterviewId: "int-1",
+        interviewDone: false,
+        hasInterviewFeedback: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: true,
+      showInterviewFeedback: false,
+      showStatusSelect: false,
+    })
+  })
+
+  it("shows manage and feedback without status select when interview is done", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        activeInterviewId: "int-1",
+        interviewDone: true,
+        hasInterviewFeedback: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: true,
+      showInterviewFeedback: true,
+      showStatusSelect: false,
+    })
+  })
+
+  it("shows manage, feedback, and status select after feedback exists", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        activeInterviewId: "int-1",
+        interviewDone: true,
+        hasInterviewFeedback: true,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: true,
+      showInterviewFeedback: true,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: false,
+    })
+  })
+
+  it("falls back to the locked status select while interviews are loading", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        interviewsLoadState: "loading",
+        activeInterviewId: null,
+        interviewDone: false,
+        hasInterviewFeedback: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: false,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: true,
+    })
+  })
+
+  it("falls back when the interviews list failed", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        interviewsLoadState: "error",
+        interviewDone: true,
+        hasInterviewFeedback: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback: true,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: false,
+    })
+  })
+
+  it("falls back without schedule when the applicant has no candidateProfileId", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        candidateProfileId: "  ",
+        activeInterviewId: null,
+        interviewDone: false,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: false,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: true,
+    })
+  })
+
+  it("hides interview actions on a read-only vacancy", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        readOnly: true,
+        activeInterviewId: "int-1",
+        interviewDone: true,
+        hasInterviewFeedback: true,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback: false,
+      showStatusSelect: true,
+    })
+  })
+
+  it("does not guide interview actions on other stages", () => {
+    expect(
+      resolveInterviewKanbanCardControls({
+        ...base,
+        isInterviewStage: false,
+        activeInterviewId: "int-1",
+        interviewDone: true,
+        hasInterviewFeedback: true,
+      })
+    ).toMatchObject({
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback: false,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+    })
   })
 })
