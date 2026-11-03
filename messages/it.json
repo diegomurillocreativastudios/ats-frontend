@@ -539,6 +539,10 @@
       "title": "Informativa sulla privacy | ApplicanTree",
       "description": "Informativa sulla privacy di ApplicanTree."
     },
+    "termsOfService": {
+      "title": "Termini di servizio | ApplicanTree",
+      "description": "Termini di servizio di ApplicanTree."
+    },
     "notFound": {
       "title": "Pagina non trovata",
       "description": "La pagina che cerchi non esiste su ApplicanTree.",
@@ -5950,6 +5954,94 @@
       "contact": {
         "title": "Contatto",
         "p1": "Per domande su questa Informativa sulla privacy o sulle nostre pratiche sui dati, contattaci a:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Vai al portale delle opportunità"
+    },
+    "toc": {
+      "label": "In questa pagina",
+      "openMenu": "Apri il menu della pagina",
+      "closeMenu": "Chiudi menu"
+    },
+    "footer": {
+      "copyright": "Tutti i diritti riservati."
+    },
+    "page": {
+      "eyebrow": "Legale",
+      "title": "Termini di servizio",
+      "intro": "I presenti Termini di servizio descrivono le condizioni in base alle quali {productName} (\"noi\" o \"nostro\") fornisce la piattaforma di applicant tracking e reclutamento. Accedendo o utilizzando il servizio, accetti questi termini.",
+      "lastUpdated": "Ultimo aggiornamento: 2 novembre 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Accettazione dei termini",
+        "p1": "Creando un account, accedendo o utilizzando {productName}, confermi di aver letto e accettato questi Termini di servizio. Se non sei d'accordo, non devi usare la piattaforma."
+      },
+      "theService": {
+        "title": "Il servizio",
+        "p1": "{productName} è una piattaforma di applicant tracking che aiuta organizzazioni e candidati a gestire i processi di reclutamento. Il servizio può includere, tra le altre, le seguenti funzioni:",
+        "items": {
+          "vacancies": "Pubblicazione e gestione delle offerte di lavoro",
+          "candidates": "Profili dei candidati, candidature e monitoraggio della pipeline",
+          "interviews": "Pianificazione e monitoraggio dei colloqui",
+          "reports": "Schede tecniche, report e strumenti di supporto all'assunzione"
+        }
+      },
+      "accounts": {
+        "title": "Account e ruoli",
+        "p1": "L'accesso e le funzioni disponibili dipendono dal ruolo assegnato al tuo account. I ruoli comuni includono:",
+        "items": {
+          "admin": "Amministrazione: cataloghi, utenti e impostazioni dell'organizzazione",
+          "recruiter": "Risorse umane o reclutamento: offerte, candidati, colloqui e report",
+          "candidate": "Candidato: profilo, documenti, colloqui e candidature",
+          "publicApplicant": "Candidatura pubblica: candidarsi a offerte aperte senza un portale candidato completo, come abilitato dall'organizzazione"
+        }
+      },
+      "acceptableUse": {
+        "title": "Uso accettabile",
+        "p1": "Ti impegni a usare la piattaforma in modo responsabile. In particolare, devi:",
+        "items": {
+          "lawful": "Rispettare la legge applicabile e le politiche della tua organizzazione",
+          "accurate": "Fornire informazioni veritiere e ragionevolmente aggiornate",
+          "noAbuse": "Non abusare del servizio né tentare di accedere a dati o funzioni non autorizzati",
+          "credentials": "Proteggere le tue credenziali e non condividere l'accesso al tuo account"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Contenuti e dati dei candidati",
+        "p1": "Tu e la tua organizzazione siete responsabili dei contenuti caricati, comprese offerte, valutazioni, documenti e dati dei candidati. Dovete disporre della base giuridica e delle autorizzazioni necessarie per trattare tali informazioni nei processi di selezione.",
+        "p2": "Il trattamento delle informazioni personali è descritto nella nostra <privacyPolicy>Informativa sulla privacy</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "Accesso con LinkedIn",
+        "p1": "Se scegli di accedere con LinkedIn, il provider autentica la tua identità e possiamo ricevere informazioni di profilo di base per creare o mantenere il tuo account. L'uso di LinkedIn è anche soggetto ai termini e alle politiche di LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Proprietà intellettuale",
+        "p1": "La piattaforma, il marchio, il design, il software e i materiali di proprietà di {productName} restano nostri o dei nostri licenzianti. La tua organizzazione conserva i diritti sui contenuti che contribuisce, fatte salve le licenze necessarie per operare il servizio."
+      },
+      "availability": {
+        "title": "Disponibilità del servizio",
+        "p1": "Ci impegniamo a mantenere il servizio disponibile e operativo, ma non garantiamo un funzionamento ininterrotto o privo di errori. Possiamo eseguire manutenzione, aggiornamenti o modifiche che influenzano temporaneamente l'accesso o alcune funzioni."
+      },
+      "liability": {
+        "title": "Limitazione di responsabilità",
+        "p1": "Nella misura consentita dalla legge applicabile, {productName} è fornito \"così com'è\" e \"come disponibile\". Non siamo responsabili delle decisioni di assunzione della tua organizzazione, né di danni indiretti, perdita di dati o interruzioni derivanti dall'uso della piattaforma, salvo quando la legge non consente tale limitazione."
+      },
+      "termination": {
+        "title": "Sospensione e risoluzione",
+        "p1": "Possiamo sospendere o limitare l'accesso in caso di uso improprio, rischio di sicurezza o violazione di questi termini. Tu o la tua organizzazione potete smettere di usare il servizio secondo gli accordi applicabili. Dopo la risoluzione, possiamo conservare alcune informazioni come descritto nella nostra informativa sulla privacy e come richiesto dalla legge."
+      },
+      "changes": {
+        "title": "Modifiche a questi termini",
+        "p1": "Possiamo aggiornare questi Termini di servizio quando necessario. Pubblicheremo la versione vigente in questa pagina con la data dell'ultimo aggiornamento. L'uso continuato del servizio dopo una modifica implica l'accettazione della versione aggiornata, nella misura consentita dalla legge."
+      },
+      "contact": {
+        "title": "Contatto",
+        "p1": "Per domande su questi Termini di servizio, contattaci a:"
       }
     }
   }

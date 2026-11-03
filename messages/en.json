@@ -539,6 +539,10 @@
       "title": "Privacy policy | ApplicanTree",
       "description": "Privacy policy of ApplicanTree."
     },
+    "termsOfService": {
+      "title": "Terms of Service | ApplicanTree",
+      "description": "Terms of Service of ApplicanTree."
+    },
     "notFound": {
       "title": "Page not found",
       "description": "The page you are looking for does not exist on ApplicanTree.",
@@ -5950,6 +5954,94 @@
       "contact": {
         "title": "Contact",
         "p1": "If you have questions about this Privacy Policy or our data practices, contact us at:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Go to the opportunities portal"
+    },
+    "toc": {
+      "label": "On this page",
+      "openMenu": "Open page menu",
+      "closeMenu": "Close menu"
+    },
+    "footer": {
+      "copyright": "All rights reserved."
+    },
+    "page": {
+      "eyebrow": "Legal",
+      "title": "Terms of Service",
+      "intro": "These Terms of Service describe the terms under which {productName} (\"we\", \"us\", or \"our\") provides its applicant tracking and recruitment platform. By accessing or using the service, you agree to these terms.",
+      "lastUpdated": "Last updated: November 2, 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Acceptance of these terms",
+        "p1": "By creating an account, signing in, or using {productName}, you confirm that you have read and agree to these Terms of Service. If you do not agree, you must not use the platform."
+      },
+      "theService": {
+        "title": "The service",
+        "p1": "{productName} is an applicant tracking platform that helps organizations and candidates manage recruitment processes. The service may include, among other features:",
+        "items": {
+          "vacancies": "Publishing and managing job openings",
+          "candidates": "Candidate profiles, applications, and pipeline tracking",
+          "interviews": "Scheduling and tracking interviews",
+          "reports": "Technical sheets, reports, and hiring support tools"
+        }
+      },
+      "accounts": {
+        "title": "Accounts and roles",
+        "p1": "Access and available features depend on the role assigned to your account. Common roles include:",
+        "items": {
+          "admin": "Administration: catalogs, users, and organization settings",
+          "recruiter": "HR or recruiting: vacancies, candidates, interviews, and reports",
+          "candidate": "Candidate: profile, documents, interviews, and applications",
+          "publicApplicant": "Public application: applying to open vacancies without a full candidate portal, as enabled by the organization"
+        }
+      },
+      "acceptableUse": {
+        "title": "Acceptable use",
+        "p1": "You agree to use the platform responsibly. In particular, you must:",
+        "items": {
+          "lawful": "Comply with applicable law and your organization's policies",
+          "accurate": "Provide truthful and reasonably up-to-date information",
+          "noAbuse": "Not abuse the service or attempt to access unauthorized data or features",
+          "credentials": "Protect your credentials and not share access to your account"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Content and candidate data",
+        "p1": "You and your organization are responsible for the content you upload, including vacancies, assessments, documents, and candidate data. You must have the legal basis and authorizations needed to process that information in selection processes.",
+        "p2": "How we handle personal information is described in our <privacyPolicy>Privacy Policy</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "LinkedIn sign-in",
+        "p1": "If you choose to sign in with LinkedIn, the provider authenticates your identity and we may receive basic profile information to create or maintain your account. Your use of LinkedIn is also subject to LinkedIn's terms and policies."
+      },
+      "intellectualProperty": {
+        "title": "Intellectual property",
+        "p1": "The platform, brand, design, software, and materials owned by {productName} remain our property or that of our licensors. Your organization retains rights to the content it contributes, subject to the licenses needed to operate the service."
+      },
+      "availability": {
+        "title": "Service availability",
+        "p1": "We work to keep the service available and operational, but we do not guarantee uninterrupted or error-free operation. We may perform maintenance, updates, or changes that temporarily affect access or certain features."
+      },
+      "liability": {
+        "title": "Limitation of liability",
+        "p1": "To the extent permitted by applicable law, {productName} is provided \"as is\" and \"as available\". We are not responsible for hiring decisions made by your organization, or for indirect damages, data loss, or interruptions arising from use of the platform, except where the law does not allow that limitation."
+      },
+      "termination": {
+        "title": "Suspension and termination",
+        "p1": "We may suspend or restrict access in cases of misuse, security risk, or breach of these terms. You or your organization may stop using the service under any applicable agreements. After termination, we may retain certain information as described in our privacy policy and as required by law."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "p1": "We may update these Terms of Service when needed. We will publish the current version on this page with the last-updated date. Continued use of the service after a change means you accept the updated version, to the extent permitted by law."
+      },
+      "contact": {
+        "title": "Contact",
+        "p1": "If you have questions about these Terms of Service, contact us at:"
       }
     }
   }

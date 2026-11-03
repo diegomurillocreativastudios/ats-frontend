@@ -539,6 +539,10 @@
       "title": "Datenschutzerklärung | ApplicanTree",
       "description": "Datenschutzerklärung von ApplicanTree."
     },
+    "termsOfService": {
+      "title": "Nutzungsbedingungen | ApplicanTree",
+      "description": "Nutzungsbedingungen von ApplicanTree."
+    },
     "notFound": {
       "title": "Seite nicht gefunden",
       "description": "Die gesuchte Seite gibt es bei ApplicanTree nicht.",
@@ -5950,6 +5954,94 @@
       "contact": {
         "title": "Kontakt",
         "p1": "Bei Fragen zu dieser Datenschutzerklärung oder unseren Datenpraktiken kontaktieren Sie uns unter:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Zum Stellenportal"
+    },
+    "toc": {
+      "label": "Auf dieser Seite",
+      "openMenu": "Seitenmenü öffnen",
+      "closeMenu": "Menü schließen"
+    },
+    "footer": {
+      "copyright": "Alle Rechte vorbehalten."
+    },
+    "page": {
+      "eyebrow": "Rechtliches",
+      "title": "Nutzungsbedingungen",
+      "intro": "Diese Nutzungsbedingungen beschreiben die Bedingungen, unter denen {productName} (\"wir\" oder \"unser\") seine Applicant-Tracking- und Recruiting-Plattform bereitstellt. Mit dem Zugriff auf oder der Nutzung des Dienstes akzeptieren Sie diese Bedingungen.",
+      "lastUpdated": "Zuletzt aktualisiert: 2. November 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Annahme der Bedingungen",
+        "p1": "Indem Sie ein Konto erstellen, sich anmelden oder {productName} nutzen, bestätigen Sie, dass Sie diese Nutzungsbedingungen gelesen haben und ihnen zustimmen. Wenn Sie nicht einverstanden sind, dürfen Sie die Plattform nicht nutzen."
+      },
+      "theService": {
+        "title": "Der Dienst",
+        "p1": "{productName} ist eine Applicant-Tracking-Plattform, die Organisationen und Kandidaten bei der Verwaltung von Recruiting-Prozessen unterstützt. Der Dienst kann unter anderem folgende Funktionen umfassen:",
+        "items": {
+          "vacancies": "Veröffentlichung und Verwaltung von Stellenangeboten",
+          "candidates": "Kandidatenprofile, Bewerbungen und Pipeline-Verfolgung",
+          "interviews": "Planung und Nachverfolgung von Interviews",
+          "reports": "Technische Profile, Berichte und Tools zur Unterstützung der Einstellung"
+        }
+      },
+      "accounts": {
+        "title": "Konten und Rollen",
+        "p1": "Zugang und verfügbare Funktionen hängen von der Ihrem Konto zugewiesenen Rolle ab. Übliche Rollen sind:",
+        "items": {
+          "admin": "Administration: Kataloge, Benutzer und Organisationseinstellungen",
+          "recruiter": "Personalwesen oder Recruiting: Stellen, Kandidaten, Interviews und Berichte",
+          "candidate": "Kandidat: Profil, Dokumente, Interviews und Bewerbungen",
+          "publicApplicant": "Öffentliche Bewerbung: Bewerbung auf offene Stellen ohne vollständiges Kandidatenportal, sofern die Organisation dies ermöglicht"
+        }
+      },
+      "acceptableUse": {
+        "title": "Zulässige Nutzung",
+        "p1": "Sie verpflichten sich, die Plattform verantwortungsvoll zu nutzen. Insbesondere müssen Sie:",
+        "items": {
+          "lawful": "Geltendes Recht und die Richtlinien Ihrer Organisation einhalten",
+          "accurate": "Wahrheitsgemäße und angemessen aktuelle Informationen bereitstellen",
+          "noAbuse": "Den Dienst nicht missbrauchen und nicht versuchen, auf unberechtigte Daten oder Funktionen zuzugreifen",
+          "credentials": "Ihre Zugangsdaten schützen und den Zugang zu Ihrem Konto nicht teilen"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Inhalte und Kandidatendaten",
+        "p1": "Sie und Ihre Organisation sind für die hochgeladenen Inhalte verantwortlich, einschließlich Stellen, Bewertungen, Dokumente und Kandidatendaten. Sie müssen über die Rechtsgrundlage und die erforderlichen Genehmigungen verfügen, um diese Informationen in Auswahlprozessen zu verarbeiten.",
+        "p2": "Der Umgang mit personenbezogenen Daten wird in unserer <privacyPolicy>Datenschutzerklärung</privacyPolicy> beschrieben."
+      },
+      "linkedInSignIn": {
+        "title": "Anmeldung mit LinkedIn",
+        "p1": "Wenn Sie sich mit LinkedIn anmelden, authentifiziert der Anbieter Ihre Identität und wir können grundlegende Profilinformationen erhalten, um Ihr Konto zu erstellen oder zu pflegen. Die Nutzung von LinkedIn unterliegt außerdem den Bedingungen und Richtlinien von LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Geistiges Eigentum",
+        "p1": "Die Plattform, Marke, das Design, die Software und die Materialien von {productName} bleiben unser Eigentum oder das unserer Lizenzgeber. Ihre Organisation behält die Rechte an den von ihr beigetragenen Inhalten, vorbehaltlich der für den Betrieb des Dienstes erforderlichen Lizenzen."
+      },
+      "availability": {
+        "title": "Verfügbarkeit des Dienstes",
+        "p1": "Wir bemühen uns, den Dienst verfügbar und betriebsbereit zu halten, garantieren jedoch keinen unterbrechungsfreien oder fehlerfreien Betrieb. Wir können Wartungen, Updates oder Änderungen durchführen, die den Zugang oder bestimmte Funktionen vorübergehend beeinträchtigen."
+      },
+      "liability": {
+        "title": "Haftungsbeschränkung",
+        "p1": "Soweit nach geltendem Recht zulässig, wird {productName} \"wie besehen\" und \"wie verfügbar\" bereitgestellt. Wir haften nicht für Einstellungsentscheidungen Ihrer Organisation und nicht für indirekte Schäden, Datenverlust oder Unterbrechungen aus der Nutzung der Plattform, sofern das Recht eine solche Beschränkung nicht ausschließt."
+      },
+      "termination": {
+        "title": "Sperrung und Beendigung",
+        "p1": "Wir können den Zugang bei Missbrauch, Sicherheitsrisiken oder Verstößen gegen diese Bedingungen sperren oder einschränken. Sie oder Ihre Organisation können die Nutzung des Dienstes gemäß geltenden Vereinbarungen einstellen. Nach der Beendigung können wir bestimmte Informationen gemäß unserer Datenschutzerklärung und gesetzlichen Pflichten speichern."
+      },
+      "changes": {
+        "title": "Änderungen dieser Bedingungen",
+        "p1": "Wir können diese Nutzungsbedingungen bei Bedarf aktualisieren. Die aktuelle Version veröffentlichen wir auf dieser Seite mit dem Datum der letzten Aktualisierung. Die fortgesetzte Nutzung des Dienstes nach einer Änderung gilt, soweit gesetzlich zulässig, als Annahme der aktualisierten Fassung."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "p1": "Bei Fragen zu diesen Nutzungsbedingungen kontaktieren Sie uns unter:"
       }
     }
   }

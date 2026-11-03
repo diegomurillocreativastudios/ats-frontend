@@ -37,6 +37,7 @@ export function shouldLeaveDocumentTitleToServer(pathname: string): boolean {
       ? pathname.slice(0, -1)
       : pathname
   if (normalized === "/privacy-policy") return true
+  if (normalized === "/terms-of-service") return true
   // Candidate demo tokens are opaque ids; keep layout metadata titles.
   if (normalized === "/pruebas" || normalized.startsWith("/pruebas/")) {
     return true
@@ -234,6 +235,7 @@ export function buildPublicSitemap(
   const entries: MetadataRoute.Sitemap = [
     { url: absoluteUrl(origin, "/portal-oportunidades") },
     { url: absoluteUrl(origin, "/privacy-policy") },
+    { url: absoluteUrl(origin, "/terms-of-service") },
   ]
   const seen = new Set<string>()
 

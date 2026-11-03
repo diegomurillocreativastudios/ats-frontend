@@ -539,6 +539,10 @@
       "title": "Politique de confidentialité | ApplicanTree",
       "description": "Politique de confidentialité d'ApplicanTree."
     },
+    "termsOfService": {
+      "title": "Conditions d'utilisation | ApplicanTree",
+      "description": "Conditions d'utilisation d'ApplicanTree."
+    },
     "notFound": {
       "title": "Page introuvable",
       "description": "La page demandée n'existe pas sur ApplicanTree.",
@@ -5950,6 +5954,94 @@
       "contact": {
         "title": "Contact",
         "p1": "Pour toute question concernant cette Politique de confidentialité ou nos pratiques en matière de données, contactez-nous à :"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Aller au portail des opportunités"
+    },
+    "toc": {
+      "label": "Sur cette page",
+      "openMenu": "Ouvrir le menu de la page",
+      "closeMenu": "Fermer le menu"
+    },
+    "footer": {
+      "copyright": "Tous droits réservés."
+    },
+    "page": {
+      "eyebrow": "Juridique",
+      "title": "Conditions d'utilisation",
+      "intro": "Les présentes Conditions d'utilisation décrivent les termes selon lesquels {productName} (« nous » ou « notre ») fournit sa plateforme de suivi des candidatures et de recrutement. En accédant au service ou en l'utilisant, vous acceptez ces conditions.",
+      "lastUpdated": "Dernière mise à jour : 2 novembre 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Acceptation des conditions",
+        "p1": "En créant un compte, en vous connectant ou en utilisant {productName}, vous confirmez avoir lu et accepté ces Conditions d'utilisation. Si vous n'êtes pas d'accord, vous ne devez pas utiliser la plateforme."
+      },
+      "theService": {
+        "title": "Le service",
+        "p1": "{productName} est une plateforme d'applicant tracking qui aide les organisations et les candidats à gérer les processus de recrutement. Le service peut inclure, entre autres, les fonctionnalités suivantes :",
+        "items": {
+          "vacancies": "Publication et gestion des offres d'emploi",
+          "candidates": "Profils candidats, candidatures et suivi du pipeline",
+          "interviews": "Planification et suivi des entretiens",
+          "reports": "Fiches techniques, rapports et outils d'aide à l'embauche"
+        }
+      },
+      "accounts": {
+        "title": "Comptes et rôles",
+        "p1": "L'accès et les fonctionnalités disponibles dépendent du rôle attribué à votre compte. Les rôles courants incluent :",
+        "items": {
+          "admin": "Administration : catalogues, utilisateurs et paramètres de l'organisation",
+          "recruiter": "RH ou recrutement : offres, candidats, entretiens et rapports",
+          "candidate": "Candidat : profil, documents, entretiens et candidatures",
+          "publicApplicant": "Candidature publique : postuler à des offres ouvertes sans portail candidat complet, selon ce que l'organisation active"
+        }
+      },
+      "acceptableUse": {
+        "title": "Usage acceptable",
+        "p1": "Vous vous engagez à utiliser la plateforme de manière responsable. En particulier, vous devez :",
+        "items": {
+          "lawful": "Respecter la loi applicable et les politiques de votre organisation",
+          "accurate": "Fournir des informations exactes et raisonnablement à jour",
+          "noAbuse": "Ne pas abuser du service ni tenter d'accéder à des données ou fonctions non autorisées",
+          "credentials": "Protéger vos identifiants et ne pas partager l'accès à votre compte"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Contenu et données candidats",
+        "p1": "Vous et votre organisation êtes responsables du contenu que vous chargez, y compris les offres, évaluations, documents et données candidats. Vous devez disposer de la base légale et des autorisations nécessaires pour traiter ces informations dans le cadre des processus de sélection.",
+        "p2": "Le traitement des informations personnelles est décrit dans notre <privacyPolicy>Politique de confidentialité</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "Connexion avec LinkedIn",
+        "p1": "Si vous choisissez de vous connecter avec LinkedIn, le fournisseur authentifie votre identité et nous pouvons recevoir des informations de profil de base pour créer ou maintenir votre compte. L'utilisation de LinkedIn est également soumise aux conditions et politiques de LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Propriété intellectuelle",
+        "p1": "La plateforme, sa marque, son design, son logiciel et les matériaux appartenant à {productName} restent notre propriété ou celle de nos concédants. Votre organisation conserve les droits sur le contenu qu'elle apporte, sous réserve des licences nécessaires pour faire fonctionner le service."
+      },
+      "availability": {
+        "title": "Disponibilité du service",
+        "p1": "Nous nous efforçons de maintenir le service disponible et opérationnel, sans garantir un fonctionnement ininterrompu ou sans erreur. Nous pouvons effectuer une maintenance, des mises à jour ou des changements qui affectent temporairement l'accès ou certaines fonctionnalités."
+      },
+      "liability": {
+        "title": "Limitation de responsabilité",
+        "p1": "Dans la mesure permise par la loi applicable, {productName} est fourni « en l'état » et « selon disponibilité ». Nous ne sommes pas responsables des décisions d'embauche prises par votre organisation, ni des dommages indirects, pertes de données ou interruptions découlant de l'utilisation de la plateforme, sauf lorsque la loi n'autorise pas cette limitation."
+      },
+      "termination": {
+        "title": "Suspension et résiliation",
+        "p1": "Nous pouvons suspendre ou restreindre l'accès en cas d'usage abusif, de risque de sécurité ou de non-respect de ces conditions. Vous ou votre organisation pouvez cesser d'utiliser le service selon les accords applicables. Après la résiliation, nous pouvons conserver certaines informations comme décrit dans notre politique de confidentialité et selon les obligations légales."
+      },
+      "changes": {
+        "title": "Modifications de ces conditions",
+        "p1": "Nous pouvons mettre à jour ces Conditions d'utilisation lorsque cela est nécessaire. Nous publierons la version en vigueur sur cette page avec la date de dernière mise à jour. L'utilisation continue du service après une modification vaut acceptation de la version mise à jour, dans la mesure permise par la loi."
+      },
+      "contact": {
+        "title": "Contact",
+        "p1": "Pour toute question concernant ces Conditions d'utilisation, contactez-nous à :"
       }
     }
   }

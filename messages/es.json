@@ -194,7 +194,7 @@
       "supportHelp": "Soporte y Ayuda",
       "supportHelpShort": "Soporte",
       "legalPrivacy": "Privacidad",
-      "legalTerms": "Términos de Servicio",
+      "legalTerms": "Condiciones de servicio",
       "legalSecurity": "Seguridad",
       "poweredByFooter": "Con tecnología de Creativa Studios LLC",
       "submit": "Iniciar Sesión",
@@ -538,6 +538,10 @@
     "privacyPolicy": {
       "title": "Política de privacidad | ApplicanTree",
       "description": "Política de privacidad de ApplicanTree."
+    },
+    "termsOfService": {
+      "title": "Condiciones de servicio | ApplicanTree",
+      "description": "Condiciones de servicio de ApplicanTree."
     },
     "notFound": {
       "title": "Página no encontrada",
@@ -5950,6 +5954,94 @@
       "contact": {
         "title": "Contacto",
         "p1": "Si tenés preguntas sobre esta Política de Privacidad o nuestras prácticas de datos, contactanos en:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Ir al portal de oportunidades"
+    },
+    "toc": {
+      "label": "En esta página",
+      "openMenu": "Abrir menú de esta página",
+      "closeMenu": "Cerrar menú"
+    },
+    "footer": {
+      "copyright": "Todos los derechos reservados."
+    },
+    "page": {
+      "eyebrow": "Legal",
+      "title": "Condiciones de servicio",
+      "intro": "Estas Condiciones de servicio describen los términos bajo los cuales {productName} (\"nosotros\" o \"nuestro\") ofrece su plataforma de seguimiento de candidatos y reclutamiento. Al acceder o usar el servicio, aceptás estas condiciones.",
+      "lastUpdated": "Última actualización: 2 de noviembre de 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Aceptación de las condiciones",
+        "p1": "Al crear una cuenta, iniciar sesión o usar {productName}, confirmás que leíste y aceptás estas Condiciones de servicio. Si no estás de acuerdo, no debés usar la plataforma."
+      },
+      "theService": {
+        "title": "El servicio",
+        "p1": "{productName} es una plataforma de applicant tracking que ayuda a organizaciones y candidatos a gestionar procesos de reclutamiento. El servicio puede incluir, entre otras, las siguientes funciones:",
+        "items": {
+          "vacancies": "Publicación y gestión de vacantes",
+          "candidates": "Registro de candidatos, postulaciones y seguimiento en el pipeline",
+          "interviews": "Programación y seguimiento de entrevistas",
+          "reports": "Fichas técnicas, reportes y herramientas de apoyo a la contratación"
+        }
+      },
+      "accounts": {
+        "title": "Cuentas y roles",
+        "p1": "El acceso y las funciones disponibles dependen del rol asignado a tu cuenta. Entre los roles habituales se incluyen:",
+        "items": {
+          "admin": "Administración: configuración de catálogos, usuarios y parámetros de la organización",
+          "recruiter": "Recursos humanos o reclutamiento: gestión de vacantes, candidatos, entrevistas y reportes",
+          "candidate": "Candidato: perfil, documentos, entrevistas y postulación a vacantes",
+          "publicApplicant": "Postulación pública: aplicar a vacantes abiertas sin un portal de candidato completo, según lo que habilite la organización"
+        }
+      },
+      "acceptableUse": {
+        "title": "Uso aceptable",
+        "p1": "Te comprometés a usar la plataforma de forma responsable. En particular, debés:",
+        "items": {
+          "lawful": "Cumplir la ley aplicable y las políticas de tu organización",
+          "accurate": "Proporcionar información veraz y actualizada en la medida de lo razonable",
+          "noAbuse": "No abusar del servicio, ni intentar acceder a datos o funciones no autorizadas",
+          "credentials": "Proteger tus credenciales y no compartir el acceso a tu cuenta"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Contenido y datos de candidatos",
+        "p1": "Vos y tu organización son responsables del contenido que cargan, incluidas vacantes, evaluaciones, documentos y datos de candidatos. Debés contar con la base legal y las autorizaciones necesarias para tratar esa información en el marco de procesos de selección.",
+        "p2": "El tratamiento de información personal se describe en nuestra <privacyPolicy>Política de privacidad</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "Inicio de sesión con LinkedIn",
+        "p1": "Si elegís iniciar sesión con LinkedIn, el proveedor autentica tu identidad y podemos recibir información básica de perfil para crear o mantener tu cuenta. El uso de LinkedIn también está sujeto a los términos y políticas de LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Propiedad intelectual",
+        "p1": "La plataforma, su marca, diseño, software y materiales propios de {productName} siguen siendo de nuestra propiedad o de nuestros licenciantes. Tu organización conserva los derechos sobre el contenido que aporta, sujeto a las licencias necesarias para operar el servicio."
+      },
+      "availability": {
+        "title": "Disponibilidad del servicio",
+        "p1": "Nos esforzamos por mantener el servicio disponible y operativo, pero no garantizamos un funcionamiento ininterrumpido o libre de errores. Podemos realizar mantenimiento, actualizaciones o cambios que afecten temporalmente el acceso o ciertas funciones."
+      },
+      "liability": {
+        "title": "Limitación de responsabilidad",
+        "p1": "En la medida permitida por la ley aplicable, {productName} se ofrece \"tal cual\" y \"según disponibilidad\". No somos responsables de decisiones de contratación tomadas por tu organización, ni de daños indirectos, pérdida de datos o interrupciones derivados del uso de la plataforma, salvo cuando la ley no permita limitar esa responsabilidad."
+      },
+      "termination": {
+        "title": "Suspensión y terminación",
+        "p1": "Podemos suspender o restringir el acceso si hay un uso indebido, un riesgo de seguridad o un incumplimiento de estas condiciones. Vos o tu organización pueden dejar de usar el servicio según los acuerdos aplicables. Tras la terminación, podemos conservar cierta información según lo descrito en nuestra política de privacidad y las obligaciones legales."
+      },
+      "changes": {
+        "title": "Cambios a estas condiciones",
+        "p1": "Podemos actualizar estas Condiciones de servicio cuando sea necesario. Publicaremos la versión vigente en esta página con la fecha de última actualización. El uso continuado del servicio después de un cambio implica la aceptación de la versión actualizada, en la medida permitida por la ley."
+      },
+      "contact": {
+        "title": "Contacto",
+        "p1": "Si tenés preguntas sobre estas Condiciones de servicio, contactanos en:"
       }
     }
   }
