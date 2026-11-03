@@ -14,6 +14,7 @@ import {
 import type { CandidateProfile } from "@/lib/candidate-profile"
 import type { ProfileChangeHighlight } from "@/lib/candidate-profile-version"
 import type { AtsComplianceChecklistItem } from "@/lib/ats-compliance-checklist"
+import { resolveCountrySelectValue } from "@/lib/profile-form-options"
 import {
   deriveOpportunities,
   deriveStrengths,
@@ -84,6 +85,7 @@ export function ProfileSummaryCard({
   const experienceStartYear = getExperienceStartYear(profile)
   const yearsLabel = getYearsOfExperienceLabel(profile)
   const englishLevel = getPrimaryLanguageLevel(profile, "ingl")
+  const countryLabel = resolveCountrySelectValue(profile.country)
 
   const badgeTone = variant === "current" ? "current" : "adapted"
   const cardAccent =
@@ -137,10 +139,10 @@ export function ProfileSummaryCard({
             {t("experienceSince", { year: experienceStartYear })}
           </li>
         ) : null}
-        {profile.country ? (
+        {countryLabel ? (
           <li className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-white/80 px-2.5 py-1.5 font-sans text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5" aria-hidden />
-            {profile.country}
+            {countryLabel}
           </li>
         ) : null}
         {englishLevel ? (

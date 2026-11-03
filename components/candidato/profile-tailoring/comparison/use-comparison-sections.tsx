@@ -362,21 +362,19 @@ export function useComparisonSections(): ComparisonSectionDef[] {
         title: tProfile("groups.accountPersonal"),
         sectionDomId: "tailor-compare-personal",
         icon: UserCircle,
-        render: (profile, options) => (
-          <FieldGrid
-            items={[
-              {
-                label: tProfile("fields.country"),
-                value: resolveCountryDisplay(profile.country, profile.phoneNumber),
-              },
-              {
-                label: tProfile("fields.birthDate"),
-                value: formatBirthDateForDisplay(profile.birthDate),
-              },
-            ]}
-            emptyLabel={options.emptyLabel}
-          />
-        ),
+        render: (profile, options) => {
+          const countryLabel = resolveCountryDisplay(profile.country)
+          const items = [
+            ...(countryLabel !== "—"
+              ? [{ label: tProfile("fields.country"), value: countryLabel }]
+              : []),
+            {
+              label: tProfile("fields.birthDate"),
+              value: formatBirthDateForDisplay(profile.birthDate),
+            },
+          ]
+          return <FieldGrid items={items} emptyLabel={options.emptyLabel} />
+        },
       },
       {
         id: "prefs",

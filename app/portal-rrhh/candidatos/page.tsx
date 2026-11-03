@@ -59,7 +59,7 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
   const name = emptyToDash(personalInfo?.name ?? item?.name) === "—" ? noNameLabel : (personalInfo?.name ?? item?.name ?? noNameLabel).trim();
   const email = emptyToDash(personalInfo?.email ?? item?.email);
   const phone = formatPhoneSvDisplay(personalInfo?.phone ?? item?.phone);
-  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country, phone);
+  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country);
   const headline = emptyToDash(profile?.headline ?? item?.headline);
   const summary = emptyToDash(profile?.summary ?? item?.summary);
   
