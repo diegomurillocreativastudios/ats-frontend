@@ -7,6 +7,10 @@ import {
   PORTAL_SELECTION_PATH,
 } from "@/lib/portal-access"
 import {
+  isPortalPruebasEnabled,
+  isPortalPruebasPath,
+} from "@/lib/pruebas/portal-flag"
+import {
   applySecurityHeaders,
   generateCspNonce,
 } from "@/lib/security/security-headers"
@@ -160,6 +164,14 @@ export function proxy(request: NextRequest) {
       loginUrl.searchParams.set("from", `${pathname}${request.nextUrl.search}`)
     }
     return secureResponse(request, NextResponse.redirect(loginUrl), nonce)
+  }
+
+  if (!isPortalPruebasEnabled() && isPortalPruebasPath(pathname)) {
+    return secureResponse(
+      request,
+      NextResponse.redirect(new URL(PORTAL_SELECTION_PATH, request.url)),
+      nonce
+    )
   }
 
   return nextWithSecurity(request, nonce)
