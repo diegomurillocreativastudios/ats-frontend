@@ -38,6 +38,10 @@ import {
 import { resolveTechnicalSheetPdfEngine } from "@/lib/technical-sheet/technical-sheet-pdf-engine"
 import { fetchTemplatesListForServer } from "@/lib/templates/fetch-templates-for-server"
 import { readTechnicalSheetCompanyBrandFromVacancy } from "@/lib/technical-sheet/vacancy-company-brand"
+import {
+  mergeRecruiterGuideIntoTechnicalSheetPayload,
+  pickRecruiterGuideFromVacancyDetail,
+} from "@/lib/technical-sheet/merge-recruiter-guide-into-payload"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -145,13 +149,18 @@ async function handleTechnicalSheetPdf(
   const filenameAscii = buildTechnicalSheetPdfFilename(cid)
 
   let companyBrand = null
+  let sheetPayload = payload
   if (vacancyResponse?.ok) {
     const vacancyRaw = await vacancyResponse.json().catch(() => null)
     companyBrand = readTechnicalSheetCompanyBrandFromVacancy(vacancyRaw)
+    sheetPayload = mergeRecruiterGuideIntoTechnicalSheetPayload(
+      payload,
+      pickRecruiterGuideFromVacancyDetail(vacancyRaw, cid)
+    )
   }
 
   const { buffer, engine: engineUsed, fallbackFrom } = await renderTechnicalSheetPdfBuffer({
-    payload,
+    payload: sheetPayload,
     templates,
     candidateProfileId: cid,
     vacancyTitleFallback: readVacancyTitleFallback(request),

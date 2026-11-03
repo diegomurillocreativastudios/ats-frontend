@@ -82,6 +82,7 @@ import { VacancyReadOnlyIdentity } from "@/components/rrhh/vacancy-read-only-ide
 import { VacancyPublicationSwitch } from "@/components/rrhh/vacancy-publication-switch"
 import { CandidateProfileModal } from "@/components/rrhh/candidate-profile-modal"
 import { TechnicalSheetModal } from "@/components/rrhh/technical-sheet/technical-sheet-modal"
+import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
 import {
   InterviewFeedbackModal,
   type InterviewFeedbackCompletePayload,
@@ -873,6 +874,7 @@ const KanbanCard = ({
           candidateProfileId={sheetCandidateProfileId}
           vacancyTitle={vacancyTitle}
           candidateLabel={candidateLabelForSheet}
+          recruiterGuide={readRecruiterGuide(match)}
           onDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
         />
       ) : null}

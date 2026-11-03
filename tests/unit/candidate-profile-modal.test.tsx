@@ -401,4 +401,68 @@ describe("CandidateProfileModal", () => {
     expect(screen.getByText("Fuera de la región.")).toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Aspectos a considerar" })).not.toBeInTheDocument()
   })
+
+  it("shows interview guide as a third section with only filled fields", () => {
+    renderModal(
+      <CandidateProfileModal
+        match={{
+          name: "Grace Lee",
+          qualitativeReasoningPositive: "Buen encaje cultural.",
+          qualitativeReasoningNegative: "Poca experiencia cloud.",
+          recruiterGuide: {
+            probeFocus: "Profundizar liderazgo de equipo",
+            approach: null,
+            fitnessChecks: "Confirmar disponibilidad de viaje",
+          },
+        }}
+        uploadedAtLabel="Subido: 13 ago 2026"
+        onClose={() => undefined}
+      />
+    )
+
+    expect(screen.getByRole("heading", { name: "Guía para la entrevista" })).toBeInTheDocument()
+    expect(
+      screen.getByText("Orientación para la entrevista. La decisión la toma Recursos Humanos.")
+    ).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Qué profundizar" })).toBeInTheDocument()
+    expect(screen.getByText("Profundizar liderazgo de equipo")).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Qué confirmar" })).toBeInTheDocument()
+    expect(screen.getByText("Confirmar disponibilidad de viaje")).toBeInTheDocument()
+    expect(screen.queryByRole("heading", { name: "Cómo abordar" })).not.toBeInTheDocument()
+  })
+
+  it("hides interview guide when recruiterGuide is null", () => {
+    renderModal(
+      <CandidateProfileModal
+        match={{
+          name: "Grace Lee",
+          qualitativeReasoningPositive: "Buen encaje.",
+          recruiterGuide: null,
+        }}
+        uploadedAtLabel="Subido: 13 ago 2026"
+        onClose={() => undefined}
+      />
+    )
+
+    expect(screen.queryByRole("heading", { name: "Guía para la entrevista" })).not.toBeInTheDocument()
+  })
+
+  it("shows interview guide alone when it is the only AI content", () => {
+    renderModal(
+      <CandidateProfileModal
+        match={{
+          name: "Solo Guía",
+          recruiterGuide: {
+            approach: "Empezar por casos concretos",
+          },
+        }}
+        uploadedAtLabel="Subido: 13 ago 2026"
+        onClose={() => undefined}
+      />
+    )
+
+    expect(screen.queryByText("No hay información adicional disponible.")).not.toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Guía para la entrevista" })).toBeInTheDocument()
+    expect(screen.getByText("Empezar por casos concretos")).toBeInTheDocument()
+  })
 })

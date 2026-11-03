@@ -42,6 +42,9 @@ describe("FE-SEC-019 AI controls pins", () => {
     expect(modal).toMatch(/\{qualitativeReasoningPositive\}/)
     expect(modal).toMatch(/\{qualitativeReasoningNegative\}/)
     expect(modal).toMatch(/\{qualitativeReasoningLegacy\}/)
+    expect(modal).toMatch(/\{recruiterGuide\.probeFocus\}/)
+    expect(modal).toMatch(/\{recruiterGuide\.approach\}/)
+    expect(modal).toMatch(/\{recruiterGuide\.fitnessChecks\}/)
   })
 
   it("vacancy match and smart search do not call applications/start", () => {

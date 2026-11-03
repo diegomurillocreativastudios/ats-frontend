@@ -35,6 +35,8 @@ import {
 } from "@/lib/technical-sheet/technical-sheet-page-shell"
 import { TECHNICAL_SHEET_CONTENT_AVAILABLE_HEIGHT_PX } from "@/lib/technical-sheet/technical-sheet-page-constants"
 import { buildTechnicalSheetTemplateContext } from "@/lib/technical-sheet/template-interpolate"
+import { mergeRecruiterGuideIntoTechnicalSheetPayload } from "@/lib/technical-sheet/merge-recruiter-guide-into-payload"
+import type { RecruiterGuide } from "@/lib/vacancies/recruiter-guide"
 import {
   fetchTemplatesList,
   findTechnicalSheetDocumentTemplate,
@@ -55,6 +57,11 @@ export interface TechnicalSheetPanelProps {
    * PDF still re-loads the profile on the server.
    */
   payload?: TechnicalSheetPayload | null
+  /**
+   * From vacancy detail (`applicants` / match). Sheet JSON has no match block;
+   * merge into payload before template context when present.
+   */
+  recruiterGuide?: RecruiterGuide | null
   variant?: "modal" | "page"
   className?: string
   headerEnd?: ReactNode
@@ -79,6 +86,7 @@ export function TechnicalSheetPanel({
   vacancyTitle,
   candidateLabel,
   payload: providedPayload = null,
+  recruiterGuide = null,
   variant = "modal",
   className = "",
   headerEnd = null,
@@ -265,7 +273,11 @@ export function TechnicalSheetPanel({
           ? await fetchVisibleLogoDataUriClient(origin)
           : ""
         if (!alive()) return
-        const ctx = buildTechnicalSheetTemplateContext(payload, {
+        const sheetPayload = mergeRecruiterGuideIntoTechnicalSheetPayload(
+          payload,
+          recruiterGuide
+        )
+        const ctx = buildTechnicalSheetTemplateContext(sheetPayload, {
           vacancyTitleFallback: isProfileSheet ? null : (vacancyTitle ?? null),
           logoUrl,
         })
@@ -321,6 +333,7 @@ export function TechnicalSheetPanel({
       vacancyTitle,
       candidateLabel,
       providedPayload,
+      recruiterGuide,
       isProfileSheet,
       t,
     ]

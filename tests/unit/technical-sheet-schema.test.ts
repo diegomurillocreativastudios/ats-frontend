@@ -43,7 +43,45 @@ describe("resolveTechnicalSheetSchema", () => {
     }
     const resolved = resolveTechnicalSheetSchema(JSON.stringify(custom))
     expect(resolved.source).toBe("template")
-    expect(resolved.schema.sections).toHaveLength(1)
+    // Bio + three injected recruiterGuide paragraphs
+    expect(resolved.schema.sections).toHaveLength(4)
+  })
+
+  it("añade párrafos de recruiterGuide si la plantilla no los ata", () => {
+    const custom = {
+      version: 1,
+      kind: "technical-sheet",
+      sections: [{ type: "paragraph", title: "Bio", text: "{{candidate.profileSummary}}" }],
+    }
+    const resolved = resolveTechnicalSheetSchema(JSON.stringify(custom))
+    const guideSections = resolved.schema.sections.filter(
+      (s) => s.type === "paragraph" && s.text.includes("recruiterGuide")
+    )
+    expect(guideSections).toHaveLength(3)
+    expect(guideSections.map((s) => (s.type === "paragraph" ? s.text : ""))).toEqual([
+      "{{match.recruiterGuide.probeFocus}}",
+      "{{match.recruiterGuide.approach}}",
+      "{{match.recruiterGuide.fitnessChecks}}",
+    ])
+  })
+
+  it("no duplica párrafos de recruiterGuide si la plantilla ya los ata", () => {
+    const custom = {
+      version: 1,
+      kind: "technical-sheet",
+      sections: [
+        {
+          type: "paragraph",
+          title: "Guía custom",
+          text: "{{match.recruiterGuide.probeFocus}}",
+        },
+      ],
+    }
+    const resolved = resolveTechnicalSheetSchema(JSON.stringify(custom))
+    const guideSections = resolved.schema.sections.filter(
+      (s) => s.type === "paragraph" && s.text.includes("recruiterGuide")
+    )
+    expect(guideSections).toHaveLength(1)
   })
 
   it("añade Expectativa salarial si la plantilla de hechos no la trae", () => {
@@ -102,6 +140,20 @@ describe("resolveTechnicalSheetSchema", () => {
 })
 
 describe("renderTechnicalSheetSchemaToHtml", () => {
+  it("omite párrafos de recruiterGuide cuando el match no trae texto", () => {
+    const resolved = resolveTechnicalSheetSchema({
+      version: 1,
+      kind: "technical-sheet",
+      sections: [{ type: "paragraph", title: "Bio", text: "{{candidate.profileSummary}}" }],
+    })
+    const html = renderTechnicalSheetSchemaToHtml(resolved.schema, {
+      candidate: { profileSummary: "Perfil corto" },
+      match: { recruiterGuide: null },
+    })
+    expect(html).toContain("Perfil corto")
+    expect(html).not.toContain("Guía para la entrevista")
+  })
+
   it("renders escaped candidate data from the default schema", () => {
     const ctx = buildTechnicalSheetTemplateContext({
       personal: { firstName: "Ana", lastName: "García", address: "Montevideo" },

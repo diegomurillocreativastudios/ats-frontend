@@ -40,6 +40,8 @@ import {
   presentRequirementObservations,
   type ObservationRow,
 } from "@/lib/vacancies/present-requirement-observations"
+import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
+import { RecruiterGuideSection } from "@/components/rrhh/recruiter-guide-section"
 import { getApplicantPrimaryScore01 } from "@/lib/rrhh/vacancy-pipeline-stats"
 import {
   formatScoreKey,
@@ -69,6 +71,16 @@ export interface CandidateProfileMatch {
   qualitativeReasoning?: string | null
   qualitativeReasoningPositive?: string | null
   qualitativeReasoningNegative?: string | null
+  recruiterGuide?: {
+    probeFocus?: string | null
+    approach?: string | null
+    fitnessChecks?: string | null
+  } | null
+  recruiter_guide?: {
+    probe_focus?: string | null
+    approach?: string | null
+    fitness_checks?: string | null
+  } | null
   requirementAssessments?: unknown[] | null
   negativeReasons?: unknown
   NegativeReasons?: unknown
@@ -434,6 +446,7 @@ export function CandidateProfileModal({
   const qualitativeReasoningLegacy = toTrimmedText(match.qualitativeReasoning)
   const qualitativeReasoningPositive = toTrimmedText(match.qualitativeReasoningPositive)
   const qualitativeReasoningNegative = toTrimmedText(match.qualitativeReasoningNegative)
+  const recruiterGuide = readRecruiterGuide(match)
   const metAssessments = requirementAssessments.filter((item) => item.verdict === "Met")
   const gapAssessments = requirementAssessments.filter(
     (item) => item.verdict === "Partial" || item.verdict === "NotMet" || item.verdict === "Unavailable"
@@ -488,6 +501,7 @@ export function CandidateProfileModal({
   const hasContent =
     componentScores.length > 0 ||
     hasQualitativeBlock ||
+    recruiterGuide != null ||
     matchedAttributesEntries.length > 0 ||
     hardGateMessages.length > 0
 
@@ -740,6 +754,18 @@ export function CandidateProfileModal({
                   </div>
                 )
               )}
+
+              <RecruiterGuideSection
+                guide={recruiterGuide}
+                variant="full"
+                labels={{
+                  title: tModal("interviewGuide"),
+                  hint: tModal("interviewGuideHint"),
+                  probeFocus: tModal("probeFocus"),
+                  approach: tModal("approach"),
+                  fitnessChecks: tModal("fitnessChecks"),
+                }}
+              />
 
               {hardGateMessages.length > 0 && (
                 <div className="rounded-xl border border-border bg-background p-4 shadow-sm">

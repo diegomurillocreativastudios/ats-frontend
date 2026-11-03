@@ -14,6 +14,10 @@
 
 import type { Interview, InterviewStatus } from "@/lib/api/interviews"
 import type { VacancyApplicantLike } from "@/lib/rrhh/vacancy-pipeline-stats"
+import {
+  readRecruiterGuide,
+  type RecruiterGuide,
+} from "@/lib/vacancies/recruiter-guide"
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
@@ -51,6 +55,8 @@ export interface InterviewPrepApplicantRow {
   strengths: string | null
   considerations: string | null
   relevantComments: string | null
+  /** Orientación de entrevista (IA); null si no hay texto útil. */
+  recruiterGuide: RecruiterGuide | null
 }
 
 export interface InterviewPrepRow extends InterviewPrepApplicantRow {
@@ -158,6 +164,7 @@ function parseApplicantRecordToPrepRow(
     strengths,
     considerations,
     relevantComments,
+    recruiterGuide: readRecruiterGuide(a),
   }
 }
 

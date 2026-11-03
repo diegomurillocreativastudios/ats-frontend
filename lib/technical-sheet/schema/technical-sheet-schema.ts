@@ -3,7 +3,9 @@ import { DEFAULT_TECHNICAL_SHEET_SCHEMA } from "@/lib/technical-sheet/schema/tec
 import type {
   FactsItem,
   FactsSection,
+  ParagraphSection,
   TechnicalSheetSchema,
+  TechnicalSheetSection,
 } from "@/lib/technical-sheet/schema/technical-sheet-schema-types"
 
 /** Same binding as DEFAULT_TECHNICAL_SHEET_SCHEMA «Información adicional». */
@@ -55,6 +57,54 @@ export function ensureTechnicalSheetSalaryExpectationFact(
     items: [...section.items, TECHNICAL_SHEET_SALARY_EXPECTATION_FACT],
   }
   return { ...schema, sections: nextSections }
+}
+
+/** Default interview-guide paragraphs when a saved template omits `match.recruiterGuide`. */
+export const TECHNICAL_SHEET_RECRUITER_GUIDE_PARAGRAPHS: ParagraphSection[] = [
+  {
+    type: "paragraph",
+    title: "Guía para la entrevista: qué profundizar",
+    text: "{{match.recruiterGuide.probeFocus}}",
+  },
+  {
+    type: "paragraph",
+    title: "Guía para la entrevista: cómo abordar",
+    text: "{{match.recruiterGuide.approach}}",
+  },
+  {
+    type: "paragraph",
+    title: "Guía para la entrevista: qué confirmar",
+    text: "{{match.recruiterGuide.fitnessChecks}}",
+  },
+]
+
+function sectionMentionsRecruiterGuide(section: TechnicalSheetSection): boolean {
+  const blob = JSON.stringify(section)
+  return blob.includes("recruiterGuide")
+}
+
+function schemaHasRecruiterGuideBinding(schema: TechnicalSheetSchema): boolean {
+  return schema.sections.some(sectionMentionsRecruiterGuide)
+}
+
+/**
+ * Appends the three interview-guide paragraphs when the template never binds
+ * `recruiterGuide`. Empty bindings stay invisible at render time.
+ */
+export function ensureTechnicalSheetRecruiterGuideParagraphs(
+  schema: TechnicalSheetSchema
+): TechnicalSheetSchema {
+  if (schemaHasRecruiterGuideBinding(schema)) return schema
+  return {
+    ...schema,
+    sections: [...schema.sections, ...TECHNICAL_SHEET_RECRUITER_GUIDE_PARAGRAPHS],
+  }
+}
+
+function finalizeTechnicalSheetSchema(schema: TechnicalSheetSchema): TechnicalSheetSchema {
+  return ensureTechnicalSheetRecruiterGuideParagraphs(
+    ensureTechnicalSheetSalaryExpectationFact(schema)
+  )
 }
 
 const labeledBindingSchema = z.object({
@@ -176,12 +226,12 @@ export function resolveTechnicalSheetSchema(contentTemplate: string | unknown): 
   const parsed = safeParseTechnicalSheetSchema(contentTemplate)
   if (parsed.success) {
     return {
-      schema: ensureTechnicalSheetSalaryExpectationFact(parsed.data),
+      schema: finalizeTechnicalSheetSchema(parsed.data),
       source: "template",
     }
   }
   return {
-    schema: ensureTechnicalSheetSalaryExpectationFact(DEFAULT_TECHNICAL_SHEET_SCHEMA),
+    schema: finalizeTechnicalSheetSchema(DEFAULT_TECHNICAL_SHEET_SCHEMA),
     source: "default",
   }
 }

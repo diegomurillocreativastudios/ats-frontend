@@ -38,6 +38,27 @@ describe("parseVacancyInterviewPrepPayload", () => {
     expect(r.applicants[0].strengths).toBe("Buen fit")
     expect(r.applicants[0].considerations).toBe("Salario alto")
     expect(r.applicants[0].relevantComments).toBe("Nota RRHH")
+    expect(r.applicants[0].recruiterGuide).toBeNull()
+  })
+
+  it("parses recruiterGuide when present", () => {
+    const payload = {
+      applicants: [
+        baseApplicant({
+          recruiterGuide: {
+            probeFocus: "Profundizar liderazgo",
+            approach: null,
+            fitnessChecks: "Confirmar disponibilidad",
+          },
+        }),
+      ],
+    }
+    const r = parseVacancyInterviewPrepPayload(payload)
+    expect(r.applicants[0].recruiterGuide).toEqual({
+      probeFocus: "Profundizar liderazgo",
+      approach: null,
+      fitnessChecks: "Confirmar disponibilidad",
+    })
   })
 
   it("dedupes applicants by candidateProfileId", () => {
@@ -157,6 +178,7 @@ describe("mergeApplicantsWithInterviews", () => {
     strengths: "S",
     considerations: "C",
     relevantComments: "N",
+    recruiterGuide: null,
   }
 
   it("marks no interviews when list empty", () => {

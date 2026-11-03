@@ -24,6 +24,7 @@ import { useResolvedRecruiterVacancyPath } from "@/hooks/use-resolved-recruiter-
 import { buildRecruiterVacancyPath } from "@/lib/vacancies/vacancy-public-path"
 import { getVacancyJobCategoryLabel } from "@/lib/vacancies/vacancy-catalog-labels"
 import { getVacancyStatusLabel } from "@/lib/vacancies/vacancy-status-labels"
+import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
 
 function formatDisplayDate(iso: string | null): string | null {
   if (!iso) return null
@@ -328,6 +329,12 @@ export default function VacancyResultadosPage() {
             technicalSheetCandidateLabel?.trim() ||
             technicalSheetProfileId.slice(0, 8)
           }
+          recruiterGuide={readRecruiterGuide(
+            model?.applicants.find(
+              (a) =>
+                String(a.candidateProfileId ?? "").trim() === technicalSheetProfileId
+            ) ?? null
+          )}
         />
       ) : null}
     </RrhhInterviewsShell>
