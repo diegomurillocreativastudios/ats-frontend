@@ -3725,6 +3725,8 @@
         "preliminaryAnalysisBadge": "KI-Vorabanalyse",
         "aiSuggestionBadge": "KI-Vorschlag",
         "score": "Punktzahl",
+        "salaryExpectation": "Gehaltsvorstellung",
+        "salaryExpectationUnset": "Noch nicht erfasst",
         "viewProfile": "Profil anzeigen",
         "uploadedPrefix": "Hochgeladen:",
         "viewTechnicalSheet": "Technisches Datenblatt anzeigen",

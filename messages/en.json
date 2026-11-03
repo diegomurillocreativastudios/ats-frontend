@@ -3725,6 +3725,8 @@
         "preliminaryAnalysisBadge": "AI preliminary analysis",
         "aiSuggestionBadge": "AI suggestion",
         "score": "Score",
+        "salaryExpectation": "Salary expectation",
+        "salaryExpectationUnset": "Not registered yet",
         "viewProfile": "View profile",
         "uploadedPrefix": "Uploaded:",
         "viewTechnicalSheet": "View technical sheet",

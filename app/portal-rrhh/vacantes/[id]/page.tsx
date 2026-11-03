@@ -105,6 +105,7 @@ import {
   pickApplicantDisplayName,
   resolveOrderedStageNames,
 } from "@/lib/rrhh/vacancy-pipeline-stats"
+import { readExpectedSalaryUsdDisplay } from "@/lib/rrhh/read-expected-salary-usd"
 import { runVacancyPreliminaryMatchBatch } from "@/lib/rrhh/run-vacancy-preliminary-match-batch"
 import {
   isFinalApplicationStatus,
@@ -457,6 +458,7 @@ const MatchCard = ({
 
   const handleOpenModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
+  const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
 
   return (
     <>
@@ -508,6 +510,16 @@ const MatchCard = ({
                   </span>
                 )}
               </div>
+              <p
+                className={
+                  salaryExpectationDisplay
+                    ? "font-sans text-sm font-semibold text-foreground"
+                    : "font-sans text-sm text-muted-foreground"
+                }
+              >
+                {tMatching("salaryExpectation")}:{" "}
+                {salaryExpectationDisplay ?? tMatching("salaryExpectationUnset")}
+              </p>
               <p className="font-sans text-xs text-muted-foreground">
                 {tMatching("uploadedPrefix")} {formatDate(match.uploadedAt, locale)}
               </p>
@@ -668,6 +680,7 @@ const KanbanCard = ({
   const canLeaveStageByStatus = isFinalApplicationStatus(currentStatusId, statuses);
   const showShortcutActions =
     !readOnly && canLeaveStageByStatus && visibleShortcutStages.length > 0;
+  const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
 
   return (
     <>
@@ -732,6 +745,17 @@ const KanbanCard = ({
             )}
           </span>
         </div>
+
+        <p
+          className={
+            salaryExpectationDisplay
+              ? "font-sans text-xs font-semibold text-foreground"
+              : "font-sans text-xs text-muted-foreground"
+          }
+        >
+          {tMatching("salaryExpectation")}:{" "}
+          {salaryExpectationDisplay ?? tMatching("salaryExpectationUnset")}
+        </p>
 
         <button
           type="button"
