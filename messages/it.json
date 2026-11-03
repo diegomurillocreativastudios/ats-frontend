@@ -4068,9 +4068,7 @@
         "validation": {
           "selectCandidate": "Seleziona un candidato",
           "indicateDateTime": "Indica data e ora",
-          "invalidDateTime": "Data o ora non valida",
-          "pastDateNotAllowed": "Non puoi programmare un colloquio in una data già trascorsa",
-          "pastDateTimeNotAllowed": "Non puoi programmare un colloquio a un'ora già trascorsa"
+          "invalidDateTime": "Data o ora non valida"
         },
         "actions": {
           "schedule": "Programma colloquio",
@@ -4110,9 +4108,7 @@
         "statusAria": "Stato del colloquio",
         "terminalReadOnly": "Questo colloquio è chiuso (stato terminale). I dati sono in sola lettura.",
         "validation": {
-          "invalidDateTime": "La data o l'ora non è valida. Controlla il campo orario.",
-          "pastDateNotAllowed": "Non puoi programmare un colloquio in una data già trascorsa",
-          "pastDateTimeNotAllowed": "Non puoi programmare un colloquio a un'ora già trascorsa"
+          "invalidDateTime": "La data o l'ora non è valida. Controlla il campo orario."
         },
         "actions": {
           "save": "Salva modifiche",

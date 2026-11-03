@@ -5,7 +5,6 @@ import {
   clampDurationMinutesToSameDay,
   combineDatetimeLocal,
   getMinEndClockAfterStart,
-  getMinStartClockForDate,
   getTodayDateInputValue,
   isClockTimeBefore,
   maxSameDayDurationMinutes,
@@ -29,17 +28,10 @@ export interface InterviewScheduleRowProps {
   startAriaLabel?: string
   endAriaLabel?: string
   durationLabel?: string | null
-  /** Fecha mínima `YYYY-MM-DD` (p. ej. hoy al crear). */
-  minDate?: string
 }
 
-function resolveStartTimeForDate(nextDate: string, preferredTime: string): string {
-  const minStart = getMinStartClockForDate(nextDate)
-  const candidate = preferredTime || "09:00"
-  if (minStart === undefined) return candidate
-  if (minStart === null) return candidate
-  if (isClockTimeBefore(candidate, minStart)) return minStart
-  return candidate
+function resolveStartTimeForDate(preferredTime: string): string {
+  return preferredTime || "09:00"
 }
 
 function syncDurationForStart(
@@ -75,7 +67,6 @@ export function InterviewScheduleRow({
   startAriaLabel = "Hora de inicio",
   endAriaLabel = "Hora de fin",
   durationLabel = null,
-  minDate,
 }: InterviewScheduleRowProps) {
   const { date, time: startTime } = splitDatetimeLocal(scheduledLocal)
   const durationParsed = parseInt(durationMinutes, 10)
@@ -91,7 +82,6 @@ export function InterviewScheduleRow({
     startTime && effectiveDurationMinutes > 0
       ? addMinutesToClockTime(startTime, effectiveDurationMinutes)
       : ""
-  const minStartTime = date ? getMinStartClockForDate(date) : undefined
   const minEndTime = startTime ? getMinEndClockAfterStart(startTime) : undefined
 
   const handleDateChange = (nextDate: string) => {
@@ -99,7 +89,7 @@ export function InterviewScheduleRow({
       onScheduledLocalChange("")
       return
     }
-    const t = resolveStartTimeForDate(nextDate, startTime || "09:00")
+    const t = resolveStartTimeForDate(startTime || "09:00")
     onScheduledLocalChange(combineDatetimeLocal(nextDate, t))
     syncDurationForStart(t, durationMinutes, onDurationMinutesChange)
   }
@@ -110,10 +100,6 @@ export function InterviewScheduleRow({
       return
     }
     const d = date || getTodayDateInputValue()
-    const minStart = getMinStartClockForDate(d)
-    if (minStart === null || (typeof minStart === "string" && isClockTimeBefore(nextStart, minStart))) {
-      return
-    }
     onScheduledLocalChange(combineDatetimeLocal(d, nextStart))
     syncDurationForStart(nextStart, durationMinutes, onDurationMinutesChange)
   }
@@ -124,7 +110,7 @@ export function InterviewScheduleRow({
     let d = date
     if (!st) {
       d = d || getTodayDateInputValue()
-      st = resolveStartTimeForDate(d, "09:00")
+      st = resolveStartTimeForDate("09:00")
       onScheduledLocalChange(combineDatetimeLocal(d, st))
       syncDurationForStart(st, durationMinutes, onDurationMinutesChange)
     }
@@ -147,7 +133,6 @@ export function InterviewScheduleRow({
         disabled={disabled}
         ariaLabel={dateAriaLabel}
         errorMessage={errorMessage}
-        minDate={minDate}
         wrapperClassName="relative w-full"
         buttonClassName="inline-flex min-h-10 w-full items-center justify-start rounded-md border border-input bg-background px-3 py-2 text-left font-sans text-sm text-foreground transition-colors hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-vo-purple disabled:cursor-not-allowed disabled:opacity-60"
       />
@@ -161,7 +146,6 @@ export function InterviewScheduleRow({
           emptyLabel="Inicio"
           className="min-w-0 w-full"
           inputClassName="w-full min-w-0 max-w-none"
-          minTime={minStartTime}
         />
         <span
           className="select-none font-sans text-sm text-muted-foreground"

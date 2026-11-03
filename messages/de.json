@@ -4068,9 +4068,7 @@
         "validation": {
           "selectCandidate": "Wählen Sie einen Kandidaten",
           "indicateDateTime": "Geben Sie Datum und Uhrzeit an",
-          "invalidDateTime": "Ungültiges Datum oder Uhrzeit",
-          "pastDateNotAllowed": "Sie können kein Interview an einem vergangenen Datum planen",
-          "pastDateTimeNotAllowed": "Sie können kein Interview zu einer bereits vergangenen Uhrzeit planen"
+          "invalidDateTime": "Ungültiges Datum oder Uhrzeit"
         },
         "actions": {
           "schedule": "Gespräch planen",
@@ -4110,9 +4108,7 @@
         "statusAria": "Status des Gesprächs",
         "terminalReadOnly": "Dieses Gespräch ist abgeschlossen (Endstatus). Die Daten sind schreibgeschützt.",
         "validation": {
-          "invalidDateTime": "Datum oder Uhrzeit ist ungültig. Überprüfen Sie das Uhrzeitfeld.",
-          "pastDateNotAllowed": "Sie können kein Interview an einem vergangenen Datum planen",
-          "pastDateTimeNotAllowed": "Sie können kein Interview zu einer bereits vergangenen Uhrzeit planen"
+          "invalidDateTime": "Datum oder Uhrzeit ist ungültig. Überprüfen Sie das Uhrzeitfeld."
         },
         "actions": {
           "save": "Änderungen speichern",
