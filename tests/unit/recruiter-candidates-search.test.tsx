@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { act, fireEvent, render, screen } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { type Locale } from "@/i18n/routing"
@@ -78,16 +78,20 @@ async function waitForPagedList() {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
   apiGet.mockReset()
   apiGetWithHeaders.mockReset()
-  apiGet.mockResolvedValue([ana, bruno])
   apiGetWithHeaders.mockResolvedValue({
     data: [ana],
     headers: pagedHeaders,
   })
 })
 
-describe("CandidatosPage búsqueda sin paginación", () => {
+afterEach(() => {
+  vi.useRealTimers()
+})
+
+describe("CandidatosPage búsqueda en el servidor", () => {
   it("pide la página inicial con page y pageSize", async () => {
     renderPage()
     await waitForPagedList()
@@ -99,71 +103,135 @@ describe("CandidatosPage búsqueda sin paginación", () => {
     expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument()
   })
 
-  it("con texto pide el listado una sola vez y oculta la paginación", async () => {
+  it("con texto pide search paginado y mantiene la paginación", async () => {
+    apiGetWithHeaders
+      .mockResolvedValueOnce({
+        data: [ana],
+        headers: pagedHeaders,
+      })
+      .mockResolvedValueOnce({
+        data: [bruno],
+        headers: new Headers({
+          "X-Total-Count": "1",
+          "X-Page": "1",
+          "X-Page-Size": "10",
+        }),
+      })
+
     renderPage()
     await waitForPagedList()
     const search = screen.getByRole("searchbox", { name: "Buscar candidatos" })
 
     fireEvent.change(search, { target: { value: "   " } })
-    expect(apiGet).not.toHaveBeenCalled()
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    expect(apiGetWithHeaders).toHaveBeenCalledTimes(1)
     expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: "Bru" } })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
     expect((await screen.findAllByText("Bruno Soto")).length).toBeGreaterThan(0)
-    expect(apiGet).toHaveBeenCalledTimes(1)
-    expect(apiGet).toHaveBeenCalledWith("/api/recruiter/candidates/all")
-    expect(screen.queryByRole("navigation", { name: "Paginación" })).not.toBeInTheDocument()
+    expect(apiGetWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/candidates/all?search=Bru&page=1&pageSize=10",
+    )
+    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument()
 
     fireEvent.change(search, { target: { value: "Bruno" } })
-    expect(apiGet).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    expect(apiGetWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/candidates/all?search=Bruno&page=1&pageSize=10",
+    )
 
     fireEvent.change(search, { target: { value: "" } })
-    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument()
-    expect((await screen.findAllByText("Ana Pérez")).length).toBeGreaterThan(0)
-    expect(screen.queryByText("Bruno Soto")).not.toBeInTheDocument()
-
-    fireEvent.change(search, { target: { value: "Bruno" } })
-    expect((await screen.findAllByText("Bruno Soto")).length).toBeGreaterThan(0)
-    expect(apiGet).toHaveBeenCalledTimes(1)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
+    expect(apiGetWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/candidates/all?page=1&pageSize=10",
+    )
   })
 
-  it("un seguimiento actualiza la copia de búsqueda", async () => {
+  it("un seguimiento actualiza la fila sin un segundo GET de búsqueda", async () => {
+    apiGetWithHeaders
+      .mockResolvedValueOnce({
+        data: [ana],
+        headers: pagedHeaders,
+      })
+      .mockResolvedValueOnce({
+        data: [bruno],
+        headers: new Headers({
+          "X-Total-Count": "1",
+          "X-Page": "1",
+          "X-Page-Size": "10",
+        }),
+      })
+
     renderPage()
     await waitForPagedList()
     fireEvent.change(screen.getByRole("searchbox", { name: "Buscar candidatos" }), {
       target: { value: "Bruno" },
     })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
+    })
     expect((await screen.findAllByText("Bruno Soto")).length).toBeGreaterThan(0)
+    const callsAfterSearch = apiGetWithHeaders.mock.calls.length
 
     fireEvent.click(screen.getByRole("button", { name: "Seguimiento mock" }))
 
     expect((await screen.findAllByText("Bruno Editado")).length).toBeGreaterThan(0)
-    expect(apiGet).toHaveBeenCalledTimes(1)
+    expect(apiGetWithHeaders).toHaveBeenCalledTimes(callsAfterSearch)
   })
 
-  it("un alta vuelve a pedir el listado sin paginación", async () => {
-    apiGet
-      .mockResolvedValueOnce([ana, bruno])
-      .mockResolvedValueOnce([
-        ana,
-        {
-          ...bruno,
-          personalInfo: { name: "Bruno Recargado", email: "bruno@acme.com" },
-        },
-      ])
+  it("un alta vuelve a pedir la página con el search actual", async () => {
+    apiGetWithHeaders
+      .mockResolvedValueOnce({
+        data: [ana],
+        headers: pagedHeaders,
+      })
+      .mockResolvedValueOnce({
+        data: [bruno],
+        headers: new Headers({
+          "X-Total-Count": "1",
+          "X-Page": "1",
+          "X-Page-Size": "10",
+        }),
+      })
+      .mockResolvedValueOnce({
+        data: [
+          {
+            ...bruno,
+            personalInfo: { name: "Bruno Recargado", email: "bruno@acme.com" },
+          },
+        ],
+        headers: new Headers({
+          "X-Total-Count": "1",
+          "X-Page": "1",
+          "X-Page-Size": "10",
+        }),
+      })
 
     renderPage()
     await waitForPagedList()
     fireEvent.change(screen.getByRole("searchbox", { name: "Buscar candidatos" }), {
       target: { value: "Bruno" },
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300)
     })
     expect((await screen.findAllByText("Bruno Soto")).length).toBeGreaterThan(0)
 
     fireEvent.click(screen.getByRole("button", { name: "Alta mock" }))
 
     expect((await screen.findAllByText("Bruno Recargado")).length).toBeGreaterThan(0)
-    expect(apiGet).toHaveBeenCalledTimes(2)
-    expect(apiGet).toHaveBeenNthCalledWith(2, "/api/recruiter/candidates/all")
-    expect(screen.queryByRole("navigation", { name: "Paginación" })).not.toBeInTheDocument()
+    expect(apiGetWithHeaders).toHaveBeenLastCalledWith(
+      "/api/recruiter/candidates/all?search=Bruno&page=1&pageSize=10",
+    )
+    expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument()
   })
 })

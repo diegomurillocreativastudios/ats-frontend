@@ -12,14 +12,13 @@ import AgregarCandidatoModal from "@/components/candidato/AgregarCandidatoModal"
 import CandidateFollowUpModal, {
   type CandidateProfile,
 } from "@/components/candidato/CandidateFollowUpModal";
-import {
-  listRecruiterCandidatesAll,
-  listRecruiterCandidatesUnpaged,
-} from "@/lib/api/recruiter-candidates";
+import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates";
 import { QUERY_PAGE_SIZE_DEFAULT } from "@/lib/api/query-paging";
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv";
 import { getInitials } from "@/lib/getInitials";
 import { resolveCountryDisplay } from "@/lib/normalizeCountryDisplay";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -97,19 +96,6 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
 };
 
 type CandidateRow = ReturnType<typeof mapCandidateFromApi>;
-
-const candidateMatchesQuery = (candidate: CandidateRow, query: string) => {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  return (
-    candidate.name.toLowerCase().includes(q) ||
-    (candidate.email !== "—" && candidate.email.toLowerCase().includes(q)) ||
-    (candidate.phone !== "—" && candidate.phone.toLowerCase().includes(q)) ||
-    (candidate.country !== "—" && candidate.country.toLowerCase().includes(q)) ||
-    (candidate.headline !== "—" && candidate.headline.toLowerCase().includes(q)) ||
-    (candidate.summary !== "—" && candidate.summary.toLowerCase().includes(q))
-  );
-};
 
 const readLoadError = (err: unknown, fallback: string) => {
   if (err != null && typeof err === "object") {
@@ -279,18 +265,14 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
 export default function CandidatosPage() {
   const t = useTranslations("RecruiterPortal.candidates");
   const [candidates, setCandidates] = useState<CandidateRow[]>([]);
-  const [searchPool, setSearchPool] = useState<CandidateRow[] | null>(null);
-  const [searchError, setSearchError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(QUERY_PAGE_SIZE_DEFAULT);
   const [totalCount, setTotalCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
-  const searchRequestId = useRef(0);
-  const searchLoadState = useRef<"idle" | "loading" | "ready" | "error">("idle");
-  const searchQueryRef = useRef(searchQuery);
-  searchQueryRef.current = searchQuery;
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const requestIdRef = useRef(0);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isFollowUpModalOpen, setIsFollowUpModalOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<CandidateProfile | null>(null);
@@ -319,84 +301,65 @@ export default function CandidatosPage() {
   };
 
   const handleCandidateUpdated = (updatedCandidate: CandidateProfile) => {
-    const mergeUpdated = (list: CandidateRow[]) =>
-      list.map((c) =>
+    setCandidates((prev) =>
+      prev.map((c) =>
         c.id === updatedCandidate.id || c.profileId === updatedCandidate.id
           ? { ...c, ...updatedCandidate }
           : c
-      );
-    setCandidates((prev) => mergeUpdated(prev));
-    setSearchPool((prev) => (prev ? mergeUpdated(prev) : prev));
+      )
+    );
     handleSnackbar(t("followUpSaved"), "success");
   };
 
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch((prev) => {
+        if (prev === trimmed) return prev;
+        setPage(1);
+        return trimmed;
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
   const fetchCandidates = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setFetchError(null);
     try {
-      const result = await listRecruiterCandidatesAll({ page, pageSize });
+      const result = await listRecruiterCandidatesAll({
+        page,
+        pageSize,
+        search: debouncedSearch || undefined,
+      });
+      if (requestId !== requestIdRef.current) return;
       const noNameLabel = t("noName");
       setCandidates(
         result.items.map((item, i) => mapCandidateFromApi(item, i, noNameLabel))
       );
       setTotalCount(result.totalCount);
     } catch (err) {
+      if (requestId !== requestIdRef.current) return;
       setFetchError(readLoadError(err, t("loadError")));
       setCandidates([]);
       setTotalCount(0);
     } finally {
-      setLoading(false);
-    }
-  }, [t, page, pageSize]);
-
-  const loadSearchPool = useCallback(async () => {
-    const requestId = ++searchRequestId.current;
-    searchLoadState.current = "loading";
-    setSearchError(null);
-    try {
-      const items = await listRecruiterCandidatesUnpaged();
-      if (requestId !== searchRequestId.current) return;
-      const noNameLabel = t("noName");
-      setSearchPool(items.map((item, i) => mapCandidateFromApi(item, i, noNameLabel)));
-      searchLoadState.current = "ready";
-    } catch (err) {
-      if (requestId !== searchRequestId.current) return;
-      if (!searchQueryRef.current.trim()) {
-        searchLoadState.current = "idle";
-        return;
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
       }
-      searchLoadState.current = "error";
-      setSearchError(readLoadError(err, t("loadError")));
     }
-  }, [t]);
+  }, [t, page, pageSize, debouncedSearch]);
 
   useEffect(() => {
-    fetchCandidates();
+    void fetchCandidates();
   }, [fetchCandidates]);
 
-  const isSearching = searchQuery.trim().length > 0;
-
-  useEffect(() => {
-    if (!isSearching || searchPool !== null) return;
-    if (searchLoadState.current === "loading" || searchLoadState.current === "error") {
-      return;
-    }
-    void loadSearchPool();
-  }, [isSearching, searchPool, loadSearchPool]);
-
-  const showLoading = isSearching ? searchPool == null && !searchError : loading;
-  const listError = isSearching ? searchError : fetchError;
-  const visibleCandidates = isSearching
-    ? (searchPool ?? []).filter((candidate) => candidateMatchesQuery(candidate, searchQuery))
-    : candidates;
+  const showLoading = loading && candidates.length === 0;
+  const listError = fetchError;
+  const visibleCandidates = candidates;
 
   const handleSearchChange = (e) => setSearchQuery(e.target.value);
-
-  const retrySearch = () => {
-    searchLoadState.current = "idle";
-    setSearchError(null);
-    void loadSearchPool();
-  };
 
   const handlePageChange = (nextPage) => setPage(nextPage);
 
@@ -406,13 +369,6 @@ export default function CandidatosPage() {
   };
 
   const handleCandidatesMutated = () => {
-    searchRequestId.current += 1;
-    searchLoadState.current = "idle";
-    setSearchPool(null);
-    setSearchError(null);
-    if (searchQueryRef.current.trim()) {
-      void loadSearchPool();
-    }
     if (page !== 1) {
       setPage(1);
       return;
@@ -483,7 +439,7 @@ export default function CandidatosPage() {
             </p>
             <button
               type="button"
-              onClick={isSearching ? retrySearch : fetchCandidates}
+              onClick={() => void fetchCandidates()}
               className="inline-flex items-center gap-2 rounded-md bg-vo-purple px-5 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover"
             >
               {t("retry")}
@@ -545,7 +501,7 @@ export default function CandidatosPage() {
           </div>
         )}
       </div>
-      {!isSearching && !loading && !fetchError ? (
+      {!showLoading && !fetchError ? (
         <div className="shrink-0">
           <ListPaginationBar
             page={page}
