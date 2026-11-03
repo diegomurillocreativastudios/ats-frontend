@@ -615,6 +615,9 @@ const KanbanCard = ({
   interviewsLoadState = "idle",
   activeInterviewId = null,
   onInterviewBoardRefresh = () => {},
+}: {
+  interviewsLoadState?: VacancyInterviewsLoadState
+  [key: string]: any
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
@@ -1072,6 +1075,9 @@ const KanbanColumn = ({
   interviewsLoadState = "idle",
   activeInterviewIdByCandidate = null,
   onInterviewBoardRefresh,
+}: {
+  interviewsLoadState?: VacancyInterviewsLoadState
+  [key: string]: any
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const columnKind = getKanbanColumnKind(stageMeta);
