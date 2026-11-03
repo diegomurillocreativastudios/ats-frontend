@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { FileDown, Loader2 } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { TechnicalSheetLoadingState } from "@/components/rrhh/technical-sheet/technical-sheet-loading-state"
 import { getApiErrorMessage } from "@/lib/api-error"
 import {
   downloadCandidateProfileTechnicalSheetPdf,
@@ -423,11 +424,11 @@ export function TechnicalSheetPanel({
   const iframeDoc = paginatedSrcDoc ?? templateHtml
 
   // page: fill the portal main column (never 90vw — that overflows under the sidebar).
-  // modal: viewport-relative box centered in the dialog overlay.
+  // modal: viewport-relative box centered in the dialog overlay (glass + enter anim).
   const shell =
     variant === "page"
       ? `min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-sm ${className}`
-      : `relative h-[90vh] w-[90vw] max-h-[90vh] max-w-[90vw] flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground shadow-2xl ring-1 ring-black/5 ${className}`
+      : `ts-sheet-panel-in glass-modal relative h-[90vh] w-[90vw] max-h-[90vh] max-w-[90vw] flex-col overflow-hidden rounded-2xl text-foreground ${className}`
 
   const candidateLine = (() => {
     const fromSheet = previewMeta?.header.fullName?.trim()
@@ -446,15 +447,24 @@ export function TechnicalSheetPanel({
       aria-labelledby={titleId}
       aria-busy={busy || undefined}
     >
-      <div className="flex flex-col border-b border-border bg-linear-to-br from-card via-card to-muted/20">
-        <div className="flex items-start justify-between gap-3 px-5 py-4">
+      <div className="flex flex-col border-b border-border/80 bg-linear-to-br from-white/90 via-card to-muted/25">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 md:px-6">
           <div className="min-w-0 flex-1 pr-2">
-            <h2 id={titleId} className="font-sans text-xl font-semibold tracking-tight text-foreground">
+            <h2
+              id={titleId}
+              className="font-brand text-2xl font-semibold tracking-tight text-foreground"
+            >
               {t("title")}
             </h2>
             {candidateLine ? (
-              <p className="mt-1.5 line-clamp-2 font-sans text-sm text-muted-foreground">{candidateLine}</p>
+              <p className="mt-1.5 line-clamp-2 font-serif text-base text-muted-foreground">
+                {candidateLine}
+              </p>
             ) : null}
+            <div
+              className="mt-3 h-0.5 w-10 rounded-full bg-vo-purple"
+              aria-hidden
+            />
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {paginatedSrcDoc && !loading ? (
@@ -464,13 +474,13 @@ export function TechnicalSheetPanel({
                   void handleDownloadPdf()
                 }}
                 disabled={pdfBusy}
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-3 py-2 font-sans text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
                 aria-busy={pdfBusy || undefined}
               >
                 {pdfBusy ? (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-vo-purple" aria-hidden />
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-white" aria-hidden />
                 ) : (
-                  <FileDown className="h-4 w-4 shrink-0 text-vo-purple" aria-hidden />
+                  <FileDown className="h-4 w-4 shrink-0 text-white" aria-hidden />
                 )}
                 {pdfBusy ? t("loadingStates.downloadingPdf") : t("actions.downloadPdf")}
               </button>
@@ -479,12 +489,15 @@ export function TechnicalSheetPanel({
           </div>
         </div>
         {pdfActionError ? (
-          <p className="px-5 pb-3 font-sans text-sm text-destructive" role="alert">
+          <p className="px-5 pb-3 font-sans text-sm text-destructive md:px-6" role="alert">
             {pdfActionError}
           </p>
         ) : null}
         {proofreadNotice ? (
-          <p className="px-5 pb-3 font-sans text-sm text-muted-foreground" aria-live="polite">
+          <p
+            className="px-5 pb-3 font-sans text-sm text-muted-foreground md:px-6"
+            aria-live="polite"
+          >
             {proofreadNotice}
           </p>
         ) : null}
@@ -492,20 +505,21 @@ export function TechnicalSheetPanel({
 
       <div
         ref={previewScrollRef}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto scroll-smooth bg-muted/15 px-5 py-5 md:px-6"
+        className="ts-sheet-stage flex min-h-0 flex-1 flex-col overflow-y-auto scroll-smooth px-5 py-5 md:px-6"
       >
         {loading ? (
-          <div className="flex flex-col items-center justify-center gap-3 py-16" role="status">
-            <Loader2 className="h-8 w-8 animate-spin text-vo-purple" aria-hidden />
-            <p className="font-sans text-sm text-muted-foreground">{t("loadingStates.loading")}</p>
+          <div className="flex min-h-0 w-full flex-1 flex-col">
+            <TechnicalSheetLoadingState label={t("loadingStates.loading")} />
           </div>
         ) : error ? (
-          <p className="font-sans text-sm text-destructive" role="alert">
-            {error}
-          </p>
+          <div className="mx-auto flex w-full max-w-[816px] flex-1 flex-col items-center justify-center rounded-lg border border-border bg-white px-8 py-16 shadow-sm">
+            <p className="text-center font-sans text-sm text-destructive" role="alert">
+              {error}
+            </p>
+          </div>
         ) : iframeDoc ? (
           <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-6">
-            <div className="flex min-h-0 w-full max-w-[816px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-transparent">
+            <div className="flex min-h-0 w-full max-w-[816px] flex-1 flex-col overflow-hidden rounded-lg border border-border bg-transparent shadow-sm">
               <iframe
                 title={t("title")}
                 sandbox="allow-same-origin"
