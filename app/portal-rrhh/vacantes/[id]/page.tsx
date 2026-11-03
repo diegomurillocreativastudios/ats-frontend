@@ -89,11 +89,10 @@ import {
 import {
   AiDisclosureBadge,
   AiDisclosureNotice,
-  AiDisclosurePillProgress,
   AiKpiCard,
 } from "@/components/rrhh/AiDisclosure"
 import { VacancyAiSearchLoadingState } from "@/components/rrhh/vacancy-ai-search-loading-state"
-import { VACANCY_PRELIMINARY_MATCH_TYPICAL_MS } from "@/lib/apply-loading-bar"
+import { VacancyPreliminaryMatchProgress } from "@/components/rrhh/vacancy-preliminary-match-progress"
 import {
   buildPersonIdentityKeySet,
   filterCandidatesNotInProcess,
@@ -3933,33 +3932,13 @@ function VacanteDetallePage() {
                     {/* 1. Search container: AI search or manual bank search */}
                     <div className="flex flex-col gap-3">
                       {loadingMatch && matchProgress.cycleKey ? (
-                        <div
-                          className="w-full max-w-2xl space-y-2"
-                          role="status"
-                          aria-live="polite"
-                          aria-label={tMatching("aria.analysisProgress")}
-                        >
-                          <AiDisclosurePillProgress
-                            key={matchProgress.cycleKey}
-                            percent={null}
-                            timeBasedTypicalMs={VACANCY_PRELIMINARY_MATCH_TYPICAL_MS}
-                            preliminaryMatchStepLabels
-                            isCompleted={matchProgress.isCompleted}
-                            className="mt-0!"
-                            aria-label={tMatching("aria.analysisProgress")}
-                          />
-                          <p className="font-sans text-sm font-medium text-foreground">
-                            {tMatching("processingCurrentCandidate", {
-                              current: matchProgress.batchIndex,
-                              total: matchProgress.batchTotal,
-                            })}
-                          </p>
-                          {matchProgress.currentName ? (
-                            <p className="font-sans text-sm text-muted-foreground">
-                              {matchProgress.currentName}
-                            </p>
-                          ) : null}
-                        </div>
+                        <VacancyPreliminaryMatchProgress
+                          cycleKey={matchProgress.cycleKey}
+                          batchIndex={matchProgress.batchIndex}
+                          batchTotal={matchProgress.batchTotal}
+                          currentName={matchProgress.currentName}
+                          isCompleted={matchProgress.isCompleted}
+                        />
                       ) : null}
                       <h2 className="flex items-center gap-2 font-sans text-lg font-semibold text-foreground">
                         {isManualSearchMode ? (
@@ -3968,34 +3947,42 @@ function VacanteDetallePage() {
                           <Sparkles className="h-5 w-5" aria-hidden />
                         )}
                         {tMatching("searchResults")}
-                        {(isManualSearchMode ||
-                          smartCandidates !== null) && (
-                          <span className="font-sans text-sm font-normal text-muted-foreground">
-                            ({displayCandidates.length})
-                          </span>
-                        )}
+                        {isManualSearchMode
+                          ? (manualQuery.trim() !== "" ||
+                              displayCandidates.length > 0) && (
+                              <span className="font-sans text-sm font-normal text-muted-foreground">
+                                ({displayCandidates.length})
+                              </span>
+                            )
+                          : smartCandidates !== null && (
+                              <span className="font-sans text-sm font-normal text-muted-foreground">
+                                ({displayCandidates.length})
+                              </span>
+                            )}
                       </h2>
-                      {isManualSearchMode ? (
-                        <div className="relative w-full max-w-xl">
-                          <Search
-                            className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
-                            aria-hidden
-                          />
-                          <input
-                            type="search"
-                            value={manualQuery}
-                            onChange={(e) => setManualQuery(e.target.value)}
-                            placeholder={tMatching("manualSearchPlaceholder")}
-                            disabled={isVacancyReadOnly}
-                            className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                            aria-label={tMatching("aria.manualSearchInput")}
-                          />
-                        </div>
-                      ) : null}
                       <div
                         className="rounded-xl border border-border bg-card p-6"
                         aria-label={tMatching("aria.searchResults")}
                       >
+                        {isManualSearchMode ? (
+                          <div className="mb-4 w-full max-w-xl border-b border-border pb-4">
+                            <div className="relative">
+                              <Search
+                                className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
+                                aria-hidden
+                              />
+                              <input
+                                type="search"
+                                value={manualQuery}
+                                onChange={(e) => setManualQuery(e.target.value)}
+                                placeholder={tMatching("manualSearchPlaceholder")}
+                                disabled={isVacancyReadOnly}
+                                className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                aria-label={tMatching("aria.manualSearchInput")}
+                              />
+                            </div>
+                          </div>
+                        ) : null}
                         {isManualSearchMode ? (
                           loadingManualPool &&
                           displayCandidates.length === 0 ? (
@@ -4023,13 +4010,29 @@ function VacanteDetallePage() {
                               </button>
                             </div>
                           ) : displayCandidates.length === 0 ? (
-                            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
-                              <Search className="h-12 w-12 text-muted-foreground" aria-hidden />
-                              <p className="font-sans text-sm text-muted-foreground">
-                                {manualQuery.trim()
-                                  ? tMatching("errors.searchNoResults")
-                                  : tMatching("emptyManualSearch")}
-                              </p>
+                            <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                              <span
+                                className="flex h-11 w-11 items-center justify-center rounded-full border border-vo-purple/30 bg-vo-purple/10"
+                                aria-hidden
+                              >
+                                {manualQuery.trim() ? (
+                                  <Search className="h-5 w-5 text-vo-purple" />
+                                ) : (
+                                  <Users className="h-5 w-5 text-vo-purple" />
+                                )}
+                              </span>
+                              <div className="flex max-w-sm flex-col gap-1.5">
+                                <p className="font-sans text-sm font-semibold text-foreground">
+                                  {manualQuery.trim()
+                                    ? tMatching("errors.searchNoResultsTitle")
+                                    : tMatching("emptyManualSearchTitle")}
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {manualQuery.trim()
+                                    ? tMatching("errors.searchNoResults")
+                                    : tMatching("emptyManualSearch")}
+                                </p>
+                              </div>
                             </div>
                           ) : (
                             <>
@@ -5024,33 +5027,13 @@ function VacanteDetallePage() {
                   {/* 1. Search container: AI search or manual bank search */}
                   <div className="flex flex-col gap-3">
                     {loadingMatch && matchProgress.cycleKey ? (
-                      <div
-                        className="w-full max-w-2xl space-y-2"
-                        role="status"
-                        aria-live="polite"
-                        aria-label={tMatching("aria.analysisProgress")}
-                      >
-                        <AiDisclosurePillProgress
-                          key={matchProgress.cycleKey}
-                          percent={null}
-                          timeBasedTypicalMs={VACANCY_PRELIMINARY_MATCH_TYPICAL_MS}
-                          preliminaryMatchStepLabels
-                          isCompleted={matchProgress.isCompleted}
-                          className="mt-0!"
-                          aria-label={tMatching("aria.analysisProgress")}
-                        />
-                        <p className="font-sans text-sm font-medium text-foreground">
-                          {tMatching("processingCurrentCandidate", {
-                            current: matchProgress.batchIndex,
-                            total: matchProgress.batchTotal,
-                          })}
-                        </p>
-                        {matchProgress.currentName ? (
-                          <p className="font-sans text-sm text-muted-foreground">
-                            {matchProgress.currentName}
-                          </p>
-                        ) : null}
-                      </div>
+                      <VacancyPreliminaryMatchProgress
+                        cycleKey={matchProgress.cycleKey}
+                        batchIndex={matchProgress.batchIndex}
+                        batchTotal={matchProgress.batchTotal}
+                        currentName={matchProgress.currentName}
+                        isCompleted={matchProgress.isCompleted}
+                      />
                     ) : null}
                     <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-foreground">
                       {isManualSearchMode ? (
@@ -5059,34 +5042,42 @@ function VacanteDetallePage() {
                         <Sparkles className="h-4 w-4" aria-hidden />
                       )}
                       {tMatching("searchResults")}
-                      {(isManualSearchMode ||
-                        smartCandidates !== null) && (
-                        <span className="font-sans text-sm font-normal text-muted-foreground">
-                          ({displayCandidates.length})
-                        </span>
-                      )}
+                      {isManualSearchMode
+                        ? (manualQuery.trim() !== "" ||
+                            displayCandidates.length > 0) && (
+                            <span className="font-sans text-sm font-normal text-muted-foreground">
+                              ({displayCandidates.length})
+                            </span>
+                          )
+                        : smartCandidates !== null && (
+                            <span className="font-sans text-sm font-normal text-muted-foreground">
+                              ({displayCandidates.length})
+                            </span>
+                          )}
                     </h2>
-                    {isManualSearchMode ? (
-                      <div className="relative w-full">
-                        <Search
-                          className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
-                          aria-hidden
-                        />
-                        <input
-                          type="search"
-                          value={manualQuery}
-                          onChange={(e) => setManualQuery(e.target.value)}
-                          placeholder={tMatching("manualSearchPlaceholder")}
-                          disabled={isVacancyReadOnly}
-                          className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                          aria-label={tMatching("aria.manualSearchInput")}
-                        />
-                      </div>
-                    ) : null}
                     <div
                       className="rounded-xl border border-border bg-card p-5"
                       aria-label={tMatching("aria.searchResults")}
                     >
+                      {isManualSearchMode ? (
+                        <div className="mb-4 w-full border-b border-border pb-4">
+                          <div className="relative">
+                            <Search
+                              className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
+                              aria-hidden
+                            />
+                            <input
+                              type="search"
+                              value={manualQuery}
+                              onChange={(e) => setManualQuery(e.target.value)}
+                              placeholder={tMatching("manualSearchPlaceholder")}
+                              disabled={isVacancyReadOnly}
+                              className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              aria-label={tMatching("aria.manualSearchInput")}
+                            />
+                          </div>
+                        </div>
+                      ) : null}
                       {isManualSearchMode ? (
                         loadingManualPool &&
                         displayCandidates.length === 0 ? (
@@ -5114,13 +5105,29 @@ function VacanteDetallePage() {
                             </button>
                           </div>
                         ) : displayCandidates.length === 0 ? (
-                          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
-                            <Search className="h-10 w-10 text-muted-foreground" aria-hidden />
-                            <p className="font-sans text-sm text-muted-foreground">
-                              {manualQuery.trim()
-                                ? tMatching("errors.searchNoResults")
-                                : tMatching("emptyManualSearch")}
-                            </p>
+                          <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                            <span
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-vo-purple/30 bg-vo-purple/10"
+                              aria-hidden
+                            >
+                              {manualQuery.trim() ? (
+                                <Search className="h-5 w-5 text-vo-purple" />
+                              ) : (
+                                <Users className="h-5 w-5 text-vo-purple" />
+                              )}
+                            </span>
+                            <div className="flex max-w-sm flex-col gap-1.5">
+                              <p className="font-sans text-sm font-semibold text-foreground">
+                                {manualQuery.trim()
+                                  ? tMatching("errors.searchNoResultsTitle")
+                                  : tMatching("emptyManualSearchTitle")}
+                              </p>
+                              <p className="font-sans text-sm text-muted-foreground">
+                                {manualQuery.trim()
+                                  ? tMatching("errors.searchNoResults")
+                                  : tMatching("emptyManualSearch")}
+                              </p>
+                            </div>
                           </div>
                         ) : (
                           <>
