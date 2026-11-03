@@ -163,7 +163,7 @@
         "preliminaryAnalysisBadge": "AI preliminary analysis",
         "aiSuggestionBadge": "AI suggestion",
         "score": "Score",
-        "viewProfile": "View profile",
+        "viewProfile": "View profile analysis",
         "uploadedPrefix": "Uploaded:",
         "viewTechnicalSheet": "View technical sheet",
         "refreshAnalysis": "Refresh analysis",
@@ -228,7 +228,7 @@
           "selectAll": "Select all candidates",
           "deselectAll": "Deselect all candidates",
           "selectCandidate": "Select candidate {name}",
-          "viewCandidate": "View profile of {name}"
+          "viewCandidate": "View profile analysis for {name}"
         },
         "toasts": {
           "matchSuccess": "Matching completed successfully.",
@@ -578,7 +578,7 @@
         "preliminaryAnalysisBadge": "Analyse préliminaire IA",
         "aiSuggestionBadge": "Suggestion IA",
         "score": "Score",
-        "viewProfile": "Voir le profil",
+        "viewProfile": "Voir l'analyse du profil",
         "uploadedPrefix": "Téléversé :",
         "viewTechnicalSheet": "Voir la fiche technique",
         "refreshAnalysis": "Actualiser l'analyse",
@@ -643,7 +643,7 @@
           "selectAll": "Sélectionner tous les candidats",
           "deselectAll": "Désélectionner tous les candidats",
           "selectCandidate": "Sélectionner le candidat {name}",
-          "viewCandidate": "Voir le profil de {name}"
+          "viewCandidate": "Voir l'analyse du profil de {name}"
         },
         "toasts": {
           "matchSuccess": "Correspondance exécutée avec succès.",
@@ -993,7 +993,7 @@
         "preliminaryAnalysisBadge": "KI-Vorabanalyse",
         "aiSuggestionBadge": "KI-Vorschlag",
         "score": "Punktzahl",
-        "viewProfile": "Profil anzeigen",
+        "viewProfile": "Profilanalyse anzeigen",
         "uploadedPrefix": "Hochgeladen:",
         "viewTechnicalSheet": "Technisches Datenblatt anzeigen",
         "refreshAnalysis": "Analyse aktualisieren",
@@ -1058,7 +1058,7 @@
           "selectAll": "Alle Kandidaten auswählen",
           "deselectAll": "Alle Kandidaten abwählen",
           "selectCandidate": "Kandidat {name} auswählen",
-          "viewCandidate": "Profil von {name} anzeigen"
+          "viewCandidate": "Profilanalyse von {name} anzeigen"
         },
         "toasts": {
           "matchSuccess": "Matching erfolgreich ausgeführt.",
@@ -1408,7 +1408,7 @@
         "preliminaryAnalysisBadge": "Analisi preliminare IA",
         "aiSuggestionBadge": "Suggerimento IA",
         "score": "Punteggio",
-        "viewProfile": "Vedi profilo",
+        "viewProfile": "Vedi analisi del profilo",
         "uploadedPrefix": "Caricato:",
         "viewTechnicalSheet": "Vedi scheda tecnica",
         "refreshAnalysis": "Aggiorna analisi",
@@ -1473,7 +1473,7 @@
           "selectAll": "Seleziona tutti i candidati",
           "deselectAll": "Deseleziona tutti i candidati",
           "selectCandidate": "Seleziona candidato {name}",
-          "viewCandidate": "Vedi profilo di {name}"
+          "viewCandidate": "Vedi analisi del profilo di {name}"
         },
         "toasts": {
           "matchSuccess": "Corrispondenza eseguita correttamente.",

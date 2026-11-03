@@ -14,6 +14,7 @@ describe("clearAuthSessionCookies", () => {
       AUTH_COOKIES.refresh,
       AUTH_COOKIES.expires,
       AUTH_COOKIES.user,
+      AUTH_COOKIES.sessionRecover,
       AUTH_COOKIES.csrf,
     ]) {
       expect(joined).toContain(`${name}=`)

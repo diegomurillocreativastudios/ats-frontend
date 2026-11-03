@@ -3,7 +3,9 @@ import { resolveCandidateMinSalary } from "@/components/candidato/candidate-sala
 
 describe("resolveCandidateMinSalary", () => {
   it("prefers edit value when provided", () => {
-    expect(resolveCandidateMinSalary({ MinSalary: 500 }, 4000, "2500")).toBe(2500)
+    expect(
+      resolveCandidateMinSalary({ MinSalary: 500 }, 4000, "2500")
+    ).toBe(2500)
   })
 
   it("prefers profile.minSalary over JobPreferences from CV", () => {

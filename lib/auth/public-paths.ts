@@ -9,12 +9,14 @@ export const authPublicPaths = [
   "/recuperar-contrasena",
   "/portal-oportunidades",
   "/privacy-policy",
+  "/terms-of-service",
   "/mantenimiento",
 ] as const
 
 export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/api/")) return true
   if (pathname.startsWith("/_next") || pathname.startsWith("/favicon")) return true
+  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return true
   if (
     pathname === "/location-catalog" ||
     pathname.startsWith("/location-catalog/")

@@ -45,6 +45,7 @@ export function candidateProfilePayloadToRecruiterNormalizedLayer(
   putStr("LastName", p.lastName)
   putStr("Email", p.email)
   putStr("PhoneNumber", p.phoneNumber)
+  putStr("NationalId", p.nationalId)
   putStr("Country", p.country)
   putStr("BirthCity", p.birthCity)
   putStr("Summary", p.summary)
@@ -53,6 +54,10 @@ export function candidateProfilePayloadToRecruiterNormalizedLayer(
 
   if (p.birthDate != null && String(p.birthDate).trim() !== "") {
     o.BirthDate = p.birthDate
+  }
+
+  if (p.minSalary != null && Number.isFinite(Number(p.minSalary))) {
+    o.MinSalary = Number(p.minSalary)
   }
 
   if (p.jobPreferences != null && typeof p.jobPreferences === "object") {

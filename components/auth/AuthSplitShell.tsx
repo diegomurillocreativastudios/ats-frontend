@@ -88,7 +88,7 @@ export function AuthSplitShell({
           </Link>
           <span aria-hidden> • </span>
           <Link
-            href="/privacy-policy"
+            href="/terms-of-service"
             className="transition-colors hover:text-slate-600"
           >
             {t("legalTerms")}

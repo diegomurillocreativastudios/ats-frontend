@@ -16,6 +16,8 @@ export interface TechnicalSheetModalProps {
   candidateLabel?: string | null
   /** Profile sheet: pre-built payload (preview). PDF re-fetches on the server. */
   payload?: TechnicalSheetPayload | null
+  /** Fired when display-copy persisted corrections (`applied` / `partial`). */
+  onDisplayCopySaved?: () => void
 }
 
 export function TechnicalSheetModal({
@@ -26,6 +28,7 @@ export function TechnicalSheetModal({
   vacancyTitle,
   candidateLabel,
   payload = null,
+  onDisplayCopySaved,
 }: TechnicalSheetModalProps) {
   const t = useTranslations("RecruiterPortal.technicalSheet")
 
@@ -42,7 +45,7 @@ export function TechnicalSheetModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50"
+      className="ui-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/50"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -56,12 +59,13 @@ export function TechnicalSheetModal({
         vacancyTitle={vacancyTitle}
         candidateLabel={candidateLabel}
         payload={payload}
+        onDisplayCopySaved={onDisplayCopySaved}
         variant="modal"
         headerEnd={
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
             aria-label={t("aria.close")}
           >
             <X className="h-5 w-5" aria-hidden />

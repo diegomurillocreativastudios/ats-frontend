@@ -50,7 +50,7 @@ describe("buildTechnicalSheetPayloadFromRecruiterProfile", () => {
       profileSummary: "Desarrolladora senior",
       country: "El Salvador",
       availability: "Inmediata",
-      salaryExpectation: "2500",
+      salaryExpectation: "$2,500 USD",
       technicalSkills: ["React", "TypeScript"],
     })
 
@@ -122,7 +122,7 @@ describe("buildTechnicalSheetPayloadFromRecruiterProfile", () => {
       profileSummary: "Canonical summary",
       country: "Costa Rica",
       availability: "2 semanas",
-      salaryExpectation: "3000",
+      salaryExpectation: "$3,000 USD",
       technicalSkills: ["Node"],
     })
   })
@@ -294,5 +294,32 @@ describe("buildTechnicalSheetPayloadFromRecruiterApiResponses", () => {
       profileSummary: "Merged summary",
       technicalSkills: ["HTML", "CSS"],
     })
+  })
+
+  it("maps profileRaw.minSalary into candidate.salaryExpectation when detail has none", () => {
+    const payload = buildTechnicalSheetPayloadFromRecruiterApiResponses({
+      candidateId: "cp-salary",
+      detailRaw: {
+        id: "cp-salary",
+        normalizedData: {
+          FirstName: "Salary",
+          LastName: "Only",
+        },
+      },
+      profileRaw: {
+        id: "cp-salary",
+        firstName: "Salary",
+        lastName: "Only",
+        summary: "",
+        headline: "",
+        resumeMarkdown: "",
+        nationalId: "",
+        minSalary: 4500,
+      },
+    })
+
+    expect((payload.candidate as Record<string, unknown>).salaryExpectation).toBe(
+      "$4,500 USD"
+    )
   })
 })

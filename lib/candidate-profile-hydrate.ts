@@ -16,6 +16,7 @@ import {
   str,
   workRowFromObj,
 } from "@/lib/candidate-profile-structured"
+import { resolveCountrySelectValue } from "@/lib/profile-form-options"
 
 const firstDefined = (...vals: unknown[]) => {
   for (const v of vals) {
@@ -115,10 +116,12 @@ export const buildFullFormStateFromSources = (
     headline,
     summary: p?.summary ?? str(nd.Summary ?? nd.summary),
     resumeMarkdown,
-    nationalId: p?.nationalId ?? "",
+    nationalId: p?.nationalId || str(nd.NationalId ?? nd.nationalId) || "",
     firstName: p?.firstName ?? str(nd.FirstName ?? nd.firstName) ?? "",
     lastName: p?.lastName ?? str(nd.LastName ?? nd.lastName) ?? "",
-    country: p?.country ?? str(nd.Country ?? nd.country) ?? "",
+    country: resolveCountrySelectValue(
+      p?.country ?? str(nd.Country ?? nd.country) ?? ""
+    ),
     birthDateInput: isoDateToDateInputValue(p?.birthDate ?? (nd.BirthDate ?? nd.birthDate) as string | undefined),
     birthCity: p?.birthCity ?? str(nd.BirthCity ?? nd.birthCity) ?? "",
     maritalStatus: p?.maritalStatus ?? str(nd.MaritalStatus ?? nd.maritalStatus) ?? "",

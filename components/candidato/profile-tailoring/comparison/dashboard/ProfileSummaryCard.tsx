@@ -14,6 +14,7 @@ import {
 import type { CandidateProfile } from "@/lib/candidate-profile"
 import type { ProfileChangeHighlight } from "@/lib/candidate-profile-version"
 import type { AtsComplianceChecklistItem } from "@/lib/ats-compliance-checklist"
+import { resolveCountrySelectValue } from "@/lib/profile-form-options"
 import {
   deriveOpportunities,
   deriveStrengths,
@@ -84,11 +85,12 @@ export function ProfileSummaryCard({
   const experienceStartYear = getExperienceStartYear(profile)
   const yearsLabel = getYearsOfExperienceLabel(profile)
   const englishLevel = getPrimaryLanguageLevel(profile, "ingl")
+  const countryLabel = resolveCountrySelectValue(profile.country)
 
   const badgeTone = variant === "current" ? "current" : "adapted"
   const cardAccent =
     variant === "current"
-      ? "border-indigo-500/20 bg-linear-to-b from-indigo-500/[0.04] to-white"
+      ? "border-gray-400/30 bg-linear-to-b from-gray-100/80 to-white"
       : "border-emerald-500/20 bg-linear-to-b from-emerald-500/[0.05] to-white"
 
   return (
@@ -107,7 +109,7 @@ export function ProfileSummaryCard({
         <span
           className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
             variant === "current"
-              ? "bg-indigo-500/12 text-indigo-700 dark:text-indigo-200"
+              ? "bg-gray-100 text-gray-700 dark:text-gray-200"
               : "bg-emerald-500/12 text-emerald-700 dark:text-emerald-200"
           }`}
           aria-hidden
@@ -137,10 +139,10 @@ export function ProfileSummaryCard({
             {t("experienceSince", { year: experienceStartYear })}
           </li>
         ) : null}
-        {profile.country ? (
+        {countryLabel ? (
           <li className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-white/80 px-2.5 py-1.5 font-sans text-xs text-muted-foreground">
             <MapPin className="h-3.5 w-3.5" aria-hidden />
-            {profile.country}
+            {countryLabel}
           </li>
         ) : null}
         {englishLevel ? (
@@ -223,7 +225,7 @@ export function ProfileSummaryCard({
                   className={`relative z-1 mt-1 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border ${
                     variant === "adapted"
                       ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600"
-                      : "border-indigo-500/30 bg-indigo-500/10 text-indigo-600"
+                      : "border-gray-400/40 bg-gray-100 text-gray-700"
                   }`}
                   aria-hidden
                 >

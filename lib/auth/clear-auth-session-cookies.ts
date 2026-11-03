@@ -34,5 +34,9 @@ export function clearAuthSessionCookies(
     ...base,
     httpOnly: false,
   })
+  response.cookies.set(AUTH_COOKIES.sessionRecover, "", {
+    ...base,
+    httpOnly: true,
+  })
   clearCsrfCookie(response)
 }

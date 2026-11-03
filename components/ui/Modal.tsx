@@ -21,11 +21,21 @@ const EXIT_FALLBACK_MS = 280
 const MODAL_STYLES = {
   overlayBase:
     "ui-modal-backdrop fixed inset-0 flex flex-col items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]",
-  getContent: (sizeClass: string) =>
-    `ui-modal-panel glass-modal glass-iridescent-border relative flex h-fit max-h-[min(90vh,calc(100dvh-2rem))] w-full shrink-0 grow-0 flex-col overflow-clip rounded-2xl ${sizeClass}`,
+  getContent: (size: ModalSize, fillHeight: boolean) => {
+    const frame =
+      size === "screen"
+        ? "h-[calc(100dvh-6rem)] max-h-[calc(100dvh-6rem)]"
+        : fillHeight
+          ? "h-[min(88dvh,52rem)] max-h-[min(90vh,calc(100dvh-2rem))]"
+          : "h-fit max-h-[min(90vh,calc(100dvh-2rem))]"
+    return `ui-modal-panel glass-modal glass-iridescent-border relative flex ${frame} w-full shrink-0 grow-0 flex-col overflow-clip rounded-2xl ${SIZE_CLASSES[size]}`
+  },
   header:
     "shrink-0 flex items-center justify-between border-b border-border px-6 py-4",
-  body: "ui-modal-body min-h-0 overflow-y-auto overscroll-y-contain px-6 py-5",
+  headerWithDescription:
+    "shrink-0 flex items-start justify-between border-b border-border px-6 py-4",
+  getBody: (fill: boolean) =>
+    `ui-modal-body min-h-0 overflow-y-auto overscroll-y-contain px-6 py-5${fill ? " flex flex-1 flex-col" : ""}`,
   footer:
     "relative z-10 shrink-0 flex w-full items-center gap-3 rounded-b-2xl border-t border-border bg-background px-6 py-4",
 }
@@ -34,15 +44,23 @@ const SIZE_CLASSES = {
   sm: "max-w-sm",
   md: "max-w-lg",
   lg: "max-w-2xl",
-}
+  xl: "max-w-5xl",
+  /** Casi pantalla completa, con un marco de 3rem. */
+  screen: "max-w-[calc(100vw-6rem)]",
+} as const
+
+type ModalSize = keyof typeof SIZE_CLASSES
 
 interface ModalProps {
   isOpen: boolean
   onClose: () => void
   title: string
+  description?: ReactNode
+  /** Alto fijo de espacio de trabajo. No usar contentClassName para pisar h-fit. */
+  fillHeight?: boolean
   children: ReactNode
   footer?: ReactNode
-  size?: keyof typeof SIZE_CLASSES
+  size?: ModalSize
   /** Clases extra para el cuerpo (p. ej. overflow-visible si hay menús absolutos). */
   bodyClassName?: string
   /** Clases extra para el panel (p. ej. fondo sólido). */
@@ -66,6 +84,8 @@ export default function Modal({
   isOpen,
   onClose,
   title,
+  description,
+  fillHeight = false,
   children,
   footer,
   size = "md",
@@ -78,7 +98,8 @@ export default function Modal({
 }: ModalProps) {
   const t = useTranslations("Common")
   const titleId = useId()
-  const sizeClass = SIZE_CLASSES[size] ?? SIZE_CLASSES.md
+  const resolvedSize: ModalSize = SIZE_CLASSES[size] ? size : "md"
+  const bodyFills = resolvedSize === "screen" || fillHeight
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -198,7 +219,7 @@ export default function Modal({
       <div
         ref={panelRef}
         className={[
-          MODAL_STYLES.getContent(sizeClass),
+          MODAL_STYLES.getContent(resolvedSize, fillHeight),
           isClosing ? "ui-modal-panel--exit" : "",
           contentClassName,
         ]
@@ -208,24 +229,35 @@ export default function Modal({
         onAnimationEnd={handlePanelAnimationEnd}
         role="document"
       >
-        <header className={MODAL_STYLES.header}>
-          <h2
-            id={titleId}
-            className="font-sans text-lg font-semibold text-foreground"
-          >
-            {title}
-          </h2>
+        <header
+          className={
+            description ? MODAL_STYLES.headerWithDescription : MODAL_STYLES.header
+          }
+        >
+          <div className="min-w-0">
+            <h2
+              id={titleId}
+              className="font-sans text-lg font-semibold text-foreground"
+            >
+              {title}
+            </h2>
+            {description ? (
+              <p className="mt-1 font-sans text-sm leading-6 text-muted-foreground">
+                {description}
+              </p>
+            ) : null}
+          </div>
           <button
             type="button"
             onClick={onClose}
             disabled={!isInteractive}
-            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
             aria-label={t("closeModal")}
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
         </header>
-        <div className={`${MODAL_STYLES.body} ${bodyClassName}`.trim()}>
+        <div className={`${MODAL_STYLES.getBody(bodyFills)} ${bodyClassName}`.trim()}>
           {children}
         </div>
         {footer ? (

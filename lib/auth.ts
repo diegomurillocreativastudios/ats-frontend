@@ -10,7 +10,11 @@ const COOKIE_REFRESH = "ats_refresh_token"
 const COOKIE_EXPIRES = "ats_token_expires"
 const COOKIE_USER = "ats_user"
 const COOKIE_CSRF = "ats_csrf"
+const COOKIE_SESSION_RECOVER = "ats_session_recover"
 const COOKIE_PATH = "/"
+
+/** Short-lived marker so recover-session only retries refresh once. */
+export const SESSION_RECOVER_COOKIE_MAX_AGE = 30
 
 /** Get a cookie value by name (client-side only; HttpOnly cookies are invisible). */
 export const getCookie = (name: string): string | null => {
@@ -60,5 +64,6 @@ export const AUTH_COOKIES = {
   expires: COOKIE_EXPIRES,
   user: COOKIE_USER,
   csrf: COOKIE_CSRF,
+  sessionRecover: COOKIE_SESSION_RECOVER,
   path: COOKIE_PATH,
 }

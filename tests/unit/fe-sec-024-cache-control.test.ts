@@ -56,6 +56,7 @@ describe("FE-SEC-024 cache control", () => {
     expect(shouldApplyPrivateNoStore("/portal-oportunidades")).toBe(false)
     expect(shouldApplyPrivateNoStore("/portal-oportunidades/foo")).toBe(false)
     expect(shouldApplyPrivateNoStore("/privacy-policy")).toBe(false)
+    expect(shouldApplyPrivateNoStore("/terms-of-service")).toBe(false)
     expect(shouldApplyPrivateNoStore("/_next/static/chunks/main.js")).toBe(false)
     expect(shouldApplyPrivateNoStore("/")).toBe(false)
   })

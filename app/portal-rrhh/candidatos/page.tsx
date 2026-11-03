@@ -59,7 +59,7 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
   const name = emptyToDash(personalInfo?.name ?? item?.name) === "—" ? noNameLabel : (personalInfo?.name ?? item?.name ?? noNameLabel).trim();
   const email = emptyToDash(personalInfo?.email ?? item?.email);
   const phone = formatPhoneSvDisplay(personalInfo?.phone ?? item?.phone);
-  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country, phone);
+  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country);
   const headline = emptyToDash(profile?.headline ?? item?.headline);
   const summary = emptyToDash(profile?.summary ?? item?.summary);
   
@@ -392,17 +392,17 @@ export default function CandidatosPage() {
 
   const handleSearchChange = (e) => setSearchQuery(e.target.value);
 
+  const retrySearch = () => {
+    searchLoadState.current = "idle";
+    setSearchError(null);
+    void loadSearchPool();
+  };
+
   const handlePageChange = (nextPage) => setPage(nextPage);
 
   const handlePageSizeChange = (nextSize) => {
     setPageSize(nextSize);
     setPage(1);
-  };
-
-  const retrySearch = () => {
-    searchLoadState.current = "idle";
-    setSearchError(null);
-    void loadSearchPool();
   };
 
   const handleCandidatesMutated = () => {

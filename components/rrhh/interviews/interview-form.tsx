@@ -16,12 +16,7 @@ import {
   type InterviewTypeOption,
   type VacancyApplicantOption,
 } from "@/lib/api/interviews"
-import {
-  getTodayDateInputValue,
-  isLocalDatetimeInPast,
-  localDatetimeInputToUtcIso,
-  splitDatetimeLocal,
-} from "@/lib/interview-datetime"
+import { localDatetimeInputToUtcIso } from "@/lib/interview-datetime"
 import { InterviewerRecruiterSelect } from "@/components/rrhh/interviews/interviewer-recruiter-select"
 import { InterviewScheduleRow } from "@/components/rrhh/interviews/interview-schedule-controls"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -184,18 +179,10 @@ export function InterviewForm(props: InterviewFormProps) {
     }
     let scheduledAtUtc = ""
     if (scheduledLocal.trim()) {
-      const { date: scheduledDate } = splitDatetimeLocal(scheduledLocal)
-      const todayYmd = getTodayDateInputValue()
-      if (scheduledDate && scheduledDate < todayYmd) {
-        nextErrors.scheduledLocal = t("validation.pastDateNotAllowed")
-      } else if (isLocalDatetimeInPast(scheduledLocal)) {
-        nextErrors.scheduledLocal = t("validation.pastDateTimeNotAllowed")
-      } else {
-        try {
-          scheduledAtUtc = localDatetimeInputToUtcIso(scheduledLocal)
-        } catch {
-          nextErrors.scheduledLocal = t("validation.invalidDateTime")
-        }
+      try {
+        scheduledAtUtc = localDatetimeInputToUtcIso(scheduledLocal)
+      } catch {
+        nextErrors.scheduledLocal = t("validation.invalidDateTime")
       }
     }
     if (Object.keys(nextErrors).length > 0) {
@@ -343,7 +330,6 @@ export function InterviewForm(props: InterviewFormProps) {
             onDurationMinutesChange={setDurationMinutes}
             ariaLabelledBy="interview-when-label"
             errorMessage={fieldErrors.scheduledLocal ?? null}
-            minDate={getTodayDateInputValue()}
             durationLabel={
               Number.isFinite(parseInt(durationMinutes, 10)) &&
               parseInt(durationMinutes, 10) > 0

@@ -52,10 +52,14 @@ export function mapRecruiterCandidateLoadError(
   }
 }
 
-const mapSaveError = (
+/**
+ * Mensaje de error de PUT de perfil (banner y snackbar de RRHH).
+ * Puede ser vacío si el API no trae body; el caller usa toast genérico.
+ */
+export function mapRecruiterCandidateSaveError(
   err: unknown,
   t: (key: string) => string,
-): string => {
+): string {
   const status = getErrorStatus(err)
   let message = getApiErrorMessage(err)
   if (status === 400) {
@@ -77,51 +81,67 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
-    if (!candidateId) {
-      setLoading(false)
-      setFetchError({ message: t("errors.missingCandidateId"), canRetry: false })
-      setProfile(null)
-      setCanonicalProfile(null)
-      return
-    }
-    setLoading(true)
-    setFetchError(null)
-    try {
-      const data = await apiClient.get(`/api/recruiter/candidates/${candidateId}`)
-      const base = extractRecruiterCandidateDetail(data)
-      const root = (data as Record<string, unknown> | null | undefined)?.data ?? data
-      let canonicalRaw: unknown = null
-      if (root && typeof root === "object" && !Array.isArray(root)) {
-        canonicalRaw = pickEmbeddedCanonicalProfile(root as Record<string, unknown>)
-      }
-      if (!canonicalRaw) {
-        try {
-          canonicalRaw = await apiClient.get(
-            `/api/recruiter/candidates/${encodeURIComponent(String(candidateId))}/profile`
-          )
-        } catch {
-          canonicalRaw = null
+  const load = useCallback(
+    async (options?: { silent?: boolean }) => {
+      const silent = options?.silent === true
+      if (!candidateId) {
+        if (!silent) {
+          setLoading(false)
+          setFetchError({ message: t("errors.missingCandidateId"), canRetry: false })
+          setProfile(null)
+          setCanonicalProfile(null)
         }
+        return
       }
-      const normalized = mergeRecruiterNormalizedWithCanonicalProfile(
-        base.normalizedData,
-        canonicalRaw
-      )
-      setProfile({ ...base, normalizedData: normalized })
-      setCanonicalProfile(
-        canonicalRaw != null ? normalizeCandidateProfileFromApi(canonicalRaw) : null
-      )
-    } catch (err: unknown) {
-      setFetchError(mapRecruiterCandidateLoadError(err, t))
-      setProfile(null)
-      setCanonicalProfile(null)
-    } finally {
-      setLoading(false)
-    }
-  }, [candidateId, t])
+      if (!silent) {
+        setLoading(true)
+        setFetchError(null)
+      }
+      try {
+        const data = await apiClient.get(`/api/recruiter/candidates/${candidateId}`)
+        const base = extractRecruiterCandidateDetail(data)
+        const root = (data as Record<string, unknown> | null | undefined)?.data ?? data
+        let canonicalRaw: unknown = null
+        if (root && typeof root === "object" && !Array.isArray(root)) {
+          canonicalRaw = pickEmbeddedCanonicalProfile(root as Record<string, unknown>)
+        }
+        if (!canonicalRaw) {
+          try {
+            canonicalRaw = await apiClient.get(
+              `/api/recruiter/candidates/${encodeURIComponent(String(candidateId))}/profile`
+            )
+          } catch {
+            canonicalRaw = null
+          }
+        }
+        const normalized = mergeRecruiterNormalizedWithCanonicalProfile(
+          base.normalizedData,
+          canonicalRaw
+        )
+        setProfile({ ...base, normalizedData: normalized })
+        setCanonicalProfile(
+          canonicalRaw != null ? normalizeCandidateProfileFromApi(canonicalRaw) : null
+        )
+        if (silent) setFetchError(null)
+      } catch (err: unknown) {
+        if (silent) {
+          // Keep current profile mounted (e.g. technical sheet modal open).
+          return
+        }
+        setFetchError(mapRecruiterCandidateLoadError(err, t))
+        setProfile(null)
+        setCanonicalProfile(null)
+      } finally {
+        if (!silent) setLoading(false)
+      }
+    },
+    [candidateId, t]
+  )
 
   const clearSaveError = useCallback(() => setSaveError(null), [])
+
+  const refetch = useCallback(() => load({ silent: true }), [load])
+  const reload = useCallback(() => load(), [load])
 
   const save = useCallback(
     async (body: CandidateProfileSaveBody) => {
@@ -139,7 +159,7 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
         )
         await load()
       } catch (err: unknown) {
-        const msg = mapSaveError(err, t)
+        const msg = mapRecruiterCandidateSaveError(err, t)
         setSaveError(msg)
         throw err
       } finally {
@@ -158,7 +178,10 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
     canonicalProfile,
     loading,
     fetchError,
-    refetch: load,
+    /** Background refresh: does not flip full-page loading or clear profile on error. */
+    refetch,
+    /** Full reload with loading UI (initial mount / error retry). */
+    reload,
     save,
     saving,
     saveError,

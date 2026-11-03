@@ -171,6 +171,65 @@ export function resolveCountryDisplayLabel(
   }
 }
 
+/** Extras fuera de las regiones ya tipadas (Asia / Oceanía / África / Oriente Medio). */
+const EXTRA_ISO2_FALLBACK = [
+  "AU",
+  "NZ",
+  "JP",
+  "CN",
+  "IN",
+  "KR",
+  "TW",
+  "HK",
+  "SG",
+  "TH",
+  "VN",
+  "PH",
+  "ID",
+  "MY",
+  "PK",
+  "BD",
+  "AE",
+  "SA",
+  "QA",
+  "IL",
+  "EG",
+  "ZA",
+  "NG",
+  "KE",
+  "MA",
+] as const
+
+/**
+ * ISO 3166-1 alpha-2 disponibles. En Node actual `Intl.supportedValuesOf("region")`
+ * falla; usamos las regiones del producto + extras (incluye RU, BR, US, etc.).
+ */
+function getIso2RegionCodes(): string[] {
+  try {
+    const intl = Intl as typeof Intl & {
+      supportedValuesOf?: (type: string) => string[]
+    }
+    if (typeof intl.supportedValuesOf === "function") {
+      const codes = intl.supportedValuesOf("region").filter(
+        (r): r is string => typeof r === "string" && r.length === 2 && /^[A-Z]{2}$/i.test(r)
+      )
+      if (codes.length > 0) return codes.map((c) => c.toUpperCase())
+    }
+  } catch {
+    // Node / runtimes without region support.
+  }
+
+  return Array.from(
+    new Set([
+      ...NORTH_AMERICA_ISO2,
+      ...CENTRAL_AMERICA_ISO2,
+      ...SOUTH_AMERICA_ISO2,
+      ...EUROPE_ISO2,
+      ...EXTRA_ISO2_FALLBACK,
+    ])
+  )
+}
+
 let countryOptionsCache: SelectOption[] | null = null
 
 /**
@@ -180,53 +239,7 @@ let countryOptionsCache: SelectOption[] | null = null
 export function getCountrySelectOptions(): SelectOption[] {
   if (countryOptionsCache) return countryOptionsCache
 
-  let codes: string[] = []
-  try {
-    const intl = Intl as typeof Intl & {
-      supportedValuesOf?: (type: string) => string[]
-    }
-    if (typeof intl.supportedValuesOf === "function") {
-      codes = intl.supportedValuesOf("region").filter(
-        (r): r is string => typeof r === "string" && r.length === 2 && /^[A-Z]{2}$/i.test(r)
-      )
-    }
-  } catch {
-    codes = []
-  }
-
-  if (codes.length === 0) {
-    codes = [
-      "SV",
-      "GT",
-      "HN",
-      "NI",
-      "CR",
-      "PA",
-      "MX",
-      "US",
-      "ES",
-      "AR",
-      "BR",
-      "CO",
-      "CL",
-      "PE",
-      "EC",
-      "BO",
-      "PY",
-      "UY",
-      "VE",
-      "DE",
-      "FR",
-      "IT",
-      "GB",
-      "CA",
-      "AU",
-      "JP",
-      "CN",
-      "IN",
-    ]
-  }
-
+  const codes = getIso2RegionCodes()
   const display = new Intl.DisplayNames(["es"], { type: "region" })
   const seen = new Set<string>()
   const rows: Array<{ sortKey: string; label: string; value: string }> = []
@@ -262,53 +275,7 @@ let countryIso2OptionsCache: SelectOption[] | null = null
 export function getCountryIso2SelectOptions(): SelectOption[] {
   if (countryIso2OptionsCache) return countryIso2OptionsCache
 
-  let codes: string[] = []
-  try {
-    const intl = Intl as typeof Intl & {
-      supportedValuesOf?: (type: string) => string[]
-    }
-    if (typeof intl.supportedValuesOf === "function") {
-      codes = intl.supportedValuesOf("region").filter(
-        (r): r is string => typeof r === "string" && r.length === 2 && /^[A-Z]{2}$/i.test(r)
-      )
-    }
-  } catch {
-    codes = []
-  }
-
-  if (codes.length === 0) {
-    codes = [
-      "SV",
-      "GT",
-      "HN",
-      "NI",
-      "CR",
-      "PA",
-      "MX",
-      "US",
-      "ES",
-      "AR",
-      "BR",
-      "CO",
-      "CL",
-      "PE",
-      "EC",
-      "BO",
-      "PY",
-      "UY",
-      "VE",
-      "DE",
-      "FR",
-      "IT",
-      "GB",
-      "CA",
-      "AU",
-      "JP",
-      "CN",
-      "IN",
-    ]
-  }
-
+  const codes = getIso2RegionCodes()
   const display = new Intl.DisplayNames(["es"], { type: "region" })
   const seen = new Set<string>()
   const rows: Array<{ sortKey: string; label: string; value: string }> = []
@@ -343,6 +310,137 @@ export function formatCountryCodeLabel(code: string | null | undefined): string 
   const upper = String(code).trim().toUpperCase()
   if (!/^[A-Z]{2}$/.test(upper)) return upper
   return resolveCountryDisplayLabel(upper)
+}
+
+const stripDiacritics = (value: string): string =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+
+/** Clave estable para buscar país (sin acentos, minúsculas, espacios colapsados). */
+export function normalizeCountryLookupKey(value: string): string {
+  return stripDiacritics(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/** Gentilicios / alias → ISO2 (misma lista que el canonicalizador del backend + alias US/SV). */
+const GENTILIC_OR_ALIAS_TO_ISO2: Record<string, string> = {
+  salvadoreño: "SV",
+  salvadoreña: "SV",
+  salvadoreno: "SV",
+  salvadorena: "SV",
+  salvadoran: "SV",
+  salvadorian: "SV",
+  elsalvador: "SV",
+  guatemalteco: "GT",
+  guatemalteca: "GT",
+  guatemalan: "GT",
+  hondureño: "HN",
+  hondureña: "HN",
+  hondureno: "HN",
+  hondurena: "HN",
+  honduran: "HN",
+  nicaragüense: "NI",
+  nicaraguense: "NI",
+  nicaraguan: "NI",
+  costarricense: "CR",
+  costaricense: "CR",
+  "costa rican": "CR",
+  panameño: "PA",
+  panameña: "PA",
+  panameno: "PA",
+  panamena: "PA",
+  panamanian: "PA",
+  mexicano: "MX",
+  mexicana: "MX",
+  mexican: "MX",
+  estadounidense: "US",
+  american: "US",
+  usa: "US",
+  "u s a": "US",
+  "united states of america": "US",
+  español: "ES",
+  española: "ES",
+  espanol: "ES",
+  espanola: "ES",
+  spanish: "ES",
+  colombiano: "CO",
+  colombiana: "CO",
+  colombian: "CO",
+}
+
+let countrySelectLookupCache: Map<string, string> | null = null
+
+function buildCountrySelectLookup(): Map<string, string> {
+  const map = new Map<string, string>()
+  const options = getCountrySelectOptions()
+  const iso2Options = getCountryIso2SelectOptions()
+  const displayEn = new Intl.DisplayNames(["en"], { type: "region" })
+
+  const put = (rawKey: string, spanishLabel: string) => {
+    const key = normalizeCountryLookupKey(rawKey)
+    if (!key || map.has(key)) return
+    map.set(key, spanishLabel)
+  }
+
+  for (const option of options) {
+    put(option.value, option.value)
+  }
+
+  for (const option of iso2Options) {
+    const iso2 = option.value
+    const spanishLabel = option.label
+    put(iso2, spanishLabel)
+    put(spanishLabel, spanishLabel)
+    try {
+      const english = displayEn.of(iso2)
+      if (english) put(english, spanishLabel)
+    } catch {
+      // Ignore invalid region codes.
+    }
+  }
+
+  for (const [alias, iso2] of Object.entries(GENTILIC_OR_ALIAS_TO_ISO2)) {
+    const spanishLabel =
+      iso2Options.find((o) => o.value === iso2)?.label ??
+      resolveCountryDisplayLabel(iso2)
+    put(alias, spanishLabel)
+  }
+
+  return map
+}
+
+function getCountrySelectLookup(): Map<string, string> {
+  if (!countrySelectLookupCache) {
+    countrySelectLookupCache = buildCountrySelectLookup()
+  }
+  return countrySelectLookupCache
+}
+
+/**
+ * Resuelve un valor libre del API/CV (inglés, ISO2, español o gentilicio) al
+ * `value` del selector de perfil (nombre en español). Cadena vacía si no es un país.
+ */
+export function resolveCountrySelectValue(
+  countryValue: string | null | undefined
+): string {
+  if (countryValue == null) return ""
+  const raw = String(countryValue).trim()
+  if (!raw) return ""
+
+  const lookup = getCountrySelectLookup()
+  const exact = lookup.get(normalizeCountryLookupKey(raw))
+  if (exact) return exact
+
+  // "San Salvador, El Salvador" → último segmento reconocible
+  const segments = raw.split(/[,;|]/).map((s) => s.trim()).filter(Boolean)
+  for (let i = segments.length - 1; i >= 0; i--) {
+    const hit = lookup.get(normalizeCountryLookupKey(segments[i]))
+    if (hit) return hit
+  }
+
+  return ""
 }
 
 /** Estado civil (valores en español para persistir en API). */
