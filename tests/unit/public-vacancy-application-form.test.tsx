@@ -114,11 +114,16 @@ async function fillAndSubmit(locale: "es" | "en" = "es") {
   const cvInput = document.getElementById("apply-cv") as HTMLInputElement
   fireEvent.change(cvInput, {
     target: {
-      files: [new File(["%PDF"], "mi-cv.pdf", { type: "application/pdf" })],
+      files: [new File(["%PDF-1.7\ncv"], "mi-cv.pdf", { type: "application/pdf" })],
     },
   })
 
   fireEvent.click(screen.getByRole("button", { name: submitLabel }))
+  const reviewCopy = (locale === "en" ? enMessages : esMessages)
+    .DocumentPrevalidation.review
+  fireEvent.click(
+    await screen.findByRole("button", { name: reviewCopy.confirmApply })
+  )
   fireEvent.click(await screen.findByRole("button", { name: "mock-accept-consent" }))
   fireEvent.click(await screen.findByRole("button", { name: "mock-confirm-email" }))
 }

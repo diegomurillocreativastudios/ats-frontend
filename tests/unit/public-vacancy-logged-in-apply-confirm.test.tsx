@@ -82,6 +82,14 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
     postFormData.mockResolvedValue("ok")
   })
 
+  async function confirmSavedCvModal() {
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: esMessages.DocumentPrevalidation.review.confirmApplySaved,
+      })
+    )
+  }
+
   it("con consentimiento vigente postula sin modal ni authConsent", async () => {
     render(
       <NextIntlClientProvider locale="es" messages={esMessages}>
@@ -104,6 +112,8 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    expect(downloadCv).not.toHaveBeenCalled()
+    await confirmSavedCvModal()
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
     expect(screen.queryByRole("button", { name: "mock-accept-consent" })).toBeNull()
@@ -136,6 +146,7 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    await confirmSavedCvModal()
     fireEvent.click(await screen.findByRole("button", { name: "mock-accept-consent" }))
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
@@ -166,6 +177,7 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    await confirmSavedCvModal()
 
     expect(
       await screen.findByText(

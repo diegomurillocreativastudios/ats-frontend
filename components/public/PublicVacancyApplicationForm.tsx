@@ -51,6 +51,8 @@ import {
   type ConsentAuthorizationInitialValues,
   type ConsentAuthorizationSubmitPayload,
 } from "@/components/candidato/consent-authorization-modal"
+import DocumentPrevalidationPanel from "@/components/candidato/document-prevalidation-panel"
+import Modal from "@/components/ui/Modal"
 import { getApiErrorCode } from "@/lib/candidate-auth-consent"
 import {
   getCvOutputLanguageErrorKind,
@@ -58,11 +60,27 @@ import {
   toCvOutputLanguage,
 } from "@/lib/cv-output-language"
 import {
+  getDocumentFileIdentityKey,
+  prevalidateDocumentFile,
+  type DocumentBatchItem,
+} from "@/lib/document-prevalidation"
+import {
   listIdentityDocumentTypes,
   type IdentityDocumentTypeOptionDto,
 } from "@/lib/api/identity-document-types"
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput"
-import { PDF_ONLY_ACCEPT } from "@/lib/upload-constraints"
+import {
+  PDF_ONLY_ACCEPT,
+  PDF_ONLY_EXTENSIONS,
+  PDF_ONLY_TYPES,
+  UPLOAD_MAX_BYTES_35_MB,
+} from "@/lib/upload-constraints"
+
+const APPLY_CV_ALLOWLIST = {
+  types: [...PDF_ONLY_TYPES],
+  extensions: [...PDF_ONLY_EXTENSIONS],
+  maxBytes: UPLOAD_MAX_BYTES_35_MB,
+}
 
 const DEFAULT_PHONE_COUNTRY_ISO2 = DEFAULT_APPLY_PHONE_COUNTRY_ISO2
 
@@ -293,6 +311,7 @@ export function PublicVacancyApplicationForm({
   useSavedProfileCv?: boolean
 }) {
   const t = useTranslations("PublicOpportunities.applicationForm")
+  const tReview = useTranslations("DocumentPrevalidation.review")
   const tCvLanguage = useTranslations("CvOutputLanguage")
   const outputLanguage = toCvOutputLanguage(useLocale())
   const [values, setValues] = useState<PublicVacancyApplicationFormState>(() =>
@@ -307,6 +326,13 @@ export function PublicVacancyApplicationForm({
   const [loadingOverlay, setLoadingOverlay] = useState({ percent: 0, longWait: false })
   const [isConfirmEmailModalOpen, setIsConfirmEmailModalOpen] = useState(false)
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
+  const [isCvReviewModalOpen, setIsCvReviewModalOpen] = useState(false)
+  const [isSavedCvConfirmOpen, setIsSavedCvConfirmOpen] = useState(false)
+  const [cvReviewItems, setCvReviewItems] = useState<DocumentBatchItem[]>([])
+  const [isCvReviewValidating, setIsCvReviewValidating] = useState(false)
+  const [cvReviewIdentityKey, setCvReviewIdentityKey] = useState<string | null>(
+    null
+  )
   const [acceptedConsent, setAcceptedConsent] = useState<{
     payload: ConsentAuthorizationSubmitPayload
     snapshot: string
@@ -462,6 +488,7 @@ export function PublicVacancyApplicationForm({
         setServerError(null)
         setIsCvDragging(false)
         cvDragDepthRef.current = 0
+        setCvReviewIdentityKey(null)
       })
       clearCvNativeInputValue()
     },
@@ -770,6 +797,99 @@ export function PublicVacancyApplicationForm({
     useSavedProfileCv,
   ])
 
+  const continueAfterDocumentConfirm = useCallback(() => {
+    const snapshot = buildApplyConsentSnapshot(values)
+    if (acceptedConsent?.snapshot === snapshot) {
+      if (skipEmailConfirmation) {
+        void executeSubmit()
+        return
+      }
+      setIsConfirmEmailModalOpen(true)
+      return
+    }
+    setIsConsentModalOpen(true)
+  }, [acceptedConsent, executeSubmit, skipEmailConfirmation, values])
+
+  const openCvReviewModal = useCallback(
+    async (file: File) => {
+      setIsCvReviewValidating(true)
+      setIsCvReviewModalOpen(true)
+      setCvReviewItems([
+        {
+          id: "apply-cv",
+          file,
+          role: "cv",
+          reviewStatus: "validating",
+        },
+      ])
+      try {
+        const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        setCvReviewItems([
+          {
+            id: "apply-cv",
+            file,
+            role: "cv",
+            reviewStatus: result.valid ? "valid" : "invalid",
+            reason: result.reason,
+          },
+        ])
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+      } finally {
+        setIsCvReviewValidating(false)
+      }
+    },
+    []
+  )
+
+  const handleReplaceApplyCv = useCallback(
+    async (_id: string, file: File) => {
+      applyCvFile(file)
+      if (!isAllowedCvFile(file) || !isCvFileWithinSizeLimit(file)) {
+        setIsCvReviewModalOpen(false)
+        setCvReviewItems([])
+        setCvReviewIdentityKey(null)
+        return
+      }
+      setIsCvReviewValidating(true)
+      setCvReviewItems([
+        {
+          id: "apply-cv",
+          file,
+          role: "cv",
+          reviewStatus: "validating",
+        },
+      ])
+      try {
+        const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        setCvReviewItems([
+          {
+            id: "apply-cv",
+            file,
+            role: "cv",
+            reviewStatus: result.valid ? "valid" : "invalid",
+            reason: result.reason,
+          },
+        ])
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+      } finally {
+        setIsCvReviewValidating(false)
+      }
+    },
+    [applyCvFile]
+  )
+
+  const handleConfirmCvReview = useCallback(() => {
+    const item = cvReviewItems[0]
+    if (!item || item.reviewStatus !== "valid" || isCvReviewValidating) return
+    setIsCvReviewModalOpen(false)
+    continueAfterDocumentConfirm()
+  }, [continueAfterDocumentConfirm, cvReviewItems, isCvReviewValidating])
+
+  const handleConfirmSavedCv = useCallback(() => {
+    setIsSavedCvConfirmOpen(false)
+    continueAfterDocumentConfirm()
+  }, [continueAfterDocumentConfirm])
+
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
@@ -782,26 +902,35 @@ export function PublicVacancyApplicationForm({
         return
       }
 
-      const snapshot = buildApplyConsentSnapshot(values)
-      if (acceptedConsent?.snapshot === snapshot) {
-        if (skipEmailConfirmation) {
-          void executeSubmit()
-          return
-        }
-        setIsConfirmEmailModalOpen(true)
+      if (useSavedProfileCv) {
+        setIsSavedCvConfirmOpen(true)
         return
       }
 
-      setIsConsentModalOpen(true)
+      if (!cvFile) return
+
+      const identityKey = getDocumentFileIdentityKey(cvFile)
+      if (
+        cvReviewIdentityKey === identityKey &&
+        cvReviewItems[0]?.reviewStatus === "valid" &&
+        cvReviewItems[0]?.file === cvFile
+      ) {
+        continueAfterDocumentConfirm()
+        return
+      }
+
+      await openCvReviewModal(cvFile)
     },
     [
       submitPhase,
       rateLimitSecondsLeft,
       validateClient,
-      values,
-      acceptedConsent,
-      skipEmailConfirmation,
-      executeSubmit,
+      useSavedProfileCv,
+      cvFile,
+      cvReviewIdentityKey,
+      cvReviewItems,
+      continueAfterDocumentConfirm,
+      openCvReviewModal,
     ]
   )
 
@@ -1380,6 +1509,82 @@ export function PublicVacancyApplicationForm({
       variant="public"
       isDismissible
     />
+    <Modal
+      isOpen={isCvReviewModalOpen}
+      onClose={() => {
+        if (isCvReviewValidating) return
+        setIsCvReviewModalOpen(false)
+      }}
+      title={tReview("titleApply")}
+      size="md"
+      overlayZIndexClass="z-[100]"
+      closeOnEscape={!isCvReviewValidating}
+      closeOnOverlayClick={!isCvReviewValidating}
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCvReviewModalOpen(false)}
+            disabled={isCvReviewValidating}
+            className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {tReview("back")}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmCvReview}
+            disabled={
+              isCvReviewValidating ||
+              cvReviewItems[0]?.reviewStatus !== "valid"
+            }
+            className="inline-flex items-center justify-center rounded-md bg-vo-purple px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {tReview("confirmApply")}
+          </button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <p className="font-sans text-sm text-foreground">
+          {tReview("applyConfirmNote")}
+        </p>
+        <DocumentPrevalidationPanel
+          items={cvReviewItems}
+          allowEdit={!isCvReviewValidating}
+          accept={PDF_ONLY_ACCEPT}
+          onReplace={handleReplaceApplyCv}
+        />
+      </div>
+    </Modal>
+    <Modal
+      isOpen={isSavedCvConfirmOpen}
+      onClose={() => setIsSavedCvConfirmOpen(false)}
+      title={tReview("titleApplySaved")}
+      size="sm"
+      overlayZIndexClass="z-[100]"
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsSavedCvConfirmOpen(false)}
+            className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+          >
+            {tReview("back")}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmSavedCv}
+            className="inline-flex items-center justify-center rounded-md bg-vo-purple px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+          >
+            {tReview("confirmApplySaved")}
+          </button>
+        </div>
+      }
+    >
+      <p className="font-sans text-sm text-foreground">
+        {tReview("applySavedBody")}
+      </p>
+    </Modal>
     </div>
   )
 }

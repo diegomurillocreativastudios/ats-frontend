@@ -26,6 +26,57 @@
     "back": "Volver",
     "continue": "Continuar"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Pendiente",
+      "validating": "Validando…",
+      "valid": "Válido",
+      "invalid": "Inválido",
+      "processing": "Procesando…",
+      "processed": "Procesado",
+      "processError": "Error"
+    },
+    "actions": {
+      "remove": "Eliminar",
+      "replace": "Reemplazar"
+    },
+    "fields": {
+      "size": "Tamaño",
+      "format": "Formato"
+    },
+    "reasons": {
+      "empty": "El archivo está vacío.",
+      "size": "El archivo supera el tamaño máximo permitido.",
+      "type": "El tipo de archivo no está permitido.",
+      "extension": "La extensión del archivo no está permitida.",
+      "content": "El contenido del archivo no coincide con el formato declarado.",
+      "duplicate": "Este archivo está duplicado en la selección."
+    },
+    "review": {
+      "titleRecruiter": "Validar currículums",
+      "titleSelf": "Validar documentos de mi perfil",
+      "titleApply": "Validar currículum",
+      "titleApplySaved": "Confirmar postulación",
+      "confirmRecruiter": "Procesar {count} currículums",
+      "confirmRecruiterOne": "Procesar 1 currículum",
+      "confirmSelf": "Guardar información",
+      "confirmApply": "Continuar con la postulación",
+      "confirmApplySaved": "Confirmar postulación",
+      "back": "Volver",
+      "retryFailed": "Reintentar fallidos",
+      "closeResults": "Cerrar",
+      "summarySelected": "Seleccionados: {count}",
+      "summaryValid": "Válidos: {count}",
+      "summaryInvalid": "Inválidos: {count}",
+      "cvHeading": "Currículum",
+      "identityHeading": "Documento de identidad",
+      "selfConfirmNote": "Los documentos seleccionados se utilizarán para completar o actualizar la información de tu perfil.",
+      "applyConfirmNote": "Este currículum se utilizará para aplicar a la vacante seleccionada.",
+      "applySavedBody": "Se utilizará el currículum almacenado en tu perfil para aplicar a esta oportunidad.",
+      "partialFailure": "Algunos archivos no se pudieron procesar. Podés reintentar solo los que fallaron.",
+      "resultTitle": "Resultado del procesamiento"
+    }
+  },
   "Actions": {
     "logout": "Cerrar sesión",
     "delete": "Eliminar",
@@ -1968,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Agregar candidato",
-          "submit": "Procesar",
+          "submit": "Validar",
           "success": "Candidato creado y procesado correctamente.",
           "successMany": "Se procesaron {count} candidatos correctamente.",
           "errorPrefix": "Error al crear el candidato",

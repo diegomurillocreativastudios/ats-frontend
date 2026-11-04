@@ -9,6 +9,7 @@ import {
   type ConsentAuthorizationInitialValues,
   type ConsentAuthorizationSubmitPayload,
 } from "@/components/candidato/consent-authorization-modal"
+import Modal from "@/components/ui/Modal"
 import {
   PublicApplicationSubmitProgress,
   applySubmitProgressPanelClass,
@@ -53,6 +54,7 @@ export function PublicVacancyLoggedInApplyConfirm({
 }) {
   const t = useTranslations("PublicOpportunities.apply.loggedIn")
   const tForm = useTranslations("PublicOpportunities.applicationForm")
+  const tReview = useTranslations("DocumentPrevalidation.review")
   const tCvLanguage = useTranslations("CvOutputLanguage")
   const outputLanguage = toCvOutputLanguage(useLocale())
   const fields = useMemo(
@@ -71,6 +73,7 @@ export function PublicVacancyLoggedInApplyConfirm({
   const [showAlreadyAppliedLink, setShowAlreadyAppliedLink] = useState(false)
   const [rateLimitSecondsLeft, setRateLimitSecondsLeft] = useState(0)
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
+  const [isSavedCvConfirmOpen, setIsSavedCvConfirmOpen] = useState(false)
   const loadingStartedAtRef = useRef(0)
 
   useEffect(() => {
@@ -251,15 +254,24 @@ export function PublicVacancyLoggedInApplyConfirm({
     ]
   )
 
-  const handlePrimaryClick = useCallback(() => {
-    if (submitPhase === "loading" || rateLimitSecondsLeft > 0) return
-    setServerError(null)
+  const continueAfterDocumentConfirm = useCallback(() => {
     if (hasCurrentConsent) {
       void executeSubmit()
       return
     }
     setIsConsentModalOpen(true)
-  }, [executeSubmit, hasCurrentConsent, rateLimitSecondsLeft, submitPhase])
+  }, [executeSubmit, hasCurrentConsent])
+
+  const handlePrimaryClick = useCallback(() => {
+    if (submitPhase === "loading" || rateLimitSecondsLeft > 0) return
+    setServerError(null)
+    setIsSavedCvConfirmOpen(true)
+  }, [rateLimitSecondsLeft, submitPhase])
+
+  const handleConfirmSavedCv = useCallback(() => {
+    setIsSavedCvConfirmOpen(false)
+    continueAfterDocumentConfirm()
+  }, [continueAfterDocumentConfirm])
 
   const consentInitialValues = useMemo<ConsentAuthorizationInitialValues>(
     () => ({
@@ -418,6 +430,35 @@ export function PublicVacancyLoggedInApplyConfirm({
         variant="public"
         isDismissible
       />
+      <Modal
+        isOpen={isSavedCvConfirmOpen}
+        onClose={() => setIsSavedCvConfirmOpen(false)}
+        title={tReview("titleApplySaved")}
+        size="sm"
+        overlayZIndexClass="z-[100]"
+        footer={
+          <div className="flex w-full justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsSavedCvConfirmOpen(false)}
+              className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+            >
+              {tReview("back")}
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmSavedCv}
+              className="inline-flex items-center justify-center rounded-md bg-vo-purple px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+            >
+              {tReview("confirmApplySaved")}
+            </button>
+          </div>
+        }
+      >
+        <p className="font-sans text-sm text-foreground">
+          {tReview("applySavedBody")}
+        </p>
+      </Modal>
     </div>
   )
 }

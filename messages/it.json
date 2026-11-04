@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "In attesa",
+      "validating": "Convalida…",
+      "valid": "Valido",
+      "invalid": "Non valido",
+      "processing": "Elaborazione…",
+      "processed": "Elaborato",
+      "processError": "Errore"
+    },
+    "actions": {
+      "remove": "Rimuovi",
+      "replace": "Sostituisci"
+    },
+    "fields": {
+      "size": "Dimensione",
+      "format": "Formato"
+    },
+    "reasons": {
+      "empty": "Il file è vuoto.",
+      "size": "Il file supera la dimensione massima consentita.",
+      "type": "Questo tipo di file non è consentito.",
+      "extension": "Questa estensione di file non è consentita.",
+      "content": "Il contenuto del file non corrisponde al formato dichiarato.",
+      "duplicate": "Questo file è duplicato nella selezione."
+    },
+    "review": {
+      "titleRecruiter": "Convalida curriculum",
+      "titleSelf": "Convalida i documenti del mio profilo",
+      "titleApply": "Convalida curriculum",
+      "titleApplySaved": "Conferma candidatura",
+      "confirmRecruiter": "Elabora {count} curriculum",
+      "confirmRecruiterOne": "Elabora 1 curriculum",
+      "confirmSelf": "Salva informazioni",
+      "confirmApply": "Continua con la candidatura",
+      "confirmApplySaved": "Conferma candidatura",
+      "back": "Indietro",
+      "retryFailed": "Riprova i falliti",
+      "closeResults": "Chiudi",
+      "summarySelected": "Selezionati: {count}",
+      "summaryValid": "Validi: {count}",
+      "summaryInvalid": "Non validi: {count}",
+      "cvHeading": "Curriculum",
+      "identityHeading": "Documento di identità",
+      "selfConfirmNote": "I documenti selezionati verranno usati per completare o aggiornare le informazioni del tuo profilo.",
+      "applyConfirmNote": "Questo curriculum verrà usato per candidarti alla vacante selezionata.",
+      "applySavedBody": "Il curriculum salvato nel tuo profilo verrà usato per candidarti a questa opportunità.",
+      "partialFailure": "Alcuni file non sono stati elaborati. Puoi riprovare solo quelli falliti.",
+      "resultTitle": "Esito dell’elaborazione"
+    }
+  },
   "Actions": {
     "logout": "Esci",
     "delete": "Delete",
@@ -1968,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Aggiungi candidato",
-          "submit": "Elabora",
+          "submit": "Convalida",
           "success": "Candidato creato ed elaborato correttamente.",
           "successMany": "{count} candidati elaborati correttamente.",
           "errorPrefix": "Errore durante la creazione del candidato",

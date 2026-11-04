@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Pending",
+      "validating": "Validating…",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "processing": "Processing…",
+      "processed": "Processed",
+      "processError": "Error"
+    },
+    "actions": {
+      "remove": "Remove",
+      "replace": "Replace"
+    },
+    "fields": {
+      "size": "Size",
+      "format": "Format"
+    },
+    "reasons": {
+      "empty": "The file is empty.",
+      "size": "The file exceeds the maximum allowed size.",
+      "type": "This file type is not allowed.",
+      "extension": "This file extension is not allowed.",
+      "content": "The file content does not match the declared format.",
+      "duplicate": "This file is duplicated in the selection."
+    },
+    "review": {
+      "titleRecruiter": "Validate resumes",
+      "titleSelf": "Validate my profile documents",
+      "titleApply": "Validate resume",
+      "titleApplySaved": "Confirm application",
+      "confirmRecruiter": "Process {count} resumes",
+      "confirmRecruiterOne": "Process 1 resume",
+      "confirmSelf": "Save information",
+      "confirmApply": "Continue with application",
+      "confirmApplySaved": "Confirm application",
+      "back": "Back",
+      "retryFailed": "Retry failed",
+      "closeResults": "Close",
+      "summarySelected": "Selected: {count}",
+      "summaryValid": "Valid: {count}",
+      "summaryInvalid": "Invalid: {count}",
+      "cvHeading": "Resume",
+      "identityHeading": "Identity document",
+      "selfConfirmNote": "The selected documents will be used to complete or update your profile information.",
+      "applyConfirmNote": "This resume will be used to apply to the selected vacancy.",
+      "applySavedBody": "The resume stored in your profile will be used to apply to this opportunity.",
+      "partialFailure": "Some files could not be processed. You can retry only the ones that failed.",
+      "resultTitle": "Processing result"
+    }
+  },
   "Actions": {
     "logout": "Log out",
     "delete": "Delete",
@@ -1968,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Add applicant",
-          "submit": "Process",
+          "submit": "Validate",
           "success": "Applicant created and processed successfully.",
           "successMany": "{count} applicants processed successfully.",
           "errorPrefix": "Error creating the applicant",

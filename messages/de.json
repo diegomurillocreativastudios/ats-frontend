@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Ausstehend",
+      "validating": "Wird geprüft…",
+      "valid": "Gültig",
+      "invalid": "Ungültig",
+      "processing": "Wird verarbeitet…",
+      "processed": "Verarbeitet",
+      "processError": "Fehler"
+    },
+    "actions": {
+      "remove": "Entfernen",
+      "replace": "Ersetzen"
+    },
+    "fields": {
+      "size": "Größe",
+      "format": "Format"
+    },
+    "reasons": {
+      "empty": "Die Datei ist leer.",
+      "size": "Die Datei überschreitet die maximal zulässige Größe.",
+      "type": "Dieser Dateityp ist nicht erlaubt.",
+      "extension": "Diese Dateierweiterung ist nicht erlaubt.",
+      "content": "Der Dateiinhalt stimmt nicht mit dem angegebenen Format überein.",
+      "duplicate": "Diese Datei ist in der Auswahl doppelt vorhanden."
+    },
+    "review": {
+      "titleRecruiter": "Lebensläufe prüfen",
+      "titleSelf": "Meine Profildokumente prüfen",
+      "titleApply": "Lebenslauf prüfen",
+      "titleApplySaved": "Bewerbung bestätigen",
+      "confirmRecruiter": "{count} Lebensläufe verarbeiten",
+      "confirmRecruiterOne": "1 Lebenslauf verarbeiten",
+      "confirmSelf": "Informationen speichern",
+      "confirmApply": "Mit Bewerbung fortfahren",
+      "confirmApplySaved": "Bewerbung bestätigen",
+      "back": "Zurück",
+      "retryFailed": "Fehlgeschlagene erneut versuchen",
+      "closeResults": "Schließen",
+      "summarySelected": "Ausgewählt: {count}",
+      "summaryValid": "Gültig: {count}",
+      "summaryInvalid": "Ungültig: {count}",
+      "cvHeading": "Lebenslauf",
+      "identityHeading": "Ausweisdokument",
+      "selfConfirmNote": "Die ausgewählten Dokumente werden verwendet, um Ihre Profilinformationen zu vervollständigen oder zu aktualisieren.",
+      "applyConfirmNote": "Dieser Lebenslauf wird für die Bewerbung auf die ausgewählte Stelle verwendet.",
+      "applySavedBody": "Der in Ihrem Profil gespeicherte Lebenslauf wird für diese Stelle verwendet.",
+      "partialFailure": "Einige Dateien konnten nicht verarbeitet werden. Sie können nur die fehlgeschlagenen erneut versuchen.",
+      "resultTitle": "Verarbeitungsergebnis"
+    }
+  },
   "Actions": {
     "logout": "Abmelden",
     "delete": "Delete",
@@ -1968,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Kandidat hinzufügen",
-          "submit": "Verarbeiten",
+          "submit": "Validieren",
           "success": "Kandidat erfolgreich erstellt und verarbeitet.",
           "successMany": "{count} Kandidaten erfolgreich verarbeitet.",
           "errorPrefix": "Fehler beim Erstellen des Kandidaten",

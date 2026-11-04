@@ -141,11 +141,11 @@ export function AiDisclosurePillProgress({
       aria-label={resolvedAriaLabel}
     >
       {showStepper ? (
-        <div className="space-y-2">
-          <nav aria-label={stepperNavAriaLabel}>
+        <div className="w-full space-y-3">
+          <nav aria-label={stepperNavAriaLabel} className="w-full">
             <ol
               role="list"
-              className="flex min-h-[28px] items-center gap-0 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
+              className="flex w-full min-h-8 items-center"
             >
               {steps.map((name, stepIdx) => {
                 const isComplete = showIngestStepper && isCompleted
@@ -154,69 +154,74 @@ export function AiDisclosurePillProgress({
                 const isCurrent =
                   !isCompleted && stepIdx === currentStepIndex && !(showIngestStepper && isCompleted)
                 const isUpcoming = stepIdx > currentStepIndex
+                const isLast = stepIdx === steps.length - 1
 
                 return (
                   <li
                     key={name}
                     className={classNames(
-                      stepIdx !== steps.length - 1 && "pr-2 sm:pr-4",
-                      "relative shrink-0"
+                      "relative flex items-center",
+                      !isLast && "min-w-0 flex-1"
                     )}
                   >
                     {isComplete ? (
-                      <>
-                        <div aria-hidden className="absolute inset-0 flex items-center">
-                          <div className="h-0.5 w-full bg-vo-purple" />
-                        </div>
-                        <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-vo-purple">
-                          <Check className="h-3.5 w-3.5 text-white" aria-hidden />
-                          <span className="sr-only">{name}</span>
-                        </div>
-                      </>
+                      <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-vo-purple shadow-sm shadow-vo-purple/25">
+                        <Check className="h-3.5 w-3.5 text-white" aria-hidden />
+                        <span className="sr-only">{name}</span>
+                      </div>
                     ) : isCurrent ? (
-                      <>
-                        <div aria-hidden className="absolute inset-0 flex items-center">
-                          <div className="h-0.5 w-full bg-muted-foreground/30 overflow-hidden">
-                            <span className="block h-full w-1/2 animate-apply-shimmer bg-[linear-gradient(90deg,transparent,#438C39,transparent)]" />
-                          </div>
-                        </div>
-                        <div
-                          aria-current="step"
-                          className="relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-vo-purple bg-background"
-                        >
-                          <span
-                            aria-hidden
-                            className="absolute inset-0 rounded-full border border-vo-purple/60 animate-ping"
-                          />
-                          <span aria-hidden className="h-2 w-2 rounded-full bg-vo-purple" />
-                          <span className="sr-only">{name}</span>
-                        </div>
-                      </>
+                      <div
+                        aria-current="step"
+                        className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-vo-purple bg-background shadow-sm"
+                      >
+                        <span
+                          aria-hidden
+                          className="absolute inset-0 rounded-full border border-vo-purple/50 motion-safe:animate-ping"
+                        />
+                        <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-vo-purple" />
+                        <span className="sr-only">{name}</span>
+                      </div>
                     ) : (
-                      <>
-                        <div aria-hidden className="absolute inset-0 flex items-center">
-                          <div className="h-0.5 w-full bg-muted-foreground/30" />
-                        </div>
-                        <div className="group relative flex h-6 w-6 items-center justify-center rounded-full border-2 border-muted-foreground/40 bg-background">
-                          <span
-                            aria-hidden
-                            className={classNames(
-                              "h-2 w-2 rounded-full transition-colors",
-                              isUpcoming ? "bg-transparent" : "bg-muted-foreground/30"
-                            )}
-                          />
-                          <span className="sr-only">{name}</span>
-                        </div>
-                      </>
+                      <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/35 bg-background">
+                        <span
+                          aria-hidden
+                          className={classNames(
+                            "h-2 w-2 rounded-full transition-colors",
+                            isUpcoming ? "bg-transparent" : "bg-muted-foreground/30"
+                          )}
+                        />
+                        <span className="sr-only">{name}</span>
+                      </div>
                     )}
+                    {!isLast ? (
+                      <div
+                        aria-hidden
+                        className="mx-1.5 h-1 min-w-2 flex-1 overflow-hidden rounded-full bg-muted-foreground/25"
+                      >
+                        <span
+                          className={classNames(
+                            "block h-full rounded-full transition-[width] duration-300",
+                            isComplete
+                              ? "w-full bg-vo-purple"
+                              : isCurrent
+                                ? "w-1/2 animate-apply-shimmer bg-[linear-gradient(90deg,transparent,#438C39,#6EB940,transparent)]"
+                                : "w-0 bg-transparent"
+                          )}
+                        />
+                      </div>
+                    ) : null}
                   </li>
                 )
               })}
             </ol>
           </nav>
           {stepLabel ? (
-            <p className="font-sans text-xs font-medium text-foreground" aria-live="polite">
-              {stepLabel}
+            <p
+              className="inline-flex max-w-full items-center gap-2 rounded-md border border-vo-purple/20 bg-vo-purple/10 px-2.5 py-1.5 font-sans text-xs font-semibold text-foreground"
+              aria-live="polite"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-vo-purple" aria-hidden />
+              <span className="truncate">{stepLabel}</span>
             </p>
           ) : null}
         </div>
@@ -238,12 +243,20 @@ export function AiDisclosurePillProgress({
   );
 }
 
-export function AiDisclosureBadge({ label }: { label?: string }) {
+export function AiDisclosureBadge({
+  label,
+  className = "",
+}: {
+  label?: string
+  className?: string
+}) {
   const t = useTranslations("RecruiterPortal.aiDisclosure");
   const resolvedLabel = label ?? t("assistedByAi");
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-vo-purple/40 bg-vo-purple/15 px-2.5 py-1 font-sans text-xs font-semibold text-vo-purple">
-      <Sparkles className="h-3.5 w-3.5" aria-hidden />
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border border-vo-purple/40 bg-vo-purple/15 px-2.5 py-1 font-sans text-xs font-semibold text-vo-purple ${className}`.trim()}
+    >
+      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
       {resolvedLabel}
     </span>
   );

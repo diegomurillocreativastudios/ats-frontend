@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "En attente",
+      "validating": "Validation…",
+      "valid": "Valide",
+      "invalid": "Invalide",
+      "processing": "Traitement…",
+      "processed": "Traité",
+      "processError": "Erreur"
+    },
+    "actions": {
+      "remove": "Supprimer",
+      "replace": "Remplacer"
+    },
+    "fields": {
+      "size": "Taille",
+      "format": "Format"
+    },
+    "reasons": {
+      "empty": "Le fichier est vide.",
+      "size": "Le fichier dépasse la taille maximale autorisée.",
+      "type": "Ce type de fichier n’est pas autorisé.",
+      "extension": "Cette extension de fichier n’est pas autorisée.",
+      "content": "Le contenu du fichier ne correspond pas au format déclaré.",
+      "duplicate": "Ce fichier est en double dans la sélection."
+    },
+    "review": {
+      "titleRecruiter": "Valider les CV",
+      "titleSelf": "Valider les documents de mon profil",
+      "titleApply": "Valider le CV",
+      "titleApplySaved": "Confirmer la candidature",
+      "confirmRecruiter": "Traiter {count} CV",
+      "confirmRecruiterOne": "Traiter 1 CV",
+      "confirmSelf": "Enregistrer les informations",
+      "confirmApply": "Continuer la candidature",
+      "confirmApplySaved": "Confirmer la candidature",
+      "back": "Retour",
+      "retryFailed": "Réessayer les échecs",
+      "closeResults": "Fermer",
+      "summarySelected": "Sélectionnés : {count}",
+      "summaryValid": "Valides : {count}",
+      "summaryInvalid": "Invalides : {count}",
+      "cvHeading": "CV",
+      "identityHeading": "Pièce d’identité",
+      "selfConfirmNote": "Les documents sélectionnés serviront à compléter ou mettre à jour les informations de votre profil.",
+      "applyConfirmNote": "Ce CV sera utilisé pour postuler à l’offre sélectionnée.",
+      "applySavedBody": "Le CV enregistré dans votre profil sera utilisé pour postuler à cette opportunité.",
+      "partialFailure": "Certains fichiers n’ont pas pu être traités. Vous pouvez réessayer uniquement ceux qui ont échoué.",
+      "resultTitle": "Résultat du traitement"
+    }
+  },
   "Actions": {
     "logout": "Se déconnecter",
     "delete": "Delete",
@@ -1968,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Ajouter un candidat",
-          "submit": "Traiter",
+          "submit": "Valider",
           "success": "Candidat créé et traité avec succès.",
           "successMany": "{count} candidats traités avec succès.",
           "errorPrefix": "Erreur lors de la création du candidat",
