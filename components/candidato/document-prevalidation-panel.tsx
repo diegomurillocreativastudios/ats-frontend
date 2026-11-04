@@ -48,20 +48,27 @@ type DocumentPrevalidationPanelProps = {
   className?: string
 }
 
-function reviewStatusIcon(status: DocumentReviewStatus | DocumentProcessStatus) {
+function ReviewStatusIcon({
+  status,
+  spinning,
+}: {
+  status: DocumentReviewStatus | DocumentProcessStatus
+  spinning: boolean
+}) {
+  const className = `h-3.5 w-3.5 shrink-0 ${spinning ? "animate-spin" : ""}`
   switch (status) {
     case "validating":
     case "processing":
     case "pending":
-      return Loader2
+      return <Loader2 className={className} aria-hidden />
     case "valid":
     case "processed":
-      return CheckCircle2
+      return <CheckCircle2 className={className} aria-hidden />
     case "invalid":
     case "error":
-      return XCircle
+      return <XCircle className={className} aria-hidden />
     default:
-      return AlertCircle
+      return <AlertCircle className={className} aria-hidden />
   }
 }
 
@@ -231,7 +238,6 @@ function DocumentPrevalidationRow({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const displayStatus = resolveDisplayStatus(item)
-  const Icon = reviewStatusIcon(displayStatus)
   const spinning =
     displayStatus === "validating" ||
     displayStatus === "processing" ||
@@ -274,10 +280,7 @@ function DocumentPrevalidationRow({
           <span
             className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-sans text-xs font-medium ${statusPillClass(displayStatus)}`}
           >
-            <Icon
-              className={`h-3.5 w-3.5 shrink-0 ${spinning ? "animate-spin" : ""}`}
-              aria-hidden
-            />
+            <ReviewStatusIcon status={displayStatus} spinning={spinning} />
             <span>{statusLabel(item, copy)}</span>
           </span>
           {message &&

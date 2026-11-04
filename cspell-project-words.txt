@@ -201,6 +201,8 @@ Precarga
 precomputados
 prefs
 Prefs
+prevalidate
+prevalidation
 presioná
 presentacion
 proteccion

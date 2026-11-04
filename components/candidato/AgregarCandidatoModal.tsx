@@ -458,10 +458,13 @@ export default function AgregarCandidatoModal({
           index,
           itemsToUpload.length
         );
-        if (result.ok) {
-          successCount += 1;
-        } else {
-          lastError = result.message;
+        switch (result.ok) {
+          case false:
+            lastError = result.message;
+            break;
+          default:
+            successCount += 1;
+            break;
         }
       }
 
