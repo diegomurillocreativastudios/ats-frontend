@@ -89,5 +89,8 @@ describe("FE-SEC-017 supply chain pins", () => {
     expect(supplyChain).toMatch(/npm sbom/)
     expect(supplyChain).toMatch(/cyclonedx/i)
     expect(supplyChain).toMatch(/actions\/attest-sbom@/)
+    expect(supplyChain).toMatch(
+      /github\.event\.repository\.private && github\.event\.repository\.owner\.type == 'User'/
+    )
   })
 })
