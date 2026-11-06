@@ -1,11 +1,13 @@
 import { csrfHeaders } from "@/lib/auth/csrf-client"
 
 /**
- * Vercel Functions reject request bodies above 4.5 MB with
- * FUNCTION_PAYLOAD_TOO_LARGE before the route handler runs.
- * Stay under that cap when the upload still goes through the BFF.
+ * Bodies that still go through the BFF hit the Vercel proxy first.
+ * The proxy rejects requests around 4 MB. Functions also reject bodies
+ * above 4.5 MB with FUNCTION_PAYLOAD_TOO_LARGE.
+ * Skip the BFF above 1 MB so a CV near the proxy cap never enters it.
+ * Multipart framing is not included in the byte estimate.
  */
-export const VERCEL_FUNCTION_SAFE_BODY_BYTES = 4_000_000
+export const VERCEL_FUNCTION_SAFE_BODY_BYTES = 1_000_000
 
 /** Public apply accepts a CV without a session. */
 const ANONYMOUS_LARGE_UPLOAD_PATHS = new Set([
