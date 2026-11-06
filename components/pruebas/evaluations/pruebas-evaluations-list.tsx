@@ -1,11 +1,15 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 
 import { EvaluationActionsMenu } from "@/components/pruebas/evaluations/evaluation-actions-menu"
+import {
+  PruebasEvaluationEditor,
+} from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
@@ -18,6 +22,7 @@ import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import Snackbar from "@/components/ui/Snackbar"
 import {
   archiveAssessmentTest,
+  deleteAssessmentTest,
   duplicateAssessmentTest,
   listAssessmentTests,
   publishAssessmentTest,
@@ -25,19 +30,16 @@ import {
   type AssessmentTestView,
 } from "@/lib/api/recruiter-assessments-tests"
 import {
-  canPerformEvaluationAction,
   filterEvaluations,
   getEvaluationActions,
   paginateEvaluations,
   type EvaluationAction,
   type EvaluationListFilters,
 } from "@/lib/pruebas/evaluations"
+import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
-import type {
-  AssessmentKind,
-  AssessmentLifecycleStatus,
-} from "@/lib/pruebas/types"
+import type { AssessmentLifecycleStatus } from "@/lib/pruebas/types"
 
 const CONTROL_CLASS =
   "h-11 w-full rounded-md border border-border bg-background px-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
@@ -48,12 +50,16 @@ const EMPTY_FILTERS: EvaluationListFilters = {
   lifecycleStatus: null,
 }
 
-type ConfirmKind = "publish" | "archive" | null
+type ConfirmKind = "publish" | "archive" | "delete" | null
 
 type SnackbarState = {
   open: boolean
   variant: "success" | "error"
   message: string
+}
+
+interface PruebasEvaluationsListProps {
+  initialCreateOpen?: boolean
 }
 
 function filtersHaveValues(filters: EvaluationListFilters): boolean {
@@ -62,9 +68,90 @@ function filtersHaveValues(filters: EvaluationListFilters): boolean {
   )
 }
 
-export function PruebasEvaluationsList() {
+function readHttpStatus(error: unknown): number | null {
+  if (typeof error !== "object" || error === null || !("status" in error)) {
+    return null
+  }
+  const status = (error as { status?: unknown }).status
+  return typeof status === "number" ? status : null
+}
+
+function confirmActionErrorMessage(
+  error: unknown,
+  action: Exclude<ConfirmKind, null>,
+  lifecycleStatus: AssessmentTestView["lifecycleStatus"],
+  t: (key: string) => string,
+): string {
+  const status = readHttpStatus(error)
+  if (status === 404) return t("errors.not_found")
+  if (status === 409 && action === "archive") {
+    return t("errors.already_archived")
+  }
+  if (status === 409 && action === "publish") {
+    return t("errors.publish_conflict")
+  }
+  if (status === 400 && action === "publish") {
+    return lifecycleStatus === "archived"
+      ? t("errors.draft_incomplete_archived")
+      : t("errors.draft_incomplete")
+  }
+  return resolveAssessmentErrorMessage(error, t)
+}
+
+function confirmDialogCopy(
+  kind: ConfirmKind,
+  lifecycleStatus: AssessmentTestView["lifecycleStatus"] | undefined,
+  t: (key: string) => string,
+): {
+  title: string
+  description: string
+  confirmLabel: string
+  cancelLabel: string
+} {
+  if (kind === "delete") {
+    return {
+      title: t("confirmDelete.title"),
+      description: t("confirmDelete.description"),
+      confirmLabel: t("confirmDelete.confirm"),
+      cancelLabel: t("confirmDelete.cancel"),
+    }
+  }
+  if (kind === "archive") {
+    return {
+      title: t("confirmArchive.title"),
+      description: t("confirmArchive.description"),
+      confirmLabel: t("confirmArchive.confirm"),
+      cancelLabel: t("confirmArchive.cancel"),
+    }
+  }
+  return {
+    title: t("confirmPublish.title"),
+    description:
+      lifecycleStatus === "archived"
+        ? t("confirmPublish.archivedDescription")
+        : t("confirmPublish.description"),
+    confirmLabel: t("confirmPublish.confirm"),
+    cancelLabel: t("confirmPublish.cancel"),
+  }
+}
+
+function duplicateActionErrorMessage(
+  error: unknown,
+  t: (key: string) => string,
+): string {
+  const status = readHttpStatus(error)
+  if (status === 404) return t("errors.not_found")
+  if (status === 400) return t("errors.duplicate_title_blank")
+  if (status === 409) return t("errors.duplicate_no_version")
+  return resolveAssessmentErrorMessage(error, t)
+}
+
+export function PruebasEvaluationsList({
+  initialCreateOpen = false,
+}: PruebasEvaluationsListProps) {
   const t = useTranslations("PruebasPortal.evaluations")
   const locale = useLocale()
+  const router = useRouter()
 
   const [tests, setTests] = useState<AssessmentTestView[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -73,6 +160,9 @@ export function PruebasEvaluationsList() {
   const [filters, setFilters] = useState<EvaluationListFilters>(EMPTY_FILTERS)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
+  const [isCreateOpen, setIsCreateOpen] = useState(initialCreateOpen)
+  const [editingTestId, setEditingTestId] = useState<string | null>(null)
+  const sessionPersistedRef = useRef(false)
   const [confirmKind, setConfirmKind] = useState<ConfirmKind>(null)
   const [confirmTest, setConfirmTest] = useState<AssessmentTestView | null>(
     null,
@@ -88,9 +178,10 @@ export function PruebasEvaluationsList() {
     setIsLoading(true)
     setLoadError(null)
     try {
-      const rows = await listAssessmentTests()
-      setTests(rows)
-      setIsStoreEmpty(rows.length === 0)
+      const rows = await listAssessmentTests({ type: PORTAL_ASSESSMENT_KIND })
+      const technical = rows.filter((row) => row.kind === PORTAL_ASSESSMENT_KIND)
+      setTests(technical)
+      setIsStoreEmpty(technical.length === 0)
     } catch (error) {
       setTests([])
       setIsStoreEmpty(false)
@@ -103,6 +194,27 @@ export function PruebasEvaluationsList() {
   useEffect(() => {
     void load()
   }, [load])
+
+  const closeEditor = useCallback(() => {
+    setIsCreateOpen(false)
+    setEditingTestId(null)
+    const shouldReload = sessionPersistedRef.current
+    sessionPersistedRef.current = false
+    if (shouldReload) {
+      void load()
+    }
+    router.replace(`${PRUEBAS_HOME_HREF}/evaluaciones`)
+  }, [load, router])
+
+  const handlePersisted = useCallback(() => {
+    sessionPersistedRef.current = true
+    setSnackbar({
+      open: true,
+      variant: "success",
+      message: t("editor.toasts.saved"),
+    })
+    closeEditor()
+  }, [closeEditor, t])
 
   const filtered = useMemo(
     () => filterEvaluations(tests, filters),
@@ -140,6 +252,11 @@ export function PruebasEvaluationsList() {
     action: EvaluationAction,
     test: AssessmentTestView,
   ) => {
+    if (action === "edit") {
+      setIsCreateOpen(false)
+      setEditingTestId(test.id)
+      return
+    }
     if (action === "publish") {
       setConfirmKind("publish")
       setConfirmTest(test)
@@ -147,6 +264,11 @@ export function PruebasEvaluationsList() {
     }
     if (action === "archive") {
       setConfirmKind("archive")
+      setConfirmTest(test)
+      return
+    }
+    if (action === "delete") {
+      setConfirmKind("delete")
       setConfirmTest(test)
       return
     }
@@ -159,7 +281,7 @@ export function PruebasEvaluationsList() {
         showToast("success", t("toasts.duplicated"))
         await load()
       } catch (error) {
-        showToast("error", resolveAssessmentErrorMessage(error, t))
+        showToast("error", duplicateActionErrorMessage(error, t))
       }
     }
   }
@@ -171,27 +293,75 @@ export function PruebasEvaluationsList() {
       if (confirmKind === "publish") {
         await publishAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.published"))
-      } else {
+      } else if (confirmKind === "archive") {
         await archiveAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.archived"))
+      } else {
+        await deleteAssessmentTest(confirmTest.id)
+        showToast("success", t("toasts.deleted"))
       }
       setConfirmKind(null)
       setConfirmTest(null)
       await load()
     } catch (error) {
-      showToast("error", resolveAssessmentErrorMessage(error, t))
+      showToast(
+        "error",
+        confirmActionErrorMessage(
+          error,
+          confirmKind,
+          confirmTest.lifecycleStatus,
+          t,
+        ),
+      )
     } finally {
       setIsConfirmLoading(false)
     }
   }
 
   const actionLabels = {
-    edit: t("actions.edit"),
+    view: t("actions.view"),
+    preview: t("actions.preview"),
+    edit: t("actions.openEdit"),
     duplicate: t("actions.duplicate"),
     publish: t("actions.publish"),
     archive: t("actions.archive"),
     versions: t("actions.versions"),
+    delete: t("actions.delete"),
   }
+
+  const openCreate = () => {
+    setEditingTestId(null)
+    setIsCreateOpen(true)
+  }
+
+  const createButton = (
+    <button
+      type="button"
+      onClick={openCreate}
+      className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+    >
+      <Plus className="size-4" aria-hidden />
+      {t("create")}
+    </button>
+  )
+
+  const editorModal = isCreateOpen ? (
+    <PruebasEvaluationEditor
+      mode="create"
+      presentation="modal"
+      onRequestClose={closeEditor}
+      onPersisted={handlePersisted}
+    />
+  ) : editingTestId ? (
+    <PruebasEvaluationEditor
+      key={editingTestId}
+      mode="edit"
+      testId={editingTestId}
+      presentation="modal"
+      onRequestClose={closeEditor}
+      onPersisted={handlePersisted}
+    />
+  ) : null
 
   if (isLoading && tests.length === 0 && !loadError) {
     return (
@@ -205,6 +375,7 @@ export function PruebasEvaluationsList() {
           {t("states.loading")}
         </p>
         <LoadingSkeleton rows={5} />
+        {editorModal}
       </div>
     )
   }
@@ -230,6 +401,7 @@ export function PruebasEvaluationsList() {
             </button>
           }
         />
+        {editorModal}
       </div>
     )
   }
@@ -239,43 +411,32 @@ export function PruebasEvaluationsList() {
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
         <PortalPageHeader
           id="pruebas-evaluations"
+          layout="split"
           title={t("title")}
           description={t("description")}
-          actions={
-            <Link
-              href={`${PRUEBAS_HOME_HREF}/evaluaciones/nueva`}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
-              <Plus className="size-4" aria-hidden />
-              {t("create")}
-            </Link>
-          }
+          actions={createButton}
         />
         <EmptyState
           title={t("states.emptyTitle")}
           description={t("states.emptyDescription")}
         />
+        {editorModal}
       </div>
     )
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden px-4 py-6 md:px-6 lg:px-8">
       <PortalPageHeader
+        className="shrink-0"
         id="pruebas-evaluations"
+        layout="split"
         title={t("title")}
         description={t("description")}
-        actions={
-          <Link
-            href={`${PRUEBAS_HOME_HREF}/evaluaciones/nueva`}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-          >
-            <Plus className="size-4" aria-hidden />
-            {t("create")}
-          </Link>
-        }
+        actions={createButton}
       />
 
+      <div className="shrink-0">
       <ResponsiveFilters
         toggleLabel={t("filters.toggle")}
         title={t("filters.title")}
@@ -284,7 +445,7 @@ export function PruebasEvaluationsList() {
         disabled={isLoading}
         desktopClassName="w-full rounded-xl border border-border bg-card p-3 md:p-4"
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="flex flex-col gap-1.5 sm:col-span-2">
             <label
               htmlFor="pruebas-eval-search"
@@ -300,30 +461,6 @@ export function PruebasEvaluationsList() {
               value={filters.query}
               onChange={(event) => patchFilters({ query: event.target.value })}
             />
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label
-              htmlFor="pruebas-eval-kind"
-              className="font-sans text-sm font-medium text-foreground"
-            >
-              {t("filters.kind")}
-            </label>
-            <select
-              id="pruebas-eval-kind"
-              className={CONTROL_CLASS}
-              value={filters.kind ?? ""}
-              onChange={(event) =>
-                patchFilters({
-                  kind: (event.target.value || null) as AssessmentKind | null,
-                })
-              }
-            >
-              <option value="">{t("filters.all")}</option>
-              <option value="technical">{t("filters.kindTechnical")}</option>
-              <option value="psychometric">
-                {t("filters.kindPsychometric")}
-              </option>
-            </select>
           </div>
           <div className="flex flex-col gap-1.5">
             <label
@@ -362,6 +499,7 @@ export function PruebasEvaluationsList() {
           </div>
         ) : null}
       </ResponsiveFilters>
+      </div>
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -379,6 +517,7 @@ export function PruebasEvaluationsList() {
         />
       ) : (
         <>
+          <div className="min-h-0 flex-1 overflow-auto">
           <div className="hidden lg:block overflow-x-auto rounded-xl border border-border bg-card">
             <table className="w-full min-w-[640px] border-collapse text-left">
               <thead>
@@ -435,34 +574,22 @@ export function PruebasEvaluationsList() {
                         {formatMockDate(test.createdAt, locale)}
                       </td>
                       <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
-                          <Link
-                            href={detailHref}
-                            className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                          >
-                            {t("table.view")}
-                          </Link>
-                          <EvaluationActionsMenu
-                            title={test.title}
-                            openLabel={t("table.openActions", {
-                              title: test.title,
-                            })}
-                            actions={actions}
-                            labels={actionLabels}
-                            actionLinks={{
-                              edit: canPerformEvaluationAction(
-                                test.lifecycleStatus,
-                                "edit",
-                              )
-                                ? `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
-                                : undefined,
-                              versions: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`,
-                            }}
-                            onAction={(action) =>
-                              void handleMenuAction(action, test)
-                            }
-                          />
-                        </div>
+                        <EvaluationActionsMenu
+                          title={test.title}
+                          openLabel={t("table.openActions", {
+                            title: test.title,
+                          })}
+                          actions={actions}
+                          labels={actionLabels}
+                          actionLinks={{
+                            view: detailHref,
+                            preview: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`,
+                            versions: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`,
+                          }}
+                          onAction={(action) =>
+                            void handleMenuAction(action, test)
+                          }
+                        />
                       </td>
                     </tr>
                   )
@@ -504,12 +631,6 @@ export function PruebasEvaluationsList() {
                       </span>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link
-                        href={detailHref}
-                        className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                      >
-                        {t("table.view")}
-                      </Link>
                       <EvaluationActionsMenu
                         title={test.title}
                         openLabel={t("table.openActions", {
@@ -518,12 +639,8 @@ export function PruebasEvaluationsList() {
                         actions={actions}
                         labels={actionLabels}
                         actionLinks={{
-                          edit: canPerformEvaluationAction(
-                            test.lifecycleStatus,
-                            "edit",
-                          )
-                            ? `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
-                            : undefined,
+                          view: detailHref,
+                          preview: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`,
                           versions: `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`,
                         }}
                         onAction={(action) =>
@@ -536,7 +653,9 @@ export function PruebasEvaluationsList() {
               )
             })}
           </ul>
+          </div>
 
+          <div className="shrink-0">
           <ListPaginationBar
             page={safePage}
             pageSize={pageSize}
@@ -560,31 +679,13 @@ export function PruebasEvaluationsList() {
               count: t("pagination.count", { count: filtered.length }),
             }}
           />
+          </div>
         </>
       )}
 
       <ConfirmDialog
         isOpen={confirmKind !== null}
-        title={
-          confirmKind === "archive"
-            ? t("confirmArchive.title")
-            : t("confirmPublish.title")
-        }
-        description={
-          confirmKind === "archive"
-            ? t("confirmArchive.description")
-            : t("confirmPublish.description")
-        }
-        confirmLabel={
-          confirmKind === "archive"
-            ? t("confirmArchive.confirm")
-            : t("confirmPublish.confirm")
-        }
-        cancelLabel={
-          confirmKind === "archive"
-            ? t("confirmArchive.cancel")
-            : t("confirmPublish.cancel")
-        }
+        {...confirmDialogCopy(confirmKind, confirmTest?.lifecycleStatus, t)}
         onConfirm={() => void handleConfirm()}
         onClose={() => {
           if (!isConfirmLoading) {
@@ -601,6 +702,7 @@ export function PruebasEvaluationsList() {
         message={snackbar.message}
         onClose={() => setSnackbar((current) => ({ ...current, open: false }))}
       />
+      {editorModal}
     </div>
   )
 }

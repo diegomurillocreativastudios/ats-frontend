@@ -10,7 +10,10 @@ import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
 import { TechnicalSheetModal } from "@/components/rrhh/technical-sheet/technical-sheet-modal"
 import { TechnicalSheetPanel } from "@/components/rrhh/technical-sheet/technical-sheet-panel"
-import { fetchTechnicalSheetJson } from "@/lib/api/technical-sheet"
+import {
+  fetchTechnicalSheetDisplayCopy,
+  fetchTechnicalSheetJson,
+} from "@/lib/api/technical-sheet"
 import { fetchTemplatesList } from "@/lib/templates/technical-sheet-template"
 
 /**
@@ -19,6 +22,11 @@ import { fetchTemplatesList } from "@/lib/templates/technical-sheet-template"
 
 vi.mock("@/lib/api/technical-sheet", () => ({
   fetchTechnicalSheetJson: vi.fn(),
+  fetchTechnicalSheetDisplayCopy: vi.fn(async () => ({
+    status: "cached",
+    sourceHash: "test",
+    fields: [],
+  })),
   slugifyVacancyForFilename: vi.fn(() => "senior-backend"),
   downloadTechnicalSheetPdfFromNextRoute: vi.fn(),
   downloadCandidateProfileTechnicalSheetPdf: vi.fn(),
@@ -147,6 +155,58 @@ describe("TechnicalSheetPanel i18n (Etapa 19)", () => {
     ).toBeInTheDocument()
   })
 
+  it("con display-copy 429 deja la ficha abierta y un aviso de cupo legible", async () => {
+    const quotaErr = Object.assign(new Error("quota"), { status: 429 })
+    vi.mocked(fetchTechnicalSheetDisplayCopy).mockRejectedValue(quotaErr)
+    vi.mocked(fetchTemplatesList).mockResolvedValue([
+      {
+        id: 1,
+        type: "Document",
+        name: "Ficha técnica CV",
+        contentTemplate: JSON.stringify({
+          version: 1,
+          kind: "technical-sheet",
+          sections: [
+            {
+              type: "paragraph",
+              title: "Resumen",
+              text: "{{candidate.profileSummary}}",
+            },
+          ],
+        }),
+        isTechnicalSheet: true,
+        isReport: false,
+      },
+    ])
+    vi.mocked(fetchTechnicalSheetJson).mockResolvedValue({
+      candidate: {
+        firstName: "CARLOS",
+        lastName: "FLORES",
+        profileSummary: "Perfil de prueba",
+      },
+    })
+
+    renderWithIntl(<TechnicalSheetPanel enabled {...defaultProps} />, "es")
+
+    expect(
+      await screen.findByText(
+        /Se alcanzó el cupo diario de corrección/i,
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(/RecruiterPortal\.technicalSheet\.proofread\.quota/i),
+    ).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByTitle("Ficha técnica")).toBeInTheDocument()
+    })
+    const iframe = screen.getByTitle("Ficha técnica") as HTMLIFrameElement
+    await waitFor(() => {
+      const doc = iframe.getAttribute("srcdoc") ?? ""
+      expect(doc).toMatch(/Carlos/)
+      expect(doc).not.toMatch(/CARLOS/)
+    })
+  })
+
   it("mantiene contenido de match/IA verbatim en el preview del iframe", async () => {
     const templateSchema = JSON.stringify({
       version: 1,
@@ -195,6 +255,64 @@ describe("TechnicalSheetPanel i18n (Etapa 19)", () => {
       expect(doc).toContain(aiQualitativeReasoning)
       expect(doc).toContain(matchTotalScore)
       expect(doc).toContain("María García")
+    })
+  })
+
+  it("sustituye el subtítulo ALL CAPS por el nombre del sheet y notifica al padre", async () => {
+    const onDisplayCopySaved = vi.fn()
+    const templateSchema = JSON.stringify({
+      version: 1,
+      kind: "technical-sheet",
+      sections: [
+        {
+          type: "paragraph",
+          title: "Candidate",
+          text: "{{header.fullName}}",
+        },
+      ],
+    })
+
+    vi.mocked(fetchTechnicalSheetDisplayCopy).mockResolvedValue({
+      status: "cached",
+      sourceHash: "hash-cached",
+      fields: [
+        { id: "candidate.firstName", text: "Eduardo" },
+        { id: "candidate.lastName", text: "Rodriguez" },
+      ],
+    })
+    vi.mocked(fetchTemplatesList).mockResolvedValue([
+      {
+        id: 1,
+        type: "Document",
+        name: "Ficha técnica CV",
+        contentTemplate: templateSchema,
+        isTechnicalSheet: true,
+        isReport: false,
+      },
+    ])
+    vi.mocked(fetchTechnicalSheetJson).mockResolvedValue({
+      candidate: {
+        firstName: "Eduardo",
+        lastName: "Rodriguez",
+      },
+    })
+
+    renderWithIntl(
+      <TechnicalSheetPanel
+        enabled
+        {...defaultProps}
+        candidateLabel="EDUARDO RODRIGUEZ"
+        onDisplayCopySaved={onDisplayCopySaved}
+      />,
+      "es",
+    )
+
+    await waitFor(() => {
+      expect(screen.getByText("Eduardo Rodriguez")).toBeInTheDocument()
+    })
+    expect(screen.queryByText("EDUARDO RODRIGUEZ")).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(onDisplayCopySaved).toHaveBeenCalled()
     })
   })
 })

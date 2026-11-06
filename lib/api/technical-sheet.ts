@@ -1,5 +1,9 @@
 import { apiClient, resolveBffUrl } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
+import {
+  parseTechnicalSheetDisplayCopyResponse,
+  type TechnicalSheetDisplayCopyResponse,
+} from "@/lib/technical-sheet/apply-technical-sheet-display-copy"
 
 export interface TechnicalSheetPayload {
   generatedAtUtc?: string
@@ -42,6 +46,36 @@ export const fetchTechnicalSheetJson = async (
   const path = buildTechnicalSheetBasePath(vacancyId, candidateProfileId)
   const data = await apiClient.get(path)
   return normalizeTechnicalSheetPayload(data)
+}
+
+export const buildTechnicalSheetDisplayCopyPath = (candidateProfileId: string) =>
+  `/api/recruiter/candidates/${encodeURIComponent(candidateProfileId)}/technical-sheet/display-copy`
+
+/**
+ * Proofreads (or returns cached) display fields for the candidate technical sheet.
+ * POST with no body; CSRF via apiClient. Backend may persist corrections on the profile.
+ */
+export const fetchTechnicalSheetDisplayCopy = async (
+  candidateProfileId: string,
+  options?: { signal?: AbortSignal }
+): Promise<TechnicalSheetDisplayCopyResponse> => {
+  const cid = candidateProfileId.trim()
+  if (!cid) {
+    const err = new Error("candidateProfileId required") as Error & { status: number }
+    err.status = 400
+    throw err
+  }
+  const data = await apiClient.request(buildTechnicalSheetDisplayCopyPath(cid), {
+    method: "POST",
+    signal: options?.signal,
+  })
+  const parsed = parseTechnicalSheetDisplayCopyResponse(data)
+  if (!parsed) {
+    const err = new Error("Invalid display-copy response") as Error & { status: number }
+    err.status = 502
+    throw err
+  }
+  return parsed
 }
 
 const triggerBlobDownload = (blob: Blob, filename: string) => {

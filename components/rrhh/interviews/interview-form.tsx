@@ -16,12 +16,7 @@ import {
   type InterviewTypeOption,
   type VacancyApplicantOption,
 } from "@/lib/api/interviews"
-import {
-  getTodayDateInputValue,
-  isLocalDatetimeInPast,
-  localDatetimeInputToUtcIso,
-  splitDatetimeLocal,
-} from "@/lib/interview-datetime"
+import { localDatetimeInputToUtcIso } from "@/lib/interview-datetime"
 import { InterviewerRecruiterSelect } from "@/components/rrhh/interviews/interviewer-recruiter-select"
 import { InterviewScheduleRow } from "@/components/rrhh/interviews/interview-schedule-controls"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -55,6 +50,8 @@ export function InterviewForm(props: InterviewFormProps) {
   const onCreatedModal = props.mode === "modal" ? props.onCreated : undefined
   const initialCandidateProfileId =
     props.mode === "modal" ? props.initialCandidateProfileId : undefined
+  const lockedCandidateId = initialCandidateProfileId?.trim() || ""
+  const isCandidateLocked = lockedCandidateId !== ""
 
   const router = useRouter()
   const [options, setOptions] = useState<VacancyApplicantOption[]>([])
@@ -159,12 +156,17 @@ export function InterviewForm(props: InterviewFormProps) {
   }, [loadModalities])
 
   useEffect(() => {
-    const raw = initialCandidateProfileId?.trim()
-    if (!raw) return
+    if (!isCandidateLocked) return
     if (loadingOptions) return
-    const exists = options.some((o) => o.candidateProfileId === raw)
-    if (exists) setCandidateProfileId(raw)
-  }, [initialCandidateProfileId, loadingOptions, options])
+    const exists = options.some(
+      (o) => o.candidateProfileId === lockedCandidateId
+    )
+    if (exists) setCandidateProfileId(lockedCandidateId)
+  }, [isCandidateLocked, lockedCandidateId, loadingOptions, options])
+
+  const candidateSelectOptions = isCandidateLocked
+    ? options.filter((o) => o.candidateProfileId === lockedCandidateId)
+    : options
 
   const selectedModality = modalityOptions.find(
     (m) => m.id === interviewModalityId
@@ -184,18 +186,10 @@ export function InterviewForm(props: InterviewFormProps) {
     }
     let scheduledAtUtc = ""
     if (scheduledLocal.trim()) {
-      const { date: scheduledDate } = splitDatetimeLocal(scheduledLocal)
-      const todayYmd = getTodayDateInputValue()
-      if (scheduledDate && scheduledDate < todayYmd) {
-        nextErrors.scheduledLocal = t("validation.pastDateNotAllowed")
-      } else if (isLocalDatetimeInPast(scheduledLocal)) {
-        nextErrors.scheduledLocal = t("validation.pastDateTimeNotAllowed")
-      } else {
-        try {
-          scheduledAtUtc = localDatetimeInputToUtcIso(scheduledLocal)
-        } catch {
-          nextErrors.scheduledLocal = t("validation.invalidDateTime")
-        }
+      try {
+        scheduledAtUtc = localDatetimeInputToUtcIso(scheduledLocal)
+      } catch {
+        nextErrors.scheduledLocal = t("validation.invalidDateTime")
       }
     }
     if (Object.keys(nextErrors).length > 0) {
@@ -310,16 +304,25 @@ export function InterviewForm(props: InterviewFormProps) {
           <select
             id="interview-candidate"
             value={candidateProfileId}
-            onChange={(e) => setCandidateProfileId(e.target.value)}
-            disabled={loadingOptions || options.length === 0}
-            className="h-10 rounded-md border border-input bg-background px-3 font-sans text-sm disabled:opacity-50"
+            onChange={(e) => {
+              if (isCandidateLocked) return
+              setCandidateProfileId(e.target.value)
+            }}
+            disabled={
+              loadingOptions ||
+              options.length === 0 ||
+              isCandidateLocked
+            }
+            className="h-10 rounded-md border border-input bg-background px-3 font-sans text-sm disabled:cursor-not-allowed disabled:opacity-50"
             aria-invalid={!!fieldErrors.candidateProfileId}
             aria-describedby={
               fieldErrors.candidateProfileId ? "err-candidate" : undefined
             }
           >
-            <option value="">{t("placeholders.select")}</option>
-            {options.map((o) => (
+            {isCandidateLocked ? null : (
+              <option value="">{t("placeholders.select")}</option>
+            )}
+            {candidateSelectOptions.map((o) => (
               <option key={o.candidateProfileId} value={o.candidateProfileId}>
                 {o.label}
               </option>
@@ -343,7 +346,6 @@ export function InterviewForm(props: InterviewFormProps) {
             onDurationMinutesChange={setDurationMinutes}
             ariaLabelledBy="interview-when-label"
             errorMessage={fieldErrors.scheduledLocal ?? null}
-            minDate={getTodayDateInputValue()}
             durationLabel={
               Number.isFinite(parseInt(durationMinutes, 10)) &&
               parseInt(durationMinutes, 10) > 0

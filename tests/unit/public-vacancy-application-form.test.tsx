@@ -114,11 +114,16 @@ async function fillAndSubmit(locale: "es" | "en" = "es") {
   const cvInput = document.getElementById("apply-cv") as HTMLInputElement
   fireEvent.change(cvInput, {
     target: {
-      files: [new File(["%PDF"], "mi-cv.pdf", { type: "application/pdf" })],
+      files: [new File(["%PDF-1.7\ncv"], "mi-cv.pdf", { type: "application/pdf" })],
     },
   })
 
   fireEvent.click(screen.getByRole("button", { name: submitLabel }))
+  const reviewCopy = (locale === "en" ? enMessages : esMessages)
+    .DocumentPrevalidation.review
+  fireEvent.click(
+    await screen.findByRole("button", { name: reviewCopy.confirmApply })
+  )
   fireEvent.click(await screen.findByRole("button", { name: "mock-accept-consent" }))
   fireEvent.click(await screen.findByRole("button", { name: "mock-confirm-email" }))
 }
@@ -304,7 +309,7 @@ describe("PublicVacancyApplicationForm", () => {
       await screen.findByRole("button", { name: "Seleccionar PDF" })
     ).toBeInTheDocument()
     expect(
-      screen.getByText("Solo se acepta formato PDF (máx. 15 MB).")
+      screen.getByText("Solo se acepta formato PDF (máx. 35 MB).")
     ).toBeInTheDocument()
   })
 
@@ -425,6 +430,7 @@ describe("PublicVacancyApplicationForm", () => {
             email: "ana@example.com",
             phone: "77778888",
             nationalId: "01234567-8",
+            minSalary: 3000,
           }}
           isEmailLocked
           skipEmailConfirmation
@@ -437,5 +443,34 @@ describe("PublicVacancyApplicationForm", () => {
     expect(email).toHaveAttribute("readonly")
     expect(screen.getByLabelText("Nombres *")).toHaveValue("Ana")
     expect(screen.getByLabelText("Apellidos *")).toHaveValue("López")
+    expect(screen.getByLabelText(/Pretensión salarial/)).toHaveValue("3000.00")
+    expect(screen.getByLabelText("Seleccionar PDF")).toBeInTheDocument()
+  })
+
+  it("oculta el cargador de CV cuando useSavedProfileCv", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <PublicVacancyApplicationForm
+          vacancyId="vac-1"
+          initialValues={{
+            firstName: "Ana",
+            lastName: "López",
+            email: "ana@example.com",
+            phone: "77778888",
+            nationalId: "01234567-8",
+            minSalary: 2500,
+          }}
+          isEmailLocked
+          skipEmailConfirmation
+          useSavedProfileCv
+        />
+      </NextIntlClientProvider>
+    )
+
+    expect(await screen.findByLabelText(/Pretensión salarial/)).toHaveValue(
+      "2500.00"
+    )
+    expect(screen.queryByLabelText("Seleccionar PDF")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("apply-cv-input")).not.toBeInTheDocument()
   })
 })

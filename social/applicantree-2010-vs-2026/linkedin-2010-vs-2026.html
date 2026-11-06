@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green-900: #1d6534;
+    --green-500: #6fba40;
+    --green-100: #e6f3dc;
+    --ink: #1f2a22;
+    --muted: #58595b;
+    --bg: #f4f9f1;
+    --paper: #e9e7e2;
+    --gray-ink: #8b8a85;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body {
+    font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 600px at 105% -10%, #d7edc4 0%, transparent 60%),
+      radial-gradient(800px 700px at -10% 110%, #cfe9bd 0%, transparent 60%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Headline */
+  .headline {
+    position: absolute; top: 96px; left: 72px; right: 72px;
+    text-align: center;
+    font-family: "Manrope", "Inter", sans-serif;
+    font-weight: 800;
+    font-size: 78px;
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    color: var(--ink);
+  }
+  .headline .old { color: var(--gray-ink); }
+  .headline .new { color: var(--green-900); }
+
+  /* Split panels */
+  .panel {
+    position: absolute; top: 490px; height: 590px; width: 540px;
+    overflow: hidden;
+  }
+  .panel.old-world {
+    left: 0;
+    background: var(--paper);
+    filter: saturate(.35);
+    border-radius: 0 0 0 0;
+  }
+  .panel.new-world {
+    left: 540px;
+    background: linear-gradient(160deg, #1d6534 0%, #2b7f42 55%, #3f9a4f 100%);
+  }
+  .year {
+    position: absolute; top: 34px; left: 44px;
+    font-family: "Manrope", sans-serif; font-weight: 800;
+    font-size: 116px; line-height: 1; letter-spacing: -.04em;
+  }
+  .old-world .year { color: #a5a49e; }
+  .new-world .year { color: #ffffff; }
+  .caption {
+    position: absolute; top: 170px; left: 46px;
+    font-size: 25px; font-weight: 600; letter-spacing: .02em;
+  }
+  .old-world .caption { color: #6d6c68; }
+  .new-world .caption { color: #cdeab5; }
+
+  /* 2010 — paper, spreadsheet, email */
+  .resume {
+    position: absolute; width: 190px; height: 250px;
+    background: #fbfbfa;
+    border: 1px solid #cfcdc8;
+    box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    padding: 22px 20px;
+  }
+  .resume i {
+    display: block; height: 9px; margin-bottom: 14px;
+    background: #cfcdc8; border-radius: 2px;
+  }
+  .resume i.short { width: 60%; }
+  .resume i.head { height: 16px; width: 70%; background: #b9b7b1; margin-bottom: 22px; }
+  .r1 { left: 46px;  top: 270px; transform: rotate(-9deg); }
+  .r2 { left: 120px; top: 300px; transform: rotate(4deg); }
+  .r3 { left: 200px; top: 262px; transform: rotate(-2deg); }
+
+  .sheet {
+    position: absolute; left: 252px; top: 316px; width: 260px; height: 170px;
+    background: #fbfbfa; border: 1px solid #bdbbb5;
+    transform: rotate(5deg);
+    box-shadow: 0 8px 18px rgba(0,0,0,.12);
+    background-image:
+      linear-gradient(#e2e0db 1px, transparent 1px),
+      linear-gradient(90deg, #e2e0db 1px, transparent 1px);
+    background-size: 100% 34px, 65px 100%;
+  }
+  .sheet .hdr {
+    height: 34px; background: #c9c7c1;
+    font-size: 15px; font-weight: 700; color: #4f4e4a;
+    display: flex; align-items: center; padding: 0 10px;
+  }
+  .sheet .row { height: 34px; display: flex; align-items: center; padding: 0 10px; font-size: 14px; color: #6d6c68; gap: 14px; }
+  .sheet .row b { font-weight: 600; color: #8b8a85; }
+
+  .mail {
+    position: absolute; left: 60px; top: 470px; width: 300px; height: 92px;
+    background: #fbfbfa; border: 1px solid #c4c2bc;
+    transform: rotate(-3deg);
+    box-shadow: 0 6px 14px rgba(0,0,0,.1);
+    padding: 14px 18px;
+    font-size: 18px; color: #6d6c68; line-height: 1.4;
+  }
+  .mail strong { display: block; color: #55544f; font-weight: 700; }
+
+  .stamp {
+    position: absolute; left: 330px; top: 486px;
+    border: 4px solid #8b8a85; color: #8b8a85;
+    font-family: "Manrope", sans-serif; font-weight: 800; font-size: 26px;
+    letter-spacing: .08em; padding: 8px 16px; border-radius: 6px;
+    transform: rotate(-8deg);
+    background: rgba(233,231,226,.6);
+  }
+
+  /* 2026 — ATS interface */
+  .ats {
+    position: absolute; left: 44px; right: 44px; top: 232px;
+    background: #ffffff; border-radius: 26px;
+    box-shadow: 0 24px 50px rgba(0,30,10,.28);
+    padding: 26px 26px 24px;
+    color: var(--ink);
+  }
+  .ats-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 18px; border-bottom: 1.5px solid #e4efdb;
+  }
+  .ats-title { font-family: "Manrope", sans-serif; font-weight: 800; font-size: 26px; color: var(--green-900); }
+  .pill {
+    font-size: 17px; font-weight: 700; color: var(--green-900);
+    background: var(--green-100); padding: 7px 14px; border-radius: 999px;
+  }
+  .cand {
+    display: flex; align-items: center; gap: 16px;
+    padding: 14px 0; border-bottom: 1px solid #eef5e8;
+  }
+  .avatar {
+    flex: 0 0 52px; height: 52px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: "Manrope", sans-serif; font-weight: 800; font-size: 19px; color: #fff;
+    background: linear-gradient(135deg, var(--green-900), var(--green-500));
+  }
+  .avatar.alt { background: linear-gradient(135deg, #5b7f63, #8fb89a); }
+  .cand-info { flex: 1; }
+  .bar { height: 12px; border-radius: 6px; background: #dcebd0; margin-bottom: 9px; }
+  .bar.w1 { width: 78%; }
+  .bar.w2 { width: 52%; background: #e9f2e3; }
+  .tag {
+    font-size: 15px; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap;
+    color: #fff; background: var(--green-900);
+  }
+  .tag.soft { color: var(--green-900); background: var(--green-100); }
+
+  .steps {
+    margin-top: 20px; position: relative;
+    display: flex; justify-content: space-between;
+  }
+  .steps .rail {
+    position: absolute; top: 12px; left: 12px; right: 12px; height: 5px;
+    background: #d5e9c6; border-radius: 4px;
+  }
+  .steps .rail i { display: block; height: 100%; width: 66%; background: linear-gradient(90deg, var(--green-900), var(--green-500)); border-radius: 4px; }
+  .step { position: relative; font-size: 14px; font-weight: 600; color: var(--muted); text-align: center; width: 96px; }
+  .step .dot {
+    width: 29px; height: 29px; border-radius: 50%; margin: 0 auto 8px;
+    background: #fff; border: 3px solid #cfe3bf;
+  }
+  .step.done .dot { background: var(--green-900); border-color: var(--green-900); }
+  .step.active .dot { background: var(--green-500); border-color: var(--green-900); }
+  .step.active { color: var(--green-900); font-weight: 700; }
+
+  .floaters { position: absolute; left: 44px; right: 44px; top: 512px; display: flex; gap: 14px; }
+  .float {
+    flex: 1; background: rgba(255,255,255,.14); border: 1.5px solid rgba(255,255,255,.35);
+    color: #fff; border-radius: 18px; padding: 16px 18px;
+    font-size: 19px; font-weight: 700; line-height: 1.25;
+    backdrop-filter: blur(4px);
+  }
+  .float small { display: block; font-size: 15px; font-weight: 500; color: #cdeab5; margin-top: 4px; }
+
+  /* Divider */
+  .divider {
+    position: absolute; left: 538px; top: 490px; width: 4px; height: 590px;
+    background: linear-gradient(180deg, #a5a49e, var(--green-900));
+  }
+  .arrow {
+    position: absolute; left: 500px; top: 745px; width: 80px; height: 80px; border-radius: 50%;
+    background: var(--green-900); color: #fff;
+    display: grid; place-items: center; font-size: 40px; font-weight: 800;
+    box-shadow: 0 0 0 10px rgba(111,186,64,.22);
+    font-family: "Manrope", sans-serif;
+  }
+
+  /* Footer */
+  .subtitle {
+    position: absolute; top: 1108px; left: 72px; right: 72px; text-align: center;
+    font-family: "Manrope", sans-serif; font-weight: 700; font-size: 40px; line-height: 1.2;
+    color: var(--muted);
+  }
+  .logo {
+    position: absolute; left: 50%; top: 1168px; transform: translateX(-50%);
+    height: 140px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="headline">
+    Tu empresa exige<br>
+    talento de <span class="new">2026</span>...<br>
+    <span class="old">...pero todavía</span><br>
+    <span class="old">recluta como en 2010.</span>
+  </div>
+
+  <!-- 2010 -->
+  <section class="panel old-world">
+    <div class="year">2010</div>
+    <div class="caption">Papel · Excel · correo</div>
+
+    <div class="resume r1"><i class="head"></i><i></i><i class="short"></i><i></i><i class="short"></i></div>
+    <div class="resume r2"><i class="head"></i><i></i><i></i><i class="short"></i><i></i></div>
+    <div class="resume r3"><i class="head"></i><i class="short"></i><i></i><i></i><i class="short"></i></div>
+
+    <div class="sheet">
+      <div class="hdr"><span style="width:90px">Nombre</span><span>Fecha</span></div>
+      <div class="row"><b>A.</b><span>12/03</span><span>— </span></div>
+      <div class="row"><b>B.</b><span>14/03</span><span>—</span></div>
+      <div class="row"><b>C.</b><span>—</span><span>—</span></div>
+      <div class="row"><b>D.</b><span>—</span><span>—</span></div>
+    </div>
+
+    <div class="mail">
+      <strong>Re: Re: CV Fwd</strong>
+      Adjunto de nuevo, ¿lo viste?
+    </div>
+
+    <div class="stamp">EN ESPERA</div>
+  </section>
+
+  <!-- 2026 -->
+  <section class="panel new-world">
+    <div class="year">2026</div>
+    <div class="caption">ATS · IA · Automatización</div>
+
+    <div class="ats">
+      <div class="ats-top">
+        <div class="ats-title">Backend Sr.</div>
+        <div class="pill">Pipeline activo</div>
+      </div>
+
+      <div class="cand">
+        <div class="avatar">AR</div>
+        <div class="cand-info"><div class="bar w1"></div><div class="bar w2"></div></div>
+        <div class="tag">Match alto</div>
+      </div>
+      <div class="cand">
+        <div class="avatar alt">LM</div>
+        <div class="cand-info"><div class="bar w1"></div><div class="bar w2"></div></div>
+        <div class="tag soft">IA evaluando</div>
+      </div>
+      <div class="steps">
+        <div class="rail"><i></i></div>
+        <div class="step done"><div class="dot"></div>Recibidos</div>
+        <div class="step done"><div class="dot"></div>Filtro</div>
+        <div class="step active"><div class="dot"></div>Evaluación</div>
+        <div class="step"><div class="dot"></div>Decisión</div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="divider"></div>
+  <div class="arrow">→</div>
+
+  <div class="subtitle">El talento evolucionó. ¿Tu proceso también?</div>
+
+  <img class="logo" src="../../public/Applican_Tree.svg" alt="ApplicanTree" />
+
+</body>
+</html>

@@ -1,6 +1,8 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { usePathname } from "next/navigation"
+
 import { PruebasSidebar } from "@/components/pruebas/layout/pruebas-sidebar"
 import { PruebasTopbar } from "@/components/pruebas/layout/pruebas-topbar"
 
@@ -13,6 +15,15 @@ interface PruebasPortalShellProps {
  * below that, and a single scrolling main.
  */
 export function PruebasPortalShell({ children }: PruebasPortalShellProps) {
+  const pathname = usePathname()
+  if (pathname.includes("/vista-previa")) {
+    return (
+      <div className="min-h-dvh bg-background font-sans text-foreground">
+        {children}
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-dvh max-h-dvh min-h-0 overflow-hidden overscroll-y-none bg-background font-sans text-foreground">
       <div className="hidden h-full min-h-0 shrink-0 lg:flex">

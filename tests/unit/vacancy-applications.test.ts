@@ -116,6 +116,40 @@ describe("mergeApplicationWithRichMatch", () => {
       componentScores: { Semantic: 0.8 },
     })
   })
+
+  it("preserves expectedSalaryUsd from the rich match when the application omits it", () => {
+    const richIndex = {
+      byApplicationId: new Map<string, Record<string, unknown>>([
+        [
+          "app-1",
+          {
+            applicationId: "app-1",
+            candidateProfileId: "p1",
+            expectedSalaryUsd: 2500,
+            qualitativeReasoning: "Fit",
+          },
+        ],
+      ]),
+      byProfileId: new Map<string, Record<string, unknown>>(),
+    }
+
+    expect(
+      mergeApplicationWithRichMatch(
+        {
+          applicationId: "app-1",
+          candidateProfileId: "p1",
+          applicationStage: "Prospectos",
+          matchScore: 0.8,
+        },
+        richIndex
+      )
+    ).toMatchObject({
+      applicationId: "app-1",
+      expectedSalaryUsd: 2500,
+      qualitativeReasoning: "Fit",
+      applicationStage: "Prospectos",
+    })
+  })
 })
 
 describe("findApplicationIdForCandidate", () => {

@@ -30,6 +30,7 @@ import {
   type PublicVacancyApplyValues,
 } from "@/lib/public-vacancy-apply"
 import { parseRetryAfterSeconds } from "@/lib/auth/retry-after"
+import { formatCvSizeMegabytes } from "@/lib/upload-constraints"
 import {
   APPLY_LOADING_TICK_MS,
   APPLY_LONG_WAIT_HINT_MS,
@@ -40,6 +41,7 @@ import {
   applySubmitProgressPanelClass,
 } from "@/components/public/public-application-submit-progress"
 import { ApplyEmailConfirmationModal } from "@/components/public/ApplyEmailConfirmationModal"
+import { downloadCandidateProfileCvAsFile } from "@/lib/candidate-profile-cv"
 import {
   DEFAULT_APPLY_PHONE_COUNTRY_ISO2,
   type PublicApplyProfileFields,
@@ -49,6 +51,8 @@ import {
   type ConsentAuthorizationInitialValues,
   type ConsentAuthorizationSubmitPayload,
 } from "@/components/candidato/consent-authorization-modal"
+import DocumentPrevalidationPanel from "@/components/candidato/document-prevalidation-panel"
+import Modal from "@/components/ui/Modal"
 import { getApiErrorCode } from "@/lib/candidate-auth-consent"
 import {
   getCvOutputLanguageErrorKind,
@@ -56,11 +60,27 @@ import {
   toCvOutputLanguage,
 } from "@/lib/cv-output-language"
 import {
+  getDocumentFileIdentityKey,
+  prevalidateDocumentFile,
+  type DocumentBatchItem,
+} from "@/lib/document-prevalidation"
+import {
   listIdentityDocumentTypes,
   type IdentityDocumentTypeOptionDto,
 } from "@/lib/api/identity-document-types"
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput"
-import { PDF_ONLY_ACCEPT } from "@/lib/upload-constraints"
+import {
+  PDF_ONLY_ACCEPT,
+  PDF_ONLY_EXTENSIONS,
+  PDF_ONLY_TYPES,
+  UPLOAD_MAX_BYTES_35_MB,
+} from "@/lib/upload-constraints"
+
+const APPLY_CV_ALLOWLIST = {
+  types: [...PDF_ONLY_TYPES],
+  extensions: [...PDF_ONLY_EXTENSIONS],
+  maxBytes: UPLOAD_MAX_BYTES_35_MB,
+}
 
 const DEFAULT_PHONE_COUNTRY_ISO2 = DEFAULT_APPLY_PHONE_COUNTRY_ISO2
 
@@ -238,6 +258,15 @@ function CvDropzoneGlyph() {
   )
 }
 
+function formatInitialMinSalary(
+  value: number | null | undefined
+): string {
+  if (value == null) return ""
+  const n = Number(value)
+  if (!Number.isFinite(n) || n < 0) return ""
+  return formatPublicApplyMinSalaryDisplay(String(n))
+}
+
 function mergeInitialFormState(
   seed?: PublicVacancyApplicationFormInitialValues | null
 ): PublicVacancyApplicationFormState {
@@ -253,7 +282,7 @@ function mergeInitialFormState(
     nationalId: seed.nationalId?.trim() ?? "",
     linkedinUrl: seed.linkedinUrl?.trim() ?? "",
     websiteUrl: seed.websiteUrl?.trim() ?? "",
-    minSalary: "",
+    minSalary: formatInitialMinSalary(seed.minSalary),
     source: seed.source?.trim() ?? "",
     notes: seed.notes?.trim() ?? "",
   }
@@ -266,6 +295,7 @@ export function PublicVacancyApplicationForm({
   initialValues,
   isEmailLocked = false,
   skipEmailConfirmation = false,
+  useSavedProfileCv = false,
 }: {
   vacancyId: string
   theme?: PublicVacancyApplicationFormTheme
@@ -277,8 +307,11 @@ export function PublicVacancyApplicationForm({
   isEmailLocked?: boolean
   /** Logged-in apply: consent then submit, without email confirm modal. */
   skipEmailConfirmation?: boolean
+  /** Logged-in apply: reuse CV already stored on the candidate profile. */
+  useSavedProfileCv?: boolean
 }) {
   const t = useTranslations("PublicOpportunities.applicationForm")
+  const tReview = useTranslations("DocumentPrevalidation.review")
   const tCvLanguage = useTranslations("CvOutputLanguage")
   const outputLanguage = toCvOutputLanguage(useLocale())
   const [values, setValues] = useState<PublicVacancyApplicationFormState>(() =>
@@ -293,6 +326,13 @@ export function PublicVacancyApplicationForm({
   const [loadingOverlay, setLoadingOverlay] = useState({ percent: 0, longWait: false })
   const [isConfirmEmailModalOpen, setIsConfirmEmailModalOpen] = useState(false)
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
+  const [isCvReviewModalOpen, setIsCvReviewModalOpen] = useState(false)
+  const [isSavedCvConfirmOpen, setIsSavedCvConfirmOpen] = useState(false)
+  const [cvReviewItems, setCvReviewItems] = useState<DocumentBatchItem[]>([])
+  const [isCvReviewValidating, setIsCvReviewValidating] = useState(false)
+  const [cvReviewIdentityKey, setCvReviewIdentityKey] = useState<string | null>(
+    null
+  )
   const [acceptedConsent, setAcceptedConsent] = useState<{
     payload: ConsentAuthorizationSubmitPayload
     snapshot: string
@@ -428,7 +468,12 @@ export function PublicVacancyApplicationForm({
       if (file && !isCvFileWithinSizeLimit(file)) {
         flushSync(() => {
           setCvFile(null)
-          setErrors((prev) => ({ ...prev, cvFile: t("validation.fileTooLarge") }))
+          setErrors((prev) => ({
+            ...prev,
+            cvFile: t("validation.fileTooLarge", {
+              size: formatCvSizeMegabytes(file.size),
+            }),
+          }))
           setServerError(null)
           setIsCvDragging(false)
           cvDragDepthRef.current = 0
@@ -443,6 +488,7 @@ export function PublicVacancyApplicationForm({
         setServerError(null)
         setIsCvDragging(false)
         cvDragDepthRef.current = 0
+        setCvReviewIdentityKey(null)
       })
       clearCvNativeInputValue()
     },
@@ -548,9 +594,14 @@ export function PublicVacancyApplicationForm({
     } else if (parsePublicApplyMinSalary(values.minSalary) == null) {
       next.minSalary = t("validation.minSalaryInvalid")
     }
-    if (!cvFile) next.cvFile = t("validation.cvRequired")
-    else if (!isAllowedCvFile(cvFile)) next.cvFile = t("validation.fileType")
-    else if (!isCvFileWithinSizeLimit(cvFile)) next.cvFile = t("validation.fileTooLarge")
+    if (!useSavedProfileCv) {
+      if (!cvFile) next.cvFile = t("validation.cvRequired")
+      else if (!isAllowedCvFile(cvFile)) next.cvFile = t("validation.fileType")
+      else if (!isCvFileWithinSizeLimit(cvFile))
+        next.cvFile = t("validation.fileTooLarge", {
+          size: formatCvSizeMegabytes(cvFile.size),
+        })
+    }
 
     return next
   }, [
@@ -562,6 +613,7 @@ export function PublicVacancyApplicationForm({
     values.nationalId,
     values.minSalary,
     cvFile,
+    useSavedProfileCv,
     t,
   ])
 
@@ -569,7 +621,8 @@ export function PublicVacancyApplicationForm({
     consentOverride?: ConsentAuthorizationSubmitPayload
   ) => {
     const authConsent = consentOverride ?? acceptedConsent?.payload
-    if (!cvFile || !authConsent) return
+    if (!authConsent) return
+    if (!useSavedProfileCv && !cvFile) return
 
     setSubmitPhase("loading")
     setLoadingOverlay({ percent: 0, longWait: false })
@@ -579,7 +632,40 @@ export function PublicVacancyApplicationForm({
     setIsConfirmEmailModalOpen(false)
 
     const minSalary = parsePublicApplyMinSalary(values.minSalary)
-    if (minSalary == null) return
+    if (minSalary == null) {
+      setSubmitPhase("idle")
+      return
+    }
+
+    let resolvedCvFile = cvFile
+    if (useSavedProfileCv) {
+      try {
+        resolvedCvFile = await downloadCandidateProfileCvAsFile()
+      } catch {
+        setSubmitPhase("idle")
+        setServerError(t("validation.fileInvalid"))
+        return
+      }
+      if (!isAllowedCvFile(resolvedCvFile)) {
+        setSubmitPhase("idle")
+        setServerError(t("validation.fileType"))
+        return
+      }
+      if (!isCvFileWithinSizeLimit(resolvedCvFile)) {
+        setSubmitPhase("idle")
+        setServerError(
+          t("validation.fileTooLarge", {
+            size: formatCvSizeMegabytes(resolvedCvFile.size),
+          })
+        )
+        return
+      }
+    }
+
+    if (!resolvedCvFile) {
+      setSubmitPhase("idle")
+      return
+    }
 
     const payload: PublicVacancyApplyValues = {
       firstName: consentOverride?.firstNames ?? values.firstName,
@@ -593,7 +679,7 @@ export function PublicVacancyApplicationForm({
       source: values.source,
       notes: values.notes,
       minSalary,
-      cvFile,
+      cvFile: resolvedCvFile,
       authConsent,
     }
 
@@ -665,11 +751,14 @@ export function PublicVacancyApplicationForm({
       }
 
       if (status === 413) {
+        const sizeBytes = resolvedCvFile?.size ?? cvFile?.size
         setErrors((prev) => ({
           ...prev,
-          cvFile: t("validation.fileTooLarge"),
+          cvFile: t("validation.fileTooLarge", {
+            size: formatCvSizeMegabytes(sizeBytes ?? 0),
+          }),
         }))
-        setServerError(getPublicApplyErrorMessage(status, body))
+        setServerError(getPublicApplyErrorMessage(status, body, sizeBytes))
         return
       }
 
@@ -697,7 +786,109 @@ export function PublicVacancyApplicationForm({
 
       setServerError(getPublicApplyErrorMessage(status, body))
     }
-  }, [cvFile, values, vacancyId, t, tCvLanguage, outputLanguage, acceptedConsent])
+  }, [
+    cvFile,
+    values,
+    vacancyId,
+    t,
+    tCvLanguage,
+    outputLanguage,
+    acceptedConsent,
+    useSavedProfileCv,
+  ])
+
+  const continueAfterDocumentConfirm = useCallback(() => {
+    const snapshot = buildApplyConsentSnapshot(values)
+    if (acceptedConsent?.snapshot === snapshot) {
+      if (skipEmailConfirmation) {
+        void executeSubmit()
+        return
+      }
+      setIsConfirmEmailModalOpen(true)
+      return
+    }
+    setIsConsentModalOpen(true)
+  }, [acceptedConsent, executeSubmit, skipEmailConfirmation, values])
+
+  const openCvReviewModal = useCallback(
+    async (file: File) => {
+      setIsCvReviewValidating(true)
+      setIsCvReviewModalOpen(true)
+      setCvReviewItems([
+        {
+          id: "apply-cv",
+          file,
+          role: "cv",
+          reviewStatus: "validating",
+        },
+      ])
+      try {
+        const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        setCvReviewItems([
+          {
+            id: "apply-cv",
+            file,
+            role: "cv",
+            reviewStatus: result.valid ? "valid" : "invalid",
+            reason: result.reason,
+          },
+        ])
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+      } finally {
+        setIsCvReviewValidating(false)
+      }
+    },
+    []
+  )
+
+  const handleReplaceApplyCv = useCallback(
+    async (_id: string, file: File) => {
+      applyCvFile(file)
+      if (!isAllowedCvFile(file) || !isCvFileWithinSizeLimit(file)) {
+        setIsCvReviewModalOpen(false)
+        setCvReviewItems([])
+        setCvReviewIdentityKey(null)
+        return
+      }
+      setIsCvReviewValidating(true)
+      setCvReviewItems([
+        {
+          id: "apply-cv",
+          file,
+          role: "cv",
+          reviewStatus: "validating",
+        },
+      ])
+      try {
+        const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        setCvReviewItems([
+          {
+            id: "apply-cv",
+            file,
+            role: "cv",
+            reviewStatus: result.valid ? "valid" : "invalid",
+            reason: result.reason,
+          },
+        ])
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+      } finally {
+        setIsCvReviewValidating(false)
+      }
+    },
+    [applyCvFile]
+  )
+
+  const handleConfirmCvReview = useCallback(() => {
+    const item = cvReviewItems[0]
+    if (!item || item.reviewStatus !== "valid" || isCvReviewValidating) return
+    setIsCvReviewModalOpen(false)
+    continueAfterDocumentConfirm()
+  }, [continueAfterDocumentConfirm, cvReviewItems, isCvReviewValidating])
+
+  const handleConfirmSavedCv = useCallback(() => {
+    setIsSavedCvConfirmOpen(false)
+    continueAfterDocumentConfirm()
+  }, [continueAfterDocumentConfirm])
 
   const handleSubmit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
@@ -711,26 +902,35 @@ export function PublicVacancyApplicationForm({
         return
       }
 
-      const snapshot = buildApplyConsentSnapshot(values)
-      if (acceptedConsent?.snapshot === snapshot) {
-        if (skipEmailConfirmation) {
-          void executeSubmit()
-          return
-        }
-        setIsConfirmEmailModalOpen(true)
+      if (useSavedProfileCv) {
+        setIsSavedCvConfirmOpen(true)
         return
       }
 
-      setIsConsentModalOpen(true)
+      if (!cvFile) return
+
+      const identityKey = getDocumentFileIdentityKey(cvFile)
+      if (
+        cvReviewIdentityKey === identityKey &&
+        cvReviewItems[0]?.reviewStatus === "valid" &&
+        cvReviewItems[0]?.file === cvFile
+      ) {
+        continueAfterDocumentConfirm()
+        return
+      }
+
+      await openCvReviewModal(cvFile)
     },
     [
       submitPhase,
       rateLimitSecondsLeft,
       validateClient,
-      values,
-      acceptedConsent,
-      skipEmailConfirmation,
-      executeSubmit,
+      useSavedProfileCv,
+      cvFile,
+      cvReviewIdentityKey,
+      cvReviewItems,
+      continueAfterDocumentConfirm,
+      openCvReviewModal,
     ]
   )
 
@@ -1143,109 +1343,111 @@ export function PublicVacancyApplicationForm({
         ) : null}
       </div>
 
-      <div className="space-y-2 sm:col-span-2">
-        <label htmlFor="apply-cv" className={labelClass}>
-          {t("fields.resume")}
-        </label>
-        <div className="relative">
-          {/*
-            Dropzone stays a div (not label[htmlFor]): dropping onto a label
-            tied to <input type="file"> often opens the picker instead of
-            accepting the file. Click still opens via prepare + input.click().
-          */}
-          <div
-            role="button"
-            tabIndex={disabled ? -1 : 0}
-            aria-disabled={disabled || undefined}
-            onClick={openCvPicker}
-            onKeyDown={handleCvDropzoneKeyDown}
-            onDragEnter={handleCvDragEnter}
-            onDragOver={handleCvDragOver}
-            onDragLeave={handleCvDragLeave}
-            onDrop={handleCvDrop}
-            aria-label={
-              isCvDragging
-                ? t("file.dropActive")
-                : cvFile
-                  ? cvFile.name
-                  : t("file.selectPdf")
-            }
-            aria-describedby={
-              errors.cvFile ? "apply-cv-helper apply-cv-err" : "apply-cv-helper"
-            }
-            aria-invalid={Boolean(errors.cvFile) || undefined}
-            className={themeCvDropzoneClass(theme, {
-              isDragging: isCvDragging,
-              hasFile: Boolean(cvFile),
-              hasError: Boolean(errors.cvFile),
-              disabled,
-            })}
-          >
-            <div className="pointer-events-none">
-              {cvFile ? (
-                <FileText
-                  className={
-                    theme === "dark"
-                      ? "mx-auto size-12 text-ats-cobre"
-                      : "mx-auto size-12 text-ats-terracotta"
-                  }
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-              ) : (
-                <CvDropzoneGlyph />
-              )}
-              <span className="mt-2 block text-sm font-semibold text-foreground">
-                {isCvDragging
+      {useSavedProfileCv ? null : (
+        <div className="space-y-2 sm:col-span-2">
+          <label htmlFor="apply-cv" className={labelClass}>
+            {t("fields.resume")}
+          </label>
+          <div className="relative">
+            {/*
+              Dropzone stays a div (not label[htmlFor]): dropping onto a label
+              tied to <input type="file"> often opens the picker instead of
+              accepting the file. Click still opens via prepare + input.click().
+            */}
+            <div
+              role="button"
+              tabIndex={disabled ? -1 : 0}
+              aria-disabled={disabled || undefined}
+              onClick={openCvPicker}
+              onKeyDown={handleCvDropzoneKeyDown}
+              onDragEnter={handleCvDragEnter}
+              onDragOver={handleCvDragOver}
+              onDragLeave={handleCvDragLeave}
+              onDrop={handleCvDrop}
+              aria-label={
+                isCvDragging
                   ? t("file.dropActive")
                   : cvFile
                     ? cvFile.name
-                    : t("file.selectPdf")}
-              </span>
-              <span
-                id="apply-cv-helper"
-                className="mt-1 block text-xs text-muted-foreground"
-              >
-                {cvFile
-                  ? `${formatCvFileSize(cvFile.size)} · ${t("file.changeFile")}`
-                  : t("file.helper")}
-              </span>
-            </div>
-          </div>
-          {cvFile ? (
-            <button
-              type="button"
-              onClick={handleRemoveCvFile}
-              disabled={disabled}
-              className={
-                theme === "dark"
-                  ? "pointer-events-auto absolute right-3 top-3 z-10 rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
-                  : "pointer-events-auto absolute right-3 top-3 z-10 rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    : t("file.selectPdf")
               }
-              aria-label={t("file.removeAria", { fileName: cvFile.name })}
+              aria-describedby={
+                errors.cvFile ? "apply-cv-helper apply-cv-err" : "apply-cv-helper"
+              }
+              aria-invalid={Boolean(errors.cvFile) || undefined}
+              className={themeCvDropzoneClass(theme, {
+                isDragging: isCvDragging,
+                hasFile: Boolean(cvFile),
+                hasError: Boolean(errors.cvFile),
+                disabled,
+              })}
             >
-              <X className="size-4" aria-hidden />
-            </button>
+              <div className="pointer-events-none">
+                {cvFile ? (
+                  <FileText
+                    className={
+                      theme === "dark"
+                        ? "mx-auto size-12 text-ats-cobre"
+                        : "mx-auto size-12 text-ats-terracotta"
+                    }
+                    strokeWidth={1.5}
+                    aria-hidden
+                  />
+                ) : (
+                  <CvDropzoneGlyph />
+                )}
+                <span className="mt-2 block text-sm font-semibold text-foreground">
+                  {isCvDragging
+                    ? t("file.dropActive")
+                    : cvFile
+                      ? cvFile.name
+                      : t("file.selectPdf")}
+                </span>
+                <span
+                  id="apply-cv-helper"
+                  className="mt-1 block text-xs text-muted-foreground"
+                >
+                  {cvFile
+                    ? `${formatCvFileSize(cvFile.size)} · ${t("file.changeFile")}`
+                    : t("file.helper")}
+                </span>
+              </div>
+            </div>
+            {cvFile ? (
+              <button
+                type="button"
+                onClick={handleRemoveCvFile}
+                disabled={disabled}
+                className={
+                  theme === "dark"
+                    ? "pointer-events-auto absolute right-3 top-3 z-10 rounded-lg p-1.5 text-muted-foreground transition hover:bg-muted/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    : "pointer-events-auto absolute right-3 top-3 z-10 rounded-md p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                }
+                aria-label={t("file.removeAria", { fileName: cvFile.name })}
+              >
+                <X className="size-4" aria-hidden />
+              </button>
+            ) : null}
+            <input
+              ref={cvInputRef}
+              id="apply-cv"
+              name="cvFile"
+              type="file"
+              accept={PDF_ONLY_ACCEPT}
+              onChange={handleFileChange}
+              className="pointer-events-none sr-only"
+              tabIndex={-1}
+              disabled={disabled}
+              data-testid="apply-cv-input"
+            />
+          </div>
+          {errors.cvFile ? (
+            <p id="apply-cv-err" className={errClass} role="alert">
+              {errors.cvFile}
+            </p>
           ) : null}
-          <input
-            ref={cvInputRef}
-            id="apply-cv"
-            name="cvFile"
-            type="file"
-            accept={PDF_ONLY_ACCEPT}
-            onChange={handleFileChange}
-            className="pointer-events-none sr-only"
-            tabIndex={-1}
-            disabled={disabled}
-            data-testid="apply-cv-input"
-          />
         </div>
-        {errors.cvFile ? (
-          <p id="apply-cv-err" className={errClass} role="alert">
-            {errors.cvFile}
-          </p>
-        ) : null}
-      </div>
+      )}
 
       <div
         className={`flex flex-col gap-3 border-t pt-4 sm:col-span-2 sm:flex-row sm:items-center ${
@@ -1307,6 +1509,82 @@ export function PublicVacancyApplicationForm({
       variant="public"
       isDismissible
     />
+    <Modal
+      isOpen={isCvReviewModalOpen}
+      onClose={() => {
+        if (isCvReviewValidating) return
+        setIsCvReviewModalOpen(false)
+      }}
+      title={tReview("titleApply")}
+      size="md"
+      overlayZIndexClass="z-[100]"
+      closeOnEscape={!isCvReviewValidating}
+      closeOnOverlayClick={!isCvReviewValidating}
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsCvReviewModalOpen(false)}
+            disabled={isCvReviewValidating}
+            className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {tReview("back")}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmCvReview}
+            disabled={
+              isCvReviewValidating ||
+              cvReviewItems[0]?.reviewStatus !== "valid"
+            }
+            className="inline-flex items-center justify-center rounded-md bg-vo-purple px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {tReview("confirmApply")}
+          </button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <p className="font-sans text-sm text-foreground">
+          {tReview("applyConfirmNote")}
+        </p>
+        <DocumentPrevalidationPanel
+          items={cvReviewItems}
+          allowEdit={!isCvReviewValidating}
+          accept={PDF_ONLY_ACCEPT}
+          onReplace={handleReplaceApplyCv}
+        />
+      </div>
+    </Modal>
+    <Modal
+      isOpen={isSavedCvConfirmOpen}
+      onClose={() => setIsSavedCvConfirmOpen(false)}
+      title={tReview("titleApplySaved")}
+      size="sm"
+      overlayZIndexClass="z-[100]"
+      footer={
+        <div className="flex w-full justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setIsSavedCvConfirmOpen(false)}
+            className="inline-flex items-center justify-center rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+          >
+            {tReview("back")}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmSavedCv}
+            className="inline-flex items-center justify-center rounded-md bg-vo-purple px-4 py-2 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+          >
+            {tReview("confirmApplySaved")}
+          </button>
+        </div>
+      }
+    >
+      <p className="font-sans text-sm text-foreground">
+        {tReview("applySavedBody")}
+      </p>
+    </Modal>
     </div>
   )
 }

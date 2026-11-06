@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
+import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
+import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -15,13 +17,16 @@ import {
   type AssessmentTestView,
   type AssessmentVersionView,
 } from "@/lib/api/recruiter-assessments-tests"
-import { sortVersionsDesc } from "@/lib/pruebas/evaluations"
+import { questionPointsOrDimension, sortVersionsDesc } from "@/lib/pruebas/evaluations"
 import { formatDurationMinutes, formatMockDate } from "@/lib/pruebas/formatters"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 interface PruebasEvaluationVersionsProps {
   testId: string
 }
+
+const outlineActionClass =
+  "inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
 
 export function PruebasEvaluationVersions({
   testId,
@@ -153,7 +158,7 @@ export function PruebasEvaluationVersions({
           action={
             <Link
               href={`${PRUEBAS_HOME_HREF}/evaluaciones`}
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+              className={outlineActionClass}
             >
               {t("states.backToList")}
             </Link>
@@ -168,21 +173,39 @@ export function PruebasEvaluationVersions({
   }
 
   return (
-    <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-      <PortalPageHeader
-        id="pruebas-evaluation-versions"
-        title={`${t("versions.title")}: ${test.title}`}
-        description={t("versions.description")}
-        layout="split"
-        actions={
-          <Link
-            href={`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}`}
-            className="inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+    <div className="flex flex-col gap-8 px-4 py-6 md:px-6 lg:px-8">
+      <header className="glass-card flex flex-col gap-6 rounded-2xl p-5 md:flex-row md:items-start md:justify-between md:p-7">
+        <div className="min-w-0 flex-1">
+          <p className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-emerald-800">
+            {t("versions.title")}
+          </p>
+          <h1
+            id="pruebas-evaluation-versions"
+            className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-foreground"
           >
-            {t("actions.view")}
-          </Link>
-        }
-      />
+            {test.title}
+          </h1>
+          <p className="mt-2 max-w-3xl font-sans text-base leading-7 text-muted-foreground">
+            {t("versions.description")}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <AssessmentTypeBadge
+              kind={test.kind}
+              label={t(`kind.${test.kind}`)}
+            />
+            <AssessmentStatusBadge
+              lifecycleStatus={test.lifecycleStatus}
+              label={t(`status.${test.lifecycleStatus}`)}
+            />
+          </div>
+        </div>
+        <Link
+          href={`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}`}
+          className={`${outlineActionClass} shrink-0`}
+        >
+          {t("actions.view")}
+        </Link>
+      </header>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,280px)_1fr]">
         <nav
@@ -193,34 +216,47 @@ export function PruebasEvaluationVersions({
             {versions.map((version) => {
               const isSelected = version.id === selectedId
               const isDraft = version.publishedAt === undefined
-              const label = isDraft
-                ? t("versions.draftLabel")
-                : t("versions.versionNumber", {
-                    number: version.versionNumber,
-                  })
               return (
                 <li key={version.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedId(version.id)}
-                    className={`flex w-full min-h-11 flex-col items-start rounded-md px-3 py-2 text-left font-sans transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 ${
+                    className={`flex w-full min-h-11 flex-col items-start gap-1 rounded-xl border px-3 py-2 text-left font-sans transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 ${
                       isSelected
-                        ? "bg-vo-purple/10 text-foreground"
-                        : "text-foreground hover:bg-muted"
+                        ? "border-emerald-200 bg-ats-arena"
+                        : "border-transparent hover:bg-muted"
                     }`}
                     aria-current={isSelected ? "true" : undefined}
                   >
-                    <span className="text-sm font-medium">{label}</span>
+                    <span className="flex w-full items-center justify-between gap-2">
+                      <span className="text-sm font-medium">
+                        {t("versions.versionNumber", {
+                          number: version.versionNumber,
+                        })}
+                      </span>
+                      <AssessmentStatusBadge
+                        lifecycleStatus={isDraft ? "draft" : "published"}
+                        label={
+                          isDraft
+                            ? t("versions.draftLabel")
+                            : t("status.published")
+                        }
+                      />
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       {isDraft
-                        ? t("versions.draftLabel")
+                        ? t("versions.unpublished")
                         : t("versions.publishedAt", {
-                            date: formatMockDate(
-                              version.publishedAt!,
-                              locale,
-                            ),
+                            date: formatMockDate(version.publishedAt!, locale),
                           })}
                     </span>
+                    {version.questionIds.length > 0 ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("detail.questionCount", {
+                          count: version.questionIds.length,
+                        })}
+                      </span>
+                    ) : null}
                   </button>
                 </li>
               )
@@ -230,86 +266,126 @@ export function PruebasEvaluationVersions({
 
         <section
           aria-labelledby="pruebas-version-snapshot"
-          className="glass-card rounded-2xl p-4 md:p-6"
+          className="flex flex-col gap-4"
         >
-          <h2
-            id="pruebas-version-snapshot"
-            className="font-display text-lg font-semibold text-foreground"
-          >
-            {t("versions.snapshot")}
-          </h2>
+          <div>
+            <h2
+              id="pruebas-version-snapshot"
+              className="flex items-center gap-2 font-display text-lg font-semibold text-emerald-900"
+            >
+              <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
+              {t("versions.snapshot")}
+            </h2>
+            {selected?.publishedAt ? (
+              <p className="mt-2 font-sans text-sm text-muted-foreground">
+                {t("versions.readonlyNotice")}
+              </p>
+            ) : null}
+          </div>
+
           {!selected ? (
-            <p className="mt-3 font-sans text-sm text-muted-foreground">
+            <p className="font-sans text-sm text-muted-foreground">
               {t("versions.selectPrompt")}
             </p>
           ) : (
-            <div className="mt-4 flex flex-col gap-4">
-              {selected.publishedAt ? (
-                <p className="font-sans text-sm text-muted-foreground">
-                  {t("versions.readonlyNotice")}
-                </p>
-              ) : null}
-              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {t("detail.instructions")}
-                  </dt>
-                  <dd className="mt-1 font-sans text-sm text-foreground">
-                    {selected.instructions || "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {t("detail.duration")}
-                  </dt>
-                  <dd className="mt-1 font-sans text-sm text-foreground">
-                    {t("detail.durationValue", {
-                      minutes: formatDurationMinutes(selected.durationMinutes),
-                    })}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    {t("detail.maxAttempts")}
-                  </dt>
-                  <dd className="mt-1 font-sans text-sm text-foreground">
-                    {selected.maxAttempts}
-                  </dd>
-                </div>
+            <>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <VersionMetric
+                  label={t("detail.duration")}
+                  value={t("detail.durationValue", {
+                    minutes: formatDurationMinutes(selected.durationMinutes),
+                  })}
+                />
+                <VersionMetric
+                  label={t("detail.maxAttempts")}
+                  value={String(selected.maxAttempts)}
+                />
               </dl>
-              <div>
-                <h3 className="font-sans text-sm font-semibold text-foreground">
+
+              <div className="rounded-2xl border border-emerald-200 bg-ats-arena p-4 md:p-6">
+                <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-emerald-900">
+                  <span
+                    className="h-4 w-1 rounded-full bg-emerald-500"
+                    aria-hidden
+                  />
+                  {t("detail.instructions")}
+                </h3>
+                <p className="mt-4 max-w-3xl font-serif text-lg font-semibold italic leading-8 text-emerald-900">
+                  {selected.instructions || "—"}
+                </p>
+              </div>
+
+              <div className="glass-card rounded-2xl p-4 md:p-6">
+                <h3 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-lg font-semibold text-foreground">
                   {t("detail.questions")}
+                  <span className="font-sans text-sm font-medium text-muted-foreground">
+                    {t("detail.questionCount", {
+                      count: selectedQuestions.length,
+                    })}
+                  </span>
                 </h3>
                 {isSnapshotLoading ? (
-                  <p className="mt-2 font-sans text-sm text-muted-foreground">
+                  <p className="mt-3 font-sans text-sm text-muted-foreground">
                     {t("states.loading")}
                   </p>
                 ) : snapshotUnavailable ? (
-                  <p className="mt-2 font-sans text-sm text-muted-foreground">
+                  <p className="mt-3 font-sans text-sm text-muted-foreground">
                     {t("versions.snapshotUnavailable")}
                   </p>
                 ) : selectedQuestions.length === 0 ? (
-                  <p className="mt-2 font-sans text-sm text-muted-foreground">
+                  <p className="mt-3 font-sans text-sm text-muted-foreground">
                     {t("detail.noQuestions")}
                   </p>
                 ) : (
-                  <ol className="mt-2 flex flex-col gap-2">
-                    {selectedQuestions.map((question, index) => (
-                      <li
-                        key={question.id}
-                        className="rounded-lg border border-border px-3 py-2 font-sans text-sm text-foreground"
-                      >
-                        {index + 1}. {question.prompt}
-                      </li>
-                    ))}
+                  <ol className="mt-4 flex flex-col gap-3">
+                    {selectedQuestions.map((question, index) => {
+                      const meta = questionPointsOrDimension(question)
+                      return (
+                        <li
+                          key={question.id}
+                          className="flex gap-3 rounded-2xl border border-border bg-background/70 p-3"
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-vo-purple/15 font-display text-sm font-semibold text-emerald-900">
+                            {index + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-sans text-sm font-medium leading-6 text-foreground">
+                              {question.prompt}
+                            </p>
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <span className="inline-flex items-center rounded-full border border-vo-purple/30 bg-vo-purple/10 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
+                                {t(`questionKind.${question.kind}`)}
+                              </span>
+                              <span className="inline-flex items-center rounded-full border border-emerald-200 bg-ats-arena px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                                {typeof meta === "number"
+                                  ? t("detail.points", { points: meta })
+                                  : t("detail.dimension", { dimension: meta })}
+                              </span>
+                            </div>
+                          </div>
+                        </li>
+                      )
+                    })}
                   </ol>
                 )}
               </div>
-            </div>
+            </>
           )}
         </section>
       </div>
+    </div>
+  )
+}
+
+function VersionMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-emerald-200 bg-ats-arena px-4 py-4">
+      <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-2 font-display text-xl font-semibold leading-snug text-foreground">
+        {value}
+      </dd>
     </div>
   )
 }

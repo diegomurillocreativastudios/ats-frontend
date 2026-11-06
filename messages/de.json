@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Ausstehend",
+      "validating": "Wird geprüft…",
+      "valid": "Gültig",
+      "invalid": "Ungültig",
+      "processing": "Wird verarbeitet…",
+      "processed": "Verarbeitet",
+      "processError": "Fehler"
+    },
+    "actions": {
+      "remove": "Entfernen",
+      "replace": "Ersetzen"
+    },
+    "fields": {
+      "size": "Größe",
+      "format": "Format"
+    },
+    "reasons": {
+      "empty": "Die Datei ist leer.",
+      "size": "Die Datei überschreitet die maximal zulässige Größe.",
+      "type": "Dieser Dateityp ist nicht erlaubt.",
+      "extension": "Diese Dateierweiterung ist nicht erlaubt.",
+      "content": "Der Dateiinhalt stimmt nicht mit dem angegebenen Format überein.",
+      "duplicate": "Diese Datei ist in der Auswahl doppelt vorhanden."
+    },
+    "review": {
+      "titleRecruiter": "Lebensläufe prüfen",
+      "titleSelf": "Meine Profildokumente prüfen",
+      "titleApply": "Lebenslauf prüfen",
+      "titleApplySaved": "Bewerbung bestätigen",
+      "confirmRecruiter": "{count} Lebensläufe verarbeiten",
+      "confirmRecruiterOne": "1 Lebenslauf verarbeiten",
+      "confirmSelf": "Informationen speichern",
+      "confirmApply": "Mit Bewerbung fortfahren",
+      "confirmApplySaved": "Bewerbung bestätigen",
+      "back": "Zurück",
+      "retryFailed": "Fehlgeschlagene erneut versuchen",
+      "closeResults": "Schließen",
+      "summarySelected": "Ausgewählt: {count}",
+      "summaryValid": "Gültig: {count}",
+      "summaryInvalid": "Ungültig: {count}",
+      "cvHeading": "Lebenslauf",
+      "identityHeading": "Ausweisdokument",
+      "selfConfirmNote": "Die ausgewählten Dokumente werden verwendet, um Ihre Profilinformationen zu vervollständigen oder zu aktualisieren.",
+      "applyConfirmNote": "Dieser Lebenslauf wird für die Bewerbung auf die ausgewählte Stelle verwendet.",
+      "applySavedBody": "Der in Ihrem Profil gespeicherte Lebenslauf wird für diese Stelle verwendet.",
+      "partialFailure": "Einige Dateien konnten nicht verarbeitet werden. Sie können nur die fehlgeschlagenen erneut versuchen.",
+      "resultTitle": "Verarbeitungsergebnis"
+    }
+  },
   "Actions": {
     "logout": "Abmelden",
     "delete": "Delete",
@@ -332,6 +383,11 @@
         "rateLimited": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
         "server": "Serverfehler. Bitte versuchen Sie es später erneut."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Dienst nicht verfügbar",
+      "description": "Wir konnten Ihre Sitzung nicht bestätigen, weil der Dienst nicht antwortet. Bitte versuchen Sie es in einigen Minuten erneut.",
+      "retry": "Erneut versuchen"
     }
   },
   "Validation": {
@@ -534,6 +590,14 @@
       "title": "Datenschutzerklärung | ApplicanTree",
       "description": "Datenschutzerklärung von ApplicanTree."
     },
+    "maintenance": {
+      "title": "ApplicanTree ist in Wartung",
+      "description": "Wir nehmen Verbesserungen vor. Wir sind gleich wieder da."
+    },
+    "termsOfService": {
+      "title": "Nutzungsbedingungen | ApplicanTree",
+      "description": "Nutzungsbedingungen von ApplicanTree."
+    },
     "notFound": {
       "title": "Seite nicht gefunden",
       "description": "Die gesuchte Seite gibt es bei ApplicanTree nicht.",
@@ -545,7 +609,7 @@
     },
     "pruebasPortal": {
       "title": "Portal Prüfungen",
-      "description": "Technische und psychometrische Prüfungen mit Demodaten"
+      "description": "Technische Prüfungen mit Demodaten"
     },
     "pruebasCandidateDemo": {
       "title": "Bewertung ablegen (Demo)",
@@ -670,7 +734,7 @@
     },
     "evaluations": {
       "title": "Bewertungen",
-      "description": "Katalog technischer und psychometrischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
+      "description": "Katalog technischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
       "create": "Neue Bewertung",
       "search": "Nach Titel suchen",
       "searchPlaceholder": "Name der Bewertung",
@@ -699,11 +763,14 @@
       },
       "actions": {
         "view": "Ansehen",
+        "preview": "Vorschau",
         "edit": "Entwurf bearbeiten",
+        "openEdit": "Bearbeiten",
         "duplicate": "Duplizieren",
         "publish": "Veröffentlichen",
         "archive": "Archivieren",
-        "versions": "Versionen"
+        "versions": "Versionen",
+        "delete": "Löschen"
       },
       "status": {
         "draft": "Entwurf",
@@ -726,23 +793,37 @@
       "confirmPublish": {
         "title": "Bewertung veröffentlichen",
         "description": "Eine unveränderliche Version wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
+        "archivedDescription": "Sie wird wieder veröffentlicht. Ohne Entwurf wird die bereits veröffentlichte Version wiederhergestellt und die Verknüpfungen wieder aktiviert. Mit Entwurf wird dieser Entwurf veröffentlicht.",
         "confirm": "Veröffentlichen",
         "cancel": "Abbrechen"
       },
       "confirmArchive": {
         "title": "Bewertung archivieren",
-        "description": "Die Bewertung wird archiviert. Sie können sie weiterhin ansehen und duplizieren.",
+        "description": "Die Bewertung wird archiviert und aktive Verknüpfungen werden deaktiviert.",
         "confirm": "Archivieren",
+        "cancel": "Abbrechen"
+      },
+      "confirmDelete": {
+        "title": "Bewertung löschen",
+        "description": "Sie verschwindet aus der Liste, der Detailansicht und der Versionsauswahl. Der Kandidatenverlauf bleibt erhalten. Aktive Verknüpfungen werden deaktiviert; das Veröffentlichen eines Archivs schaltet sie nicht wieder ein.",
+        "confirm": "Löschen",
         "cancel": "Abbrechen"
       },
       "toasts": {
         "published": "Bewertung veröffentlicht.",
         "archived": "Bewertung archiviert.",
+        "deleted": "Bewertung gelöscht.",
         "duplicated": "Eine Entwurfs-Kopie wurde erstellt.",
         "error": "Die Aktion konnte nicht abgeschlossen werden."
       },
       "errors": {
         "not_found": "Die Bewertung wurde nicht gefunden.",
+        "already_archived": "Die Bewertung ist bereits archiviert.",
+        "duplicate_title_blank": "Der Titel der Kopie darf nicht leer sein.",
+        "duplicate_no_version": "Duplizieren nicht möglich: die Bewertung hat keine Version zum Kopieren.",
+        "publish_conflict": "Veröffentlichen nicht möglich: sie ist nicht archiviert und hat keinen Entwurf.",
+        "draft_incomplete": "Der Entwurf ist unvollständig.",
+        "draft_incomplete_archived": "Der Entwurf ist unvollständig. Die Bewertung bleibt archiviert und die Verknüpfungen ändern sich nicht.",
         "not_draft": "Nur ein Entwurf kann bearbeitet werden.",
         "not_published": "Ein Entwurf kann nur aus einer veröffentlichten Bewertung geöffnet werden.",
         "test_archived": "Die Bewertung ist archiviert und kann nicht veröffentlicht werden.",
@@ -765,7 +846,7 @@
       "states": {
         "loading": "Bewertungen werden geladen…",
         "emptyTitle": "Noch keine Bewertungen",
-        "emptyDescription": "Erstellen Sie die erste technische oder psychometrische Bewertung, um zu starten.",
+        "emptyDescription": "Erstellen Sie die erste technische Bewertung, um zu starten.",
         "errorTitle": "Bewertungen konnten nicht geladen werden",
         "errorDescription": "Der Katalog konnte nicht geladen werden. Bitte erneut versuchen.",
         "retry": "Erneut versuchen",
@@ -797,8 +878,23 @@
         "points": "{points} Pkt.",
         "dimension": "Dimension: {dimension}",
         "createdAt": "Erstellt",
+        "createdAtValue": "{date} um {time}",
         "openVersions": "Versionen ansehen",
+        "questionCount": "{count} Fragen",
+        "versionCaption": "Version",
         "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet."
+      },
+      "candidatePreview": {
+        "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",
+        "emptyQuestions": "Diese Bewertung hat noch keine Fragen.",
+        "start": "Beginnen",
+        "next": "Weiter",
+        "previous": "Zurück",
+        "progress": "Frage {current} von {total}",
+        "psychometricNotice": "Es gibt keine richtigen oder falschen Antworten. Antworten Sie mit Ihrem ersten Eindruck.",
+        "closeTitle": "Ende der Vorschau",
+        "closeDescription": "So endet die Prüfung für den Kandidaten. Es wurde kein Versuch gesendet und es wird keine Punktzahl angezeigt.",
+        "restart": "Zurück zur Vorstellung"
       },
       "versions": {
         "title": "Versionen",
@@ -807,6 +903,7 @@
         "selectPrompt": "Wählen Sie eine Version, um den Snapshot anzuzeigen.",
         "publishedAt": "Veröffentlicht {date}",
         "draftLabel": "Entwurf",
+        "unpublished": "Nicht veröffentlicht",
         "versionNumber": "Version {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "Diese veröffentlichte Version kann hier nicht bearbeitet werden.",
@@ -814,20 +911,27 @@
       },
       "editor": {
         "createTitle": "Neue Bewertung",
-        "createDescription": "Erstellen und veröffentlichen Sie einen technischen oder psychometrischen Test.",
+        "createDescription": "Erstellen Sie einen technischen Test. Veröffentlichen oder archivieren erfolgt über das Menü.",
         "editTitle": "Bewertung bearbeiten",
-        "editDescription": "Bearbeiten Sie den Entwurf. Veröffentlichen friert eine unveränderliche Version ein.",
+        "editDescription": "Bearbeiten Sie die Bewertung. Veröffentlichen oder archivieren erfolgt über das Menü.",
         "steps": {
           "info": "Informationen",
           "config": "Konfiguration",
           "questions": "Fragen",
           "preview": "Vorschau",
-          "publish": "Veröffentlichung",
-          "navLabel": "Assistentenschritte"
+          "publish": "Speichern",
+          "navLabel": "Assistentenschritte",
+          "progress": "Schritt {step} von {total} · {label}",
+          "infoHint": "Name und Beschreibung, die das Team sieht.",
+          "configHint": "Anweisungen, Dauer und Versuche der Prüfung.",
+          "questionsHint": "Füge mindestens eine passende Frage hinzu.",
+          "previewHint": "Prüfe die Zusammenfassung vor dem Speichern.",
+          "publishHint": "Speichern sichert die Bewertung. Veröffentlichen oder archivieren erfolgt über das Menü."
         },
         "fields": {
           "title": "Name",
           "description": "Beschreibung",
+          "company": "Unternehmen",
           "kind": "Typ",
           "kindTechnical": "Technisch",
           "kindPsychometric": "Psychometrisch",
@@ -841,6 +945,7 @@
           "titleTooLong": "Der Name darf {max} Zeichen nicht überschreiten.",
           "descriptionRequired": "Gib eine Beschreibung ein.",
           "descriptionTooLong": "Die Beschreibung darf {max} Zeichen nicht überschreiten.",
+          "companyRequired": "Wähle ein Unternehmen.",
           "kindRequired": "Wähle den Bewertungstyp.",
           "instructionsRequired": "Gib die Anweisungen ein.",
           "durationInvalid": "Die Dauer muss eine ganze Zahl zwischen {min} und {max} sein.",
@@ -854,12 +959,32 @@
         },
         "questions": {
           "bankTitle": "Verfügbare Bank",
+          "bankDescription": "Wählen Sie eine vorhandene Frage. Sie wird mit dieser Bewertung verknüpft; die Fragensammlung bleibt unverändert.",
           "attachedTitle": "Fragen der Bewertung",
           "attach": "Hinzufügen",
           "remove": "Entfernen",
           "moveUp": "Nach oben",
           "moveDown": "Nach unten",
-          "addNew": "Minimale Frage erstellen",
+          "addNew": "Frage hinzufügen",
+          "addFromCatalog": "Aus dem Katalog hinzufügen",
+          "catalogSearch": "Im Katalog suchen",
+          "catalogPlaceholder": "Fragetext",
+          "catalogKind": "Typ",
+          "catalogAllKinds": "Alle Typen",
+          "catalogCount": "{count} verfügbar",
+          "catalogLoading": "Katalog wird geladen…",
+          "catalogError": "Der Katalog konnte nicht geladen werden.",
+          "catalogErrorTitle": "Der Katalog konnte nicht geladen werden",
+          "catalogRetry": "Erneut versuchen",
+          "catalogNoMatchesTitle": "Keine Ergebnisse",
+          "catalogNoMatchesDescription": "Versuchen Sie einen anderen Text oder Typ.",
+          "catalogClear": "Suche löschen",
+          "catalogMetaOptions": "{count} Optionen",
+          "catalogMetaPoints": "{points} Pkt.",
+          "attachNamed": "Hinzufügen: {prompt}",
+          "sharedEditWarning": "Wenn eine andere Bewertung diese Frage nutzt, erzeugt das Speichern nur für diesen Entwurf eine Kopie. Die anderen bleiben gleich.",
+          "edit": "Bearbeiten",
+          "preview": "Vorschau",
           "emptyBank": "Keine kompatiblen Fragen verfügbar.",
           "emptyAttached": "Noch keine Fragen in dieser Bewertung.",
           "incompatibleBadge": "Unverträglich"
@@ -867,18 +992,18 @@
         "preview": {
           "staffTitle": "Zusammenfassung für Personal",
           "candidateTitle": "Kandidatensicht",
-          "questionCount": "{count} Fragen",
-          "duration": "Dauer: {minutes} Min.",
-          "attempts": "Versuche: {count}",
-          "expiry": "Typische Ablaufzeit der Zuweisung: {days} Tage",
-          "totalPoints": "Gesamtpunktzahl: {points}",
-          "dimensions": "Dimensionen: {list}",
+          "questionCount": "<label>Fragen</label> <value>{count}</value>",
+          "duration": "<label>Dauer</label> <value>{minutes} Min.</value>",
+          "attempts": "<label>Versuche</label> <value>{count}</value>",
+          "expiry": "<label>Typische Ablaufzeit der Zuweisung</label> <value>{days} Tage</value>",
+          "totalPoints": "<label>Gesamtpunktzahl</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensionen</label> <value>{list}</value>",
           "noDimensions": "Keine Dimensionen",
           "candidateHint": "So sieht die Kandidatin die Fragen. Korrekte Antworten und interne Punkte werden nicht angezeigt."
         },
         "publish": {
-          "summaryTitle": "Bereit zur Veröffentlichung",
-          "versionNotice": "Version {number} wird veröffentlicht. Dieser Snapshot wird eingefroren. Späteres Bearbeiten erstellt einen neuen Entwurf.",
+          "summaryTitle": "Bereit zum Speichern",
+          "versionNotice": "Die Bewertung wird gespeichert. Veröffentlichen oder archivieren erfolgt über das Menü der Bewertung.",
           "confirmTitle": "Bewertung veröffentlichen",
           "confirmDescription": "Version {number} wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
           "confirm": "Veröffentlichen",
@@ -893,23 +1018,27 @@
         "actions": {
           "back": "Zurück",
           "next": "Weiter",
-          "saveDraft": "Entwurf speichern",
-          "publish": "Veröffentlichen",
-          "saving": "Wird gespeichert…",
-          "publishing": "Wird veröffentlicht…"
+          "save": "Speichern",
+          "saving": "Wird gespeichert…"
         },
         "toasts": {
-          "saved": "Entwurf gespeichert.",
+          "saved": "Bewertung gespeichert.",
           "published": "Bewertung veröffentlicht.",
           "cloned": "Aus der veröffentlichten Version wurde ein Entwurf erstellt.",
           "error": "Die Aktion konnte nicht abgeschlossen werden."
+        },
+        "discard": {
+          "title": "Änderungen verwerfen",
+          "description": "Es gibt ungespeicherte Änderungen. Beim Verlassen gehen sie verloren.",
+          "confirm": "Verwerfen",
+          "cancel": "Weiter bearbeiten"
         },
         "detailEditDraft": "Bearbeiten und Entwurf erstellen"
       }
     },
     "questionsBank": {
       "title": "Fragenkatalog",
-      "description": "Fragen im Entwurf einer Bewertung. Wähle eine Prüfung zum Auflisten, Erstellen und Bearbeiten.",
+      "description": "Fragen, die schon in Bewertungen des Unternehmens stehen. Du kannst sie mit mehreren Bewertungen verknüpfen.",
       "create": "Neue Frage",
       "createTitle": "Neue Frage",
       "editTitle": "Frage bearbeiten",
@@ -924,6 +1053,7 @@
         "kind": "Typ",
         "all": "Alle",
         "clear": "Filter zurücksetzen",
+        "company": "Unternehmen",
         "test": "Bewertung",
         "selectTest": "Bewertung auswählen"
       },
@@ -940,7 +1070,8 @@
         "kind": "Typ",
         "actions": "Aktionen",
         "preview": "Vorschau",
-        "edit": "Bearbeiten"
+        "edit": "Bearbeiten",
+        "openActions": "Aktionen für {prompt} öffnen"
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -1026,8 +1157,8 @@
       },
       "states": {
         "loading": "Fragenkatalog wird geladen…",
-        "emptyTitle": "Keine Fragen in diesem Entwurf",
-        "emptyDescription": "Füge die erste Frage zur ausgewählten Bewertung hinzu.",
+        "emptyTitle": "Keine Fragen im Katalog",
+        "emptyDescription": "Fragen erscheinen hier, sobald eine Bewertung des Unternehmens sie bereits enthält.",
         "errorTitle": "Katalog konnte nicht geladen werden",
         "errorDescription": "Beim Laden der Fragen ist ein Problem aufgetreten. Bitte erneut versuchen.",
         "retry": "Erneut versuchen",
@@ -1092,13 +1223,13 @@
         "cancel": "Abbrechen"
       },
       "toasts": {
-        "linked": "Verknüpfung im Demomodus erstellt.",
-        "deactivated": "Verknüpfung im Demomodus deaktiviert.",
-        "reactivated": "Verknüpfung im Demomodus reaktiviert."
+        "linked": "Verknüpfung erstellt.",
+        "deactivated": "Verknüpfung deaktiviert.",
+        "reactivated": "Verknüpfung reaktiviert."
       },
       "errors": {
-        "generic": "Die Demo-Aktion konnte nicht abgeschlossen werden.",
-        "scenario_error": "Der simulierte Dienst hat einen Fehler zurückgegeben.",
+        "generic": "Die Aktion konnte nicht abgeschlossen werden.",
+        "scenario_error": "Verknüpfungen konnten nicht geladen werden.",
         "not_found": "Die angeforderte Ressource wurde nicht gefunden.",
         "duplicate_link": "Für diese Version und Stelle existiert bereits eine Verknüpfung.",
         "vacancy_closed": "Die Stelle ist geschlossen und kann nicht verknüpft werden.",
@@ -1107,13 +1238,13 @@
       },
       "states": {
         "loading": "Verknüpfungen werden geladen…",
-        "emptyTitle": "Keine Demodaten",
-        "emptyDescription": "Das simulierte Szenario ist leer. Setze die Demodaten zurück, um fortzufahren.",
+        "emptyTitle": "Noch nichts zum Verknüpfen",
+        "emptyDescription": "Veröffentliche eine technische Bewertung oder stelle sicher, dass Stellen verfügbar sind.",
         "errorTitle": "Verknüpfungen konnten nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Versuche es erneut.",
+        "errorDescription": "Der Katalog konnte nicht geladen werden. Versuche es erneut.",
         "retry": "Erneut versuchen",
         "listEmptyTitle": "Keine Verknüpfungen",
-        "listEmptyDescription": "In dieser Demo sind noch keine Versionen mit Stellen verknüpft."
+        "listEmptyDescription": "Es sind noch keine Versionen mit Stellen verknüpft."
       }
     },
     "assignments": {
@@ -1400,7 +1531,7 @@
     },
     "results": {
       "title": "Ergebnisse",
-      "description": "Technische und psychometrische Ergebnisse mit Demo-Daten ansehen.",
+      "description": "Technische Ergebnisse mit Demo-Daten ansehen.",
       "count": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
       "filteredCount": "{count, plural, one {# sichtbar} other {# sichtbar}}",
       "search": "Suchen",
@@ -1783,9 +1914,9 @@
         "dropzoneAria": "Dateien ziehen oder klicken, um Dokumente hochzuladen",
         "dropActive": "Dateien hier ablegen",
         "dropPrompt": "Dateien hierher ziehen oder zum Hochladen klicken",
-        "helperDefault": "PDF, DOCX bis zu 15 MB",
+        "helperDefault": "PDF, DOCX bis zu 35 MB",
         "errorTypeNotAllowed": "Typ nicht zulässig. Nur PDF oder DOCX.",
-        "errorTooLarge": "Die Datei überschreitet 15 MB ({size}).",
+        "errorTooLarge": "Die Datei überschreitet 35 MB ({size} MB).",
         "errorDuplicate": "{count, plural, one {Diese Datei ist bereits in der Liste.} other {# Dateien waren bereits in der Liste und wurden übersprungen.}}",
         "selectedCount": "{count, plural, one {# Datei ausgewählt} other {# Dateien ausgewählt}}",
         "selectedListAria": "Liste der ausgewählten Dateien",
@@ -1850,13 +1981,13 @@
         "identityHeading": "Ausweisdokument",
         "identityDescription": "Lade das Ausweisdokument des Kandidaten im PDF-Format hoch.",
         "cvPrimaryText": "Lebenslauf hierher ziehen oder zum Hochladen klicken",
-        "cvHelperText": "PDF, DOCX oder TXT bis zu 15 MB",
-        "cvHelperTextPdfOnly": "Nur PDF-Dateien bis zu 15 MB",
+        "cvHelperText": "PDF, DOCX oder TXT bis zu 35 MB",
+        "cvHelperTextPdfOnly": "Nur PDF-Dateien bis zu 35 MB",
         "cvAria": "Lebenslauf ziehen oder zum Hochladen klicken",
         "cvTypeError": "Typ nicht zulässig. Nur PDF, DOCX oder TXT.",
         "cvTypeErrorPdfOnly": "Typ nicht zulässig. Nur PDF-Dateien.",
         "identityPrimaryText": "Dokument hierher ziehen oder zum Hochladen klicken",
-        "identityHelperText": "Nur PDF-Dateien bis zu 15 MB",
+        "identityHelperText": "Nur PDF-Dateien bis zu 35 MB",
         "identityAria": "Ausweisdokument ziehen oder zum Hochladen klicken",
         "identityTypeError": "Typ nicht zulässig. Nur PDF-Dateien.",
         "kpis": {
@@ -1888,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Kandidat hinzufügen",
-          "submit": "Verarbeiten",
+          "submit": "Validieren",
           "success": "Kandidat erfolgreich erstellt und verarbeitet.",
           "successMany": "{count} Kandidaten erfolgreich verarbeitet.",
           "errorPrefix": "Fehler beim Erstellen des Kandidaten",
@@ -2072,6 +2203,7 @@
           "sectors": "Branchen",
           "desiredRole": "Gewünschte Rolle",
           "minSalary": "Mindestgehalt",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Bildungsniveau",
           "desiredCity": "Gewünschte Stadt",
           "availability": "Verfügbarkeit",
@@ -2836,7 +2968,7 @@
         "save": "Änderungen speichern",
         "saving": "Wird gespeichert…",
         "editProfile": "Profil bearbeiten",
-        "requiredHint": "Titel, Zusammenfassung und Ausweisdokument sind beim Speichern erforderlich.",
+        "requiredHint": "Titel und Zusammenfassung sind beim Speichern erforderlich.",
         "retry": "Erneut versuchen"
       },
       "hero": {
@@ -2915,6 +3047,7 @@
           "sectors": "Branchen",
           "desiredRole": "Gewünschte Rolle",
           "minSalary": "Mindestgehalt",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Bildungsniveau",
           "desiredCity": "Gewünschte Stadt",
           "availability": "Verfügbarkeit",
@@ -2993,7 +3126,7 @@
             "futureDate": "Das Datum darf nicht in der Zukunft liegen",
             "tooYoung": "Du musst mindestens 18 Jahre alt sein"
           },
-          "requiredFields": "Vornamen, Nachnamen, Überschrift, Zusammenfassung, Ausweisdokument und Gehaltsvorstellung sind Pflichtfelder.",
+          "requiredFields": "Vornamen, Nachnamen, Überschrift, Zusammenfassung und Gehaltsvorstellung sind Pflichtfelder.",
           "jobMinSalaryRequired": "Gib die Gehaltsvorstellung ein (Monatsbetrag in USD).",
           "resumeRequired": "Das Profil muss Lebenslauftext enthalten. Lade einen CV hoch oder kontaktiere den Support."
         }
@@ -3558,6 +3691,10 @@
         "sections": {
           "strengths": "Stärken",
           "considerations": "Zu berücksichtigen",
+          "interviewGuide": "Interview-Leitfaden",
+          "probeFocus": "Worauf vertiefen",
+          "approach": "Wie angehen",
+          "fitnessChecks": "Was bestätigen",
           "interview": "Interview",
           "comments": "Kommentare"
         },
@@ -3625,6 +3762,12 @@
         "sectionTitle": "KI-Vorabrecherche und -analyse",
         "sectionDescription": "Erkunden Sie Kandidaten mit Vorabrecherche und KI-gestützter Analyse, bevor Sie sie in den Prozess übernehmen.",
         "preliminarySearch": "Vorabrecherche",
+        "manualSearch": "Manuelle Suche",
+        "manualSearchPlaceholder": "Nach Name, E-Mail oder Telefon suchen…",
+        "emptyManualSearchTitle": "Im Talentpool suchen",
+        "emptyManualSearch": "Name, E-Mail oder Telefon eingeben.",
+        "manualSearchError": "Der Talentpool konnte nicht geladen werden.",
+        "manualSearchRetry": "Erneut versuchen",
         "preliminaryAnalysis": "Vorabanalyse",
         "updatingSearch": "KI-Suche wird aktualisiert…",
         "reanalyzing": "Neuanalyse mit KI…",
@@ -3651,7 +3794,9 @@
         "preliminaryAnalysisBadge": "KI-Vorabanalyse",
         "aiSuggestionBadge": "KI-Vorschlag",
         "score": "Punktzahl",
-        "viewProfile": "Profil anzeigen",
+        "salaryExpectation": "Gehaltsvorstellung",
+        "salaryExpectationUnset": "Noch nicht erfasst",
+        "viewProfile": "Profilanalyse anzeigen",
         "uploadedPrefix": "Hochgeladen:",
         "viewTechnicalSheet": "Technisches Datenblatt anzeigen",
         "refreshAnalysis": "Analyse aktualisieren",
@@ -3680,6 +3825,15 @@
           "routePrefix": "Pfad:",
           "strengths": "Stärken",
           "considerations": "Zu berücksichtigende Aspekte",
+          "interviewGuide": "Interview-Leitfaden",
+          "interviewGuideHint": "Orientierung für das Interview. Die Entscheidung trifft die Personalabteilung.",
+          "probeFocus": "Worauf vertiefen",
+          "approach": "Wie angehen",
+          "fitnessChecks": "Was bestätigen",
+          "observationPartial": "Teilweise",
+          "observationNotMet": "Unzureichende Nachweise",
+          "observationUnavailable": "Zu bestätigen",
+          "eligibilityTitle": "Eignung",
           "checklistHint": "Stärken und zu berücksichtigende Aspekte stammen aus der Anforderungsliste. Sie ersetzen nicht die allgemeine Einschätzung.",
           "qualitativeScoreHint": "Allgemeine Einschätzung des Profils. Sie sagt für sich nicht, ob jede Anforderung erfüllt ist.",
           "qualitativeReasoning": "Qualitative Begründung",
@@ -3716,13 +3870,17 @@
         },
         "kanban": {
           "score": "Punktzahl",
-          "analysis": "Analyse",
-          "analysisAria": "KI-Analyse für {name} anzeigen",
+          "analysis": "Profilanalyse anzeigen",
+          "analysisAria": "Profilanalyse von {name} anzeigen",
           "sourcePersonalAria": "Persönliche Bewerbung (Selbstbewerbung)",
           "sourceRecruiterAria": "Vom Recruiter hochgeladener Kandidat",
           "columnAria": "Spalte {stage}",
           "moveStageAria": "{name} in eine andere Phase verschieben",
           "statusAria": "Status von {name}",
+          "scheduleInterview": "Interview planen",
+          "scheduleInterviewAria": "Interview für {name} planen",
+          "manageInterview": "Interview verwalten",
+          "manageInterviewAria": "Interview von {name} verwalten",
           "dropNotAllowedTooltip": "Sie können nur eine Phase vorwärts, oder verwerfen",
           "finalStatusRequiredTooltip": "Um vorzurücken oder in eine finale Phase zu wechseln, muss der Bewerbungsstatus als final markiert sein",
           "moveToStage": "Zu {stageName} verschieben",
@@ -3778,6 +3936,8 @@
         "aria": {
           "matchedCandidates": "Gematchte Kandidaten",
           "preliminarySearch": "Vorabrecherche",
+          "manualSearch": "Manuelle Suche",
+          "manualSearchInput": "Kandidaten im Talentpool suchen",
           "preliminaryAnalysis": "Vorabanalyse",
           "analysisProgress": "Fortschritt der KI-Vorabanalyse",
           "searchProgress": "Fortschritt der KI-Vorabrecherche",
@@ -3786,7 +3946,7 @@
           "selectAll": "Alle Kandidaten auswählen",
           "deselectAll": "Alle Kandidaten abwählen",
           "selectCandidate": "Kandidat {name} auswählen",
-          "viewCandidate": "Profil von {name} anzeigen",
+          "viewCandidate": "Profilanalyse von {name} anzeigen",
           "candidateCard": "Kandidat {name}"
         },
         "toasts": {
@@ -3821,6 +3981,7 @@
           "missingApplicationId": "Die Bewerbungs-ID zum Aktualisieren des Status wurde nicht gefunden.",
           "downloadCvFailed": "Der Lebenslauf konnte nicht heruntergeladen werden.",
           "downloadCvUnavailable": "Der Lebenslauf ist nicht verfügbar.",
+          "searchNoResultsTitle": "Keine Treffer",
           "searchNoResults": "In der Suche wurden keine Kandidaten gefunden.",
           "searchAlreadyInPipeline": "Die gefundenen Kandidaten befinden sich bereits unter Mögliche Kandidaten oder Phasen.",
           "goToStagesAria": "Zum Bereich Phasen gehen, um Bewerbungsstatus zu verwalten",
@@ -3984,9 +4145,7 @@
         "validation": {
           "selectCandidate": "Wählen Sie einen Kandidaten",
           "indicateDateTime": "Geben Sie Datum und Uhrzeit an",
-          "invalidDateTime": "Ungültiges Datum oder Uhrzeit",
-          "pastDateNotAllowed": "Sie können kein Interview an einem vergangenen Datum planen",
-          "pastDateTimeNotAllowed": "Sie können kein Interview zu einer bereits vergangenen Uhrzeit planen"
+          "invalidDateTime": "Ungültiges Datum oder Uhrzeit"
         },
         "actions": {
           "schedule": "Gespräch planen",
@@ -4026,9 +4185,7 @@
         "statusAria": "Status des Gesprächs",
         "terminalReadOnly": "Dieses Gespräch ist abgeschlossen (Endstatus). Die Daten sind schreibgeschützt.",
         "validation": {
-          "invalidDateTime": "Datum oder Uhrzeit ist ungültig. Überprüfen Sie das Uhrzeitfeld.",
-          "pastDateNotAllowed": "Sie können kein Interview an einem vergangenen Datum planen",
-          "pastDateTimeNotAllowed": "Sie können kein Interview zu einer bereits vergangenen Uhrzeit planen"
+          "invalidDateTime": "Datum oder Uhrzeit ist ungültig. Überprüfen Sie das Uhrzeitfeld."
         },
         "actions": {
           "save": "Änderungen speichern",
@@ -4205,6 +4362,10 @@
         "interview": "Interview",
         "strengths": "Stärken",
         "considerations": "Zu berücksichtigende Aspekte",
+        "interviewGuide": "Interview-Leitfaden",
+        "probeFocus": "Worauf vertiefen",
+        "approach": "Wie angehen",
+        "fitnessChecks": "Was bestätigen",
         "comments": "Kommentare",
         "scheduleInterview": "Interview planen",
         "technicalSheet": "Technisches Datenblatt",
@@ -4465,6 +4626,11 @@
         "forbidden": "Sie haben keine Berechtigung, dieses Datenblatt anzuzeigen.",
         "pdfExportFailed": "Das PDF konnte nicht erstellt werden. Versuchen Sie es erneut oder öffnen Sie die Browser-Konsole (F12), wenn das Problem weiterhin besteht.",
         "missingParams": "Stellen- oder Kandidatenparameter fehlen in der URL."
+      },
+      "proofread": {
+        "partial": "Einige Texte konnten nicht korrigiert werden und werden unverändert angezeigt.",
+        "unavailable": "Die automatische Korrektur konnte nicht abgeschlossen werden. Der Text wird mit Basisformatierung angezeigt.",
+        "quota": "Das tägliche Korrekturkontingent ist erreicht. Der aktuelle Profiltext wird angezeigt."
       },
       "page": {
         "breadcrumb": "Technisches Datenblatt"
@@ -5613,7 +5779,7 @@
       "validation": {
         "fileType": "Es werden nur PDF-Dateien akzeptiert.",
         "fileInvalid": "Die Datei ist kein gültiges PDF.",
-        "fileTooLarge": "Der Lebenslauf darf 15 MB nicht überschreiten.",
+        "fileTooLarge": "Der Lebenslauf darf 35 MB nicht überschreiten.",
         "rateLimited": "Zu viele Versuche. Bitte versuchen Sie es später erneut.",
         "firstNameRequired": "Geben Sie Ihre Vornamen ein.",
         "lastNameRequired": "Geben Sie Ihre Nachnamen ein.",
@@ -5667,7 +5833,7 @@
       },
       "file": {
         "selectPdf": "PDF auswählen",
-        "helper": "Es wird nur PDF-Format akzeptiert (max. 15 MB).",
+        "helper": "Es wird nur PDF-Format akzeptiert (max. 35 MB).",
         "dropActive": "Datei hier ablegen",
         "changeFile": "Klicken, um die Datei zu ändern",
         "removeAria": "{fileName} entfernen"
@@ -5777,6 +5943,7 @@
           "email": "E-Mail",
           "phone": "Telefon",
           "document": "Ausweisdokument",
+          "minSalary": "Gehaltsvorstellung",
           "cv": "Lebenslauf"
         }
       }
@@ -5789,7 +5956,12 @@
   },
   "PrivacyPolicy": {
     "header": {
-      "homeAriaLabel": "Applicantree ATS Startseite"
+      "homeAriaLabel": "Zum Stellenportal"
+    },
+    "toc": {
+      "label": "Auf dieser Seite",
+      "openMenu": "Seitenmenü öffnen",
+      "closeMenu": "Menü schließen"
     },
     "footer": {
       "copyright": "Alle Rechte vorbehalten."
@@ -5864,6 +6036,94 @@
       "contact": {
         "title": "Kontakt",
         "p1": "Bei Fragen zu dieser Datenschutzerklärung oder unseren Datenpraktiken kontaktieren Sie uns unter:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Zum Stellenportal"
+    },
+    "toc": {
+      "label": "Auf dieser Seite",
+      "openMenu": "Seitenmenü öffnen",
+      "closeMenu": "Menü schließen"
+    },
+    "footer": {
+      "copyright": "Alle Rechte vorbehalten."
+    },
+    "page": {
+      "eyebrow": "Rechtliches",
+      "title": "Nutzungsbedingungen",
+      "intro": "Diese Nutzungsbedingungen beschreiben die Bedingungen, unter denen {productName} (\"wir\" oder \"unser\") seine Applicant-Tracking- und Recruiting-Plattform bereitstellt. Mit dem Zugriff auf oder der Nutzung des Dienstes akzeptieren Sie diese Bedingungen.",
+      "lastUpdated": "Zuletzt aktualisiert: 2. November 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Annahme der Bedingungen",
+        "p1": "Indem Sie ein Konto erstellen, sich anmelden oder {productName} nutzen, bestätigen Sie, dass Sie diese Nutzungsbedingungen gelesen haben und ihnen zustimmen. Wenn Sie nicht einverstanden sind, dürfen Sie die Plattform nicht nutzen."
+      },
+      "theService": {
+        "title": "Der Dienst",
+        "p1": "{productName} ist eine Applicant-Tracking-Plattform, die Organisationen und Kandidaten bei der Verwaltung von Recruiting-Prozessen unterstützt. Der Dienst kann unter anderem folgende Funktionen umfassen:",
+        "items": {
+          "vacancies": "Veröffentlichung und Verwaltung von Stellenangeboten",
+          "candidates": "Kandidatenprofile, Bewerbungen und Pipeline-Verfolgung",
+          "interviews": "Planung und Nachverfolgung von Interviews",
+          "reports": "Technische Profile, Berichte und Tools zur Unterstützung der Einstellung"
+        }
+      },
+      "accounts": {
+        "title": "Konten und Rollen",
+        "p1": "Zugang und verfügbare Funktionen hängen von der Ihrem Konto zugewiesenen Rolle ab. Übliche Rollen sind:",
+        "items": {
+          "admin": "Administration: Kataloge, Benutzer und Organisationseinstellungen",
+          "recruiter": "Personalwesen oder Recruiting: Stellen, Kandidaten, Interviews und Berichte",
+          "candidate": "Kandidat: Profil, Dokumente, Interviews und Bewerbungen",
+          "publicApplicant": "Öffentliche Bewerbung: Bewerbung auf offene Stellen ohne vollständiges Kandidatenportal, sofern die Organisation dies ermöglicht"
+        }
+      },
+      "acceptableUse": {
+        "title": "Zulässige Nutzung",
+        "p1": "Sie verpflichten sich, die Plattform verantwortungsvoll zu nutzen. Insbesondere müssen Sie:",
+        "items": {
+          "lawful": "Geltendes Recht und die Richtlinien Ihrer Organisation einhalten",
+          "accurate": "Wahrheitsgemäße und angemessen aktuelle Informationen bereitstellen",
+          "noAbuse": "Den Dienst nicht missbrauchen und nicht versuchen, auf unberechtigte Daten oder Funktionen zuzugreifen",
+          "credentials": "Ihre Zugangsdaten schützen und den Zugang zu Ihrem Konto nicht teilen"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Inhalte und Kandidatendaten",
+        "p1": "Sie und Ihre Organisation sind für die hochgeladenen Inhalte verantwortlich, einschließlich Stellen, Bewertungen, Dokumente und Kandidatendaten. Sie müssen über die Rechtsgrundlage und die erforderlichen Genehmigungen verfügen, um diese Informationen in Auswahlprozessen zu verarbeiten.",
+        "p2": "Der Umgang mit personenbezogenen Daten wird in unserer <privacyPolicy>Datenschutzerklärung</privacyPolicy> beschrieben."
+      },
+      "linkedInSignIn": {
+        "title": "Anmeldung mit LinkedIn",
+        "p1": "Wenn Sie sich mit LinkedIn anmelden, authentifiziert der Anbieter Ihre Identität und wir können grundlegende Profilinformationen erhalten, um Ihr Konto zu erstellen oder zu pflegen. Die Nutzung von LinkedIn unterliegt außerdem den Bedingungen und Richtlinien von LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Geistiges Eigentum",
+        "p1": "Die Plattform, Marke, das Design, die Software und die Materialien von {productName} bleiben unser Eigentum oder das unserer Lizenzgeber. Ihre Organisation behält die Rechte an den von ihr beigetragenen Inhalten, vorbehaltlich der für den Betrieb des Dienstes erforderlichen Lizenzen."
+      },
+      "availability": {
+        "title": "Verfügbarkeit des Dienstes",
+        "p1": "Wir bemühen uns, den Dienst verfügbar und betriebsbereit zu halten, garantieren jedoch keinen unterbrechungsfreien oder fehlerfreien Betrieb. Wir können Wartungen, Updates oder Änderungen durchführen, die den Zugang oder bestimmte Funktionen vorübergehend beeinträchtigen."
+      },
+      "liability": {
+        "title": "Haftungsbeschränkung",
+        "p1": "Soweit nach geltendem Recht zulässig, wird {productName} \"wie besehen\" und \"wie verfügbar\" bereitgestellt. Wir haften nicht für Einstellungsentscheidungen Ihrer Organisation und nicht für indirekte Schäden, Datenverlust oder Unterbrechungen aus der Nutzung der Plattform, sofern das Recht eine solche Beschränkung nicht ausschließt."
+      },
+      "termination": {
+        "title": "Sperrung und Beendigung",
+        "p1": "Wir können den Zugang bei Missbrauch, Sicherheitsrisiken oder Verstößen gegen diese Bedingungen sperren oder einschränken. Sie oder Ihre Organisation können die Nutzung des Dienstes gemäß geltenden Vereinbarungen einstellen. Nach der Beendigung können wir bestimmte Informationen gemäß unserer Datenschutzerklärung und gesetzlichen Pflichten speichern."
+      },
+      "changes": {
+        "title": "Änderungen dieser Bedingungen",
+        "p1": "Wir können diese Nutzungsbedingungen bei Bedarf aktualisieren. Die aktuelle Version veröffentlichen wir auf dieser Seite mit dem Datum der letzten Aktualisierung. Die fortgesetzte Nutzung des Dienstes nach einer Änderung gilt, soweit gesetzlich zulässig, als Annahme der aktualisierten Fassung."
+      },
+      "contact": {
+        "title": "Kontakt",
+        "p1": "Bei Fragen zu diesen Nutzungsbedingungen kontaktieren Sie uns unter:"
       }
     }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Search, Eye, Users, Plus, ClipboardList } from "lucide-react";
@@ -17,6 +17,8 @@ import { QUERY_PAGE_SIZE_DEFAULT } from "@/lib/api/query-paging";
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv";
 import { getInitials } from "@/lib/getInitials";
 import { resolveCountryDisplay } from "@/lib/normalizeCountryDisplay";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -56,7 +58,7 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
   const name = emptyToDash(personalInfo?.name ?? item?.name) === "—" ? noNameLabel : (personalInfo?.name ?? item?.name ?? noNameLabel).trim();
   const email = emptyToDash(personalInfo?.email ?? item?.email);
   const phone = formatPhoneSvDisplay(personalInfo?.phone ?? item?.phone);
-  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country, phone);
+  const country = resolveCountryDisplay(personalInfo?.country ?? item?.country);
   const headline = emptyToDash(profile?.headline ?? item?.headline);
   const summary = emptyToDash(profile?.summary ?? item?.summary);
   
@@ -91,6 +93,17 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
     evaluations,
     hired: recruitment?.hired ?? false,
   };
+};
+
+type CandidateRow = ReturnType<typeof mapCandidateFromApi>;
+
+const readLoadError = (err: unknown, fallback: string) => {
+  if (err != null && typeof err === "object") {
+    const record = err as { message?: unknown; detail?: unknown };
+    if (typeof record.message === "string" && record.message) return record.message;
+    if (typeof record.detail === "string" && record.detail) return record.detail;
+  }
+  return fallback;
 };
 
 const CandidateRow = ({ candidate, onFollowUpClick }) => {
@@ -251,13 +264,15 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
 
 export default function CandidatosPage() {
   const t = useTranslations("RecruiterPortal.candidates");
-  const [candidates, setCandidates] = useState([]);
+  const [candidates, setCandidates] = useState<CandidateRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState(null);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(QUERY_PAGE_SIZE_DEFAULT);
   const [totalCount, setTotalCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const requestIdRef = useRef(0);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isFollowUpModalOpen, setIsFollowUpModalOpen] = useState(false);
   const [selectedCandidate, setSelectedCandidate] = useState<CandidateProfile | null>(null);
@@ -296,43 +311,53 @@ export default function CandidatosPage() {
     handleSnackbar(t("followUpSaved"), "success");
   };
 
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    const timer = window.setTimeout(() => {
+      setDebouncedSearch((prev) => {
+        if (prev === trimmed) return prev;
+        setPage(1);
+        return trimmed;
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
+
   const fetchCandidates = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setFetchError(null);
     try {
-      const result = await listRecruiterCandidatesAll({ page, pageSize });
+      const result = await listRecruiterCandidatesAll({
+        page,
+        pageSize,
+        search: debouncedSearch || undefined,
+      });
+      if (requestId !== requestIdRef.current) return;
       const noNameLabel = t("noName");
       setCandidates(
         result.items.map((item, i) => mapCandidateFromApi(item, i, noNameLabel))
       );
       setTotalCount(result.totalCount);
     } catch (err) {
-      setFetchError(
-        err?.message ?? err?.detail ?? t("loadError")
-      );
+      if (requestId !== requestIdRef.current) return;
+      setFetchError(readLoadError(err, t("loadError")));
       setCandidates([]);
       setTotalCount(0);
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  }, [t, page, pageSize]);
+  }, [t, page, pageSize, debouncedSearch]);
 
   useEffect(() => {
-    fetchCandidates();
+    void fetchCandidates();
   }, [fetchCandidates]);
 
-  const filteredCandidates = candidates.filter((c) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase();
-    return (
-      c.name.toLowerCase().includes(q) ||
-      (c.email !== "—" && c.email.toLowerCase().includes(q)) ||
-      (c.phone !== "—" && c.phone.toLowerCase().includes(q)) ||
-      (c.country !== "—" && c.country.toLowerCase().includes(q)) ||
-      (c.headline !== "—" && c.headline.toLowerCase().includes(q)) ||
-      (c.summary !== "—" && c.summary.toLowerCase().includes(q))
-    );
-  });
+  const showLoading = loading && candidates.length === 0;
+  const listError = fetchError;
+  const visibleCandidates = candidates;
 
   const handleSearchChange = (e) => setSearchQuery(e.target.value);
 
@@ -397,7 +422,7 @@ export default function CandidatosPage() {
         />
       </div>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card">
-        {loading ? (
+        {showLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
             <div
               className="h-8 w-8 animate-spin rounded-full border-2 border-vo-purple border-t-transparent"
@@ -407,20 +432,20 @@ export default function CandidatosPage() {
               {t("loading")}
             </p>
           </div>
-        ) : fetchError ? (
+        ) : listError ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
             <p className="font-sans text-sm text-destructive" role="alert">
-              {fetchError}
+              {listError}
             </p>
             <button
               type="button"
-              onClick={fetchCandidates}
+              onClick={() => void fetchCandidates()}
               className="inline-flex items-center gap-2 rounded-md bg-vo-purple px-5 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover"
             >
               {t("retry")}
             </button>
           </div>
-        ) : filteredCandidates.length === 0 ? (
+        ) : visibleCandidates.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
             <Users className="h-12 w-12 text-muted-foreground" aria-hidden />
             <p className="font-sans text-sm text-muted-foreground">
@@ -430,7 +455,7 @@ export default function CandidatosPage() {
         ) : (
           <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
             <div className="flex flex-col gap-3 md:hidden">
-              {filteredCandidates.map((candidate, index) => (
+              {visibleCandidates.map((candidate, index) => (
                 <CandidateCard
                   key={`${candidate.id}-${index}`}
                   candidate={candidate}
@@ -463,7 +488,7 @@ export default function CandidatosPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredCandidates.map((candidate, index) => (
+                  {visibleCandidates.map((candidate, index) => (
                     <CandidateRow
                       key={`${candidate.id}-${index}`}
                       candidate={candidate}
@@ -476,7 +501,7 @@ export default function CandidatosPage() {
           </div>
         )}
       </div>
-      {!loading && !fetchError ? (
+      {!showLoading && !fetchError ? (
         <div className="shrink-0">
           <ListPaginationBar
             page={page}

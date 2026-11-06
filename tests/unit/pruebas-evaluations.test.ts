@@ -48,22 +48,39 @@ describe("evaluation action matrix", () => {
   it("never exposes assignment statuses and matches lifecycle matrix", () => {
     expect(EVALUATION_ACTIONS_BY_STATUS.draft).toEqual([
       "view",
+      "preview",
       "edit",
       "duplicate",
       "publish",
-      "archive",
       "versions",
+      "delete",
     ])
     expect(getEvaluationActions("published")).toEqual([
       "view",
+      "preview",
+      "edit",
       "duplicate",
       "archive",
       "versions",
+      "delete",
     ])
-    expect(canPerformEvaluationAction("published", "edit")).toBe(false)
+    expect(getEvaluationActions("archived")).toEqual([
+      "view",
+      "preview",
+      "duplicate",
+      "publish",
+      "versions",
+      "delete",
+    ])
+    expect(canPerformEvaluationAction("published", "edit")).toBe(true)
     expect(canPerformEvaluationAction("published", "publish")).toBe(false)
     expect(canPerformEvaluationAction("archived", "archive")).toBe(false)
+    expect(canPerformEvaluationAction("archived", "publish")).toBe(true)
     expect(canPerformEvaluationAction("draft", "publish")).toBe(true)
+    expect(canPerformEvaluationAction("draft", "archive")).toBe(false)
+    expect(canPerformEvaluationAction("draft", "delete")).toBe(true)
+    expect(canPerformEvaluationAction("published", "delete")).toBe(true)
+    expect(canPerformEvaluationAction("archived", "delete")).toBe(true)
   })
 })
 

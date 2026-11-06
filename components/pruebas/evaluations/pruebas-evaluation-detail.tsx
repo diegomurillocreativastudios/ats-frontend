@@ -6,13 +6,13 @@ import { useLocale, useTranslations } from "next-intl"
 
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
-import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import {
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
+  getAssessmentVersionSnapshot,
   type AssessmentQuestionView,
   type AssessmentTestView,
   type AssessmentVersionView,
@@ -21,13 +21,25 @@ import {
   questionPointsOrDimension,
   resolveCurrentVersion,
 } from "@/lib/pruebas/evaluations"
-import { formatDurationMinutes, formatMockDate } from "@/lib/pruebas/formatters"
+import {
+  formatDurationMinutes,
+  formatExplicitTimestamp,
+} from "@/lib/pruebas/formatters"
 import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 interface PruebasEvaluationDetailProps {
   testId: string
 }
+
+const outlineActionClass =
+  "inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+
+const filledActionClass =
+  "inline-flex h-11 items-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+
+const disabledActionClass =
+  "inline-flex h-11 cursor-not-allowed items-center rounded-md border border-border bg-muted px-4 font-sans text-sm font-medium text-muted-foreground"
 
 export function PruebasEvaluationDetail({
   testId,
@@ -38,6 +50,7 @@ export function PruebasEvaluationDetail({
   const [test, setTest] = useState<AssessmentTestView | null>(null)
   const [versions, setVersions] = useState<AssessmentVersionView[]>([])
   const [questions, setQuestions] = useState<AssessmentQuestionView[]>([])
+  const [skipSnapshot, setSkipSnapshot] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const [errorCode, setErrorCode] = useState<string | null>(null)
 
@@ -49,6 +62,7 @@ export function PruebasEvaluationDetail({
       setTest(detail.test)
       setVersions(detail.versions)
       setQuestions(detail.currentQuestions)
+      setSkipSnapshot(detail.currentQuestions.length > 0)
     } catch (error) {
       setTest(null)
       const code = getAssessmentApiErrorCode(error)
@@ -67,6 +81,30 @@ export function PruebasEvaluationDetail({
     [versions, testId],
   )
 
+  useEffect(() => {
+    if (isLoading || !test || skipSnapshot || !currentVersion) return
+    let cancelled = false
+
+    async function loadSnapshot() {
+      try {
+        const snapshot = await getAssessmentVersionSnapshot(
+          testId,
+          currentVersion.id,
+        )
+        if (cancelled) return
+        setQuestions(snapshot.questions)
+      } catch {
+        if (cancelled) return
+        setQuestions([])
+      }
+    }
+
+    void loadSnapshot()
+    return () => {
+      cancelled = true
+    }
+  }, [currentVersion, isLoading, skipSnapshot, test, testId])
+
   const versionQuestions = useMemo(() => {
     if (questions.length > 0) return questions
     return []
@@ -83,6 +121,7 @@ export function PruebasEvaluationDetail({
         <PortalPageHeader
           id="pruebas-evaluation-detail"
           title={t("detail.title")}
+          titleClassName="font-display"
         />
         <p className="sr-only" role="status">
           {t("states.loading")}
@@ -99,6 +138,7 @@ export function PruebasEvaluationDetail({
         <PortalPageHeader
           id="pruebas-evaluation-detail"
           title={t("detail.title")}
+          titleClassName="font-display"
         />
         <ErrorState
           title={
@@ -112,7 +152,7 @@ export function PruebasEvaluationDetail({
           action={
             <Link
               href={`${PRUEBAS_HOME_HREF}/evaluaciones`}
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+              className={outlineActionClass}
             >
               {t("states.backToList")}
             </Link>
@@ -127,167 +167,134 @@ export function PruebasEvaluationDetail({
   }
 
   const canLink = test.lifecycleStatus === "published"
-  const canEditPublished = test.lifecycleStatus === "published"
   const canEditDraft = test.lifecycleStatus === "draft"
-  const versionLabel = currentVersion
+  const versionsHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`
+  const previewHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`
+  const editHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
+  const linkHref = latestPublishedVersionId
+    ? `${PRUEBAS_HOME_HREF}/vinculaciones?version=${encodeURIComponent(latestPublishedVersionId)}`
+    : `${PRUEBAS_HOME_HREF}/vinculaciones`
+  const createdAt = formatExplicitTimestamp(test.createdAt, locale)
+  const versionValue = currentVersion
     ? currentVersion.publishedAt
-      ? t("detail.versionLabel", { number: currentVersion.versionNumber })
+      ? String(currentVersion.versionNumber)
       : t("detail.draftVersion")
     : null
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 md:px-6 lg:px-8">
-      <PortalPageHeader
-        id="pruebas-evaluation-detail"
-        title={test.title}
-        description={test.description}
-        layout="split"
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`}
-              className="inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
-              {t("detail.openVersions")}
-            </Link>
-            {canEditDraft ? (
-              <Link
-                href={`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`}
-                className="inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-              >
-                {t("actions.edit")}
-              </Link>
-            ) : null}
-            {canEditPublished ? (
-              <Link
-                href={`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`}
-                className="inline-flex h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-              >
-                {t("editor.detailEditDraft")}
-              </Link>
-            ) : null}
-            {canLink ? (
-              <Link
-                href={
-                  latestPublishedVersionId
-                    ? `${PRUEBAS_HOME_HREF}/vinculaciones?version=${encodeURIComponent(latestPublishedVersionId)}`
-                    : `${PRUEBAS_HOME_HREF}/vinculaciones`
-                }
-                className="inline-flex h-11 items-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-              >
-                {t("detail.linkVacancy")}
-              </Link>
-            ) : (
-              <span
-                className="inline-flex h-11 cursor-not-allowed items-center rounded-md border border-border bg-muted px-4 font-sans text-sm font-medium text-muted-foreground"
-                title={t("detail.linkVacancyDisabled")}
-              >
-                {t("detail.linkVacancy")}
-              </span>
-            )}
-          </div>
-        }
-      />
-
-      <section
-        aria-labelledby="pruebas-eval-summary"
-        className="glass-card rounded-2xl p-4 md:p-6"
-      >
-        <h2
-          id="pruebas-eval-summary"
-          className="font-display text-lg font-semibold text-foreground"
-        >
-          {t("detail.summary")}
-        </h2>
-        <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("table.kind")}
-            </dt>
-            <dd className="mt-1">
-              <AssessmentTypeBadge
-                kind={test.kind}
-                label={t(`kind.${test.kind}`)}
-              />
-            </dd>
-          </div>
-          <div>
-            <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("table.status")}
-            </dt>
-            <dd className="mt-1">
-              <AssessmentStatusBadge
-                lifecycleStatus={test.lifecycleStatus}
-                label={t(`status.${test.lifecycleStatus}`)}
-              />
-            </dd>
-          </div>
-          <div>
-            <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              {t("detail.createdAt")}
-            </dt>
-            <dd className="mt-1 font-sans text-sm text-foreground">
-              {formatMockDate(test.createdAt, locale)}
-            </dd>
-          </div>
-          {versionLabel ? (
-            <div>
-              <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("detail.configuration")}
-              </dt>
-              <dd className="mt-1 font-sans text-sm text-foreground">
-                {versionLabel}
-              </dd>
-            </div>
+      <header className="glass-card flex flex-col gap-6 rounded-2xl p-5 md:flex-row md:items-start md:justify-between md:p-7">
+        <div className="min-w-0 flex-1">
+          <p className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-emerald-800">
+            {t("detail.title")}
+          </p>
+          <h1
+            id="pruebas-evaluation-detail"
+            className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-foreground"
+          >
+            {test.title}
+          </h1>
+          {test.description ? (
+            <p className="mt-2 max-w-3xl font-sans text-base leading-7 text-muted-foreground">
+              {test.description}
+            </p>
           ) : null}
-        </dl>
-      </section>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <AssessmentTypeBadge
+              kind={test.kind}
+              label={t(`kind.${test.kind}`)}
+            />
+            <AssessmentStatusBadge
+              lifecycleStatus={test.lifecycleStatus}
+              label={t(`status.${test.lifecycleStatus}`)}
+            />
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+          <Link href={versionsHref} className={outlineActionClass}>
+            {t("detail.openVersions")}
+          </Link>
+          <Link
+            href={previewHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={outlineActionClass}
+          >
+            {t("actions.preview")}
+          </Link>
+          {canEditDraft ? (
+            <Link href={editHref} className={filledActionClass}>
+              {t("actions.edit")}
+            </Link>
+          ) : null}
+          {canLink ? (
+            <Link href={linkHref} className={filledActionClass}>
+              {t("detail.linkVacancy")}
+            </Link>
+          ) : (
+            <span className={disabledActionClass} title={t("detail.linkVacancyDisabled")}>
+              {t("detail.linkVacancy")}
+            </span>
+          )}
+        </div>
+      </header>
 
-      <section
-        aria-labelledby="pruebas-eval-config"
-        className="glass-card rounded-2xl p-4 md:p-6"
-      >
-        <h2
-          id="pruebas-eval-config"
-          className="font-display text-lg font-semibold text-foreground"
-        >
-          {t("detail.configuration")}
-        </h2>
-        {currentVersion ? (
-          <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("detail.instructions")}
-              </dt>
-              <dd className="mt-1 font-sans text-sm text-foreground">
-                {currentVersion.instructions || "—"}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("detail.duration")}
-              </dt>
-              <dd className="mt-1 font-sans text-sm text-foreground">
-                {t("detail.durationValue", {
+      <section aria-label={t("detail.summary")} className="flex flex-col gap-3">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <DetailMetric
+            label={t("detail.createdAt")}
+            value={
+              createdAt
+                ? t("detail.createdAtValue", {
+                    date: createdAt.date,
+                    time: createdAt.time,
+                  })
+                : ""
+            }
+          />
+          {currentVersion && versionValue ? (
+            <>
+              <DetailMetric
+                label={t("detail.versionCaption")}
+                value={versionValue}
+              />
+              <DetailMetric
+                label={t("detail.duration")}
+                value={t("detail.durationValue", {
                   minutes: formatDurationMinutes(currentVersion.durationMinutes),
                 })}
-              </dd>
-            </div>
-            <div>
-              <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                {t("detail.maxAttempts")}
-              </dt>
-              <dd className="mt-1 font-sans text-sm text-foreground">
-                {currentVersion.maxAttempts}
-              </dd>
-            </div>
-          </dl>
-        ) : (
-          <p className="mt-3 font-sans text-sm text-muted-foreground">
+              />
+              <DetailMetric
+                label={t("detail.maxAttempts")}
+                value={String(currentVersion.maxAttempts)}
+              />
+            </>
+          ) : null}
+        </dl>
+        {currentVersion ? null : (
+          <p className="font-sans text-sm text-muted-foreground">
             {t("detail.noVersion")}
           </p>
         )}
       </section>
+
+      {currentVersion ? (
+        <section
+          aria-labelledby="pruebas-eval-instructions"
+          className="rounded-2xl border border-emerald-200 bg-ats-arena p-4 md:p-6"
+        >
+          <h2
+            id="pruebas-eval-instructions"
+            className="flex items-center gap-2 font-display text-lg font-semibold text-emerald-900"
+          >
+            <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
+            {t("detail.instructions")}
+          </h2>
+          <p className="mt-4 max-w-3xl font-serif text-lg font-semibold italic leading-8 text-emerald-900">
+            {currentVersion.instructions || "—"}
+          </p>
+        </section>
+      ) : null}
 
       <section
         aria-labelledby="pruebas-eval-questions"
@@ -295,9 +302,12 @@ export function PruebasEvaluationDetail({
       >
         <h2
           id="pruebas-eval-questions"
-          className="font-display text-lg font-semibold text-foreground"
+          className="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display text-lg font-semibold text-foreground"
         >
           {t("detail.questions")}
+          <span className="font-sans text-sm font-medium text-muted-foreground">
+            {t("detail.questionCount", { count: versionQuestions.length })}
+          </span>
         </h2>
         {versionQuestions.length === 0 ? (
           <p className="mt-3 font-sans text-sm text-muted-foreground">
@@ -310,18 +320,25 @@ export function PruebasEvaluationDetail({
               return (
                 <li
                   key={question.id}
-                  className="rounded-xl border border-border bg-background/60 p-3"
+                  className="flex gap-3 rounded-2xl border border-border bg-background/70 p-3"
                 >
-                  <p className="font-sans text-sm font-medium text-foreground">
-                    {index + 1}. {question.prompt}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2 font-sans text-xs text-muted-foreground">
-                    <span>{t(`questionKind.${question.kind}`)}</span>
-                    {typeof meta === "number" ? (
-                      <span>{t("detail.points", { points: meta })}</span>
-                    ) : (
-                      <span>{t("detail.dimension", { dimension: meta })}</span>
-                    )}
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-vo-purple/15 font-display text-sm font-semibold text-emerald-900">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-sans text-sm font-medium leading-6 text-foreground">
+                      {question.prompt}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <span className="inline-flex items-center rounded-full border border-vo-purple/30 bg-vo-purple/10 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
+                        {t(`questionKind.${question.kind}`)}
+                      </span>
+                      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-ats-arena px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                        {typeof meta === "number"
+                          ? t("detail.points", { points: meta })
+                          : t("detail.dimension", { dimension: meta })}
+                      </span>
+                    </div>
                   </div>
                 </li>
               )
@@ -332,7 +349,7 @@ export function PruebasEvaluationDetail({
 
       <section
         aria-labelledby="pruebas-eval-links"
-        className="glass-card rounded-2xl p-4 md:p-6"
+        className="rounded-2xl border border-dashed border-emerald-300 bg-card/70 p-4 md:p-6"
       >
         <h2
           id="pruebas-eval-links"
@@ -340,30 +357,33 @@ export function PruebasEvaluationDetail({
         >
           {t("detail.links")}
         </h2>
-        <EmptyState
-          title={t("detail.noLinks")}
-          description={
-            canLink
-              ? t("detail.linksCtaDescription")
-              : t("detail.linkVacancyDisabled")
-          }
-          className="mt-3 border-0 bg-transparent p-0"
-          action={
-            canLink ? (
-              <Link
-                href={
-                  latestPublishedVersionId
-                    ? `${PRUEBAS_HOME_HREF}/vinculaciones?version=${encodeURIComponent(latestPublishedVersionId)}`
-                    : `${PRUEBAS_HOME_HREF}/vinculaciones`
-                }
-                className="inline-flex min-h-11 items-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-              >
-                {t("detail.linkVacancy")}
-              </Link>
-            ) : undefined
-          }
-        />
+        <h3 className="mt-3 font-display text-base font-semibold text-foreground">
+          {t("detail.noLinks")}
+        </h3>
+        <p className="mt-1 max-w-2xl font-sans text-sm leading-6 text-muted-foreground">
+          {canLink
+            ? t("detail.linksCtaDescription")
+            : t("detail.linkVacancyDisabled")}
+        </p>
+        {canLink ? (
+          <Link href={linkHref} className={`${filledActionClass} mt-4`}>
+            {t("detail.linkVacancy")}
+          </Link>
+        ) : null}
       </section>
+    </div>
+  )
+}
+
+function DetailMetric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-2xl border border-emerald-200 bg-ats-arena px-4 py-4">
+      <dt className="font-sans text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="mt-2 font-display text-xl font-semibold leading-snug text-foreground">
+        {value}
+      </dd>
     </div>
   )
 }

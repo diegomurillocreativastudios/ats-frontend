@@ -21,6 +21,11 @@ import {
   normalizeTechnicalSheetPayload,
 } from "@/lib/api/technical-sheet"
 import {
+  applyDisplayCopyToVacancySheetPayload,
+  applySoftFailDisplayCopyFallback,
+  fetchTechnicalSheetDisplayCopyForServer,
+} from "@/lib/technical-sheet/fetch-technical-sheet-display-copy-server"
+import {
   assertTechnicalSheetPdfRateLimit,
   TechnicalSheetPdfBusyError,
   TechnicalSheetPdfRateLimitError,
@@ -33,6 +38,10 @@ import {
 import { resolveTechnicalSheetPdfEngine } from "@/lib/technical-sheet/technical-sheet-pdf-engine"
 import { fetchTemplatesListForServer } from "@/lib/templates/fetch-templates-for-server"
 import { readTechnicalSheetCompanyBrandFromVacancy } from "@/lib/technical-sheet/vacancy-company-brand"
+import {
+  mergeRecruiterGuideIntoTechnicalSheetPayload,
+  pickRecruiterGuideFromVacancyDetail,
+} from "@/lib/technical-sheet/merge-recruiter-guide-into-payload"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -89,6 +98,18 @@ async function handleTechnicalSheetPdf(
   const path = buildTechnicalSheetBasePath(vid, cid)
   const engine = resolveTechnicalSheetPdfEngine(request)
 
+  const displayCopyOutcome = await fetchTechnicalSheetDisplayCopyForServer({
+    baseUrl,
+    candidateProfileId: cid,
+    accessToken,
+  })
+  if (displayCopyOutcome.kind === "hard_fail") {
+    return jsonWithPrivateNoStore(
+      { message: displayCopyOutcome.message },
+      { status: displayCopyOutcome.status }
+    )
+  }
+
   const [backendResponse, templates, vacancyResponse] = await Promise.all([
     fetch(`${baseUrl}${path}`, {
       method: "GET",
@@ -119,17 +140,27 @@ async function handleTechnicalSheetPdf(
     return jsonWithPrivateNoStore({ message }, { status: backendResponse.status })
   }
 
-  const payload = normalizeTechnicalSheetPayload(raw)
+  let payload = normalizeTechnicalSheetPayload(raw)
+  if (displayCopyOutcome.kind === "ok") {
+    payload = applyDisplayCopyToVacancySheetPayload(payload, displayCopyOutcome.copy)
+  } else if (displayCopyOutcome.kind === "soft_fail") {
+    payload = applySoftFailDisplayCopyFallback(payload)
+  }
   const filenameAscii = buildTechnicalSheetPdfFilename(cid)
 
   let companyBrand = null
+  let sheetPayload = payload
   if (vacancyResponse?.ok) {
     const vacancyRaw = await vacancyResponse.json().catch(() => null)
     companyBrand = readTechnicalSheetCompanyBrandFromVacancy(vacancyRaw)
+    sheetPayload = mergeRecruiterGuideIntoTechnicalSheetPayload(
+      payload,
+      pickRecruiterGuideFromVacancyDetail(vacancyRaw, cid)
+    )
   }
 
   const { buffer, engine: engineUsed, fallbackFrom } = await renderTechnicalSheetPdfBuffer({
-    payload,
+    payload: sheetPayload,
     templates,
     candidateProfileId: cid,
     vacancyTitleFallback: readVacancyTitleFallback(request),

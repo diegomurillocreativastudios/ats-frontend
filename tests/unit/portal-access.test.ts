@@ -10,9 +10,8 @@ import {
 } from "@/lib/portal-access"
 
 describe("getAccessiblePortalKeys", () => {
-  it("da al admin las cinco vistas incluyendo pruebas", () => {
+  it("da al admin oportunidades, RRHH, pruebas y admin (sin portal candidato)", () => {
     expect(getAccessiblePortalKeys("Admin")).toEqual([
-      "candidate",
       "opportunities",
       "rrhh",
       "pruebas",
@@ -52,7 +51,6 @@ describe("getAccessiblePortalKeys", () => {
 describe("getPortalsForSelection", () => {
   it("oculta Portal Pruebas en el selector por defecto", () => {
     expect(getPortalsForSelection("Admin")).toEqual([
-      "candidate",
       "opportunities",
       "rrhh",
       "admin",
@@ -67,13 +65,7 @@ describe("getPortalsForSelection", () => {
   it("muestra Portal Pruebas cuando el interruptor está activo", () => {
     expect(
       getPortalsForSelection("Admin", { showPruebasPortal: true }),
-    ).toEqual([
-      "candidate",
-      "opportunities",
-      "rrhh",
-      "pruebas",
-      "admin",
-    ])
+    ).toEqual(["opportunities", "rrhh", "pruebas", "admin"])
     expect(
       getPortalsForSelection("Recruiter", { showPruebasPortal: true }),
     ).toEqual(["opportunities", "rrhh", "pruebas"])

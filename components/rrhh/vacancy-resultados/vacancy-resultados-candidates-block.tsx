@@ -22,6 +22,8 @@ import {
   interviewPrepRowsFromVacancyApplicants,
   type InterviewPrepRow,
 } from "@/lib/recruiter/vacancy-applicant-interview-prep"
+import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
+import { RecruiterGuideSection } from "@/components/rrhh/recruiter-guide-section"
 
 export interface VacancyResultadosCandidateFiltersState {
   search: string
@@ -275,6 +277,7 @@ function VacancyResultadosCandidateCard({
   const considerations = prep?.considerations ?? null
   const comments = prep?.relevantComments ?? null
   const interviewLine = prep?.interviewSummaryLabel ?? null
+  const guide = prep?.recruiterGuide ?? readRecruiterGuide(match)
 
   const pos =
     match.qualitativeReasoningPositive ?? match.qualitative_reasoning_positive ?? strengths
@@ -285,7 +288,10 @@ function VacancyResultadosCandidateCard({
     hasLongText(pos) ||
     hasLongText(neg) ||
     hasLongText(comments) ||
-    hasLongText(interviewLine)
+    hasLongText(interviewLine) ||
+    hasLongText(guide?.probeFocus) ||
+    hasLongText(guide?.approach) ||
+    hasLongText(guide?.fitnessChecks)
 
   return (
     <article className="flex min-h-0 flex-col rounded-xl border border-border bg-linear-to-b from-background to-muted/10 p-4 shadow-sm">
@@ -335,7 +341,7 @@ function VacancyResultadosCandidateCard({
         />
       </div>
 
-      {(pos || neg) && (
+      {(pos || neg || guide) && (
         <div className="mt-3 grid gap-2">
           {pos ? (
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-2.5 py-2">
@@ -357,6 +363,17 @@ function VacancyResultadosCandidateCard({
               </p>
             </div>
           ) : null}
+          <RecruiterGuideSection
+            guide={guide}
+            variant="compact"
+            labels={{
+              title: t("sections.interviewGuide"),
+              hint: "",
+              probeFocus: t("sections.probeFocus"),
+              approach: t("sections.approach"),
+              fitnessChecks: t("sections.fitnessChecks"),
+            }}
+          />
         </div>
       )}
 
@@ -609,6 +626,17 @@ export function VacancyResultadosCandidatesBlock({
                 </p>
               </div>
             ) : null}
+            <RecruiterGuideSection
+              guide={detail.prep?.recruiterGuide ?? readRecruiterGuide(detail.match)}
+              variant="full"
+              labels={{
+                title: t("sections.interviewGuide"),
+                hint: "",
+                probeFocus: t("sections.probeFocus"),
+                approach: t("sections.approach"),
+                fitnessChecks: t("sections.fitnessChecks"),
+              }}
+            />
             {detail.prep?.relevantComments ? (
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">

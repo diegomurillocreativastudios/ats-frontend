@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 import type { Interview } from "@/lib/api/interviews"
 import { useVacancyInterviewPrep } from "@/hooks/use-vacancy-interview-prep"
 import { mergeApplicantsWithInterviews } from "@/lib/recruiter/vacancy-applicant-interview-prep"
+import { RECRUITER_GUIDE_FIELD_STYLES } from "@/components/rrhh/recruiter-guide-section"
 
 export type InterviewCandidatePrepPanelVariant = "drawer" | "embedded"
 
@@ -180,6 +181,59 @@ export function InterviewCandidatePrepPanel({
                     <dt className="text-muted-foreground">{t("considerations")}</dt>
                     <dd className="whitespace-pre-wrap text-foreground">{dash(row.considerations)}</dd>
                   </div>
+                  {row.recruiterGuide ? (
+                    <div className="space-y-1.5 border-t border-border pt-1.5">
+                      <p className="font-medium text-vo-purple">{t("interviewGuide")}</p>
+                      {row.recruiterGuide.probeFocus ? (
+                        <div
+                          className={`rounded-md border px-2 py-1.5 ${RECRUITER_GUIDE_FIELD_STYLES.probeFocus.card}`}
+                        >
+                          <dt>
+                            <span
+                              className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${RECRUITER_GUIDE_FIELD_STYLES.probeFocus.badge}`}
+                            >
+                              {t("probeFocus")}
+                            </span>
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-wrap text-foreground">
+                            {row.recruiterGuide.probeFocus}
+                          </dd>
+                        </div>
+                      ) : null}
+                      {row.recruiterGuide.approach ? (
+                        <div
+                          className={`rounded-md border px-2 py-1.5 ${RECRUITER_GUIDE_FIELD_STYLES.approach.card}`}
+                        >
+                          <dt>
+                            <span
+                              className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${RECRUITER_GUIDE_FIELD_STYLES.approach.badge}`}
+                            >
+                              {t("approach")}
+                            </span>
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-wrap text-foreground">
+                            {row.recruiterGuide.approach}
+                          </dd>
+                        </div>
+                      ) : null}
+                      {row.recruiterGuide.fitnessChecks ? (
+                        <div
+                          className={`rounded-md border px-2 py-1.5 ${RECRUITER_GUIDE_FIELD_STYLES.fitnessChecks.card}`}
+                        >
+                          <dt>
+                            <span
+                              className={`inline-flex rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${RECRUITER_GUIDE_FIELD_STYLES.fitnessChecks.badge}`}
+                            >
+                              {t("fitnessChecks")}
+                            </span>
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-wrap text-foreground">
+                            {row.recruiterGuide.fitnessChecks}
+                          </dd>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <div>
                     <dt className="text-muted-foreground">{t("comments")}</dt>
                     <dd className="whitespace-pre-wrap text-foreground">{dash(row.relevantComments)}</dd>

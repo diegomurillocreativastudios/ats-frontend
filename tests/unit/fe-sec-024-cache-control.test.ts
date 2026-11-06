@@ -49,12 +49,14 @@ describe("FE-SEC-024 cache control", () => {
     expect(shouldApplyPrivateNoStore("/portal-admin/administracion/usuarios")).toBe(
       true
     )
+    expect(shouldApplyPrivateNoStore("/mantenimiento")).toBe(true)
   })
 
   it("does not apply to public marketing pages or Next static assets", () => {
     expect(shouldApplyPrivateNoStore("/portal-oportunidades")).toBe(false)
     expect(shouldApplyPrivateNoStore("/portal-oportunidades/foo")).toBe(false)
     expect(shouldApplyPrivateNoStore("/privacy-policy")).toBe(false)
+    expect(shouldApplyPrivateNoStore("/terms-of-service")).toBe(false)
     expect(shouldApplyPrivateNoStore("/_next/static/chunks/main.js")).toBe(false)
     expect(shouldApplyPrivateNoStore("/")).toBe(false)
   })

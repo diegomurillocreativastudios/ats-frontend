@@ -8,9 +8,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Ban,
-  Brain,
   Briefcase,
   Building2,
+  Calendar,
+  CalendarCheck,
   CheckSquare,
   FileText,
   Gift,
@@ -20,11 +21,13 @@ import {
   Plus,
   Phone,
   Scale,
+  Search,
   Sparkles,
   Trash2,
   User,
   Users,
 } from "lucide-react";
+import { GiBrain } from "react-icons/gi";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
 import { SHOW_PRUEBAS_CROSS_PORTAL_UI } from "@/lib/pruebas/feature";
 import { buildAssignTestHref } from "@/lib/pruebas/reports";
@@ -48,11 +51,7 @@ import {
 } from "@/lib/api/recruiter-vacancies"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
-import {
-  QUERY_SEARCH_CANDIDATES_LIMIT,
-  clampSearchLimit,
-  unwrapListArray,
-} from "@/lib/api/query-paging"
+import { unwrapListArray } from "@/lib/api/query-paging"
 import {
   extractStructuredApiErrorMessage,
   getApiErrorMessage,
@@ -85,18 +84,24 @@ import { VacancyReadOnlyIdentity } from "@/components/rrhh/vacancy-read-only-ide
 import { VacancyPublicationSwitch } from "@/components/rrhh/vacancy-publication-switch"
 import { CandidateProfileModal } from "@/components/rrhh/candidate-profile-modal"
 import { TechnicalSheetModal } from "@/components/rrhh/technical-sheet/technical-sheet-modal"
+import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
 import {
   InterviewFeedbackModal,
   type InterviewFeedbackCompletePayload,
 } from "@/components/rrhh/interview-feedback-modal"
+import { InterviewCreateModal } from "@/components/rrhh/interviews/interview-create-modal"
+import { InterviewDetailModal } from "@/components/rrhh/interviews/interview-detail-modal"
+import {
+  getInterviewsByVacancy,
+  type Interview,
+} from "@/lib/api/interviews"
 import {
   AiDisclosureBadge,
   AiDisclosureNotice,
-  AiDisclosurePillProgress,
   AiKpiCard,
 } from "@/components/rrhh/AiDisclosure"
 import { VacancyAiSearchLoadingState } from "@/components/rrhh/vacancy-ai-search-loading-state"
-import { VACANCY_PRELIMINARY_MATCH_TYPICAL_MS } from "@/lib/apply-loading-bar"
+import { VacancyPreliminaryMatchProgress } from "@/components/rrhh/vacancy-preliminary-match-progress"
 import {
   buildPersonIdentityKeySet,
   filterCandidatesNotInProcess,
@@ -108,8 +113,16 @@ import {
   parseFallbackKanbanStages,
   pickApplicantDisplayName,
   resolveOrderedStageNames,
+  type VacancyApplicantLike,
 } from "@/lib/rrhh/vacancy-pipeline-stats"
+import { readExpectedSalaryUsdDisplay } from "@/lib/rrhh/read-expected-salary-usd"
+import {
+  buildManualSearchResults,
+  mapBankCandidateToMatchCard,
+} from "@/lib/rrhh/manual-candidate-search"
 import { runVacancyPreliminaryMatchBatch } from "@/lib/rrhh/run-vacancy-preliminary-match-batch"
+import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates"
+import { QUERY_FETCH_ALL_PAGE_SIZE } from "@/lib/api/query-paging"
 import {
   isFinalApplicationStatus,
   isHiredTerminalStage,
@@ -117,12 +130,14 @@ import {
   validateStageMove,
 } from "@/lib/recruiter/stage-move-validation"
 import {
-  canShowInterviewFeedbackAction,
+  buildActiveInterviewIdByCandidate,
   isInterviewPipelineStage,
   readApplicationId,
   readHasInterviewFeedbackFromApplicant,
   readInterviewDoneFromApplicant,
+  resolveInterviewKanbanCardControls,
   validateInterviewStageLeaveMove,
+  type VacancyInterviewsLoadState,
 } from "@/lib/recruiter/interview-stage"
 import {
   downloadRecruiterCandidateCv,
@@ -444,7 +459,8 @@ const MatchCard = ({
   isSelected,
   onToggle,
   showVerPerfil = false,
-  aiLabel,
+  showScore = true,
+  aiLabel = null,
   readOnly = false,
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching");
@@ -461,6 +477,7 @@ const MatchCard = ({
 
   const handleOpenModal = () => setShowModal(true);
   const handleCloseModal = () => setShowModal(false);
+  const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
 
   return (
     <>
@@ -512,35 +529,49 @@ const MatchCard = ({
                   </span>
                 )}
               </div>
+              <p
+                className={
+                  salaryExpectationDisplay
+                    ? "font-sans text-sm font-semibold text-foreground"
+                    : "font-sans text-sm text-muted-foreground"
+                }
+              >
+                {tMatching("salaryExpectation")}:{" "}
+                {salaryExpectationDisplay ?? tMatching("salaryExpectationUnset")}
+              </p>
               <p className="font-sans text-xs text-muted-foreground">
                 {tMatching("uploadedPrefix")} {formatDate(match.uploadedAt, locale)}
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex flex-col items-center rounded-lg bg-muted/50 px-4 py-2">
-              <span className="font-sans text-lg font-semibold text-foreground">
-                {(() => {
-                  const score01 = getApplicantPrimaryScore01(match)
-                  return score01 != null ? (score01 * 100).toFixed(2) : "—"
-                })()}
-              </span>
-              <span className="font-sans text-xs text-muted-foreground">
-                {tMatching("score")}
-              </span>
+          {(showScore || showVerPerfil) && (
+            <div className="flex flex-wrap items-center gap-3">
+              {showScore ? (
+                <div className="flex flex-col items-center rounded-lg bg-muted/50 px-4 py-2">
+                  <span className="font-sans text-lg font-semibold text-foreground">
+                    {(() => {
+                      const score01 = getApplicantPrimaryScore01(match)
+                      return score01 != null ? (score01 * 100).toFixed(2) : "—"
+                    })()}
+                  </span>
+                  <span className="font-sans text-xs text-muted-foreground">
+                    {tMatching("score")}
+                  </span>
+                </div>
+              ) : null}
+              {showVerPerfil && (
+                <button
+                  type="button"
+                  onClick={handleOpenModal}
+                  className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                  aria-label={tMatching("aria.viewCandidate", { name: emptyToDash(match.name) })}
+                >
+                  <GiBrain className="h-4 w-4" aria-hidden />
+                  {tMatching("viewProfile")}
+                </button>
+              )}
             </div>
-            {showVerPerfil && (
-              <button
-                type="button"
-                onClick={handleOpenModal}
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-                aria-label={tMatching("aria.viewCandidate", { name: emptyToDash(match.name) })}
-              >
-                <User className="h-4 w-4" aria-hidden />
-                {tMatching("viewProfile")}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </article>
       {showVerPerfil && showModal && (
@@ -580,12 +611,21 @@ const KanbanCard = ({
   onPipelineDragStart,
   onPipelineDragEnd,
   onInterviewFeedbackComplete = () => {},
+  onTechnicalSheetDisplayCopySaved = () => {},
+  interviewsLoadState = "idle",
+  activeInterviewId = null,
+  onInterviewBoardRefresh = () => {},
+}: {
+  interviewsLoadState?: VacancyInterviewsLoadState
+  [key: string]: any
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const locale = useLocale();
   const [technicalSheetOpen, setTechnicalSheetOpen] = useState(false);
   const [interviewFeedbackOpen, setInterviewFeedbackOpen] = useState(false);
+  const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
+  const [manageInterviewOpen, setManageInterviewOpen] = useState(false);
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
   const sheetCandidateProfileId =
     match.candidateProfileId != null && String(match.candidateProfileId).trim() !== ""
@@ -605,8 +645,16 @@ const KanbanCard = ({
   const applicationId = readApplicationId(match);
   const interviewDone = readInterviewDoneFromApplicant(match);
   const hasInterviewFeedback = readHasInterviewFeedbackFromApplicant(match);
-  const isStatusLockedByInterview =
-    isInterviewStage === true && interviewDone !== true;
+  const interviewControls = resolveInterviewKanbanCardControls({
+    isInterviewStage,
+    readOnly,
+    interviewsLoadState,
+    candidateProfileId: sheetCandidateProfileId,
+    activeInterviewId,
+    interviewDone,
+    hasInterviewFeedback,
+    applicationId,
+  });
 
   const handleDragStart = (e) => {
     if (readOnly) {
@@ -661,17 +709,18 @@ const KanbanCard = ({
 
   const displayName = emptyToDash(match.name);
   const showTechnicalSheetButton = Boolean(vacancyId && sheetCandidateProfileId);
-  const showInterviewFeedbackButton = canShowInterviewFeedbackAction({
-    isInterviewStage,
-    interviewDone,
-    applicationId,
-    readOnly,
-  });
+  const showInterviewFeedbackButton = interviewControls.showInterviewFeedback;
   const hasStatuses = statuses.length > 0;
+  const showStatusSelect =
+    hasStatuses &&
+    (isInterviewStage !== true || interviewControls.showStatusSelect);
   const visibleShortcutStages = Array.isArray(shortcutStages) ? shortcutStages : [];
   const canLeaveStageByStatus = isFinalApplicationStatus(currentStatusId, statuses);
   const showShortcutActions =
     !readOnly && canLeaveStageByStatus && visibleShortcutStages.length > 0;
+  const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
+  const interviewPrimaryButtonClass =
+    "inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-vo-purple px-2.5 py-1.5 font-sans text-xs font-medium text-white transition-colors hover:bg-vo-purple/90 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
 
   return (
     <>
@@ -737,6 +786,17 @@ const KanbanCard = ({
           </span>
         </div>
 
+        <p
+          className={
+            salaryExpectationDisplay
+              ? "font-sans text-xs font-semibold text-foreground"
+              : "font-sans text-xs text-muted-foreground"
+          }
+        >
+          {tMatching("salaryExpectation")}:{" "}
+          {salaryExpectationDisplay ?? tMatching("salaryExpectationUnset")}
+        </p>
+
         <button
           type="button"
           onClick={(e) => {
@@ -747,18 +807,75 @@ const KanbanCard = ({
           className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
           aria-label={tMatching("kanban.analysisAria", { name: displayName })}
         >
-          <Brain className="h-3.5 w-3.5" aria-hidden />
+          <GiBrain className="h-3.5 w-3.5" aria-hidden />
           {tMatching("kanban.analysis")}
         </button>
 
-        {hasStatuses ? (
+        {interviewControls.showScheduleInterview && vacancyId && sheetCandidateProfileId ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setScheduleInterviewOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={interviewPrimaryButtonClass}
+            aria-label={tMatching("kanban.scheduleInterviewAria", {
+              name: displayName,
+            })}
+          >
+            <Calendar className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("kanban.scheduleInterview")}
+          </button>
+        ) : null}
+
+        {interviewControls.showManageInterview &&
+        interviewControls.activeInterviewId ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setManageInterviewOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={interviewPrimaryButtonClass}
+            aria-label={tMatching("kanban.manageInterviewAria", {
+              name: displayName,
+            })}
+          >
+            <CalendarCheck className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("kanban.manageInterview")}
+          </button>
+        ) : null}
+
+        {showInterviewFeedbackButton ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setInterviewFeedbackOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-sans text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+            aria-label={tMatching("interviewFeedback.buttonAria", {
+              name: displayName,
+            })}
+          >
+            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("interviewFeedback.button")}
+          </button>
+        ) : null}
+
+        {showStatusSelect ? (
           <select
             value={currentStatusId ?? ""}
             onChange={handleStatusChange}
             onMouseDown={handleSelectMouseDown}
             onClick={handleSelectClick}
             disabled={
-              statusSelectDisabled || readOnly || isStatusLockedByInterview
+              statusSelectDisabled ||
+              readOnly ||
+              interviewControls.isStatusSelectLockedByInterview
             }
             className="w-full rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             aria-label={tMatching("kanban.statusAria", { name: displayName })}
@@ -813,24 +930,6 @@ const KanbanCard = ({
             ))}
           </select>
         ) : null}
-
-        {showInterviewFeedbackButton ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setInterviewFeedbackOpen(true);
-            }}
-            onMouseDown={(e) => e.stopPropagation()}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 font-sans text-xs font-medium text-emerald-800 transition-colors hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-            aria-label={tMatching("interviewFeedback.buttonAria", {
-              name: displayName,
-            })}
-          >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-            {tMatching("interviewFeedback.button")}
-          </button>
-        ) : null}
       </div>
       {vacancyId && sheetCandidateProfileId && technicalSheetOpen ? (
         <TechnicalSheetModal
@@ -840,6 +939,8 @@ const KanbanCard = ({
           candidateProfileId={sheetCandidateProfileId}
           vacancyTitle={vacancyTitle}
           candidateLabel={candidateLabelForSheet}
+          recruiterGuide={readRecruiterGuide(match)}
+          onDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
         />
       ) : null}
       {showInterviewFeedbackButton && interviewFeedbackOpen ? (
@@ -850,6 +951,34 @@ const KanbanCard = ({
           candidateLabel={displayName}
           vacancyLabel={vacancyTitle}
           onComplete={onInterviewFeedbackComplete}
+        />
+      ) : null}
+      {vacancyId && sheetCandidateProfileId && scheduleInterviewOpen ? (
+        <InterviewCreateModal
+          isOpen={scheduleInterviewOpen}
+          onClose={() => setScheduleInterviewOpen(false)}
+          vacancyId={vacancyId}
+          initialCandidateProfileId={sheetCandidateProfileId}
+          onCreated={() => {
+            onInterviewBoardRefresh();
+          }}
+        />
+      ) : null}
+      {manageInterviewOpen && interviewControls.activeInterviewId ? (
+        <InterviewDetailModal
+          isOpen={manageInterviewOpen}
+          onClose={() => setManageInterviewOpen(false)}
+          interviewId={interviewControls.activeInterviewId}
+          vacancyIdFromQuery={vacancyId}
+          candidateLabel={displayName}
+          vacancyTitle={vacancyTitle}
+          onSaved={() => {
+            onInterviewBoardRefresh();
+          }}
+          onDeleted={() => {
+            setManageInterviewOpen(false);
+            onInterviewBoardRefresh();
+          }}
         />
       ) : null}
       {analysisModalOpen ? (
@@ -942,6 +1071,13 @@ const KanbanColumn = ({
   onPipelineDragStart,
   onPipelineDragEnd,
   onInterviewFeedbackComplete,
+  onTechnicalSheetDisplayCopySaved,
+  interviewsLoadState = "idle",
+  activeInterviewIdByCandidate = null,
+  onInterviewBoardRefresh,
+}: {
+  interviewsLoadState?: VacancyInterviewsLoadState
+  [key: string]: any
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const columnKind = getKanbanColumnKind(stageMeta);
@@ -1080,7 +1216,17 @@ const KanbanColumn = ({
         data-stage={stage}
         data-drop-allowed={isDragActive ? String(canAcceptDrop) : undefined}
       >
-        {candidates.map(({ match, candidateId }) => (
+        {candidates.map(({ match, candidateId }) => {
+          const profileId =
+            match.candidateProfileId != null &&
+            String(match.candidateProfileId).trim() !== ""
+              ? String(match.candidateProfileId).trim()
+              : null
+          const cardActiveInterviewId =
+            profileId && activeInterviewIdByCandidate
+              ? activeInterviewIdByCandidate.get(profileId) ?? null
+              : null
+          return (
           <KanbanCard
             key={candidateId}
             match={match}
@@ -1100,8 +1246,13 @@ const KanbanColumn = ({
             onPipelineDragStart={onPipelineDragStart}
             onPipelineDragEnd={onPipelineDragEnd}
             onInterviewFeedbackComplete={onInterviewFeedbackComplete}
+            onTechnicalSheetDisplayCopySaved={onTechnicalSheetDisplayCopySaved}
+            interviewsLoadState={interviewsLoadState}
+            activeInterviewId={cardActiveInterviewId}
+            onInterviewBoardRefresh={onInterviewBoardRefresh}
           />
-        ))}
+          )
+        })}
       </div>
     </div>
   );
@@ -1166,6 +1317,19 @@ function VacanteDetallePage() {
   const [smartCandidates, setSmartCandidates] = useState(null);
   const [loadingSmart, setLoadingSmart] = useState(false);
   const [smartError, setSmartError] = useState(null);
+  const [searchMode, setSearchMode] = useState<"ai" | "manual">("ai");
+  const [manualPool, setManualPool] = useState<VacancyApplicantLike[]>([]);
+  const [manualQuery, setManualQuery] = useState("");
+  const [loadingManualPool, setLoadingManualPool] = useState(false);
+  const [manualSearchError, setManualSearchError] = useState(null);
+  const [selectedManualCandidateIds, setSelectedManualCandidateIds] = useState(
+    () => new Set<string>()
+  );
+  const [selectedManualById, setSelectedManualById] = useState(
+    () => new Map<string, VacancyApplicantLike>()
+  );
+  const manualSearchRequestId = useRef(0);
+  const MANUAL_SEARCH_DEBOUNCE_MS = 300;
   const [loadingMatch, setLoadingMatch] = useState(false);
   const [matchError, setMatchError] = useState(null);
   const [matchProgress, setMatchProgress] = useState({
@@ -1177,8 +1341,11 @@ function VacanteDetallePage() {
   });
   const [loadingStartProcess, setLoadingStartProcess] = useState(false);
   const [startProcessError, setStartProcessError] = useState(null);
-  const [selectedCandidateIds, setSelectedCandidateIds] = useState(() => new Set());
-  const [selectedPossibleCandidateIds, setSelectedPossibleCandidateIds] = useState(() => new Set());
+  const [selectedCandidateIds, setSelectedCandidateIds] = useState(
+    () => new Set<string>()
+  );
+  const [selectedPossibleCandidateIds, setSelectedPossibleCandidateIds] =
+    useState(() => new Set<string>());
   const [candidateStageOverrides, setCandidateStageOverrides] = useState(() => ({}));
   const [candidateStatusOverrides, setCandidateStatusOverrides] = useState(() => ({}));
   const [dragOverStage, setDragOverStage] = useState(null);
@@ -1195,6 +1362,10 @@ function VacanteDetallePage() {
   const [pendingStageMove, setPendingStageMove] = useState(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
+  const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
+  const [vacancyInterviewsLoadState, setVacancyInterviewsLoadState] =
+    useState<VacancyInterviewsLoadState>("idle");
+  const vacancyInterviewsRequestId = useRef(0);
   const [finishProcessModalOpen, setFinishProcessModalOpen] = useState(false);
   const [finishingProcess, setFinishingProcess] = useState(false);
   const [updatingPublication, setUpdatingPublication] = useState(false);
@@ -1461,6 +1632,53 @@ function VacanteDetallePage() {
   useEffect(() => {
     fetchVacancy();
   }, [fetchVacancy]);
+
+  const fetchVacancyInterviews = useCallback(
+    async (opts?: { soft?: boolean }) => {
+      if (!vacancyId) {
+        setVacancyInterviews([]);
+        setVacancyInterviewsLoadState("idle");
+        return;
+      }
+      const soft = opts?.soft === true;
+      const requestId = ++vacancyInterviewsRequestId.current;
+      if (soft) {
+        setVacancyInterviewsLoadState((prev) =>
+          prev === "ready" ? "ready" : "loading"
+        );
+      } else {
+        setVacancyInterviews([]);
+        setVacancyInterviewsLoadState("loading");
+      }
+      try {
+        const list = await getInterviewsByVacancy(vacancyId, {});
+        if (requestId !== vacancyInterviewsRequestId.current) return;
+        setVacancyInterviews(list);
+        setVacancyInterviewsLoadState("ready");
+      } catch {
+        if (requestId !== vacancyInterviewsRequestId.current) return;
+        // Keep prior successful list on soft refresh; first failure uses fallback UI.
+        setVacancyInterviewsLoadState((prev) =>
+          soft && prev === "ready" ? "ready" : "error"
+        );
+      }
+    },
+    [vacancyId]
+  );
+
+  useEffect(() => {
+    void fetchVacancyInterviews({ soft: false });
+  }, [fetchVacancyInterviews]);
+
+  const activeInterviewIdByCandidate = useMemo(
+    () => buildActiveInterviewIdByCandidate(vacancyInterviews),
+    [vacancyInterviews]
+  );
+
+  const refreshVacancyInterviewBoard = useCallback(() => {
+    void fetchVacancy(true);
+    void fetchVacancyInterviews({ soft: true });
+  }, [fetchVacancy, fetchVacancyInterviews]);
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -2194,7 +2412,7 @@ function VacanteDetallePage() {
       }
 
       try {
-        const url = `/api/recruiter/vacancies/${vacancyId}/search-candidates?limit=${clampSearchLimit(QUERY_SEARCH_CANDIDATES_LIMIT)}&minScore=0.7`;
+        const url = `/api/recruiter/vacancies/${vacancyId}/search-candidates?minScore=0.7`;
         const data = await apiClient.post(url, {});
         const list = unwrapListArray(data);
         setSmartCandidates(list);
@@ -2225,8 +2443,74 @@ function VacanteDetallePage() {
   );
 
   const handleSearchSmartRecommendations = useCallback(() => {
+    setSearchMode("ai");
     void loadSmartCandidates();
   }, [loadSmartCandidates]);
+
+  const runManualSearch = useCallback(
+    async (query: string) => {
+      if (isVacancyReadOnly) return;
+      const q = query.trim();
+      if (!q) {
+        manualSearchRequestId.current += 1;
+        setManualPool([]);
+        setManualSearchError(null);
+        setLoadingManualPool(false);
+        return;
+      }
+      const requestId = ++manualSearchRequestId.current;
+      setLoadingManualPool(true);
+      setManualSearchError(null);
+      try {
+        const result = await listRecruiterCandidatesAll({
+          page: 1,
+          pageSize: QUERY_FETCH_ALL_PAGE_SIZE,
+          search: q,
+        });
+        if (requestId !== manualSearchRequestId.current) return;
+        const mapped = result.items
+          .map((item) => mapBankCandidateToMatchCard(item))
+          .filter((item): item is VacancyApplicantLike => item != null);
+        setManualPool(mapped);
+      } catch (err) {
+        if (requestId !== manualSearchRequestId.current) return;
+        const msg =
+          err?.message ?? err?.detail ?? tMatching("manualSearchError");
+        setManualSearchError(msg);
+      } finally {
+        if (requestId === manualSearchRequestId.current) {
+          setLoadingManualPool(false);
+        }
+      }
+    },
+    [isVacancyReadOnly, tMatching]
+  );
+
+  const retryManualSearch = useCallback(() => {
+    void runManualSearch(manualQuery);
+  }, [runManualSearch, manualQuery]);
+
+  const handleEnterManualSearch = useCallback(() => {
+    if (isVacancyReadOnly) return;
+    setSearchMode("manual");
+    setSmartError(null);
+  }, [isVacancyReadOnly]);
+
+  useEffect(() => {
+    if (searchMode !== "manual" || isVacancyReadOnly) return;
+    const trimmed = manualQuery.trim();
+    if (!trimmed) {
+      manualSearchRequestId.current += 1;
+      setManualPool([]);
+      setManualSearchError(null);
+      setLoadingManualPool(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void runManualSearch(trimmed);
+    }, MANUAL_SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [manualQuery, searchMode, isVacancyReadOnly, runManualSearch]);
 
   useEffect(() => {
     if (!vacancyId || loading || !isVacancyReadOnly || smartCandidates !== null) return;
@@ -2373,18 +2657,53 @@ function VacanteDetallePage() {
     [vacancyCandidates, applicants]
   );
 
+  /** Identity keys already in Posibles candidatos or Etapas (exclude from search lists). */
+  const excludedSearchIdentityKeys = useMemo(
+    () =>
+      buildPersonIdentityKeySet([
+        ...vacancyCandidates,
+        ...applicants,
+      ]),
+    [vacancyCandidates, applicants]
+  );
+
   /** Search results to show: exclude anyone already in aiMatchSuggestions or applicants. */
   const searchResultsToDisplay = useMemo(() => {
     if (smartCandidates == null || smartCandidates.length === 0) return [];
-    const existingKeys = buildPersonIdentityKeySet([
-      ...vacancyCandidates,
-      ...applicants,
-    ]);
-    return smartCandidates.filter((m) => !isPersonInIdentitySet(m, existingKeys));
-  }, [smartCandidates, vacancyCandidates, applicants]);
+    return smartCandidates.filter(
+      (m) => !isPersonInIdentitySet(m, excludedSearchIdentityKeys)
+    );
+  }, [smartCandidates, excludedSearchIdentityKeys]);
+
+  const manualResultsToDisplay = useMemo(() => {
+    const selectedCards = Array.from(selectedManualById.values());
+    const pool = manualQuery.trim()
+      ? [...selectedCards, ...manualPool]
+      : selectedCards;
+    return buildManualSearchResults({
+      pool,
+      query: manualQuery,
+      selectedIds: selectedManualCandidateIds,
+      excludedKeys: excludedSearchIdentityKeys,
+    });
+  }, [
+    manualPool,
+    manualQuery,
+    selectedManualCandidateIds,
+    selectedManualById,
+    excludedSearchIdentityKeys,
+  ]);
+
+  const isManualSearchMode = searchMode === "manual";
 
   /** Candidates from Search only (for selection and Match button in Search container). */
-  const displayCandidates = searchResultsToDisplay;
+  const displayCandidates = isManualSearchMode
+    ? manualResultsToDisplay
+    : searchResultsToDisplay;
+
+  const activeSelectedCandidateIds = isManualSearchMode
+    ? selectedManualCandidateIds
+    : selectedCandidateIds;
 
   const orderedKanbanStageNames = useMemo(
     () =>
@@ -2633,10 +2952,10 @@ function VacanteDetallePage() {
         message: payload.message,
       });
       if (payload.shouldRefresh) {
-        void fetchVacancy(true);
+        refreshVacancyInterviewBoard();
       }
     },
-    [fetchVacancy]
+    [refreshVacancyInterviewBoard]
   );
 
   const getKanbanDropState = (stage) => {
@@ -2774,25 +3093,70 @@ function VacanteDetallePage() {
     [applicants, fetchVacancy, isVacancyReadOnly, tMatching]
   );
 
-  const handleToggleCandidate = useCallback((id, checked) => {
-    setSelectedCandidateIds((prev) => {
-      const next = new Set(prev);
-      if (checked) next.add(id);
-      else next.delete(id);
-      return next;
-    });
-  }, []);
+  const handleToggleCandidate = useCallback(
+    (id: string, checked: boolean) => {
+      if (isManualSearchMode) {
+        setSelectedManualCandidateIds((prev) => {
+          const next = new Set(prev);
+          if (checked) next.add(id);
+          else next.delete(id);
+          return next;
+        });
+        setSelectedManualById((prev) => {
+          const next = new Map(prev);
+          if (checked) {
+            if (!next.has(id)) {
+              const match =
+                displayCandidates.find(
+                  (m, i) => String(getCandidateId(m, i)) === id
+                ) ??
+                manualPool.find(
+                  (m, i) => String(getCandidateId(m, i)) === id
+                );
+              if (match) next.set(id, match);
+            }
+          } else {
+            next.delete(id);
+          }
+          return next;
+        });
+        return;
+      }
+      setSelectedCandidateIds((prev) => {
+        const next = new Set(prev);
+        if (checked) next.add(id);
+        else next.delete(id);
+        return next;
+      });
+    },
+    [isManualSearchMode, manualPool, displayCandidates]
+  );
 
   const handleSelectAllCandidates = useCallback(() => {
     if (displayCandidates.length === 0) return;
-    setSelectedCandidateIds(
-      new Set(displayCandidates.map((m, i) => getCandidateId(m, i)))
-    );
-  }, [displayCandidates]);
+    const nextIds = new Set<string>();
+    const nextMap = new Map<string, VacancyApplicantLike>();
+    displayCandidates.forEach((m, i) => {
+      const id = String(getCandidateId(m, i));
+      nextIds.add(id);
+      nextMap.set(id, m);
+    });
+    if (isManualSearchMode) {
+      setSelectedManualCandidateIds(nextIds);
+      setSelectedManualById(nextMap);
+    } else {
+      setSelectedCandidateIds(nextIds);
+    }
+  }, [displayCandidates, isManualSearchMode]);
 
   const handleDeselectAllCandidates = useCallback(() => {
-    setSelectedCandidateIds(new Set());
-  }, []);
+    if (isManualSearchMode) {
+      setSelectedManualCandidateIds(new Set<string>());
+      setSelectedManualById(new Map());
+    } else {
+      setSelectedCandidateIds(new Set<string>());
+    }
+  }, [isManualSearchMode]);
 
   const handleTogglePossibleCandidate = useCallback((candidateId, checked) => {
     setSelectedPossibleCandidateIds((prev) => {
@@ -2835,14 +3199,20 @@ function VacanteDetallePage() {
 
   /** Selected candidate document IDs to send to the match API. */
   const selectedDocumentIds = displayCandidates
-    .map((m, i) => (selectedCandidateIds.has(getCandidateId(m, i)) ? m.candidateDocumentId : null))
+    .map((m, i) =>
+      activeSelectedCandidateIds.has(getCandidateId(m, i))
+        ? m.candidateDocumentId
+        : null
+    )
     .filter((docId) => docId != null && String(docId).trim() !== "");
 
   const handleMatch = useCallback(async () => {
     if (!vacancyId || isVacancyReadOnly) return;
     const items = displayCandidates
       .map((match, index) => {
-        if (!selectedCandidateIds.has(getCandidateId(match, index))) return null;
+        if (!activeSelectedCandidateIds.has(getCandidateId(match, index))) {
+          return null;
+        }
         const documentId = match.candidateDocumentId;
         if (documentId == null || String(documentId).trim() === "") return null;
         return {
@@ -2934,14 +3304,14 @@ function VacanteDetallePage() {
   }, [
     vacancyId,
     displayCandidates,
-    selectedCandidateIds,
+    activeSelectedCandidateIds,
     fetchVacancy,
     scrollToPossibleCandidates,
     isVacancyReadOnly,
     tMatching,
   ]);
 
-  const selectedCount = selectedCandidateIds.size;
+  const selectedCount = activeSelectedCandidateIds.size;
 
   const linkedLaws = useMemo(
     () => readVacancyDataProtectionLaws(vacancy),
@@ -3668,6 +4038,7 @@ function VacanteDetallePage() {
                         className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                         aria-label={tMatching("aria.preliminarySearch")}
                         aria-busy={loadingSmart}
+                        aria-pressed={!isManualSearchMode}
                         title={vacancyReadOnlyTitle}
                       >
                         {loadingSmart ? (
@@ -3678,6 +4049,22 @@ function VacanteDetallePage() {
                         {loadingSmart
                           ? tMatching("updatingSearch")
                           : tMatching("preliminarySearch")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleEnterManualSearch}
+                        disabled={loadingManualPool || isVacancyReadOnly}
+                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-label={tMatching("aria.manualSearch")}
+                        aria-pressed={isManualSearchMode}
+                        title={vacancyReadOnlyTitle}
+                      >
+                        {loadingManualPool ? (
+                          <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
+                        ) : (
+                          <Search className="h-4 w-4 shrink-0" aria-hidden />
+                        )}
+                        {tMatching("manualSearch")}
                       </button>
                       {displayCandidates.length > 0 && (
                         <button
@@ -3702,57 +4089,178 @@ function VacanteDetallePage() {
                         {matchError}
                       </p>
                     )}
-                    {smartError && (
+                    {smartError && !isManualSearchMode && (
                       <p className="font-sans text-sm text-destructive" role="alert">
-                        {smartError} Puedes continuar con filtros y revisión manual.
+                        {smartError} {tMatching("toasts.manualFallbackSuffix")}
                       </p>
                     )}
 
-                    {/* 1. Search container: only result of Search button (exclude already in Posibles candidatos) */}
+                    {/* 1. Search container: AI search or manual bank search */}
                     <div className="flex flex-col gap-3">
                       {loadingMatch && matchProgress.cycleKey ? (
-                        <div
-                          className="w-full max-w-2xl space-y-2"
-                          role="status"
-                          aria-live="polite"
-                          aria-label={tMatching("aria.analysisProgress")}
-                        >
-                          <AiDisclosurePillProgress
-                            key={matchProgress.cycleKey}
-                            percent={null}
-                            timeBasedTypicalMs={VACANCY_PRELIMINARY_MATCH_TYPICAL_MS}
-                            preliminaryMatchStepLabels
-                            isCompleted={matchProgress.isCompleted}
-                            className="mt-0!"
-                            aria-label={tMatching("aria.analysisProgress")}
-                          />
-                          <p className="font-sans text-sm font-medium text-foreground">
-                            {tMatching("processingCurrentCandidate", {
-                              current: matchProgress.batchIndex,
-                              total: matchProgress.batchTotal,
-                            })}
-                          </p>
-                          {matchProgress.currentName ? (
-                            <p className="font-sans text-sm text-muted-foreground">
-                              {matchProgress.currentName}
-                            </p>
-                          ) : null}
-                        </div>
+                        <VacancyPreliminaryMatchProgress
+                          cycleKey={matchProgress.cycleKey}
+                          batchIndex={matchProgress.batchIndex}
+                          batchTotal={matchProgress.batchTotal}
+                          currentName={matchProgress.currentName}
+                          isCompleted={matchProgress.isCompleted}
+                        />
                       ) : null}
                       <h2 className="flex items-center gap-2 font-sans text-lg font-semibold text-foreground">
-                        <Sparkles className="h-5 w-5" aria-hidden />
-                        {tMatching("searchResults")}
-                        {smartCandidates !== null && (
-                          <span className="font-sans text-sm font-normal text-muted-foreground">
-                            ({searchResultsToDisplay.length})
-                          </span>
+                        {isManualSearchMode ? (
+                          <Search className="h-5 w-5" aria-hidden />
+                        ) : (
+                          <Sparkles className="h-5 w-5" aria-hidden />
                         )}
+                        {tMatching("searchResults")}
+                        {isManualSearchMode
+                          ? (manualQuery.trim() !== "" ||
+                              displayCandidates.length > 0) && (
+                              <span className="font-sans text-sm font-normal text-muted-foreground">
+                                ({displayCandidates.length})
+                              </span>
+                            )
+                          : smartCandidates !== null && (
+                              <span className="font-sans text-sm font-normal text-muted-foreground">
+                                ({displayCandidates.length})
+                              </span>
+                            )}
                       </h2>
                       <div
                         className="rounded-xl border border-border bg-card p-6"
                         aria-label={tMatching("aria.searchResults")}
                       >
-                        {loadingSmart && smartCandidates === null ? (
+                        {isManualSearchMode ? (
+                          <div className="mb-4 w-full max-w-xl border-b border-border pb-4">
+                            <div className="relative">
+                              <Search
+                                className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
+                                aria-hidden
+                              />
+                              <input
+                                type="search"
+                                value={manualQuery}
+                                onChange={(e) => setManualQuery(e.target.value)}
+                                placeholder={tMatching("manualSearchPlaceholder")}
+                                disabled={isVacancyReadOnly}
+                                className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                aria-label={tMatching("aria.manualSearchInput")}
+                              />
+                            </div>
+                          </div>
+                        ) : null}
+                        {isManualSearchMode ? (
+                          loadingManualPool &&
+                          displayCandidates.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                              <Loader2
+                                className="h-8 w-8 text-vo-purple motion-safe:animate-spin"
+                                aria-hidden
+                              />
+                              <p className="font-sans text-sm text-muted-foreground">
+                                {tMatching("loadingCandidates")}
+                              </p>
+                            </div>
+                          ) : manualSearchError &&
+                            displayCandidates.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
+                              <p className="font-sans text-sm text-destructive" role="alert">
+                                {manualSearchError}
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => void retryManualSearch()}
+                                className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded"
+                              >
+                                {tMatching("manualSearchRetry")}
+                              </button>
+                            </div>
+                          ) : displayCandidates.length === 0 ? (
+                            <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                              <span
+                                className="flex h-11 w-11 items-center justify-center rounded-full border border-vo-purple/30 bg-vo-purple/10"
+                                aria-hidden
+                              >
+                                {manualQuery.trim() ? (
+                                  <Search className="h-5 w-5 text-vo-purple" />
+                                ) : (
+                                  <Users className="h-5 w-5 text-vo-purple" />
+                                )}
+                              </span>
+                              <div className="flex max-w-sm flex-col gap-1.5">
+                                <p className="font-sans text-sm font-semibold text-foreground">
+                                  {manualQuery.trim()
+                                    ? tMatching("errors.searchNoResultsTitle")
+                                    : tMatching("emptyManualSearchTitle")}
+                                </p>
+                                <p className="font-sans text-sm text-muted-foreground">
+                                  {manualQuery.trim()
+                                    ? tMatching("errors.searchNoResults")
+                                    : tMatching("emptyManualSearch")}
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              {manualSearchError ? (
+                                <div className="mb-4 flex flex-wrap items-center gap-3">
+                                  <p className="font-sans text-sm text-destructive" role="alert">
+                                    {manualSearchError}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => void retryManualSearch()}
+                                    className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded"
+                                  >
+                                    {tMatching("manualSearchRetry")}
+                                  </button>
+                                </div>
+                              ) : null}
+                              <div className="mb-4 flex flex-wrap items-center gap-3">
+                                <button
+                                  type="button"
+                                  onClick={handleSelectAllCandidates}
+                                  disabled={isVacancyReadOnly}
+                                  className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
+                                  aria-label={tMatching("aria.selectAll")}
+                                >
+                                  {tMatching("selectAll")}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={handleDeselectAllCandidates}
+                                  disabled={isVacancyReadOnly}
+                                  className="font-sans text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
+                                  aria-label={tMatching("aria.deselectAll")}
+                                >
+                                  {tMatching("deselectAll")}
+                                </button>
+                                {selectedCount > 0 && (
+                                  <span className="font-sans text-sm text-muted-foreground" aria-live="polite">
+                                    {tMatching("selectedCount", { count: selectedCount })}
+                                  </span>
+                                )}
+                              </div>
+                              <ul className="flex flex-col gap-4" role="list">
+                                {displayCandidates.map((match, index) => {
+                                  const candidateId = getCandidateId(match, index);
+                                  return (
+                                    <li key={candidateId}>
+                                      <MatchCard
+                                        match={match}
+                                        candidateId={candidateId}
+                                        isSelected={activeSelectedCandidateIds.has(candidateId)}
+                                        onToggle={handleToggleCandidate}
+                                        showScore={false}
+                                        readOnly={isVacancyReadOnly}
+                                      />
+                                    </li>
+                                  );
+                                })}
+                              </ul>
+                            </>
+                          )
+                        ) : loadingSmart && smartCandidates === null ? (
                           <VacancyAiSearchLoadingState />
                         ) : smartCandidates === null ? (
                           <div className="flex flex-col items-center justify-center gap-3 py-12 text-center">
@@ -3805,7 +4313,7 @@ function VacanteDetallePage() {
                                     <MatchCard
                                       match={match}
                                       candidateId={candidateId}
-                                      isSelected={selectedCandidateIds.has(candidateId)}
+                                      isSelected={activeSelectedCandidateIds.has(candidateId)}
                                       onToggle={handleToggleCandidate}
                                       aiLabel={tMatching("preliminaryMatchBadge")}
                                       readOnly={isVacancyReadOnly}
@@ -3946,6 +4454,12 @@ function VacanteDetallePage() {
                                 onPipelineDragStart={handleKanbanCardDragStart}
                                 onPipelineDragEnd={handleKanbanCardDragEnd}
                                 onInterviewFeedbackComplete={handleInterviewFeedbackComplete}
+                                onTechnicalSheetDisplayCopySaved={() => {
+                                  void fetchVacancy(true)
+                                }}
+                                interviewsLoadState={vacancyInterviewsLoadState}
+                                activeInterviewIdByCandidate={activeInterviewIdByCandidate}
+                                onInterviewBoardRefresh={refreshVacancyInterviewBoard}
                               />
                               );
                             })}
@@ -4618,6 +5132,7 @@ function VacanteDetallePage() {
                       className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={tMatching("aria.preliminarySearch")}
                       aria-busy={loadingSmart}
+                      aria-pressed={!isManualSearchMode}
                       title={vacancyReadOnlyTitle}
                     >
                       {loadingSmart ? (
@@ -4628,6 +5143,22 @@ function VacanteDetallePage() {
                       {loadingSmart
                         ? tMatching("updatingSearch")
                         : tMatching("preliminarySearch")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleEnterManualSearch}
+                      disabled={loadingManualPool || isVacancyReadOnly}
+                      className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      aria-label={tMatching("aria.manualSearch")}
+                      aria-pressed={isManualSearchMode}
+                      title={vacancyReadOnlyTitle}
+                    >
+                      {loadingManualPool ? (
+                        <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
+                      ) : (
+                        <Search className="h-4 w-4 shrink-0" aria-hidden />
+                      )}
+                      {tMatching("manualSearch")}
                     </button>
                     {displayCandidates.length > 0 && (
                       <button
@@ -4656,57 +5187,178 @@ function VacanteDetallePage() {
                       {matchError}
                     </p>
                   )}
-                  {smartError && (
+                  {smartError && !isManualSearchMode && (
                     <p className="font-sans text-sm text-destructive" role="alert">
-                      {smartError} Puedes continuar con filtros y revisión manual.
+                      {smartError} {tMatching("toasts.manualFallbackSuffix")}
                     </p>
                   )}
 
-                  {/* 1. Search container: only result of Search button (exclude already in Posibles candidatos) */}
+                  {/* 1. Search container: AI search or manual bank search */}
                   <div className="flex flex-col gap-3">
                     {loadingMatch && matchProgress.cycleKey ? (
-                      <div
-                        className="w-full max-w-2xl space-y-2"
-                        role="status"
-                        aria-live="polite"
-                        aria-label={tMatching("aria.analysisProgress")}
-                      >
-                        <AiDisclosurePillProgress
-                          key={matchProgress.cycleKey}
-                          percent={null}
-                          timeBasedTypicalMs={VACANCY_PRELIMINARY_MATCH_TYPICAL_MS}
-                          preliminaryMatchStepLabels
-                          isCompleted={matchProgress.isCompleted}
-                          className="mt-0!"
-                          aria-label={tMatching("aria.analysisProgress")}
-                        />
-                        <p className="font-sans text-sm font-medium text-foreground">
-                          {tMatching("processingCurrentCandidate", {
-                            current: matchProgress.batchIndex,
-                            total: matchProgress.batchTotal,
-                          })}
-                        </p>
-                        {matchProgress.currentName ? (
-                          <p className="font-sans text-sm text-muted-foreground">
-                            {matchProgress.currentName}
-                          </p>
-                        ) : null}
-                      </div>
+                      <VacancyPreliminaryMatchProgress
+                        cycleKey={matchProgress.cycleKey}
+                        batchIndex={matchProgress.batchIndex}
+                        batchTotal={matchProgress.batchTotal}
+                        currentName={matchProgress.currentName}
+                        isCompleted={matchProgress.isCompleted}
+                      />
                     ) : null}
                     <h2 className="flex items-center gap-2 font-sans text-base font-semibold text-foreground">
-                      <Sparkles className="h-4 w-4" aria-hidden />
-                      {tMatching("searchResults")}
-                      {smartCandidates !== null && (
-                        <span className="font-sans text-sm font-normal text-muted-foreground">
-                          ({searchResultsToDisplay.length})
-                        </span>
+                      {isManualSearchMode ? (
+                        <Search className="h-4 w-4" aria-hidden />
+                      ) : (
+                        <Sparkles className="h-4 w-4" aria-hidden />
                       )}
+                      {tMatching("searchResults")}
+                      {isManualSearchMode
+                        ? (manualQuery.trim() !== "" ||
+                            displayCandidates.length > 0) && (
+                            <span className="font-sans text-sm font-normal text-muted-foreground">
+                              ({displayCandidates.length})
+                            </span>
+                          )
+                        : smartCandidates !== null && (
+                            <span className="font-sans text-sm font-normal text-muted-foreground">
+                              ({displayCandidates.length})
+                            </span>
+                          )}
                     </h2>
                     <div
                       className="rounded-xl border border-border bg-card p-5"
                       aria-label={tMatching("aria.searchResults")}
                     >
-                      {loadingSmart && smartCandidates === null ? (
+                      {isManualSearchMode ? (
+                        <div className="mb-4 w-full border-b border-border pb-4">
+                          <div className="relative">
+                            <Search
+                              className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground"
+                              aria-hidden
+                            />
+                            <input
+                              type="search"
+                              value={manualQuery}
+                              onChange={(e) => setManualQuery(e.target.value)}
+                              placeholder={tMatching("manualSearchPlaceholder")}
+                              disabled={isVacancyReadOnly}
+                              className="h-10 w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-3.5 font-sans text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              aria-label={tMatching("aria.manualSearchInput")}
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+                      {isManualSearchMode ? (
+                        loadingManualPool &&
+                        displayCandidates.length === 0 ? (
+                          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+                            <Loader2
+                              className="h-8 w-8 text-vo-purple motion-safe:animate-spin"
+                              aria-hidden
+                            />
+                            <p className="font-sans text-sm text-muted-foreground">
+                              {tMatching("loadingCandidates")}
+                            </p>
+                          </div>
+                        ) : manualSearchError &&
+                          displayCandidates.length === 0 ? (
+                          <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
+                            <p className="font-sans text-sm text-destructive" role="alert">
+                              {manualSearchError}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => void retryManualSearch()}
+                              className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded"
+                            >
+                              {tMatching("manualSearchRetry")}
+                            </button>
+                          </div>
+                        ) : displayCandidates.length === 0 ? (
+                          <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
+                            <span
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-vo-purple/30 bg-vo-purple/10"
+                              aria-hidden
+                            >
+                              {manualQuery.trim() ? (
+                                <Search className="h-5 w-5 text-vo-purple" />
+                              ) : (
+                                <Users className="h-5 w-5 text-vo-purple" />
+                              )}
+                            </span>
+                            <div className="flex max-w-sm flex-col gap-1.5">
+                              <p className="font-sans text-sm font-semibold text-foreground">
+                                {manualQuery.trim()
+                                  ? tMatching("errors.searchNoResultsTitle")
+                                  : tMatching("emptyManualSearchTitle")}
+                              </p>
+                              <p className="font-sans text-sm text-muted-foreground">
+                                {manualQuery.trim()
+                                  ? tMatching("errors.searchNoResults")
+                                  : tMatching("emptyManualSearch")}
+                              </p>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            {manualSearchError ? (
+                              <div className="mb-4 flex flex-wrap items-center gap-3">
+                                <p className="font-sans text-sm text-destructive" role="alert">
+                                  {manualSearchError}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => void retryManualSearch()}
+                                  className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded"
+                                >
+                                  {tMatching("manualSearchRetry")}
+                                </button>
+                              </div>
+                            ) : null}
+                            <div className="mb-4 flex flex-wrap items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={handleSelectAllCandidates}
+                                disabled={isVacancyReadOnly}
+                                className="font-sans text-sm text-vo-purple hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
+                                aria-label={tMatching("aria.selectAll")}
+                              >
+                                {tMatching("selectAll")}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={handleDeselectAllCandidates}
+                                disabled={isVacancyReadOnly}
+                                className="font-sans text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 rounded disabled:cursor-not-allowed disabled:no-underline disabled:opacity-50"
+                                aria-label={tMatching("aria.deselectAll")}
+                              >
+                                {tMatching("deselectAll")}
+                              </button>
+                              {selectedCount > 0 && (
+                                <span className="font-sans text-sm text-muted-foreground" aria-live="polite">
+                                  {tMatching("selectedCount", { count: selectedCount })}
+                                </span>
+                              )}
+                            </div>
+                            <ul className="flex flex-col gap-4" role="list">
+                              {displayCandidates.map((match, index) => {
+                                const candidateId = getCandidateId(match, index);
+                                return (
+                                  <li key={candidateId}>
+                                    <MatchCard
+                                      match={match}
+                                      candidateId={candidateId}
+                                      isSelected={activeSelectedCandidateIds.has(candidateId)}
+                                      onToggle={handleToggleCandidate}
+                                      showScore={false}
+                                      readOnly={isVacancyReadOnly}
+                                    />
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </>
+                        )
+                      ) : loadingSmart && smartCandidates === null ? (
                         <VacancyAiSearchLoadingState compact />
                       ) : smartCandidates === null ? (
                         <div className="flex flex-col items-center justify-center gap-3 py-10 text-center">
@@ -4759,7 +5411,7 @@ function VacanteDetallePage() {
                                   <MatchCard
                                     match={match}
                                     candidateId={candidateId}
-                                    isSelected={selectedCandidateIds.has(candidateId)}
+                                    isSelected={activeSelectedCandidateIds.has(candidateId)}
                                     onToggle={handleToggleCandidate}
                                     aiLabel={tMatching("preliminaryMatchBadge")}
                                     readOnly={isVacancyReadOnly}
@@ -4900,6 +5552,12 @@ function VacanteDetallePage() {
                               onPipelineDragStart={handleKanbanCardDragStart}
                               onPipelineDragEnd={handleKanbanCardDragEnd}
                               onInterviewFeedbackComplete={handleInterviewFeedbackComplete}
+                              onTechnicalSheetDisplayCopySaved={() => {
+                                void fetchVacancy(true)
+                              }}
+                              interviewsLoadState={vacancyInterviewsLoadState}
+                              activeInterviewIdByCandidate={activeInterviewIdByCandidate}
+                              onInterviewBoardRefresh={refreshVacancyInterviewBoard}
                             />
                             );
                           })}

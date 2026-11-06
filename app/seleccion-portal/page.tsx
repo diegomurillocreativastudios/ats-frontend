@@ -1,6 +1,10 @@
 import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
-import { getServerSessionUser } from "@/lib/server-session-user"
+import {
+  SERVICE_UNAVAILABLE_PATH,
+  SESSION_RECOVER_PATH,
+} from "@/lib/auth/session-recovery-paths"
+import { lookupServerSession } from "@/lib/server-session-user"
 import {
   getPortalsForSelection,
   PORTAL_HOME_HREF,
@@ -101,10 +105,14 @@ export async function generateMetadata() {
 }
 
 export default async function SeleccionPortalPage() {
-  const sessionUser = await getServerSessionUser()
-  if (!sessionUser) {
-    redirect("/auth/iniciar-sesion")
+  const session = await lookupServerSession()
+  if (session.status === "unavailable") {
+    redirect(SERVICE_UNAVAILABLE_PATH)
   }
+  if (session.status !== "ok") {
+    redirect(SESSION_RECOVER_PATH)
+  }
+  const sessionUser = session.user
 
   const solePortalHref = resolveSolePortalHref(sessionUser.role)
   if (solePortalHref) {

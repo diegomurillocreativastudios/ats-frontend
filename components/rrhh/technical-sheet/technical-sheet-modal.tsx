@@ -5,6 +5,7 @@ import { X } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { TechnicalSheetPanel } from "@/components/rrhh/technical-sheet/technical-sheet-panel"
 import type { TechnicalSheetPayload } from "@/lib/api/technical-sheet"
+import type { RecruiterGuide } from "@/lib/vacancies/recruiter-guide"
 
 export interface TechnicalSheetModalProps {
   isOpen: boolean
@@ -16,6 +17,10 @@ export interface TechnicalSheetModalProps {
   candidateLabel?: string | null
   /** Profile sheet: pre-built payload (preview). PDF re-fetches on the server. */
   payload?: TechnicalSheetPayload | null
+  /** From vacancy applicant/match; merged into sheet context for interview guide. */
+  recruiterGuide?: RecruiterGuide | null
+  /** Fired when display-copy persisted corrections (`applied` / `partial`). */
+  onDisplayCopySaved?: () => void
 }
 
 export function TechnicalSheetModal({
@@ -26,6 +31,8 @@ export function TechnicalSheetModal({
   vacancyTitle,
   candidateLabel,
   payload = null,
+  recruiterGuide = null,
+  onDisplayCopySaved,
 }: TechnicalSheetModalProps) {
   const t = useTranslations("RecruiterPortal.technicalSheet")
 
@@ -42,7 +49,7 @@ export function TechnicalSheetModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50"
+      className="ui-modal-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-black/50"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -56,12 +63,14 @@ export function TechnicalSheetModal({
         vacancyTitle={vacancyTitle}
         candidateLabel={candidateLabel}
         payload={payload}
+        recruiterGuide={recruiterGuide}
+        onDisplayCopySaved={onDisplayCopySaved}
         variant="modal"
         headerEnd={
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+            className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
             aria-label={t("aria.close")}
           >
             <X className="h-5 w-5" aria-hidden />

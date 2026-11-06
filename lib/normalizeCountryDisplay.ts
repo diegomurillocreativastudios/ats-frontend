@@ -1,40 +1,22 @@
-const stripDiacritics = (str) =>
-  str.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+import { resolveCountrySelectValue } from "@/lib/profile-form-options"
 
 /**
- * Normalizes country strings for display in RRHH lists (e.g. demonyms → country name).
- * @param {unknown} value
- * @returns {string}
+ * Normalizes country strings for display in RRHH lists and profile views.
+ * Returns the Spanish select label, or "—" when the value is not a known country.
+ * Does not infer country from phone.
  */
-export const normalizeCountryDisplay = (value) => {
-  if (value == null || String(value).trim() === "") return "—"
-
-  const raw = String(value).trim()
-  const key = stripDiacritics(raw).toLowerCase().replace(/\s+/g, " ").trim()
-
-  if (key === "sv") return "El Salvador"
-  if (key === "el salvador" || key === "elsalvador") return "El Salvador"
-  if (key.startsWith("salvadoren")) return "El Salvador"
-  if (key === "salvadoran" || key === "salvadorian") return "El Salvador"
-
-  return raw
+export const normalizeCountryDisplay = (value: unknown): string => {
+  const resolved = resolveCountrySelectValue(
+    value == null ? "" : String(value)
+  )
+  return resolved || "—"
 }
 
 /**
- * When the API omits country but the phone was normalized to +503 …, assume El Salvador.
- * @param {unknown} countryValue
- * @param {string} formattedPhone — output of formatPhoneSvDisplay (or "—")
- * @returns {string}
+ * Resolves a stored country value for display. Empty / unknown → "—".
+ * Phone is ignored (kept as optional for call-site compatibility during migration).
  */
-export const resolveCountryDisplay = (countryValue, formattedPhone) => {
-  const country = normalizeCountryDisplay(countryValue)
-  if (country !== "—") return country
-  if (
-    formattedPhone &&
-    formattedPhone !== "—" &&
-    formattedPhone.includes("+503")
-  ) {
-    return "El Salvador"
-  }
-  return country
-}
+export const resolveCountryDisplay = (
+  countryValue: unknown,
+  _formattedPhone?: string
+): string => normalizeCountryDisplay(countryValue)

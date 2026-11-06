@@ -1,5 +1,7 @@
-import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
+import { redirect } from "next/navigation"
+
+import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 export default function PortalPruebasEvaluationNewPage() {
-  return <PruebasEvaluationEditor mode="create" />
+  redirect(`${PRUEBAS_HOME_HREF}/evaluaciones?crear=1`)
 }

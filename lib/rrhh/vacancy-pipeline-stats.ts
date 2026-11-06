@@ -12,6 +12,16 @@ export interface VacancyApplicantLike {
   qualitative_reasoning_positive?: string | null
   qualitativeReasoningNegative?: string | null
   qualitative_reasoning_negative?: string | null
+  recruiterGuide?: {
+    probeFocus?: string | null
+    approach?: string | null
+    fitnessChecks?: string | null
+  } | null
+  recruiter_guide?: {
+    probe_focus?: string | null
+    approach?: string | null
+    fitness_checks?: string | null
+  } | null
   candidateDocumentId?: string | null
   candidateProfileId?: string | null
   id?: string | null

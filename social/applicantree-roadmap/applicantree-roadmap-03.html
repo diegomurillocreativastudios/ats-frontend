@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --green-900: #1d6534;
+    --green-500: #6fba40;
+    --green-100: #e6f3dc;
+    --ink: #1f2a22;
+    --muted: #58595b;
+    --bg: #f4f9f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body {
+    font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(900px 600px at 105% -10%, #d7edc4 0%, transparent 60%),
+      radial-gradient(800px 700px at -10% 110%, #cfe9bd 0%, transparent 60%),
+      var(--bg);
+    position: relative;
+    overflow: hidden;
+    padding: 84px 88px;
+    display: flex;
+    flex-direction: column;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top img { height: 72px; }
+  .counter { font-size: 26px; font-weight: 600; color: var(--green-900); letter-spacing: .04em; }
+
+  .track { position: relative; margin-top: 72px; display: flex; justify-content: space-between; }
+  .rail { position: absolute; top: 27px; left: 27px; right: 27px; height: 6px; background: #cfe3bf; border-radius: 6px; }
+  .fill { height: 100%; background: linear-gradient(90deg, var(--green-900), var(--green-500)); border-radius: 6px; }
+  .node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 120px; }
+  .dot {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 24px; font-weight: 700;
+    background: #fff; color: #7a8c75; border: 3px solid #cfe3bf;
+  }
+  .node.done .dot { background: var(--green-900); border-color: var(--green-900); color: #fff; }
+  .node.active .dot { background: var(--green-500); border-color: var(--green-900); color: #fff; box-shadow: 0 0 0 10px rgba(111,186,64,.22); transform: scale(1.12); }
+  .node span { font-size: 22px; font-weight: 600; color: var(--muted); }
+  .node.active span { color: var(--green-900); }
+
+  .eyebrow { margin-top: 84px; font-size: 28px; font-weight: 700; color: var(--green-500); letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin-top: 16px; font-size: 98px; line-height: 1.0; font-weight: 800; letter-spacing: -.025em; color: var(--green-900); }
+  .lead { margin-top: 28px; font-size: 40px; line-height: 1.3; color: var(--muted); }
+
+  .cards { margin-top: 44px; display: flex; flex-direction: column; gap: 18px; }
+  .card {
+    display: flex; align-items: center; gap: 32px;
+    padding: 20px 36px;
+    border-radius: 28px;
+    background: rgba(255,255,255,.75);
+    border: 1.5px solid rgba(29,101,52,.12);
+    box-shadow: 0 10px 30px rgba(29,101,52,.08);
+  }
+  .ico {
+    flex: 0 0 88px; height: 88px; border-radius: 24px;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--green-900), var(--green-500));
+    color: #fff;
+  }
+  .card h3 { font-size: 42px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+
+  .footer { margin-top: auto; padding-top: 24px; display: flex; align-items: center; justify-content: space-between; }
+  .pill {
+    font-size: 26px; font-weight: 600; color: var(--green-900); white-space: nowrap;
+    background: var(--green-100); padding: 18px 30px; border-radius: 999px;
+  }
+  .brand { font-size: 24px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <img src="Applican_Tree.svg" alt="ApplicanTree" />
+    <div class="counter">3 / 4</div>
+  </div>
+
+  <div class="track"><div class="rail"><div class="fill" style="width:66.66666666666666%"></div></div><div class="node done"><div class="dot"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></div><span>Crea</span></div><div class="node done"><div class="dot"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></div><span>Postulan</span></div><div class="node active"><div class="dot">3</div><span>Evalúan</span></div><div class="node todo"><div class="dot">4</div><span>Deciden</span></div></div>
+
+  <div class="eyebrow">Paso 3 de 4</div>
+  <h1>Evalúa y avanza</h1>
+  <p class="lead">Control total, etapa por etapa.</p>
+
+  <div class="cards">
+    <div class="card"><div class="ico"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="11" rx="1"/><rect x="17" y="3" width="4" height="7" rx="1"/></svg></div><h3>Tablero por etapa</h3></div><div class="card"><div class="ico"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg></div><h3>Cambios de etapa confirmados</h3></div><div class="card"><div class="ico"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div><h3>Entrevistas agendadas</h3></div>
+  </div>
+
+  <div class="footer">
+    <span class="pill">Portal RRHH</span>
+    <span class="brand">ApplicanTree</span>
+  </div>
+</body>
+</html>

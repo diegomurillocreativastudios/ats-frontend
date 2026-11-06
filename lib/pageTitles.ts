@@ -32,6 +32,7 @@ const PRUEBAS_PATH_LABEL = {
   revision: "Revisión",
   resultados: "Resultados",
   reportes: "Reportes",
+  "vista-previa": "Vista previa",
 }
 
 /** Une partes con " | " (siempre incluye el prefijo ApplicanTree). */

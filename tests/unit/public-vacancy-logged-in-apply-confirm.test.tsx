@@ -70,6 +70,7 @@ const profile = {
   email: "ana@example.com",
   phoneNumber: "77778888",
   hasCvFile: true,
+  minSalary: 2500,
 }
 
 describe("PublicVacancyLoggedInApplyConfirm", () => {
@@ -80,6 +81,14 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
     )
     postFormData.mockResolvedValue("ok")
   })
+
+  async function confirmSavedCvModal() {
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: esMessages.DocumentPrevalidation.review.confirmApplySaved,
+      })
+    )
+  }
 
   it("con consentimiento vigente postula sin modal ni authConsent", async () => {
     render(
@@ -93,11 +102,18 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
       </NextIntlClientProvider>
     )
 
+    expect(
+      screen.getByText(esMessages.PublicOpportunities.apply.loggedIn.fields.minSalary)
+    ).toBeInTheDocument()
+    expect(screen.getByText("$2,500 USD")).toBeInTheDocument()
+
     fireEvent.click(
       screen.getByRole("button", {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    expect(downloadCv).not.toHaveBeenCalled()
+    await confirmSavedCvModal()
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
     expect(screen.queryByRole("button", { name: "mock-accept-consent" })).toBeNull()
@@ -109,6 +125,7 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
       email: "ana@example.com",
       nationalId: "01234567-8",
       documentTypeId: "11111111-1111-1111-1111-111111111111",
+      minSalary: 2500,
     })
   })
 
@@ -129,6 +146,7 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    await confirmSavedCvModal()
     fireEvent.click(await screen.findByRole("button", { name: "mock-accept-consent" }))
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
@@ -159,6 +177,7 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
         name: esMessages.PublicOpportunities.apply.loggedIn.cta,
       })
     )
+    await confirmSavedCvModal()
 
     expect(
       await screen.findByText(

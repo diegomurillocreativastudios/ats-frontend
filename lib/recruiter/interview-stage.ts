@@ -210,3 +210,182 @@ export function applyInterviewDoneToggleLocal<
     return status
   })
 }
+
+/** Minimal interview fields needed to pick the active one for a Kanban card. */
+export interface InterviewCardRef {
+  id: string
+  candidateProfileId: string
+  status: string
+  scheduledAtUtc: string
+  createdAtUtc?: string | null
+}
+
+export type VacancyInterviewsLoadState =
+  | "idle"
+  | "loading"
+  | "ready"
+  | "error"
+
+export interface InterviewKanbanCardControls {
+  showScheduleInterview: boolean
+  showManageInterview: boolean
+  showInterviewFeedback: boolean
+  /** When true, use guided interview CTAs instead of the legacy locked select. */
+  useGuidedInterviewActions: boolean
+  showStatusSelect: boolean
+  /**
+   * Only for the legacy fallback path: lock the status select until interviewDone.
+   * Guided path never locks — it hides the select until feedback exists.
+   */
+  isStatusSelectLockedByInterview: boolean
+  activeInterviewId: string | null
+}
+
+function interviewTimeMs(value: string | null | undefined): number {
+  if (value == null || String(value).trim() === "") return 0
+  const ms = Date.parse(String(value))
+  return Number.isFinite(ms) ? ms : 0
+}
+
+/**
+ * Active interview for a candidate: same profile, not Cancelled, latest
+ * scheduledAtUtc (tie-break createdAtUtc).
+ */
+export function pickActiveInterviewForCandidate(
+  interviews: readonly InterviewCardRef[],
+  candidateProfileId: string | null | undefined
+): InterviewCardRef | null {
+  const profileId = String(candidateProfileId ?? "").trim()
+  if (profileId === "") return null
+
+  let best: InterviewCardRef | null = null
+  let bestScheduled = Number.NEGATIVE_INFINITY
+  let bestCreated = Number.NEGATIVE_INFINITY
+
+  for (const interview of interviews) {
+    if (String(interview.candidateProfileId ?? "").trim() !== profileId) {
+      continue
+    }
+    if (String(interview.status) === "Cancelled") continue
+    const interviewId = String(interview.id ?? "").trim()
+    if (interviewId === "") continue
+
+    const scheduled = interviewTimeMs(interview.scheduledAtUtc)
+    const created = interviewTimeMs(interview.createdAtUtc)
+    if (
+      best == null ||
+      scheduled > bestScheduled ||
+      (scheduled === bestScheduled && created > bestCreated)
+    ) {
+      best = interview
+      bestScheduled = scheduled
+      bestCreated = created
+    }
+  }
+
+  return best
+}
+
+/**
+ * Builds a map of candidateProfileId → active interview id for the vacancy board.
+ */
+export function buildActiveInterviewIdByCandidate(
+  interviews: readonly InterviewCardRef[]
+): Map<string, string> {
+  const byCandidate = new Map<string, InterviewCardRef[]>()
+  for (const interview of interviews) {
+    const profileId = String(interview.candidateProfileId ?? "").trim()
+    if (profileId === "") continue
+    const list = byCandidate.get(profileId)
+    if (list) list.push(interview)
+    else byCandidate.set(profileId, [interview])
+  }
+
+  const result = new Map<string, string>()
+  for (const [profileId, list] of byCandidate) {
+    const active = pickActiveInterviewForCandidate(list, profileId)
+    if (active) result.set(profileId, String(active.id).trim())
+  }
+  return result
+}
+
+/**
+ * Resolves which interview actions and status select the Kanban card should show
+ * on the interview stage.
+ */
+export function resolveInterviewKanbanCardControls(params: {
+  isInterviewStage: boolean
+  readOnly?: boolean
+  interviewsLoadState: VacancyInterviewsLoadState
+  candidateProfileId?: string | null
+  activeInterviewId?: string | null
+  interviewDone?: boolean
+  hasInterviewFeedback?: boolean
+  applicationId?: string | null
+}): InterviewKanbanCardControls {
+  const readOnly = params.readOnly === true
+  const interviewDone = params.interviewDone === true
+  const hasInterviewFeedback = params.hasInterviewFeedback === true
+  const activeInterviewId =
+    String(params.activeInterviewId ?? "").trim() || null
+  const candidateProfileId =
+    String(params.candidateProfileId ?? "").trim() || null
+
+  const showInterviewFeedback = canShowInterviewFeedbackAction({
+    isInterviewStage: params.isInterviewStage,
+    interviewDone,
+    applicationId: params.applicationId,
+    readOnly,
+  })
+
+  if (params.isInterviewStage !== true) {
+    return {
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback: false,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: false,
+      activeInterviewId: null,
+    }
+  }
+
+  if (readOnly) {
+    return {
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback: false,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: false,
+      activeInterviewId,
+    }
+  }
+
+  const canUseGuided =
+    params.interviewsLoadState === "ready" && candidateProfileId != null
+
+  if (!canUseGuided) {
+    return {
+      showScheduleInterview: false,
+      showManageInterview: false,
+      showInterviewFeedback,
+      useGuidedInterviewActions: false,
+      showStatusSelect: true,
+      isStatusSelectLockedByInterview: interviewDone !== true,
+      activeInterviewId: null,
+    }
+  }
+
+  const hasActive = activeInterviewId != null
+
+  return {
+    showScheduleInterview: !hasActive,
+    showManageInterview: hasActive,
+    showInterviewFeedback: hasActive && showInterviewFeedback,
+    useGuidedInterviewActions: true,
+    showStatusSelect: hasInterviewFeedback,
+    isStatusSelectLockedByInterview: false,
+    activeInterviewId,
+  }
+}

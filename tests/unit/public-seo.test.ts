@@ -74,6 +74,7 @@ describe("public SEO metadata", () => {
       shouldLeaveDocumentTitleToServer("/portal-oportunidades/analista-datos/aplicar")
     ).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/privacy-policy/")).toBe(true)
+    expect(shouldLeaveDocumentTitleToServer("/terms-of-service/")).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/pruebas/asg-maria-dup")).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/pruebas")).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/portal-pruebas/asignaciones")).toBe(
@@ -187,7 +188,7 @@ describe("public SEO metadata", () => {
     )
   })
 
-  it("lists the clean board, the privacy policy, and one slug per vacancy", () => {
+  it("lists the clean board, the privacy policy, terms of service, and one slug per vacancy", () => {
     const entries = buildPublicSitemap("https://app.example.com", [
       vacancy({ publishedAt: "2026-03-01T15:00:00.000Z" }),
       vacancy({
@@ -201,11 +202,12 @@ describe("public SEO metadata", () => {
     expect(entries.map((entry) => entry.url)).toEqual([
       "https://app.example.com/portal-oportunidades",
       "https://app.example.com/privacy-policy",
+      "https://app.example.com/terms-of-service",
       "https://app.example.com/portal-oportunidades/analista-datos",
       "https://app.example.com/portal-oportunidades/sin-fecha",
     ])
-    expect(entries[2]?.lastModified).toBe("2026-03-01T15:00:00.000Z")
-    expect(entries[3]?.lastModified).toBeUndefined()
+    expect(entries[3]?.lastModified).toBe("2026-03-01T15:00:00.000Z")
+    expect(entries[4]?.lastModified).toBeUndefined()
     expect(entries.some((entry) => entry.url.includes(VACANCY_ID))).toBe(false)
     expect(entries.some((entry) => entry.url.endsWith("/aplicar"))).toBe(false)
   })
@@ -243,6 +245,7 @@ describe("public SEO metadata", () => {
       const metadata = messages[locale].Metadata
       const root = metadata.root as { description: string }
       const privacy = metadata.privacyPolicy as { title: string; description: string }
+      const terms = metadata.termsOfService as { title: string; description: string }
       const opportunities = metadata.publicOpportunities as {
         list: { description: string }
         detail: { description: string }
@@ -254,6 +257,9 @@ describe("public SEO metadata", () => {
       expect(privacy.title).toContain("ApplicanTree")
       expect(privacy.description).toContain("ApplicanTree")
       expect(privacy.title).not.toContain("Applicantree")
+      expect(terms.title).toContain("ApplicanTree")
+      expect(terms.description).toContain("ApplicanTree")
+      expect(terms.title).not.toContain("Applicantree")
       expect(opportunities.list.description).toContain("ApplicanTree")
       expect(opportunities.detail.description).toContain("ApplicanTree")
       expect(opportunities.apply.description).toContain("ApplicanTree")

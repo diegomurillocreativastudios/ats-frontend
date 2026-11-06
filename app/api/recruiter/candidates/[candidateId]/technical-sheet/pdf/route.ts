@@ -18,6 +18,11 @@ import {
   TechnicalSheetPdfBusyError,
   TechnicalSheetPdfRateLimitError,
 } from "@/lib/technical-sheet/pdf-chromium-concurrency"
+import {
+  applyDisplayCopyToProfileSheetPayload,
+  applySoftFailDisplayCopyFallback,
+  fetchTechnicalSheetDisplayCopyForServer,
+} from "@/lib/technical-sheet/fetch-technical-sheet-display-copy-server"
 import { buildTechnicalSheetPayloadFromRecruiterApiResponses } from "@/lib/technical-sheet/profile-to-technical-sheet-payload"
 import {
   buildTechnicalSheetPdfFilename,
@@ -89,6 +94,18 @@ async function handleCandidateProfileTechnicalSheetPdf(
   const detailPath = `/api/recruiter/candidates/${encodeURIComponent(cid)}`
   const profilePath = `/api/recruiter/candidates/${encodeURIComponent(cid)}/profile`
 
+  const displayCopyOutcome = await fetchTechnicalSheetDisplayCopyForServer({
+    baseUrl,
+    candidateProfileId: cid,
+    accessToken,
+  })
+  if (displayCopyOutcome.kind === "hard_fail") {
+    return jsonWithPrivateNoStore(
+      { message: displayCopyOutcome.message },
+      { status: displayCopyOutcome.status }
+    )
+  }
+
   const [detailResult, profileResult, templates] = await Promise.all([
     fetchBackendJson(baseUrl, detailPath, accessToken),
     fetchBackendJson(baseUrl, profilePath, accessToken).catch(() => ({
@@ -107,11 +124,16 @@ async function handleCandidateProfileTechnicalSheetPdf(
   }
 
   const profileRaw = profileResult.ok ? profileResult.raw : null
-  const payload = buildTechnicalSheetPayloadFromRecruiterApiResponses({
+  let payload = buildTechnicalSheetPayloadFromRecruiterApiResponses({
     candidateId: cid,
     detailRaw: detailResult.raw,
     profileRaw,
   })
+  if (displayCopyOutcome.kind === "ok") {
+    payload = applyDisplayCopyToProfileSheetPayload(payload, displayCopyOutcome.copy)
+  } else if (displayCopyOutcome.kind === "soft_fail") {
+    payload = applySoftFailDisplayCopyFallback(payload)
+  }
 
   const filenameAscii = buildTechnicalSheetPdfFilename(cid)
   const { buffer, engine: engineUsed, fallbackFrom } = await renderTechnicalSheetPdfBuffer({

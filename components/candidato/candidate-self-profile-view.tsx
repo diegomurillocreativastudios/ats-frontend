@@ -277,8 +277,8 @@ export function CandidateSelfProfileView({
   const countryRaw = nd.Country ?? nd.country ?? ""
   const countryFromApi = candidateProfile?.country?.trim()
   const countryDisplay = countryFromApi
-    ? resolveCountryDisplay(countryFromApi, phoneDisplay)
-    : resolveCountryDisplay(countryRaw, phoneDisplay)
+    ? resolveCountryDisplay(countryFromApi)
+    : resolveCountryDisplay(countryRaw)
 
   const birthCity =
     candidateProfile?.birthCity ?? nd.BirthCity ?? nd.birthCity ?? ""
@@ -359,15 +359,19 @@ export function CandidateSelfProfileView({
       { label: t("fields.phone"), value: phoneDisplay },
       { label: t("fields.sessionRole"), value: emptyToDash(sessionRole) },
       { label: t("fields.nationalId"), value: emptyToDash(candidateProfile?.nationalId) },
-      { label: t("fields.country"), value: countryDisplay },
-      { label: t("fields.birthCity"), value: birthCity },
+    ]
+    if (countryDisplay !== "—") {
+      items.push({ label: t("fields.country"), value: countryDisplay })
+    }
+    items.push(
+      { label: t("fields.birthCity"), value: String(birthCity ?? "") },
       {
         label: t("fields.birthDate"),
-        value: birthDateRaw ? formatBirthDateForDisplay(birthDateRaw) : null,
+        value: birthDateRaw ? formatBirthDateForDisplay(birthDateRaw) : "",
       },
-      { label: t("fields.maritalStatus"), value: marital },
-      { label: t("fields.gender"), value: gender },
-    ]
+      { label: t("fields.maritalStatus"), value: String(marital ?? "") },
+      { label: t("fields.gender"), value: String(gender ?? "") }
+    )
     if (!showEnrichedSections) {
       items.push(
         {

@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const {
   listAssessmentTests,
   getAssessmentTestDetail,
+  getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
   createAssessmentQuestion,
   updateAssessmentQuestion,
 } = vi.hoisted(() => ({
   listAssessmentTests: vi.fn(),
   getAssessmentTestDetail: vi.fn(),
+  getAssessmentVersionSnapshot: vi.fn(),
   openAssessmentTestDraft: vi.fn(),
   createAssessmentQuestion: vi.fn(),
   updateAssessmentQuestion: vi.fn(),
@@ -23,6 +25,8 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
     listAssessmentTests: (...args: unknown[]) => listAssessmentTests(...args),
     getAssessmentTestDetail: (...args: unknown[]) =>
       getAssessmentTestDetail(...args),
+    getAssessmentVersionSnapshot: (...args: unknown[]) =>
+      getAssessmentVersionSnapshot(...args),
     openAssessmentTestDraft: (...args: unknown[]) =>
       openAssessmentTestDraft(...args),
     createAssessmentQuestion: (...args: unknown[]) =>
@@ -47,41 +51,72 @@ import {
 beforeEach(() => {
   listAssessmentTests.mockReset()
   getAssessmentTestDetail.mockReset()
+  getAssessmentVersionSnapshot.mockReset()
   openAssessmentTestDraft.mockReset()
   createAssessmentQuestion.mockReset()
   updateAssessmentQuestion.mockReset()
 })
 
+const publishedQuestion = {
+  id: "q1",
+  kind: "single_choice" as const,
+  prompt: "Q?",
+  options: [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" },
+  ],
+  correctOptionId: "a",
+  points: 1,
+}
+
 describe("listQuestionsForTest", () => {
-  it("opens a draft when none exists", async () => {
+  it("reads the published snapshot when no draft exists", async () => {
     getAssessmentTestDetail.mockResolvedValueOnce({
       test: { id: "t1", title: "Test", kind: "technical" },
       openDraft: null,
-      versions: [],
-      currentQuestions: [],
-    })
-    openAssessmentTestDraft.mockResolvedValue({
-      test: { id: "t1", title: "Test", kind: "technical" },
-      openDraft: { id: "vd", testId: "t1", questionIds: ["q1"] },
-      versions: [],
-      currentQuestions: [
+      versions: [
         {
-          id: "q1",
-          kind: "single_choice",
-          prompt: "Q?",
-          options: [
-            { id: "a", label: "A" },
-            { id: "b", label: "B" },
-          ],
-          correctOptionId: "a",
-          points: 1,
+          id: "v-pub",
+          testId: "t1",
+          versionNumber: 1,
+          publishedAt: "2026-01-01T00:00:00Z",
+          questionIds: ["q1"],
         },
       ],
+      currentQuestions: [],
+    })
+    getAssessmentVersionSnapshot.mockResolvedValue({
+      version: { id: "v-pub" },
+      questions: [publishedQuestion],
     })
 
     const result = await listQuestionsForTest("t1")
-    expect(openAssessmentTestDraft).toHaveBeenCalledWith("t1")
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
+    expect(getAssessmentVersionSnapshot).toHaveBeenCalledWith("t1", "v-pub")
     expect(result.questions).toHaveLength(1)
+    expect(result.hasOpenDraft).toBe(false)
+  })
+
+  it("does not replace an empty draft with the published snapshot", async () => {
+    getAssessmentTestDetail.mockResolvedValueOnce({
+      test: { id: "t1", title: "Test", kind: "technical" },
+      openDraft: { id: "vd", testId: "t1", questionIds: [] },
+      versions: [
+        {
+          id: "v-pub",
+          testId: "t1",
+          versionNumber: 1,
+          publishedAt: "2026-01-01T00:00:00Z",
+          questionIds: ["q1"],
+        },
+      ],
+      currentQuestions: [],
+    })
+
+    const result = await listQuestionsForTest("t1")
+    expect(result.questions).toEqual([])
+    expect(getAssessmentVersionSnapshot).not.toHaveBeenCalled()
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
   })
 })
 
@@ -114,10 +149,41 @@ describe("get/create/update for test", () => {
     })
 
     await createQuestionForTest("t1", question)
+    expect(openAssessmentTestDraft).not.toHaveBeenCalled()
     expect(createAssessmentQuestion).toHaveBeenCalledWith("t1", question)
 
     const updated = await updateQuestionForTest("t1", "q1", question)
     expect(updated.id).toBe("q1-cloned")
+  })
+
+  it("opens a draft before creating a question when none exists", async () => {
+    const question = {
+      id: "q1",
+      kind: "true_false" as const,
+      prompt: "T?",
+      correct: true,
+      points: 1,
+    }
+    getAssessmentTestDetail.mockResolvedValue({
+      test: { id: "t1", title: "Test", kind: "technical" },
+      openDraft: null,
+      versions: [],
+      currentQuestions: [],
+    })
+    openAssessmentTestDraft.mockResolvedValue({
+      test: { id: "t1", title: "Test", kind: "technical" },
+      openDraft: { id: "vd", testId: "t1", questionIds: [] },
+      versions: [],
+      currentQuestions: [],
+    })
+    createAssessmentQuestion.mockResolvedValue(question)
+
+    await createQuestionForTest("t1", question)
+    expect(openAssessmentTestDraft).toHaveBeenCalledWith("t1")
+    expect(createAssessmentQuestion).toHaveBeenCalledWith("t1", question)
+    expect(openAssessmentTestDraft.mock.invocationCallOrder[0]).toBeLessThan(
+      createAssessmentQuestion.mock.invocationCallOrder[0],
+    )
   })
 })
 

@@ -4,6 +4,7 @@ import {
   ASSESSMENT_LIFECYCLE_STATUSES,
   ASSIGNMENT_STATUSES,
   formatDurationMinutes,
+  formatExplicitTimestamp,
   formatMockDate,
   formatScoreRatio,
   formatStatusCode,
@@ -25,6 +26,17 @@ describe("pruebas formatters", () => {
 
   it("returns empty string for invalid dates", () => {
     expect(formatMockDate("not-a-date", "es")).toBe("")
+  })
+
+  it("formats an explicit UTC date and 24-hour time", () => {
+    expect(formatExplicitTimestamp("2026-10-30T18:13:00.000Z", "es")).toEqual({
+      date: "30 de octubre de 2026",
+      time: "18:13",
+    })
+  })
+
+  it("returns null for an invalid explicit timestamp", () => {
+    expect(formatExplicitTimestamp("not-a-date", "es")).toBeNull()
   })
 
   it("returns whole minutes for duration", () => {

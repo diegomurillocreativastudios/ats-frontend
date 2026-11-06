@@ -26,6 +26,57 @@
     "back": "Volver",
     "continue": "Continuar"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Pendiente",
+      "validating": "Validando…",
+      "valid": "Válido",
+      "invalid": "Inválido",
+      "processing": "Procesando…",
+      "processed": "Procesado",
+      "processError": "Error"
+    },
+    "actions": {
+      "remove": "Eliminar",
+      "replace": "Reemplazar"
+    },
+    "fields": {
+      "size": "Tamaño",
+      "format": "Formato"
+    },
+    "reasons": {
+      "empty": "El archivo está vacío.",
+      "size": "El archivo supera el tamaño máximo permitido.",
+      "type": "El tipo de archivo no está permitido.",
+      "extension": "La extensión del archivo no está permitida.",
+      "content": "El contenido del archivo no coincide con el formato declarado.",
+      "duplicate": "Este archivo está duplicado en la selección."
+    },
+    "review": {
+      "titleRecruiter": "Validar currículums",
+      "titleSelf": "Validar documentos de mi perfil",
+      "titleApply": "Validar currículum",
+      "titleApplySaved": "Confirmar postulación",
+      "confirmRecruiter": "Procesar {count} currículums",
+      "confirmRecruiterOne": "Procesar 1 currículum",
+      "confirmSelf": "Guardar información",
+      "confirmApply": "Continuar con la postulación",
+      "confirmApplySaved": "Confirmar postulación",
+      "back": "Volver",
+      "retryFailed": "Reintentar fallidos",
+      "closeResults": "Cerrar",
+      "summarySelected": "Seleccionados: {count}",
+      "summaryValid": "Válidos: {count}",
+      "summaryInvalid": "Inválidos: {count}",
+      "cvHeading": "Currículum",
+      "identityHeading": "Documento de identidad",
+      "selfConfirmNote": "Los documentos seleccionados se utilizarán para completar o actualizar la información de tu perfil.",
+      "applyConfirmNote": "Este currículum se utilizará para aplicar a la vacante seleccionada.",
+      "applySavedBody": "Se utilizará el currículum almacenado en tu perfil para aplicar a esta oportunidad.",
+      "partialFailure": "Algunos archivos no se pudieron procesar. Podés reintentar solo los que fallaron.",
+      "resultTitle": "Resultado del procesamiento"
+    }
+  },
   "Actions": {
     "logout": "Cerrar sesión",
     "delete": "Eliminar",
@@ -194,7 +245,7 @@
       "supportHelp": "Soporte y Ayuda",
       "supportHelpShort": "Soporte",
       "legalPrivacy": "Privacidad",
-      "legalTerms": "Términos de Servicio",
+      "legalTerms": "Condiciones de servicio",
       "legalSecurity": "Seguridad",
       "poweredByFooter": "Con tecnología de Creativa Studios LLC",
       "submit": "Iniciar Sesión",
@@ -332,6 +383,11 @@
         "rateLimited": "Demasiados intentos. Esperá un momento e intentá de nuevo.",
         "server": "Error del servidor. Intenta más tarde."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Servicio no disponible",
+      "description": "No pudimos confirmar tu sesión porque el servicio no responde. Probá de nuevo en unos minutos.",
+      "retry": "Reintentar"
     }
   },
   "Validation": {
@@ -534,6 +590,14 @@
       "title": "Política de privacidad | ApplicanTree",
       "description": "Política de privacidad de ApplicanTree."
     },
+    "maintenance": {
+      "title": "ApplicanTree está en mantenimiento",
+      "description": "Estamos haciendo mejoras. Volvemos en un momento."
+    },
+    "termsOfService": {
+      "title": "Condiciones de servicio | ApplicanTree",
+      "description": "Condiciones de servicio de ApplicanTree."
+    },
     "notFound": {
       "title": "Página no encontrada",
       "description": "La página que buscás no existe en ApplicanTree.",
@@ -545,7 +609,7 @@
     },
     "pruebasPortal": {
       "title": "Portal Pruebas",
-      "description": "Evaluaciones técnicas y psicométricas con datos de demostración"
+      "description": "Evaluaciones técnicas con datos de demostración"
     },
     "pruebasCandidateDemo": {
       "title": "Resolver evaluación (demostración)",
@@ -670,7 +734,7 @@
     },
     "evaluations": {
       "title": "Evaluaciones",
-      "description": "Inventario de pruebas técnicas y psicométricas. Estados de definición: borrador, publicada y archivada.",
+      "description": "Inventario de pruebas técnicas. Estados de definición: borrador, publicada y archivada.",
       "create": "Nueva evaluación",
       "search": "Buscar por título",
       "searchPlaceholder": "Nombre de la evaluación",
@@ -699,11 +763,14 @@
       },
       "actions": {
         "view": "Ver",
+        "preview": "Vista previa",
         "edit": "Editar borrador",
+        "openEdit": "Editar",
         "duplicate": "Duplicar",
         "publish": "Publicar",
         "archive": "Archivar",
-        "versions": "Versiones"
+        "versions": "Versiones",
+        "delete": "Eliminar"
       },
       "status": {
         "draft": "Borrador",
@@ -726,23 +793,37 @@
       "confirmPublish": {
         "title": "Publicar evaluación",
         "description": "Se congela una versión inmutable. Editar después no altera este snapshot.",
+        "archivedDescription": "Volverá a publicada. Si no hay borrador, se recupera la versión ya publicada y se reactivan los vínculos. Si hay borrador, se publica ese borrador.",
         "confirm": "Publicar",
         "cancel": "Cancelar"
       },
       "confirmArchive": {
         "title": "Archivar evaluación",
-        "description": "La evaluación pasará a Archivada. Podrás seguir viéndola y duplicándola.",
+        "description": "La evaluación pasará a Archivada y se apagarán los vínculos que estaban activos.",
         "confirm": "Archivar",
+        "cancel": "Cancelar"
+      },
+      "confirmDelete": {
+        "title": "Eliminar evaluación",
+        "description": "Desaparecerá del listado, del detalle y del selector de versiones. El historial de candidatos se conserva. Los vínculos activos se apagan; publicar un archivo no los vuelve a activar.",
+        "confirm": "Eliminar",
         "cancel": "Cancelar"
       },
       "toasts": {
         "published": "Evaluación publicada.",
         "archived": "Evaluación archivada.",
+        "deleted": "Evaluación eliminada.",
         "duplicated": "Se creó una copia en borrador.",
         "error": "No se pudo completar la acción."
       },
       "errors": {
         "not_found": "No se encontró la evaluación.",
+        "already_archived": "La evaluación ya está archivada.",
+        "duplicate_title_blank": "El título de la copia no puede estar vacío.",
+        "duplicate_no_version": "No se puede duplicar: la evaluación no tiene ninguna versión que copiar.",
+        "publish_conflict": "No se puede publicar: no está archivada y no tiene borrador.",
+        "draft_incomplete": "El borrador está incompleto.",
+        "draft_incomplete_archived": "El borrador está incompleto. La evaluación sigue archivada y los vínculos no cambian.",
         "not_draft": "Solo se puede editar un borrador.",
         "not_published": "Solo se puede abrir un borrador desde una evaluación publicada.",
         "test_archived": "La evaluación está archivada y no se puede publicar.",
@@ -765,7 +846,7 @@
       "states": {
         "loading": "Cargando evaluaciones…",
         "emptyTitle": "Aún no hay evaluaciones",
-        "emptyDescription": "Crea la primera evaluación técnica o psicométrica para empezar.",
+        "emptyDescription": "Crea la primera evaluación técnica para empezar.",
         "errorTitle": "No se pudieron cargar las evaluaciones",
         "errorDescription": "No se pudo obtener el catálogo. Intenta de nuevo.",
         "retry": "Reintentar",
@@ -798,7 +879,22 @@
         "points": "{points} pts",
         "dimension": "Dimensión: {dimension}",
         "createdAt": "Creada",
-        "openVersions": "Ver versiones"
+        "createdAtValue": "{date} a las {time}",
+        "openVersions": "Ver versiones",
+        "questionCount": "{count} preguntas",
+        "versionCaption": "Versión"
+      },
+      "candidatePreview": {
+        "notice": "Vista para el personal. Así verá el candidato la prueba. No se envía ningún intento.",
+        "emptyQuestions": "Esta evaluación aún no tiene preguntas.",
+        "start": "Comenzar",
+        "next": "Siguiente",
+        "previous": "Anterior",
+        "progress": "Pregunta {current} de {total}",
+        "psychometricNotice": "No hay respuestas correctas ni incorrectas. Responde con tu primera impresión.",
+        "closeTitle": "Fin de la vista previa",
+        "closeDescription": "Así termina la prueba para el candidato. No se envió ningún intento y no se muestra ningún puntaje.",
+        "restart": "Volver a la presentación"
       },
       "versions": {
         "title": "Versiones",
@@ -807,6 +903,7 @@
         "selectPrompt": "Selecciona una versión para ver el snapshot.",
         "publishedAt": "Publicada {date}",
         "draftLabel": "Borrador",
+        "unpublished": "Sin publicar",
         "versionNumber": "Versión {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "Esta versión publicada no se puede editar aquí.",
@@ -814,20 +911,27 @@
       },
       "editor": {
         "createTitle": "Nueva evaluación",
-        "createDescription": "Crea y publica una prueba técnica o psicométrica.",
+        "createDescription": "Crea una prueba técnica. Publicar o archivar se hace desde el menú.",
         "editTitle": "Editar evaluación",
-        "editDescription": "Edita el borrador. Publicar congela una versión inmutable.",
+        "editDescription": "Edita la evaluación. Publicar o archivar se hace desde el menú.",
         "steps": {
           "info": "Información",
           "config": "Configuración",
           "questions": "Preguntas",
           "preview": "Vista previa",
-          "publish": "Publicación",
-          "navLabel": "Pasos del asistente"
+          "publish": "Guardar",
+          "navLabel": "Pasos del asistente",
+          "progress": "Paso {step} de {total} · {label}",
+          "infoHint": "Nombre y descripción que verá el equipo.",
+          "configHint": "Instrucciones, duración e intentos de la prueba.",
+          "questionsHint": "Añade al menos una pregunta compatible.",
+          "previewHint": "Revisa el resumen antes de guardar.",
+          "publishHint": "Guardar deja la evaluación lista. Publicar o archivar se hace desde el menú."
         },
         "fields": {
           "title": "Nombre",
           "description": "Descripción",
+          "company": "Empresa",
           "kind": "Tipo",
           "kindTechnical": "Técnica",
           "kindPsychometric": "Psicométrica",
@@ -841,6 +945,7 @@
           "titleTooLong": "El nombre no puede superar {max} caracteres.",
           "descriptionRequired": "Escribe una descripción.",
           "descriptionTooLong": "La descripción no puede superar {max} caracteres.",
+          "companyRequired": "Elige una empresa.",
           "kindRequired": "Elige el tipo de evaluación.",
           "instructionsRequired": "Escribe las instrucciones.",
           "durationInvalid": "La duración debe ser un entero entre {min} y {max}.",
@@ -854,12 +959,32 @@
         },
         "questions": {
           "bankTitle": "Banco disponible",
+          "bankDescription": "Elige una pregunta que ya existe. Se enlaza a esta evaluación; el banco no cambia.",
           "attachedTitle": "Preguntas de la evaluación",
           "attach": "Añadir",
           "remove": "Quitar",
           "moveUp": "Subir",
           "moveDown": "Bajar",
-          "addNew": "Crear pregunta mínima",
+          "addNew": "Agregar pregunta",
+          "addFromCatalog": "Añadir del catálogo",
+          "catalogSearch": "Buscar en el catálogo",
+          "catalogPlaceholder": "Texto de la pregunta",
+          "catalogKind": "Tipo",
+          "catalogAllKinds": "Todos los tipos",
+          "catalogCount": "{count} disponibles",
+          "catalogLoading": "Cargando el catálogo…",
+          "catalogError": "No se pudo cargar el catálogo.",
+          "catalogErrorTitle": "No se pudo cargar el catálogo",
+          "catalogRetry": "Reintentar",
+          "catalogNoMatchesTitle": "Sin resultados",
+          "catalogNoMatchesDescription": "Prueba con otro texto o con otro tipo.",
+          "catalogClear": "Limpiar búsqueda",
+          "catalogMetaOptions": "{count} opciones",
+          "catalogMetaPoints": "{points} pts",
+          "attachNamed": "Añadir {prompt}",
+          "sharedEditWarning": "Si otra evaluación usa esta pregunta, guardar crea una copia solo en este borrador. Las demás no cambian.",
+          "edit": "Editar",
+          "preview": "Vista previa",
           "emptyBank": "No hay preguntas compatibles disponibles.",
           "emptyAttached": "Aún no hay preguntas en esta evaluación.",
           "incompatibleBadge": "Incompatible"
@@ -867,18 +992,18 @@
         "preview": {
           "staffTitle": "Resumen para el personal",
           "candidateTitle": "Vista del candidato",
-          "questionCount": "{count} preguntas",
-          "duration": "Duración: {minutes} min",
-          "attempts": "Intentos: {count}",
-          "expiry": "Caducidad típica de asignación: {days} días",
-          "totalPoints": "Puntaje total: {points}",
-          "dimensions": "Dimensiones: {list}",
+          "questionCount": "<label>Preguntas</label> <value>{count}</value>",
+          "duration": "<label>Duración</label> <value>{minutes} min</value>",
+          "attempts": "<label>Intentos</label> <value>{count}</value>",
+          "expiry": "<label>Caducidad típica de asignación</label> <value>{days} días</value>",
+          "totalPoints": "<label>Puntaje total</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensiones</label> <value>{list}</value>",
           "noDimensions": "Sin dimensiones",
           "candidateHint": "Así verá el candidato las preguntas. No se muestran respuestas correctas ni puntuaciones internas."
         },
         "publish": {
-          "summaryTitle": "Listo para publicar",
-          "versionNotice": "Se publicará la versión {number}. Este snapshot quedará congelado. Editar después creará un borrador nuevo.",
+          "summaryTitle": "Listo para guardar",
+          "versionNotice": "Se guardará la evaluación. Publicar o archivar se hace desde el menú de la evaluación.",
           "confirmTitle": "Publicar evaluación",
           "confirmDescription": "Se congela la versión {number}. Editar después no altera este snapshot.",
           "confirm": "Publicar",
@@ -893,23 +1018,27 @@
         "actions": {
           "back": "Atrás",
           "next": "Siguiente",
-          "saveDraft": "Guardar borrador",
-          "publish": "Publicar",
-          "saving": "Guardando…",
-          "publishing": "Publicando…"
+          "save": "Guardar",
+          "saving": "Guardando…"
         },
         "toasts": {
-          "saved": "Borrador guardado.",
+          "saved": "Evaluación guardada.",
           "published": "Evaluación publicada.",
           "cloned": "Se creó un borrador a partir de la versión publicada.",
           "error": "No se pudo completar la acción."
+        },
+        "discard": {
+          "title": "Descartar cambios",
+          "description": "Hay cambios sin guardar. Si sales ahora, se perderán.",
+          "confirm": "Descartar",
+          "cancel": "Seguir editando"
         },
         "detailEditDraft": "Editar y crear borrador"
       }
     },
     "questionsBank": {
       "title": "Banco de preguntas",
-      "description": "Preguntas del borrador de una evaluación. Elige una prueba para listar, crear y editar.",
+      "description": "Preguntas que ya existen en evaluaciones de la empresa. Puedes enlazarlas a varias evaluaciones.",
       "create": "Nueva pregunta",
       "createTitle": "Nueva pregunta",
       "editTitle": "Editar pregunta",
@@ -924,6 +1053,7 @@
         "kind": "Tipo",
         "all": "Todos",
         "clear": "Limpiar filtros",
+        "company": "Empresa",
         "test": "Evaluación",
         "selectTest": "Selecciona una evaluación"
       },
@@ -940,7 +1070,8 @@
         "kind": "Tipo",
         "actions": "Acciones",
         "preview": "Vista previa",
-        "edit": "Editar"
+        "edit": "Editar",
+        "openActions": "Abrir acciones de {prompt}"
       },
       "pagination": {
         "perPage": "Por página",
@@ -1026,8 +1157,8 @@
       },
       "states": {
         "loading": "Cargando el banco de preguntas…",
-        "emptyTitle": "Sin preguntas en este borrador",
-        "emptyDescription": "Añade la primera pregunta a la evaluación seleccionada.",
+        "emptyTitle": "Sin preguntas en el catálogo",
+        "emptyDescription": "Las preguntas aparecen aquí cuando una evaluación de la empresa ya las incluye.",
         "errorTitle": "No se pudo cargar el banco",
         "errorDescription": "Hubo un problema al cargar las preguntas. Intenta de nuevo.",
         "retry": "Reintentar",
@@ -1092,13 +1223,13 @@
         "cancel": "Cancelar"
       },
       "toasts": {
-        "linked": "Vínculo creado en modo demostración.",
-        "deactivated": "Vínculo desactivado en modo demostración.",
-        "reactivated": "Vínculo reactivado en modo demostración."
+        "linked": "Vínculo creado.",
+        "deactivated": "Vínculo desactivado.",
+        "reactivated": "Vínculo reactivado."
       },
       "errors": {
-        "generic": "No se pudo completar la acción de demostración.",
-        "scenario_error": "El servicio simulado devolvió un error.",
+        "generic": "No se pudo completar la acción.",
+        "scenario_error": "No se pudieron cargar las vinculaciones.",
         "not_found": "No se encontró el recurso solicitado.",
         "duplicate_link": "Ya existe un vínculo para esa versión y vacante.",
         "vacancy_closed": "La vacante está cerrada y no se puede vincular.",
@@ -1107,13 +1238,13 @@
       },
       "states": {
         "loading": "Cargando vinculaciones…",
-        "emptyTitle": "No hay datos de demostración",
-        "emptyDescription": "El escenario simulado está vacío. Restablece los datos de demostración para continuar.",
+        "emptyTitle": "Sin datos para vincular",
+        "emptyDescription": "Publica una evaluación técnica o asegúrate de tener vacantes disponibles para crear vínculos.",
         "errorTitle": "No se pudieron cargar las vinculaciones",
-        "errorDescription": "El servicio simulado devolvió un error. Intenta de nuevo.",
+        "errorDescription": "No se pudo cargar el catálogo. Intenta de nuevo.",
         "retry": "Reintentar",
         "listEmptyTitle": "Sin vínculos",
-        "listEmptyDescription": "Aún no hay versiones vinculadas a vacantes en esta demostración."
+        "listEmptyDescription": "Aún no hay versiones vinculadas a vacantes."
       }
     },
     "assignments": {
@@ -1400,7 +1531,7 @@
     },
     "results": {
       "title": "Resultados",
-      "description": "Consulta resultados técnicos y psicométricos con datos de demostración.",
+      "description": "Consulta resultados técnicos con datos de demostración.",
       "count": "{count, plural, one {# resultado} other {# resultados}}",
       "filteredCount": "{count, plural, one {# visible} other {# visibles}}",
       "search": "Buscar",
@@ -1783,9 +1914,9 @@
         "dropzoneAria": "Arrastra archivos o haz clic para subir documentos",
         "dropActive": "Suelta los archivos aquí",
         "dropPrompt": "Arrastra archivos aquí o haz clic para subir",
-        "helperDefault": "PDF, DOCX hasta 15 MB",
+        "helperDefault": "PDF, DOCX hasta 35 MB",
         "errorTypeNotAllowed": "Tipo no permitido. Solo PDF o DOCX.",
-        "errorTooLarge": "El archivo supera 15 MB ({size}).",
+        "errorTooLarge": "El archivo supera 35 MB ({size} MB).",
         "errorDuplicate": "{count, plural, one {Ese archivo ya está en la lista.} other {# archivos ya estaban en la lista y se omitieron.}}",
         "selectedCount": "{count, plural, one {# archivo seleccionado} other {# archivos seleccionados}}",
         "selectedListAria": "Lista de archivos seleccionados",
@@ -1850,13 +1981,13 @@
         "identityHeading": "Documento de identidad",
         "identityDescription": "Sube el documento de identidad del candidato en formato PDF.",
         "cvPrimaryText": "Arrastra el CV aquí o haz clic para subir",
-        "cvHelperText": "PDF, DOCX o TXT hasta 15 MB",
-        "cvHelperTextPdfOnly": "Solo archivos PDF hasta 15 MB",
+        "cvHelperText": "PDF, DOCX o TXT hasta 35 MB",
+        "cvHelperTextPdfOnly": "Solo archivos PDF hasta 35 MB",
         "cvAria": "Arrastra el CV o haz clic para subir",
         "cvTypeError": "Tipo no permitido. Solo PDF, DOCX o TXT.",
         "cvTypeErrorPdfOnly": "Tipo no permitido. Solo archivos PDF.",
         "identityPrimaryText": "Arrastra el documento aquí o haz clic para subir",
-        "identityHelperText": "Solo archivos PDF hasta 15 MB",
+        "identityHelperText": "Solo archivos PDF hasta 35 MB",
         "identityAria": "Arrastra el documento de identidad o haz clic para subir",
         "identityTypeError": "Tipo no permitido. Solo archivos PDF.",
         "kpis": {
@@ -1888,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Agregar candidato",
-          "submit": "Procesar",
+          "submit": "Validar",
           "success": "Candidato creado y procesado correctamente.",
           "successMany": "Se procesaron {count} candidatos correctamente.",
           "errorPrefix": "Error al crear el candidato",
@@ -2413,6 +2544,7 @@
           "sectors": "Sectores",
           "desiredRole": "Rol deseado",
           "minSalary": "Salario mínimo",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Nivel educativo",
           "desiredCity": "Ciudad deseada",
           "availability": "Disponibilidad",
@@ -2836,7 +2968,7 @@
         "save": "Guardar cambios",
         "saving": "Guardando…",
         "editProfile": "Editar perfil",
-        "requiredHint": "Titular, resumen y documento de identidad son obligatorios al guardar.",
+        "requiredHint": "Titular y resumen son obligatorios al guardar.",
         "retry": "Reintentar"
       },
       "hero": {
@@ -2915,6 +3047,7 @@
           "sectors": "Sectores",
           "desiredRole": "Rol deseado",
           "minSalary": "Salario mínimo",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Nivel educativo",
           "desiredCity": "Ciudad deseada",
           "availability": "Disponibilidad",
@@ -2993,7 +3126,7 @@
             "futureDate": "La fecha no puede estar en el futuro",
             "tooYoung": "Debés tener al menos 18 años"
           },
-          "requiredFields": "Completá nombres, apellidos, titular, resumen, documento de identidad y pretensión salarial.",
+          "requiredFields": "Completá nombres, apellidos, titular, resumen y pretensión salarial.",
           "jobMinSalaryRequired": "Ingresá la pretensión salarial (monto mensual en USD).",
           "resumeRequired": "El perfil debe incluir currículum en texto. Cargá un CV o contactá soporte."
         }
@@ -3558,6 +3691,10 @@
         "sections": {
           "strengths": "Fortalezas",
           "considerations": "Aspectos a considerar",
+          "interviewGuide": "Guía para la entrevista",
+          "probeFocus": "Qué profundizar",
+          "approach": "Cómo abordar",
+          "fitnessChecks": "Qué confirmar",
           "interview": "Entrevista",
           "comments": "Comentarios"
         },
@@ -3625,6 +3762,12 @@
         "sectionTitle": "Búsqueda y análisis preliminar con IA",
         "sectionDescription": "Explorá candidatos con búsqueda preliminar y análisis asistido por IA antes de moverlos al proceso.",
         "preliminarySearch": "Búsqueda preliminar",
+        "manualSearch": "Búsqueda manual",
+        "manualSearchPlaceholder": "Buscar por nombre, correo o teléfono…",
+        "emptyManualSearchTitle": "Buscá en el banco de talento",
+        "emptyManualSearch": "Escribí un nombre, correo o teléfono.",
+        "manualSearchError": "No se pudo cargar el banco de candidatos.",
+        "manualSearchRetry": "Reintentar",
         "preliminaryAnalysis": "Análisis preliminar",
         "updatingSearch": "Actualizando busqueda con IA...",
         "reanalyzing": "Reanalizando con IA...",
@@ -3651,7 +3794,9 @@
         "preliminaryAnalysisBadge": "Análisis preliminar IA",
         "aiSuggestionBadge": "Sugerencia IA",
         "score": "Puntaje",
-        "viewProfile": "Ver perfil",
+        "salaryExpectation": "Pretensión salarial",
+        "salaryExpectationUnset": "Aún no registrada",
+        "viewProfile": "Ver análisis del perfil",
         "uploadedPrefix": "Subido:",
         "viewTechnicalSheet": "Ver ficha técnica",
         "refreshAnalysis": "Actualizar análisis",
@@ -3680,6 +3825,15 @@
           "routePrefix": "Ruta:",
           "strengths": "Fortalezas",
           "considerations": "Aspectos a considerar",
+          "interviewGuide": "Guía para la entrevista",
+          "interviewGuideHint": "Orientación para la entrevista. La decisión la toma Recursos Humanos.",
+          "probeFocus": "Qué profundizar",
+          "approach": "Cómo abordar",
+          "fitnessChecks": "Qué confirmar",
+          "observationPartial": "Parcial",
+          "observationNotMet": "Sin evidencia suficiente",
+          "observationUnavailable": "Por confirmar",
+          "eligibilityTitle": "Elegibilidad",
           "checklistHint": "Fortalezas y aspectos a considerar salen del checklist de requisitos. No reemplazan la lectura general.",
           "qualitativeScoreHint": "Lectura general del perfil. No indica por sí sola si cada requisito se cumple.",
           "qualitativeReasoning": "Razonamiento cualitativo",
@@ -3716,13 +3870,17 @@
         },
         "kanban": {
           "score": "Puntaje",
-          "analysis": "Análisis",
-          "analysisAria": "Ver análisis de IA de {name}",
+          "analysis": "Ver análisis del perfil",
+          "analysisAria": "Ver análisis del perfil de {name}",
           "sourcePersonalAria": "Postulación personal (autoaplicación)",
           "sourceRecruiterAria": "Candidato subido por reclutador",
           "columnAria": "Columna {stage}",
           "moveStageAria": "Mover {name} a otra etapa",
           "statusAria": "Estado de {name}",
+          "scheduleInterview": "Agendar entrevista",
+          "scheduleInterviewAria": "Agendar entrevista para {name}",
+          "manageInterview": "Administrar entrevista",
+          "manageInterviewAria": "Administrar entrevista de {name}",
           "dropNotAllowedTooltip": "Solo puedes avanzar una etapa o descartar",
           "finalStatusRequiredTooltip": "Para avanzar o mover a una etapa final, el estado de postulación debe estar marcado como final",
           "moveToStage": "Mover a {stageName}",
@@ -3778,6 +3936,8 @@
         "aria": {
           "matchedCandidates": "Candidatos con emparejamiento",
           "preliminarySearch": "Búsqueda preliminar",
+          "manualSearch": "Búsqueda manual",
+          "manualSearchInput": "Buscar candidatos del banco",
           "preliminaryAnalysis": "Análisis preliminar",
           "analysisProgress": "Progreso del análisis preliminar con IA",
           "searchProgress": "Progreso de la búsqueda preliminar con IA",
@@ -3786,7 +3946,7 @@
           "selectAll": "Seleccionar todos los candidatos",
           "deselectAll": "Desmarcar todos los candidatos",
           "selectCandidate": "Seleccionar candidato {name}",
-          "viewCandidate": "Ver perfil de {name}",
+          "viewCandidate": "Ver análisis del perfil de {name}",
           "candidateCard": "Candidato {name}"
         },
         "toasts": {
@@ -3821,6 +3981,7 @@
           "missingApplicationId": "No se encontró el ID de la postulación para actualizar el estado.",
           "downloadCvFailed": "No se pudo descargar el CV.",
           "downloadCvUnavailable": "El CV no está disponible.",
+          "searchNoResultsTitle": "Sin coincidencias",
           "searchNoResults": "No se encontraron candidatos en la búsqueda.",
           "searchAlreadyInPipeline": "Los candidatos encontrados ya están en Posibles candidatos o en Etapas.",
           "goToStagesAria": "Ir a la sección Etapas para administrar estados de postulación",
@@ -3984,9 +4145,7 @@
         "validation": {
           "selectCandidate": "Selecciona un candidato",
           "indicateDateTime": "Indica fecha y hora",
-          "invalidDateTime": "Fecha u hora no válida",
-          "pastDateNotAllowed": "No puedes agendar una entrevista en una fecha ya transcurrida",
-          "pastDateTimeNotAllowed": "No puedes agendar una entrevista en una hora ya transcurrida"
+          "invalidDateTime": "Fecha u hora no válida"
         },
         "actions": {
           "schedule": "Agendar entrevista",
@@ -4026,9 +4185,7 @@
         "statusAria": "Estado de la entrevista",
         "terminalReadOnly": "Esta entrevista está cerrada (estado terminal). Los datos son solo lectura.",
         "validation": {
-          "invalidDateTime": "La fecha u hora no es válida. Revisa el campo de hora.",
-          "pastDateNotAllowed": "No puedes agendar una entrevista en una fecha ya transcurrida",
-          "pastDateTimeNotAllowed": "No puedes agendar una entrevista en una hora ya transcurrida"
+          "invalidDateTime": "La fecha u hora no es válida. Revisa el campo de hora."
         },
         "actions": {
           "save": "Guardar cambios",
@@ -4205,6 +4362,10 @@
         "interview": "Entrevista",
         "strengths": "Fortalezas",
         "considerations": "Aspectos a considerar",
+        "interviewGuide": "Guía para la entrevista",
+        "probeFocus": "Qué profundizar",
+        "approach": "Cómo abordar",
+        "fitnessChecks": "Qué confirmar",
         "comments": "Comentarios",
         "scheduleInterview": "Agendar entrevista",
         "technicalSheet": "Ficha técnica",
@@ -4465,6 +4626,11 @@
         "forbidden": "No tenés permisos para ver esta ficha.",
         "pdfExportFailed": "No se pudo generar el PDF. Probá de nuevo o abrí la consola del navegador (F12) si el problema continúa.",
         "missingParams": "Faltan parámetros de vacante o candidato en la URL."
+      },
+      "proofread": {
+        "partial": "Algunos textos no se pudieron corregir y se muestran como estaban.",
+        "unavailable": "No se pudo completar la corrección automática. Se muestra el texto con formato básico.",
+        "quota": "Se alcanzó el cupo diario de corrección. Se muestra el texto actual del perfil."
       },
       "page": {
         "breadcrumb": "Ficha técnica"
@@ -5613,7 +5779,7 @@
       "validation": {
         "fileType": "Solo se aceptan archivos PDF.",
         "fileInvalid": "El archivo no es un PDF válido.",
-        "fileTooLarge": "El CV no puede superar 15 MB.",
+        "fileTooLarge": "Limite para CVs de Candidatos 35 Mb, este archivo tiene {size} Mb",
         "rateLimited": "Demasiados intentos. Intenta de nuevo más tarde.",
         "firstNameRequired": "Ingresa tus nombres.",
         "lastNameRequired": "Ingresa tus apellidos.",
@@ -5667,7 +5833,7 @@
       },
       "file": {
         "selectPdf": "Seleccionar PDF",
-        "helper": "Solo se acepta formato PDF (máx. 15 MB).",
+        "helper": "Solo se acepta formato PDF (máx. 35 MB).",
         "dropActive": "Soltá el archivo aquí",
         "changeFile": "Hacé clic para cambiar el archivo",
         "removeAria": "Quitar {fileName}"
@@ -5777,6 +5943,7 @@
           "email": "Correo",
           "phone": "Teléfono",
           "document": "Documento",
+          "minSalary": "Pretensión salarial",
           "cv": "Currículum"
         }
       }
@@ -5789,7 +5956,12 @@
   },
   "PrivacyPolicy": {
     "header": {
-      "homeAriaLabel": "Inicio de Applicantree ATS"
+      "homeAriaLabel": "Ir al portal de oportunidades"
+    },
+    "toc": {
+      "label": "En esta página",
+      "openMenu": "Abrir menú de esta página",
+      "closeMenu": "Cerrar menú"
     },
     "footer": {
       "copyright": "Todos los derechos reservados."
@@ -5864,6 +6036,94 @@
       "contact": {
         "title": "Contacto",
         "p1": "Si tenés preguntas sobre esta Política de Privacidad o nuestras prácticas de datos, contactanos en:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Ir al portal de oportunidades"
+    },
+    "toc": {
+      "label": "En esta página",
+      "openMenu": "Abrir menú de esta página",
+      "closeMenu": "Cerrar menú"
+    },
+    "footer": {
+      "copyright": "Todos los derechos reservados."
+    },
+    "page": {
+      "eyebrow": "Legal",
+      "title": "Condiciones de servicio",
+      "intro": "Estas Condiciones de servicio describen los términos bajo los cuales {productName} (\"nosotros\" o \"nuestro\") ofrece su plataforma de seguimiento de candidatos y reclutamiento. Al acceder o usar el servicio, aceptás estas condiciones.",
+      "lastUpdated": "Última actualización: 2 de noviembre de 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Aceptación de las condiciones",
+        "p1": "Al crear una cuenta, iniciar sesión o usar {productName}, confirmás que leíste y aceptás estas Condiciones de servicio. Si no estás de acuerdo, no debés usar la plataforma."
+      },
+      "theService": {
+        "title": "El servicio",
+        "p1": "{productName} es una plataforma de applicant tracking que ayuda a organizaciones y candidatos a gestionar procesos de reclutamiento. El servicio puede incluir, entre otras, las siguientes funciones:",
+        "items": {
+          "vacancies": "Publicación y gestión de vacantes",
+          "candidates": "Registro de candidatos, postulaciones y seguimiento en el pipeline",
+          "interviews": "Programación y seguimiento de entrevistas",
+          "reports": "Fichas técnicas, reportes y herramientas de apoyo a la contratación"
+        }
+      },
+      "accounts": {
+        "title": "Cuentas y roles",
+        "p1": "El acceso y las funciones disponibles dependen del rol asignado a tu cuenta. Entre los roles habituales se incluyen:",
+        "items": {
+          "admin": "Administración: configuración de catálogos, usuarios y parámetros de la organización",
+          "recruiter": "Recursos humanos o reclutamiento: gestión de vacantes, candidatos, entrevistas y reportes",
+          "candidate": "Candidato: perfil, documentos, entrevistas y postulación a vacantes",
+          "publicApplicant": "Postulación pública: aplicar a vacantes abiertas sin un portal de candidato completo, según lo que habilite la organización"
+        }
+      },
+      "acceptableUse": {
+        "title": "Uso aceptable",
+        "p1": "Te comprometés a usar la plataforma de forma responsable. En particular, debés:",
+        "items": {
+          "lawful": "Cumplir la ley aplicable y las políticas de tu organización",
+          "accurate": "Proporcionar información veraz y actualizada en la medida de lo razonable",
+          "noAbuse": "No abusar del servicio, ni intentar acceder a datos o funciones no autorizadas",
+          "credentials": "Proteger tus credenciales y no compartir el acceso a tu cuenta"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Contenido y datos de candidatos",
+        "p1": "Vos y tu organización son responsables del contenido que cargan, incluidas vacantes, evaluaciones, documentos y datos de candidatos. Debés contar con la base legal y las autorizaciones necesarias para tratar esa información en el marco de procesos de selección.",
+        "p2": "El tratamiento de información personal se describe en nuestra <privacyPolicy>Política de privacidad</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "Inicio de sesión con LinkedIn",
+        "p1": "Si elegís iniciar sesión con LinkedIn, el proveedor autentica tu identidad y podemos recibir información básica de perfil para crear o mantener tu cuenta. El uso de LinkedIn también está sujeto a los términos y políticas de LinkedIn."
+      },
+      "intellectualProperty": {
+        "title": "Propiedad intelectual",
+        "p1": "La plataforma, su marca, diseño, software y materiales propios de {productName} siguen siendo de nuestra propiedad o de nuestros licenciantes. Tu organización conserva los derechos sobre el contenido que aporta, sujeto a las licencias necesarias para operar el servicio."
+      },
+      "availability": {
+        "title": "Disponibilidad del servicio",
+        "p1": "Nos esforzamos por mantener el servicio disponible y operativo, pero no garantizamos un funcionamiento ininterrumpido o libre de errores. Podemos realizar mantenimiento, actualizaciones o cambios que afecten temporalmente el acceso o ciertas funciones."
+      },
+      "liability": {
+        "title": "Limitación de responsabilidad",
+        "p1": "En la medida permitida por la ley aplicable, {productName} se ofrece \"tal cual\" y \"según disponibilidad\". No somos responsables de decisiones de contratación tomadas por tu organización, ni de daños indirectos, pérdida de datos o interrupciones derivados del uso de la plataforma, salvo cuando la ley no permita limitar esa responsabilidad."
+      },
+      "termination": {
+        "title": "Suspensión y terminación",
+        "p1": "Podemos suspender o restringir el acceso si hay un uso indebido, un riesgo de seguridad o un incumplimiento de estas condiciones. Vos o tu organización pueden dejar de usar el servicio según los acuerdos aplicables. Tras la terminación, podemos conservar cierta información según lo descrito en nuestra política de privacidad y las obligaciones legales."
+      },
+      "changes": {
+        "title": "Cambios a estas condiciones",
+        "p1": "Podemos actualizar estas Condiciones de servicio cuando sea necesario. Publicaremos la versión vigente en esta página con la fecha de última actualización. El uso continuado del servicio después de un cambio implica la aceptación de la versión actualizada, en la medida permitida por la ley."
+      },
+      "contact": {
+        "title": "Contacto",
+        "p1": "Si tenés preguntas sobre estas Condiciones de servicio, contactanos en:"
       }
     }
   }

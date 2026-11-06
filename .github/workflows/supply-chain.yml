@@ -1,5 +1,6 @@
 # FE-SEC-017: generate a CycloneDX Software Bill of Materials and attest it.
-# Fail closed if SBOM generation or attestation fails.
+# SBOM generation always fails closed. Attestation is skipped only when GitHub
+# cannot persist it (user-owned private repositories).
 name: Supply Chain
 
 on:
@@ -42,7 +43,14 @@ jobs:
           if-no-files-found: error
 
       - name: Attest Software Bill of Materials
+        # GitHub rejects persist on user-owned private repos:
+        # "Feature not available for user-owned private repositories."
+        if: ${{ !(github.event.repository.private && github.event.repository.owner.type == 'User') }}
         uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2.4.0
         with:
           subject-path: sbom.cdx.json
           sbom-path: sbom.cdx.json
+
+      - name: Note when Software Bill of Materials attestation is skipped
+        if: ${{ github.event.repository.private && github.event.repository.owner.type == 'User' }}
+        run: echo "::notice::GitHub cannot persist artifact attestations on user-owned private repositories. The CycloneDX Software Bill of Materials artifact was uploaded; attestation runs when the repository is public or owned by an organization."

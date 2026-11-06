@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
+import { redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 
+import { PORTAL_SELECTION_PATH } from "@/lib/portal-access"
+import { isPortalPruebasEnabled } from "@/lib/pruebas/portal-flag"
 import { NOINDEX_NOFOLLOW } from "@/lib/seo/public-metadata"
 import { requirePortalRecruiterUser } from "@/lib/server-session-user"
 
@@ -24,6 +27,9 @@ export default async function PruebasCandidateDemoLayout({
 }: {
   children: ReactNode
 }) {
+  if (!isPortalPruebasEnabled()) {
+    redirect(PORTAL_SELECTION_PATH)
+  }
   await requirePortalRecruiterUser()
   return (
     <div className="min-h-screen bg-background text-foreground">{children}</div>

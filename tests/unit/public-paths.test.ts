@@ -22,6 +22,14 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/privacy-policy")).toBe(true)
   })
 
+  it("allows terms of service without auth", () => {
+    expect(isPublicPath("/terms-of-service")).toBe(true)
+  })
+
+  it("allows the maintenance page without auth", () => {
+    expect(isPublicPath("/mantenimiento")).toBe(true)
+  })
+
   it("allows linkedin sso success without auth", () => {
     expect(isPublicPath("/auth/sso/success")).toBe(true)
     expect(isPublicPath("/auth/sso/success/")).toBe(true)

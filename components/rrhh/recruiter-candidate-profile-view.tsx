@@ -146,6 +146,8 @@ export interface RecruiterCandidateProfileViewProps {
   savingProfile: boolean
   saveProfileError: string | null
   clearSaveProfileError: () => void
+  /** Reload profile after display-copy persists (only when not editing). */
+  onDisplayCopySaved?: () => void
 }
 
 export function RecruiterCandidateProfileView({
@@ -156,6 +158,7 @@ export function RecruiterCandidateProfileView({
   savingProfile,
   saveProfileError,
   clearSaveProfileError,
+  onDisplayCopySaved,
 }: RecruiterCandidateProfileViewProps) {
   const t = useTranslations("RecruiterPortal.candidateDetail")
   const pathname = usePathname()
@@ -182,6 +185,7 @@ export function RecruiterCandidateProfileView({
     saving: savingProfile,
     saveError: saveProfileError,
     onDismissSaveError: clearSaveProfileError,
+    requireNationalId: false,
     messages: {
       requiredFields: t("form.validation.requiredFields"),
       birthDate: {
@@ -219,8 +223,8 @@ export function RecruiterCandidateProfileView({
   const countryRaw = String(nd.Country ?? nd.country ?? "")
   const countryFromApi = canonicalProfile?.country?.trim()
   const countryDisplay = countryFromApi
-    ? resolveCountryDisplay(countryFromApi, phoneDisplay)
-    : resolveCountryDisplay(countryRaw, phoneDisplay)
+    ? resolveCountryDisplay(countryFromApi)
+    : resolveCountryDisplay(countryRaw)
 
   const birthCity =
     canonicalProfile?.birthCity ?? String(nd.BirthCity ?? nd.birthCity ?? "")
@@ -289,33 +293,40 @@ export function RecruiterCandidateProfileView({
     [cvCandidateId, profile, canonicalProfile]
   )
 
-  const contactItems = useMemo(
-    () => [
+  const contactItems = useMemo(() => {
+    const items = [
       { label: t("fields.email"), value: email || dashFallback },
       { label: t("fields.phone"), value: phoneDisplay },
-      { label: t("fields.nationalId"), value: emptyToDash(canonicalProfile?.nationalId, dashFallback) },
-      { label: t("fields.country"), value: countryDisplay },
+      {
+        label: t("fields.nationalId"),
+        value: emptyToDash(canonicalProfile?.nationalId, dashFallback),
+      },
+    ]
+    if (countryDisplay !== dashFallback) {
+      items.push({ label: t("fields.country"), value: countryDisplay })
+    }
+    items.push(
       { label: t("fields.birthCity"), value: birthCity },
       {
         label: t("fields.birthDate"),
         value: birthDateRaw ? formatBirthDateForDisplay(birthDateRaw) : null,
       },
       { label: t("fields.maritalStatus"), value: marital },
-      { label: t("fields.gender"), value: gender },
-    ],
-    [
-      t,
-      dashFallback,
-      email,
-      phoneDisplay,
-      canonicalProfile?.nationalId,
-      countryDisplay,
-      birthCity,
-      birthDateRaw,
-      marital,
-      gender,
-    ]
-  )
+      { label: t("fields.gender"), value: gender }
+    )
+    return items
+  }, [
+    t,
+    dashFallback,
+    email,
+    phoneDisplay,
+    canonicalProfile?.nationalId,
+    countryDisplay,
+    birthCity,
+    birthDateRaw,
+    marital,
+    gender,
+  ])
 
   const navItems = useMemo<NavItem[]>(
     () => [
@@ -652,6 +663,7 @@ export function RecruiterCandidateProfileView({
                 patch={patch}
                 saving={savingProfile}
                 fieldErrors={fieldErrors}
+                required={false}
               />
               <ProfileEditContactFields
                 form={form}
@@ -830,6 +842,13 @@ export function RecruiterCandidateProfileView({
         candidateProfileId={cvCandidateId}
         candidateLabel={displayName}
         payload={technicalSheetPayload}
+        onDisplayCopySaved={
+          onDisplayCopySaved && !isEditing
+            ? () => {
+                onDisplayCopySaved()
+              }
+            : undefined
+        }
       />
     ) : null}
     </>

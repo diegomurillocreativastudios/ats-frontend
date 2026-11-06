@@ -26,6 +26,57 @@
     "back": "Back",
     "continue": "Continue"
   },
+  "DocumentPrevalidation": {
+    "status": {
+      "pending": "Pending",
+      "validating": "Validating…",
+      "valid": "Valid",
+      "invalid": "Invalid",
+      "processing": "Processing…",
+      "processed": "Processed",
+      "processError": "Error"
+    },
+    "actions": {
+      "remove": "Remove",
+      "replace": "Replace"
+    },
+    "fields": {
+      "size": "Size",
+      "format": "Format"
+    },
+    "reasons": {
+      "empty": "The file is empty.",
+      "size": "The file exceeds the maximum allowed size.",
+      "type": "This file type is not allowed.",
+      "extension": "This file extension is not allowed.",
+      "content": "The file content does not match the declared format.",
+      "duplicate": "This file is duplicated in the selection."
+    },
+    "review": {
+      "titleRecruiter": "Validate resumes",
+      "titleSelf": "Validate my profile documents",
+      "titleApply": "Validate resume",
+      "titleApplySaved": "Confirm application",
+      "confirmRecruiter": "Process {count} resumes",
+      "confirmRecruiterOne": "Process 1 resume",
+      "confirmSelf": "Save information",
+      "confirmApply": "Continue with application",
+      "confirmApplySaved": "Confirm application",
+      "back": "Back",
+      "retryFailed": "Retry failed",
+      "closeResults": "Close",
+      "summarySelected": "Selected: {count}",
+      "summaryValid": "Valid: {count}",
+      "summaryInvalid": "Invalid: {count}",
+      "cvHeading": "Resume",
+      "identityHeading": "Identity document",
+      "selfConfirmNote": "The selected documents will be used to complete or update your profile information.",
+      "applyConfirmNote": "This resume will be used to apply to the selected vacancy.",
+      "applySavedBody": "The resume stored in your profile will be used to apply to this opportunity.",
+      "partialFailure": "Some files could not be processed. You can retry only the ones that failed.",
+      "resultTitle": "Processing result"
+    }
+  },
   "Actions": {
     "logout": "Log out",
     "delete": "Delete",
@@ -332,6 +383,11 @@
         "rateLimited": "Too many attempts. Please wait a moment and try again.",
         "server": "Server error. Please try again later."
       }
+    },
+    "serviceUnavailable": {
+      "title": "Service unavailable",
+      "description": "We couldn't confirm your session because the service is not responding. Please try again in a few minutes.",
+      "retry": "Try again"
     }
   },
   "Validation": {
@@ -534,6 +590,14 @@
       "title": "Privacy policy | ApplicanTree",
       "description": "Privacy policy of ApplicanTree."
     },
+    "maintenance": {
+      "title": "ApplicanTree is under maintenance",
+      "description": "We're making improvements. We'll be back shortly."
+    },
+    "termsOfService": {
+      "title": "Terms of Service | ApplicanTree",
+      "description": "Terms of Service of ApplicanTree."
+    },
     "notFound": {
       "title": "Page not found",
       "description": "The page you are looking for does not exist on ApplicanTree.",
@@ -545,7 +609,7 @@
     },
     "pruebasPortal": {
       "title": "Assessments Portal",
-      "description": "Technical and psychometric assessments with demo data"
+      "description": "Technical assessments with demo data"
     },
     "pruebasCandidateDemo": {
       "title": "Take assessment (demo)",
@@ -670,7 +734,7 @@
     },
     "evaluations": {
       "title": "Assessments",
-      "description": "Catalog of technical and psychometric tests. Definition statuses: draft, published, and archived.",
+      "description": "Catalog of technical tests. Definition statuses: draft, published, and archived.",
       "create": "New assessment",
       "search": "Search by title",
       "searchPlaceholder": "Assessment name",
@@ -699,11 +763,14 @@
       },
       "actions": {
         "view": "View",
+        "preview": "Preview",
         "edit": "Edit draft",
+        "openEdit": "Edit",
         "duplicate": "Duplicate",
         "publish": "Publish",
         "archive": "Archive",
-        "versions": "Versions"
+        "versions": "Versions",
+        "delete": "Delete"
       },
       "status": {
         "draft": "Draft",
@@ -726,23 +793,37 @@
       "confirmPublish": {
         "title": "Publish assessment",
         "description": "An immutable version is frozen. Editing later does not change this snapshot.",
+        "archivedDescription": "It will be published again. If there is no draft, the already published version is restored and links are turned back on. If there is a draft, that draft is published.",
         "confirm": "Publish",
         "cancel": "Cancel"
       },
       "confirmArchive": {
         "title": "Archive assessment",
-        "description": "The evaluation will become Archived. You can still view and duplicate it.",
+        "description": "The assessment will become Archived and active links will be turned off.",
         "confirm": "Archive",
+        "cancel": "Cancel"
+      },
+      "confirmDelete": {
+        "title": "Delete assessment",
+        "description": "It will disappear from the list, the detail, and the version selector. Candidate history is kept. Active links are turned off; publishing an archived assessment does not turn them back on.",
+        "confirm": "Delete",
         "cancel": "Cancel"
       },
       "toasts": {
         "published": "Evaluation published.",
         "archived": "Evaluation archived.",
+        "deleted": "Assessment deleted.",
         "duplicated": "A draft copy was created.",
         "error": "The action could not be completed."
       },
       "errors": {
         "not_found": "The assessment was not found.",
+        "already_archived": "The assessment is already archived.",
+        "duplicate_title_blank": "The copy title cannot be empty.",
+        "duplicate_no_version": "This evaluation cannot be duplicated: it has no version to copy.",
+        "publish_conflict": "It cannot be published: it is not archived and has no draft.",
+        "draft_incomplete": "The draft is incomplete.",
+        "draft_incomplete_archived": "The draft is incomplete. The assessment stays archived and links do not change.",
         "not_draft": "Only a draft can be edited.",
         "not_published": "A draft can only be opened from a published evaluation.",
         "test_archived": "The assessment is archived and cannot be published.",
@@ -765,7 +846,7 @@
       "states": {
         "loading": "Loading assessments…",
         "emptyTitle": "No evaluations yet",
-        "emptyDescription": "Create the first technical or psychometric evaluation to get started.",
+        "emptyDescription": "Create the first technical evaluation to get started.",
         "errorTitle": "Could not load assessments",
         "errorDescription": "The catalog could not be loaded. Try again.",
         "retry": "Retry",
@@ -797,8 +878,23 @@
         "points": "{points} pts",
         "dimension": "Dimension: {dimension}",
         "createdAt": "Created",
+        "createdAtValue": "{date} at {time}",
         "openVersions": "View versions",
+        "questionCount": "{count} questions",
+        "versionCaption": "Version",
         "linksCtaDescription": "Links are managed from Links, associated with a vacancy."
+      },
+      "candidatePreview": {
+        "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",
+        "emptyQuestions": "This evaluation does not have questions yet.",
+        "start": "Start",
+        "next": "Next",
+        "previous": "Back",
+        "progress": "Question {current} of {total}",
+        "psychometricNotice": "There are no right or wrong answers. Go with your first impression.",
+        "closeTitle": "End of the preview",
+        "closeDescription": "This is how the test ends for the candidate. No attempt was submitted and no score is shown.",
+        "restart": "Back to the introduction"
       },
       "versions": {
         "title": "Versions",
@@ -807,6 +903,7 @@
         "selectPrompt": "Select a version to view the snapshot.",
         "publishedAt": "Published {date}",
         "draftLabel": "Draft",
+        "unpublished": "Not published",
         "versionNumber": "Version {number}",
         "snapshot": "Snapshot",
         "readonlyNotice": "This published version cannot be edited here.",
@@ -814,20 +911,27 @@
       },
       "editor": {
         "createTitle": "New evaluation",
-        "createDescription": "Create and publish a technical or psychometric test.",
+        "createDescription": "Create a technical test. Publish or archive it from the menu.",
         "editTitle": "Edit evaluation",
-        "editDescription": "Edit the draft. Publishing freezes an immutable version.",
+        "editDescription": "Edit the evaluation. Publish or archive it from the menu.",
         "steps": {
           "info": "Information",
           "config": "Configuration",
           "questions": "Questions",
           "preview": "Preview",
-          "publish": "Publication",
-          "navLabel": "Wizard steps"
+          "publish": "Save",
+          "navLabel": "Wizard steps",
+          "progress": "Step {step} of {total} · {label}",
+          "infoHint": "Name and description the team will see.",
+          "configHint": "Instructions, duration, and attempts for the test.",
+          "questionsHint": "Add at least one compatible question.",
+          "previewHint": "Review the summary before saving.",
+          "publishHint": "Saving stores the evaluation. Publish or archive it from the menu."
         },
         "fields": {
           "title": "Name",
           "description": "Description",
+          "company": "Company",
           "kind": "Type",
           "kindTechnical": "Technical",
           "kindPsychometric": "Psychometric",
@@ -841,6 +945,7 @@
           "titleTooLong": "The name cannot exceed {max} characters.",
           "descriptionRequired": "Enter a description.",
           "descriptionTooLong": "The description cannot exceed {max} characters.",
+          "companyRequired": "Choose a company.",
           "kindRequired": "Choose the evaluation type.",
           "instructionsRequired": "Enter the instructions.",
           "durationInvalid": "Duration must be an integer between {min} and {max}.",
@@ -854,12 +959,32 @@
         },
         "questions": {
           "bankTitle": "Available bank",
+          "bankDescription": "Pick an existing question. It is linked to this evaluation; the bank does not change.",
           "attachedTitle": "Evaluation questions",
           "attach": "Add",
           "remove": "Remove",
           "moveUp": "Move up",
           "moveDown": "Move down",
-          "addNew": "Create minimal question",
+          "addNew": "Add question",
+          "addFromCatalog": "Add from catalog",
+          "catalogSearch": "Search the catalog",
+          "catalogPlaceholder": "Question text",
+          "catalogKind": "Type",
+          "catalogAllKinds": "All types",
+          "catalogCount": "{count} available",
+          "catalogLoading": "Loading the catalog…",
+          "catalogError": "Could not load the catalog.",
+          "catalogErrorTitle": "The catalog could not be loaded",
+          "catalogRetry": "Try again",
+          "catalogNoMatchesTitle": "No results",
+          "catalogNoMatchesDescription": "Try another word or type.",
+          "catalogClear": "Clear search",
+          "catalogMetaOptions": "{count} options",
+          "catalogMetaPoints": "{points} pts",
+          "attachNamed": "Add {prompt}",
+          "sharedEditWarning": "If another assessment uses this question, saving creates a copy for this draft only. The others stay the same.",
+          "edit": "Edit",
+          "preview": "Preview",
           "emptyBank": "No compatible questions available.",
           "emptyAttached": "No questions on this evaluation yet.",
           "incompatibleBadge": "Incompatible"
@@ -867,18 +992,18 @@
         "preview": {
           "staffTitle": "Staff summary",
           "candidateTitle": "Candidate view",
-          "questionCount": "{count} questions",
-          "duration": "Duration: {minutes} min",
-          "attempts": "Attempts: {count}",
-          "expiry": "Typical assignment expiry: {days} days",
-          "totalPoints": "Total score: {points}",
-          "dimensions": "Dimensions: {list}",
+          "questionCount": "<label>Questions</label> <value>{count}</value>",
+          "duration": "<label>Duration</label> <value>{minutes} min</value>",
+          "attempts": "<label>Attempts</label> <value>{count}</value>",
+          "expiry": "<label>Typical assignment expiry</label> <value>{days} days</value>",
+          "totalPoints": "<label>Total score</label> <value>{points}</value>",
+          "dimensions": "<label>Dimensions</label> <value>{list}</value>",
           "noDimensions": "No dimensions",
           "candidateHint": "This is how the candidate will see the questions. Correct answers and internal scores are hidden."
         },
         "publish": {
-          "summaryTitle": "Ready to publish",
-          "versionNotice": "Version {number} will be published. This snapshot will be frozen. Editing later creates a new draft.",
+          "summaryTitle": "Ready to save",
+          "versionNotice": "The evaluation will be saved. Publish or archive it from the evaluation menu.",
           "confirmTitle": "Publish evaluation",
           "confirmDescription": "Version {number} will be frozen. Editing later does not change this snapshot.",
           "confirm": "Publish",
@@ -893,23 +1018,27 @@
         "actions": {
           "back": "Back",
           "next": "Next",
-          "saveDraft": "Save draft",
-          "publish": "Publish",
-          "saving": "Saving…",
-          "publishing": "Publishing…"
+          "save": "Save",
+          "saving": "Saving…"
         },
         "toasts": {
-          "saved": "Draft saved.",
+          "saved": "Evaluation saved.",
           "published": "Evaluation published.",
           "cloned": "A draft was created from the published version.",
           "error": "The action could not be completed."
+        },
+        "discard": {
+          "title": "Discard changes",
+          "description": "There are unsaved changes. If you leave now, they will be lost.",
+          "confirm": "Discard",
+          "cancel": "Keep editing"
         },
         "detailEditDraft": "Edit and create draft"
       }
     },
     "questionsBank": {
       "title": "Question bank",
-      "description": "Questions on an assessment draft. Choose a test to list, create, and edit.",
+      "description": "Questions that already exist on this company's assessments. You can link them to more than one assessment.",
       "create": "New question",
       "createTitle": "New question",
       "editTitle": "Edit question",
@@ -924,6 +1053,7 @@
         "kind": "Type",
         "all": "All",
         "clear": "Clear filters",
+        "company": "Company",
         "test": "Assessment",
         "selectTest": "Select an assessment"
       },
@@ -940,7 +1070,8 @@
         "kind": "Type",
         "actions": "Actions",
         "preview": "Preview",
-        "edit": "Edit"
+        "edit": "Edit",
+        "openActions": "Open actions for {prompt}"
       },
       "pagination": {
         "perPage": "Per page",
@@ -1026,8 +1157,8 @@
       },
       "states": {
         "loading": "Loading the question bank…",
-        "emptyTitle": "No questions on this draft",
-        "emptyDescription": "Add the first question to the selected assessment.",
+        "emptyTitle": "No questions in the catalog",
+        "emptyDescription": "Questions show up here once a company assessment already includes them.",
         "errorTitle": "Could not load the bank",
         "errorDescription": "There was a problem loading questions. Try again.",
         "retry": "Retry",
@@ -1092,13 +1223,13 @@
         "cancel": "Cancel"
       },
       "toasts": {
-        "linked": "Link created in demo mode.",
-        "deactivated": "Link deactivated in demo mode.",
-        "reactivated": "Link reactivated in demo mode."
+        "linked": "Link created.",
+        "deactivated": "Link deactivated.",
+        "reactivated": "Link reactivated."
       },
       "errors": {
-        "generic": "Could not complete the demo action.",
-        "scenario_error": "The simulated service returned an error.",
+        "generic": "Could not complete the action.",
+        "scenario_error": "Could not load links.",
         "not_found": "The requested resource was not found.",
         "duplicate_link": "A link already exists for that version and vacancy.",
         "vacancy_closed": "The vacancy is closed and cannot be linked.",
@@ -1107,13 +1238,13 @@
       },
       "states": {
         "loading": "Loading links…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
+        "emptyTitle": "Nothing to link yet",
+        "emptyDescription": "Publish a technical assessment or make sure you have vacancies available to create links.",
         "errorTitle": "Could not load links",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "errorDescription": "Could not load the catalog. Try again.",
         "retry": "Retry",
         "listEmptyTitle": "No links",
-        "listEmptyDescription": "No versions are linked to vacancies in this demo yet."
+        "listEmptyDescription": "No versions are linked to vacancies yet."
       }
     },
     "assignments": {
@@ -1400,7 +1531,7 @@
     },
     "results": {
       "title": "Results",
-      "description": "Browse technical and psychometric results with demo data.",
+      "description": "Browse technical results with demo data.",
       "count": "{count, plural, one {# result} other {# results}}",
       "filteredCount": "{count, plural, one {# visible} other {# visible}}",
       "search": "Search",
@@ -1783,9 +1914,9 @@
         "dropzoneAria": "Drag files or click to upload documents",
         "dropActive": "Drop the files here",
         "dropPrompt": "Drag files here or click to upload",
-        "helperDefault": "PDF, DOCX up to 15 MB",
+        "helperDefault": "PDF, DOCX up to 35 MB",
         "errorTypeNotAllowed": "Type not allowed. PDF or DOCX only.",
-        "errorTooLarge": "The file exceeds 15 MB ({size}).",
+        "errorTooLarge": "The file exceeds 35 MB ({size} MB).",
         "errorDuplicate": "{count, plural, one {That file is already in the list.} other {# files were already in the list and were skipped.}}",
         "selectedCount": "{count, plural, one {# file selected} other {# files selected}}",
         "selectedListAria": "List of selected files",
@@ -1850,13 +1981,13 @@
         "identityHeading": "Identity document",
         "identityDescription": "Upload the applicant's identity document in PDF format.",
         "cvPrimaryText": "Drag the CV here or click to upload",
-        "cvHelperText": "PDF, DOCX or TXT up to 15 MB",
-        "cvHelperTextPdfOnly": "PDF files only, up to 15 MB",
+        "cvHelperText": "PDF, DOCX or TXT up to 35 MB",
+        "cvHelperTextPdfOnly": "PDF files only, up to 35 MB",
         "cvAria": "Drag the CV or click to upload",
         "cvTypeError": "Type not allowed. Only PDF, DOCX or TXT.",
         "cvTypeErrorPdfOnly": "Type not allowed. PDF files only.",
         "identityPrimaryText": "Drag the document here or click to upload",
-        "identityHelperText": "PDF files only, up to 15 MB",
+        "identityHelperText": "PDF files only, up to 35 MB",
         "identityAria": "Drag the identity document or click to upload",
         "identityTypeError": "Type not allowed. PDF files only.",
         "kpis": {
@@ -1888,7 +2019,7 @@
         },
         "recruiter": {
           "title": "Add applicant",
-          "submit": "Process",
+          "submit": "Validate",
           "success": "Applicant created and processed successfully.",
           "successMany": "{count} applicants processed successfully.",
           "errorPrefix": "Error creating the applicant",
@@ -2140,6 +2271,7 @@
           "sectors": "Sectors",
           "desiredRole": "Desired role",
           "minSalary": "Minimum salary",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Education level",
           "desiredCity": "Desired city",
           "availability": "Availability",
@@ -2836,7 +2968,7 @@
         "save": "Save changes",
         "saving": "Saving…",
         "editProfile": "Edit profile",
-        "requiredHint": "Headline, summary and ID document are required when saving.",
+        "requiredHint": "Headline and summary are required when saving.",
         "retry": "Retry"
       },
       "hero": {
@@ -2915,6 +3047,7 @@
           "sectors": "Sectors",
           "desiredRole": "Desired role",
           "minSalary": "Minimum salary",
+          "minSalaryCurrency": "USD",
           "educationLevel": "Education level",
           "desiredCity": "Desired city",
           "availability": "Availability",
@@ -2993,7 +3126,7 @@
             "futureDate": "The date cannot be in the future",
             "tooYoung": "You must be at least 18 years old"
           },
-          "requiredFields": "First names, last names, headline, summary, ID document and salary expectation are required.",
+          "requiredFields": "First names, last names, headline, summary and salary expectation are required.",
           "jobMinSalaryRequired": "Enter the salary expectation (monthly amount in USD).",
           "resumeRequired": "The profile must include resume text. Upload a CV or contact support."
         }
@@ -3558,6 +3691,10 @@
         "sections": {
           "strengths": "Strengths",
           "considerations": "Points to consider",
+          "interviewGuide": "Interview guide",
+          "probeFocus": "What to dig into",
+          "approach": "How to approach",
+          "fitnessChecks": "What to confirm",
           "interview": "Interview",
           "comments": "Comments"
         },
@@ -3625,6 +3762,12 @@
         "sectionTitle": "AI preliminary search and analysis",
         "sectionDescription": "Explore applicants with preliminary search and AI-assisted analysis before moving them into the process.",
         "preliminarySearch": "Preliminary search",
+        "manualSearch": "Manual search",
+        "manualSearchPlaceholder": "Search by name, email, or phone…",
+        "emptyManualSearchTitle": "Search the talent bank",
+        "emptyManualSearch": "Type a name, email, or phone number.",
+        "manualSearchError": "Could not load the talent bank.",
+        "manualSearchRetry": "Retry",
         "preliminaryAnalysis": "Preliminary analysis",
         "updatingSearch": "Updating AI search…",
         "reanalyzing": "Re-analyzing with AI…",
@@ -3651,7 +3794,9 @@
         "preliminaryAnalysisBadge": "AI preliminary analysis",
         "aiSuggestionBadge": "AI suggestion",
         "score": "Score",
-        "viewProfile": "View profile",
+        "salaryExpectation": "Salary expectation",
+        "salaryExpectationUnset": "Not registered yet",
+        "viewProfile": "View profile analysis",
         "uploadedPrefix": "Uploaded:",
         "viewTechnicalSheet": "View technical sheet",
         "refreshAnalysis": "Refresh analysis",
@@ -3680,6 +3825,15 @@
           "routePrefix": "Route:",
           "strengths": "Strengths",
           "considerations": "Points to consider",
+          "interviewGuide": "Interview guide",
+          "interviewGuideHint": "Guidance for the interview. The decision belongs to Human Resources.",
+          "probeFocus": "What to dig into",
+          "approach": "How to approach",
+          "fitnessChecks": "What to confirm",
+          "observationPartial": "Partial",
+          "observationNotMet": "Insufficient evidence",
+          "observationUnavailable": "To confirm",
+          "eligibilityTitle": "Eligibility",
           "checklistHint": "Strengths and points to consider come from the requirement checklist. They do not replace the general reading.",
           "qualitativeScoreHint": "General reading of the profile. It does not by itself say whether each requirement is met.",
           "qualitativeReasoning": "Qualitative reasoning",
@@ -3716,13 +3870,17 @@
         },
         "kanban": {
           "score": "Score",
-          "analysis": "Analysis",
-          "analysisAria": "View AI analysis for {name}",
+          "analysis": "View profile analysis",
+          "analysisAria": "View profile analysis for {name}",
           "sourcePersonalAria": "Personal application (self-apply)",
           "sourceRecruiterAria": "Candidate uploaded by recruiter",
           "columnAria": "Column {stage}",
           "moveStageAria": "Move {name} to another stage",
           "statusAria": "Status of {name}",
+          "scheduleInterview": "Schedule interview",
+          "scheduleInterviewAria": "Schedule interview for {name}",
+          "manageInterview": "Manage interview",
+          "manageInterviewAria": "Manage interview for {name}",
           "dropNotAllowedTooltip": "You can only move forward one stage, or discard",
           "finalStatusRequiredTooltip": "To advance or move to a final stage, the application status must be marked as final",
           "moveToStage": "Move to {stageName}",
@@ -3778,6 +3936,8 @@
         "aria": {
           "matchedCandidates": "Matched applicants",
           "preliminarySearch": "Preliminary search",
+          "manualSearch": "Manual search",
+          "manualSearchInput": "Search talent bank applicants",
           "preliminaryAnalysis": "Preliminary analysis",
           "analysisProgress": "AI preliminary analysis progress",
           "searchProgress": "AI preliminary search progress",
@@ -3786,7 +3946,7 @@
           "selectAll": "Select all applicants",
           "deselectAll": "Deselect all applicants",
           "selectCandidate": "Select applicant {name}",
-          "viewCandidate": "View profile of {name}",
+          "viewCandidate": "View profile analysis for {name}",
           "candidateCard": "Applicant {name}"
         },
         "toasts": {
@@ -3821,6 +3981,7 @@
           "missingApplicationId": "The application ID to update the status was not found.",
           "downloadCvFailed": "The CV could not be downloaded.",
           "downloadCvUnavailable": "The CV is not available.",
+          "searchNoResultsTitle": "No matches",
           "searchNoResults": "No applicants were found in the search.",
           "searchAlreadyInPipeline": "The applicants found are already in Possible applicants or Stages.",
           "goToStagesAria": "Go to the Stages section to manage application statuses",
@@ -3984,9 +4145,7 @@
         "validation": {
           "selectCandidate": "Select an applicant",
           "indicateDateTime": "Enter date and time",
-          "invalidDateTime": "Invalid date or time",
-          "pastDateNotAllowed": "You cannot schedule an interview on a past date",
-          "pastDateTimeNotAllowed": "You cannot schedule an interview at a past time"
+          "invalidDateTime": "Invalid date or time"
         },
         "actions": {
           "schedule": "Schedule interview",
@@ -4026,9 +4185,7 @@
         "statusAria": "Interview status",
         "terminalReadOnly": "This interview is closed (terminal status). Data is read-only.",
         "validation": {
-          "invalidDateTime": "The date or time is invalid. Check the time field.",
-          "pastDateNotAllowed": "You cannot schedule an interview on a past date",
-          "pastDateTimeNotAllowed": "You cannot schedule an interview at a past time"
+          "invalidDateTime": "The date or time is invalid. Check the time field."
         },
         "actions": {
           "save": "Save changes",
@@ -4205,6 +4362,10 @@
         "interview": "Interview",
         "strengths": "Strengths",
         "considerations": "Considerations",
+        "interviewGuide": "Interview guide",
+        "probeFocus": "What to dig into",
+        "approach": "How to approach",
+        "fitnessChecks": "What to confirm",
         "comments": "Comments",
         "scheduleInterview": "Schedule interview",
         "technicalSheet": "Technical sheet",
@@ -4465,6 +4626,11 @@
         "forbidden": "You do not have permission to view this sheet.",
         "pdfExportFailed": "Could not generate the PDF. Try again or open the browser console (F12) if the problem persists.",
         "missingParams": "Vacancy or applicant parameters are missing from the URL."
+      },
+      "proofread": {
+        "partial": "Some texts could not be corrected and are shown as they were.",
+        "unavailable": "Automatic correction could not be completed. Showing text with basic formatting.",
+        "quota": "The daily correction quota was reached. Showing the current profile text."
       },
       "page": {
         "breadcrumb": "Technical sheet"
@@ -5613,7 +5779,7 @@
       "validation": {
         "fileType": "Only PDF files are accepted.",
         "fileInvalid": "The file is not a valid PDF.",
-        "fileTooLarge": "The CV cannot exceed 15 MB.",
+        "fileTooLarge": "The CV cannot exceed 35 MB.",
         "rateLimited": "Too many attempts. Please try again later.",
         "firstNameRequired": "Enter your first names.",
         "lastNameRequired": "Enter your last names.",
@@ -5667,7 +5833,7 @@
       },
       "file": {
         "selectPdf": "Select PDF",
-        "helper": "Only PDF format is accepted (max. 15 MB).",
+        "helper": "Only PDF format is accepted (max. 35 MB).",
         "dropActive": "Drop the file here",
         "changeFile": "Click to change the file",
         "removeAria": "Remove {fileName}"
@@ -5777,6 +5943,7 @@
           "email": "Email",
           "phone": "Phone",
           "document": "ID document",
+          "minSalary": "Salary expectation",
           "cv": "Resume"
         }
       }
@@ -5789,7 +5956,12 @@
   },
   "PrivacyPolicy": {
     "header": {
-      "homeAriaLabel": "Applicantree ATS home"
+      "homeAriaLabel": "Go to the opportunities portal"
+    },
+    "toc": {
+      "label": "On this page",
+      "openMenu": "Open page menu",
+      "closeMenu": "Close menu"
     },
     "footer": {
       "copyright": "All rights reserved."
@@ -5864,6 +6036,94 @@
       "contact": {
         "title": "Contact",
         "p1": "If you have questions about this Privacy Policy or our data practices, contact us at:"
+      }
+    }
+  },
+  "TermsOfService": {
+    "header": {
+      "homeAriaLabel": "Go to the opportunities portal"
+    },
+    "toc": {
+      "label": "On this page",
+      "openMenu": "Open page menu",
+      "closeMenu": "Close menu"
+    },
+    "footer": {
+      "copyright": "All rights reserved."
+    },
+    "page": {
+      "eyebrow": "Legal",
+      "title": "Terms of Service",
+      "intro": "These Terms of Service describe the terms under which {productName} (\"we\", \"us\", or \"our\") provides its applicant tracking and recruitment platform. By accessing or using the service, you agree to these terms.",
+      "lastUpdated": "Last updated: November 2, 2026"
+    },
+    "sections": {
+      "acceptance": {
+        "title": "Acceptance of these terms",
+        "p1": "By creating an account, signing in, or using {productName}, you confirm that you have read and agree to these Terms of Service. If you do not agree, you must not use the platform."
+      },
+      "theService": {
+        "title": "The service",
+        "p1": "{productName} is an applicant tracking platform that helps organizations and candidates manage recruitment processes. The service may include, among other features:",
+        "items": {
+          "vacancies": "Publishing and managing job openings",
+          "candidates": "Candidate profiles, applications, and pipeline tracking",
+          "interviews": "Scheduling and tracking interviews",
+          "reports": "Technical sheets, reports, and hiring support tools"
+        }
+      },
+      "accounts": {
+        "title": "Accounts and roles",
+        "p1": "Access and available features depend on the role assigned to your account. Common roles include:",
+        "items": {
+          "admin": "Administration: catalogs, users, and organization settings",
+          "recruiter": "HR or recruiting: vacancies, candidates, interviews, and reports",
+          "candidate": "Candidate: profile, documents, interviews, and applications",
+          "publicApplicant": "Public application: applying to open vacancies without a full candidate portal, as enabled by the organization"
+        }
+      },
+      "acceptableUse": {
+        "title": "Acceptable use",
+        "p1": "You agree to use the platform responsibly. In particular, you must:",
+        "items": {
+          "lawful": "Comply with applicable law and your organization's policies",
+          "accurate": "Provide truthful and reasonably up-to-date information",
+          "noAbuse": "Not abuse the service or attempt to access unauthorized data or features",
+          "credentials": "Protect your credentials and not share access to your account"
+        }
+      },
+      "contentAndCandidateData": {
+        "title": "Content and candidate data",
+        "p1": "You and your organization are responsible for the content you upload, including vacancies, assessments, documents, and candidate data. You must have the legal basis and authorizations needed to process that information in selection processes.",
+        "p2": "How we handle personal information is described in our <privacyPolicy>Privacy Policy</privacyPolicy>."
+      },
+      "linkedInSignIn": {
+        "title": "LinkedIn sign-in",
+        "p1": "If you choose to sign in with LinkedIn, the provider authenticates your identity and we may receive basic profile information to create or maintain your account. Your use of LinkedIn is also subject to LinkedIn's terms and policies."
+      },
+      "intellectualProperty": {
+        "title": "Intellectual property",
+        "p1": "The platform, brand, design, software, and materials owned by {productName} remain our property or that of our licensors. Your organization retains rights to the content it contributes, subject to the licenses needed to operate the service."
+      },
+      "availability": {
+        "title": "Service availability",
+        "p1": "We work to keep the service available and operational, but we do not guarantee uninterrupted or error-free operation. We may perform maintenance, updates, or changes that temporarily affect access or certain features."
+      },
+      "liability": {
+        "title": "Limitation of liability",
+        "p1": "To the extent permitted by applicable law, {productName} is provided \"as is\" and \"as available\". We are not responsible for hiring decisions made by your organization, or for indirect damages, data loss, or interruptions arising from use of the platform, except where the law does not allow that limitation."
+      },
+      "termination": {
+        "title": "Suspension and termination",
+        "p1": "We may suspend or restrict access in cases of misuse, security risk, or breach of these terms. You or your organization may stop using the service under any applicable agreements. After termination, we may retain certain information as described in our privacy policy and as required by law."
+      },
+      "changes": {
+        "title": "Changes to these terms",
+        "p1": "We may update these Terms of Service when needed. We will publish the current version on this page with the last-updated date. Continued use of the service after a change means you accept the updated version, to the extent permitted by law."
+      },
+      "contact": {
+        "title": "Contact",
+        "p1": "If you have questions about these Terms of Service, contact us at:"
       }
     }
   }
