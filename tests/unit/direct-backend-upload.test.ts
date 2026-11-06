@@ -10,6 +10,7 @@ import {
 
 describe("direct backend upload", () => {
   it("keeps the bypass threshold under the 4.5 MB function cap", () => {
+    expect(VERCEL_FUNCTION_SAFE_BODY_BYTES).toBe(1_000_000)
     expect(VERCEL_FUNCTION_SAFE_BODY_BYTES).toBeLessThan(4.5 * 1024 * 1024)
     expect(exceedsVercelFunctionBodyLimit(VERCEL_FUNCTION_SAFE_BODY_BYTES)).toBe(
       false

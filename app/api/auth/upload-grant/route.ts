@@ -9,9 +9,9 @@ const MISSING_PUBLIC_API_URL_MESSAGE =
 
 /**
  * Tells the browser whether a large multipart body can skip the BFF.
- * Vercel Functions reject bodies over 4.5 MB, so only that host gets a direct
- * API origin and the session access token. Other hosts keep the token HttpOnly
- * and upload through the BFF.
+ * On Vercel the proxy rejects bodies around 4 MB and Functions reject bodies
+ * over 4.5 MB, so only that host gets a direct API origin and the session
+ * access token. Other hosts keep the token HttpOnly and upload through the BFF.
  */
 export async function POST() {
   if (process.env.VERCEL !== "1") {

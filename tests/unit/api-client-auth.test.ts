@@ -176,6 +176,53 @@ describe("apiClient auth hardening (HttpOnly BFF)", () => {
     expect((init.headers as Record<string, string>).Authorization).toBeUndefined()
   })
 
+  it("posts a CV around 3.8 MB directly to the API without cookies", async () => {
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url === "/api/auth/upload-grant") {
+        return {
+          ok: true,
+          status: 200,
+          headers: { get: () => "application/json" },
+          json: async () => ({
+            direct: true,
+            apiBaseUrl: "https://api.example.com",
+            accessToken: "session-token",
+          }),
+        }
+      }
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => "application/json" },
+        json: async () => ({ id: "doc-1" }),
+      }
+    })
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    const formData = new FormData()
+    formData.append(
+      "file",
+      new File([new Uint8Array(3_900_000)], "cv.pdf", { type: "application/pdf" })
+    )
+
+    await apiClient.postFormData("/api/candidate/cand-1/documents", formData)
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const [grantUrl, grantInit] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(grantUrl).toBe("/api/auth/upload-grant")
+    expect(grantInit.credentials).toBe("include")
+
+    const [uploadUrl, uploadInit] = fetchMock.mock.calls[1] as [string, RequestInit]
+    expect(uploadUrl).toBe(
+      "https://api.example.com/api/candidate/cand-1/documents"
+    )
+    expect(uploadInit.credentials).toBe("omit")
+    expect(uploadInit.body).toBe(formData)
+    expect((uploadInit.headers as Record<string, string>).Authorization).toBe(
+      "Bearer session-token"
+    )
+  })
+
   it("posts a CV over 4 MB directly to the API without cookies", async () => {
     const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
       if (url === "/api/auth/upload-grant") {
