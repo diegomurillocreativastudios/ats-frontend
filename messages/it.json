@@ -616,6 +616,11 @@
       "description": "Esperienza candidato per svolgere una valutazione in modalità dimostrazione."
     }
   },
+  "Maintenance": {
+    "title": "ApplicanTree è in manutenzione",
+    "description": "Stiamo apportando dei miglioramenti. Torniamo tra un momento.",
+    "loading": "Caricamento..."
+  },
   "PortalSelection": {
     "title": "Dove vuoi entrare?",
     "subtitle": "Scegli il portale in base al tuo ruolo per continuare",

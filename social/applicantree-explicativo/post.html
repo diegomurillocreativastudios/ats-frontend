@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>ApplicanTree · Post explicativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --green-900: #1d6534;
+    --green-500: #6fba40;
+    --green-100: #e6f3dc;
+    --ink: #1f2a22;
+    --muted: #58595b;
+    --bg: #f4f9f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; background: var(--bg); }
+  body { font-family: "Inter", "Helvetica Neue", Arial, system-ui, sans-serif; color: var(--ink); }
+
+  .page {
+    width: 1080px; height: 1350px; overflow: hidden; position: relative;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 96px 96px 88px;
+    background:
+      radial-gradient(900px 600px at 50% -15%, #d7edc4 0%, transparent 60%),
+      radial-gradient(800px 700px at 50% 115%, #cfe9bd 0%, transparent 60%),
+      var(--bg);
+  }
+
+  .logo { height: 130px; width: auto; }
+
+  .eyebrow {
+    margin-top: 72px;
+    font-size: 26px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--green-500);
+  }
+
+  h1 {
+    margin-top: 22px;
+    font-family: "Manrope", "Inter", sans-serif;
+    font-size: 72px; line-height: 1.04; font-weight: 800; letter-spacing: -.025em;
+    color: var(--green-900);
+  }
+
+  .cards {
+    margin-top: 56px; width: 100%;
+    display: flex; flex-direction: column; gap: 22px;
+  }
+
+  .card {
+    display: flex; align-items: center; gap: 36px;
+    padding: 28px 44px; border-radius: 30px;
+    background: rgba(255,255,255,.85);
+    border: 1.5px solid rgba(29,101,52,.12);
+    box-shadow: 0 12px 34px rgba(29,101,52,.08);
+    text-align: left;
+  }
+  .num {
+    flex: 0 0 96px; height: 96px; border-radius: 28px;
+    display: grid; place-items: center;
+    font-family: "Manrope", "Inter", sans-serif;
+    font-size: 36px; font-weight: 800; color: #fff;
+    background: linear-gradient(135deg, var(--green-900), var(--green-500));
+  }
+  .card h3 {
+    font-family: "Manrope", "Inter", sans-serif;
+    font-size: 38px; font-weight: 700; line-height: 1.2; color: var(--ink);
+  }
+  .card p { margin-top: 8px; font-size: 26px; line-height: 1.35; color: var(--muted); }
+
+  .footer {
+    margin-top: auto;
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+  }
+  .pill {
+    font-size: 28px; font-weight: 600; color: var(--green-900);
+    background: var(--green-100); padding: 20px 40px; border-radius: 999px;
+  }
+  .tag { font-size: 22px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+  <main class="page">
+    <img class="logo" src="../../public/Applican_Tree.svg" alt="ApplicanTree" />
+
+    <div class="eyebrow">Inteligencia aplicada al reclutamiento</div>
+    <h1>Un solo lugar para<br />cada vacante y cada candidato</h1>
+
+    <section class="cards">
+      <div class="card">
+        <div class="num">01</div>
+        <div>
+          <h3>Match inteligente</h3>
+          <p>Análisis de cada candidato frente a la vacante</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <div>
+          <h3>Guía de entrevista con IA</h3>
+          <p>Preguntas y criterios listos antes de cada sesión</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="num">03</div>
+        <div>
+          <h3>Pipeline visible</h3>
+          <p>Cada candidato, claro en su etapa del proceso</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="pill">Conoce ApplicanTree</div>
+      <div class="tag">ApplicanTree · Reclutamiento inteligente</div>
+    </footer>
+  </main>
+</body>
+</html>
