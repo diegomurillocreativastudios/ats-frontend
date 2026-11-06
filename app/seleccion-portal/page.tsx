@@ -6,7 +6,7 @@ import {
 } from "@/lib/auth/session-recovery-paths"
 import { lookupServerSession } from "@/lib/server-session-user"
 import {
-  getPortalsForSelection,
+  getAccessiblePortalKeys,
   PORTAL_HOME_HREF,
   resolveSolePortalHref,
   type PortalKey,
@@ -17,6 +17,7 @@ import PortalSelectionGallery, {
   type PortalSelectionItem,
 } from "@/components/seleccion-portal/portal-selection-gallery"
 import { PORTAL_SELECTION_IMAGES } from "@/lib/portal-selection-images"
+import { isPortalPruebasEnabled } from "@/lib/pruebas/portal-flag"
 import { NOINDEX_NOFOLLOW } from "@/lib/seo/public-metadata"
 
 interface PortalCardCopy {
@@ -119,7 +120,9 @@ export default async function SeleccionPortalPage() {
     redirect(solePortalHref)
   }
 
-  const accessiblePortals = getPortalsForSelection(sessionUser.role)
+  const accessiblePortals = getAccessiblePortalKeys(sessionUser.role).filter(
+    (key) => isPortalPruebasEnabled() || key !== "pruebas",
+  )
   const t = await getTranslations("PortalSelection")
 
   const portals: PortalSelectionItem[] = accessiblePortals.map((portalKey) => {
