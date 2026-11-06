@@ -616,6 +616,11 @@
       "description": "Kandidatenerfahrung zum Ablegen von Tests im Demomodus."
     }
   },
+  "Maintenance": {
+    "title": "ApplicanTree ist in Wartung",
+    "description": "Wir nehmen Verbesserungen vor. Wir sind gleich wieder da.",
+    "loading": "Laden..."
+  },
   "PortalSelection": {
     "title": "Wohin möchten Sie?",
     "subtitle": "Wählen Sie das Portal für Ihre Rolle, um fortzufahren",

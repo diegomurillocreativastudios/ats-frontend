@@ -616,6 +616,11 @@
       "description": "Experiencia de resolución de pruebas en modo demostración."
     }
   },
+  "Maintenance": {
+    "title": "ApplicanTree está en mantenimiento",
+    "description": "Estamos haciendo mejoras. Volvemos en un momento.",
+    "loading": "Cargando..."
+  },
   "PortalSelection": {
     "title": "¿A dónde querés ingresar?",
     "subtitle": "Elegí el portal según tu rol para continuar",

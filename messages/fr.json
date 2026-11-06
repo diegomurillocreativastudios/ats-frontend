@@ -616,6 +616,11 @@
       "description": "Expérience candidat pour passer une évaluation en mode démonstration."
     }
   },
+  "Maintenance": {
+    "title": "ApplicanTree est en maintenance",
+    "description": "Nous apportons des améliorations. Nous revenons dans un instant.",
+    "loading": "Chargement..."
+  },
   "PortalSelection": {
     "title": "Où souhaitez-vous aller ?",
     "subtitle": "Choisissez le portail selon votre rôle pour continuer",
