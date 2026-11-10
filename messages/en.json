@@ -1185,15 +1185,21 @@
       "description": "Associate a published version with an open vacancy. Linking does not assign candidates or send invitations.",
       "form": {
         "title": "New link",
+        "openCreate": "New link",
         "version": "Published version",
         "versionPlaceholder": "Select a version",
         "vacancy": "Vacancy",
         "vacancyPlaceholder": "Select a vacancy",
         "companySummary": "Company: {company}",
         "companyEmpty": "Select a vacancy to see the company.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Unavailable vacancies: {list}.",
         "excludedVacancyItem": "{title} (closed)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# closed vacancy} other {# closed vacancies}}",
+        "closedListLabel": "Closed vacancies",
+        "noOptions": "No matches",
+        "openOptions": "Open options",
         "submit": "Link"
       },
       "validation": {
@@ -1210,6 +1216,11 @@
         "status": "Status",
         "statusActive": "Active",
         "statusInactive": "Inactive",
+        "statusAll": "All",
+        "searchLabel": "Search",
+        "searchPlaceholder": "Assessment, vacancy, or company",
+        "statusFilterLabel": "Status",
+        "clearFilters": "Clear filters",
         "linkedAt": "Date",
         "actions": "Actions",
         "deactivate": "Deactivate",
@@ -1249,7 +1260,9 @@
         "errorDescription": "Could not load the catalog. Try again.",
         "retry": "Retry",
         "listEmptyTitle": "No links",
-        "listEmptyDescription": "No versions are linked to vacancies yet."
+        "listEmptyDescription": "No versions are linked to vacancies yet.",
+        "filterEmptyTitle": "No matches",
+        "filterEmptyDescription": "No links match the filters. Adjust or clear the filters."
       }
     },
     "assignments": {

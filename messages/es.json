@@ -1185,15 +1185,21 @@
       "description": "Asocia una versión publicada con una vacante abierta. Vincular no asigna candidatos ni envía invitaciones.",
       "form": {
         "title": "Nueva vinculación",
+        "openCreate": "Nueva vinculación",
         "version": "Versión publicada",
         "versionPlaceholder": "Selecciona una versión",
         "vacancy": "Vacante",
         "vacancyPlaceholder": "Selecciona una vacante",
         "companySummary": "Empresa: {company}",
         "companyEmpty": "Selecciona una vacante para ver la empresa.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Vacantes no disponibles: {list}.",
         "excludedVacancyItem": "{title} (cerrada)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# vacante cerrada} other {# vacantes cerradas}}",
+        "closedListLabel": "Vacantes cerradas",
+        "noOptions": "Sin coincidencias",
+        "openOptions": "Abrir opciones",
         "submit": "Vincular"
       },
       "validation": {
@@ -1210,6 +1216,11 @@
         "status": "Estado",
         "statusActive": "Activo",
         "statusInactive": "Inactivo",
+        "statusAll": "Todos",
+        "searchLabel": "Buscar",
+        "searchPlaceholder": "Evaluación, vacante o empresa",
+        "statusFilterLabel": "Estado",
+        "clearFilters": "Limpiar filtros",
         "linkedAt": "Fecha",
         "actions": "Acciones",
         "deactivate": "Desactivar",
@@ -1249,7 +1260,9 @@
         "errorDescription": "No se pudo cargar el catálogo. Intenta de nuevo.",
         "retry": "Reintentar",
         "listEmptyTitle": "Sin vínculos",
-        "listEmptyDescription": "Aún no hay versiones vinculadas a vacantes."
+        "listEmptyDescription": "Aún no hay versiones vinculadas a vacantes.",
+        "filterEmptyTitle": "Sin coincidencias",
+        "filterEmptyDescription": "Ningún vínculo cumple los filtros. Ajusta o limpia los filtros."
       }
     },
     "assignments": {

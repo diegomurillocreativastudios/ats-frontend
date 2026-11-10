@@ -1185,15 +1185,21 @@
       "description": "Associe une version publiée à une offre ouverte. Associer n’assigne pas de candidats et n’envoie pas d’invitations.",
       "form": {
         "title": "Nouvelle association",
+        "openCreate": "Nouvelle association",
         "version": "Version publiée",
         "versionPlaceholder": "Sélectionner une version",
         "vacancy": "Offre",
         "vacancyPlaceholder": "Sélectionner une offre",
         "companySummary": "Entreprise : {company}",
         "companyEmpty": "Sélectionne une offre pour voir l’entreprise.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Offres indisponibles : {list}.",
         "excludedVacancyItem": "{title} (fermée)",
         "excludedListSeparator": " ; ",
+        "closedSummary": "{count, plural, one {# offre fermée} other {# offres fermées}}",
+        "closedListLabel": "Offres fermées",
+        "noOptions": "Aucune correspondance",
+        "openOptions": "Ouvrir les options",
         "submit": "Associer"
       },
       "validation": {
@@ -1210,6 +1216,11 @@
         "status": "État",
         "statusActive": "Actif",
         "statusInactive": "Inactif",
+        "statusAll": "Tous",
+        "searchLabel": "Rechercher",
+        "searchPlaceholder": "Évaluation, offre ou entreprise",
+        "statusFilterLabel": "État",
+        "clearFilters": "Effacer les filtres",
         "linkedAt": "Date",
         "actions": "Actions",
         "deactivate": "Désactiver",
@@ -1249,7 +1260,9 @@
         "errorDescription": "Impossible de charger le catalogue. Réessaie.",
         "retry": "Réessayer",
         "listEmptyTitle": "Aucune association",
-        "listEmptyDescription": "Aucune version n’est encore associée à une offre."
+        "listEmptyDescription": "Aucune version n’est encore associée à une offre.",
+        "filterEmptyTitle": "Aucune correspondance",
+        "filterEmptyDescription": "Aucune association ne correspond aux filtres. Ajuste ou efface les filtres."
       }
     },
     "assignments": {

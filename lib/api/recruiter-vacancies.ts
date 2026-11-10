@@ -9,18 +9,43 @@ import {
 
 const RECRUITER_VACANCIES_PATH = "/api/recruiter/vacancies"
 
+/** Backend QueryLimits:MaxVacancySearchLength. */
+export const VACANCY_SEARCH_MAX_LENGTH = 200
+
 export interface ListRecruiterVacanciesQuery {
   page?: number
   pageSize?: number
+  search?: string
+  companyId?: string
   vacancyTypeId?: string
+  vacancyModalityId?: string
+  countryCode?: string
+  vacancyDepartmentId?: string
   presentationOverdue?: boolean
   presentationDueWithinDays?: number
 }
 
+function normalizeVacancySearch(search?: string): string {
+  if (typeof search !== "string") return ""
+  const trimmed = search.trim()
+  if (!trimmed) return ""
+  return trimmed.slice(0, VACANCY_SEARCH_MAX_LENGTH)
+}
+
 function buildRecruiterVacanciesPath(query: ListRecruiterVacanciesQuery = {}): string {
   const search = new URLSearchParams()
+  const text = normalizeVacancySearch(query.search)
+  if (text) search.set("search", text)
+  const companyId = query.companyId?.trim()
+  if (companyId) search.set("companyId", companyId)
   const vacancyTypeId = query.vacancyTypeId?.trim()
   if (vacancyTypeId) search.set("vacancyTypeId", vacancyTypeId)
+  const vacancyModalityId = query.vacancyModalityId?.trim()
+  if (vacancyModalityId) search.set("vacancyModalityId", vacancyModalityId)
+  const countryCode = query.countryCode?.trim()
+  if (countryCode) search.set("countryCode", countryCode)
+  const vacancyDepartmentId = query.vacancyDepartmentId?.trim()
+  if (vacancyDepartmentId) search.set("vacancyDepartmentId", vacancyDepartmentId)
   if (query.presentationOverdue === true) {
     search.set("presentationOverdue", "true")
   }

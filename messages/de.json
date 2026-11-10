@@ -1185,15 +1185,21 @@
       "description": "Verknüpfe eine veröffentlichte Version mit einer offenen Stelle. Verknüpfen weist keine Kandidaten zu und sendet keine Einladungen.",
       "form": {
         "title": "Neue Verknüpfung",
+        "openCreate": "Neue Verknüpfung",
         "version": "Veröffentlichte Version",
         "versionPlaceholder": "Version auswählen",
         "vacancy": "Stelle",
         "vacancyPlaceholder": "Stelle auswählen",
         "companySummary": "Unternehmen: {company}",
         "companyEmpty": "Wähle eine Stelle, um das Unternehmen zu sehen.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Nicht verfügbare Stellen: {list}.",
         "excludedVacancyItem": "{title} (geschlossen)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# geschlossene Stelle} other {# geschlossene Stellen}}",
+        "closedListLabel": "Geschlossene Stellen",
+        "noOptions": "Keine Treffer",
+        "openOptions": "Optionen öffnen",
         "submit": "Verknüpfen"
       },
       "validation": {
@@ -1210,6 +1216,11 @@
         "status": "Status",
         "statusActive": "Aktiv",
         "statusInactive": "Inaktiv",
+        "statusAll": "Alle",
+        "searchLabel": "Suchen",
+        "searchPlaceholder": "Bewertung, Stelle oder Unternehmen",
+        "statusFilterLabel": "Status",
+        "clearFilters": "Filter zurücksetzen",
         "linkedAt": "Datum",
         "actions": "Aktionen",
         "deactivate": "Deaktivieren",
@@ -1249,7 +1260,9 @@
         "errorDescription": "Der Katalog konnte nicht geladen werden. Versuche es erneut.",
         "retry": "Erneut versuchen",
         "listEmptyTitle": "Keine Verknüpfungen",
-        "listEmptyDescription": "Es sind noch keine Versionen mit Stellen verknüpft."
+        "listEmptyDescription": "Es sind noch keine Versionen mit Stellen verknüpft.",
+        "filterEmptyTitle": "Keine Treffer",
+        "filterEmptyDescription": "Keine Verknüpfung entspricht den Filtern. Passe sie an oder setze sie zurück."
       }
     },
     "assignments": {

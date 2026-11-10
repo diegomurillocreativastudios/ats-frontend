@@ -1185,15 +1185,21 @@
       "description": "Associa una versione pubblicata a una posizione aperta. Collegare non assegna candidati e non invia inviti.",
       "form": {
         "title": "Nuovo collegamento",
+        "openCreate": "Nuovo collegamento",
         "version": "Versione pubblicata",
         "versionPlaceholder": "Seleziona una versione",
         "vacancy": "Posizione",
         "vacancyPlaceholder": "Seleziona una posizione",
         "companySummary": "Azienda: {company}",
         "companyEmpty": "Seleziona una posizione per vedere l'azienda.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Posizioni non disponibili: {list}.",
         "excludedVacancyItem": "{title} (chiusa)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# posizione chiusa} other {# posizioni chiuse}}",
+        "closedListLabel": "Posizioni chiuse",
+        "noOptions": "Nessuna corrispondenza",
+        "openOptions": "Apri opzioni",
         "submit": "Collega"
       },
       "validation": {
@@ -1210,6 +1216,11 @@
         "status": "Stato",
         "statusActive": "Attivo",
         "statusInactive": "Inattivo",
+        "statusAll": "Tutti",
+        "searchLabel": "Cerca",
+        "searchPlaceholder": "Valutazione, posizione o azienda",
+        "statusFilterLabel": "Stato",
+        "clearFilters": "Cancella filtri",
         "linkedAt": "Data",
         "actions": "Azioni",
         "deactivate": "Disattiva",
@@ -1249,7 +1260,9 @@
         "errorDescription": "Impossibile caricare il catalogo. Riprova.",
         "retry": "Riprova",
         "listEmptyTitle": "Nessun collegamento",
-        "listEmptyDescription": "Non ci sono ancora versioni collegate a posizioni."
+        "listEmptyDescription": "Non ci sono ancora versioni collegate a posizioni.",
+        "filterEmptyTitle": "Nessuna corrispondenza",
+        "filterEmptyDescription": "Nessun collegamento soddisfa i filtri. Modifica o cancella i filtri."
       }
     },
     "assignments": {

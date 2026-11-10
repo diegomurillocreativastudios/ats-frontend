@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Plus, Briefcase } from "lucide-react";
@@ -34,13 +34,15 @@ import {
 } from "@/lib/rrhh/vacancy-list-views";
 import {
   EMPTY_VACANCY_LIST_FILTERS,
-  filterVacancyList,
+  hasActiveVacancyListFilters,
   type VacancyListFilters as VacancyFiltersState,
 } from "@/lib/vacancies/filter-vacancy-list";
 import {
   mapVacancyFromApi,
   type VacancyListItem,
 } from "@/lib/vacancies/map-vacancy-list-item";
+
+const SEARCH_DEBOUNCE_MS = 300;
 
 function VacancyListSection({
   loading,
@@ -93,13 +95,7 @@ function VacancyListSection({
   }
 
   if (filteredVacancies.length === 0) {
-    const hasActiveFilters = Boolean(
-      filters.titleQuery.trim() ||
-        filters.companyId ||
-        filters.modalityId ||
-        filters.countryCode ||
-        filters.departmentId
-    );
+    const hasActiveFilters = hasActiveVacancyListFilters(filters);
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card py-16 text-center">
         <Briefcase className="h-12 w-12 text-muted-foreground" aria-hidden />
@@ -198,7 +194,7 @@ function VacantesPageContent() {
   const [pageSize, setPageSize] = useState(QUERY_PAGE_SIZE_DEFAULT);
   const [totalCount, setTotalCount] = useState(0);
   const [filters, setFilters] = useState<VacancyFiltersState>(EMPTY_VACANCY_LIST_FILTERS);
-  const [statusFilter] = useState("todas");
+  const [debouncedTitle, setDebouncedTitle] = useState("");
   const [viewListItems, setViewListItems] = useState<VacancyListItem[]>([]);
   const [viewProgressRows, setViewProgressRows] = useState<VacancyProgressViewRow[]>([]);
   const [viewPartial, setViewPartial] = useState<{ analyzed: number; total: number } | null>(
@@ -214,16 +210,51 @@ function VacantesPageContent() {
     variant: "success",
     message: "",
   });
+  const listRequestId = useRef(0);
 
   const handleCloseSnackbar = () => {
     setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
+  useEffect(() => {
+    const trimmed = filters.titleQuery.trim();
+    const timer = window.setTimeout(() => {
+      setDebouncedTitle((prev) => {
+        if (prev === trimmed) return prev;
+        setPage(1);
+        return trimmed;
+      });
+    }, SEARCH_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [filters.titleQuery]);
+
+  const handleFiltersChange = (next: VacancyFiltersState) => {
+    const catalogChanged =
+      next.companyId !== filters.companyId ||
+      next.modalityId !== filters.modalityId ||
+      next.countryCode !== filters.countryCode ||
+      next.departmentId !== filters.departmentId ||
+      next.vacancyTypeId !== filters.vacancyTypeId;
+    setFilters(next);
+    if (catalogChanged) setPage(1);
+  };
+
   const fetchVacancies = useCallback(async () => {
+    const requestId = ++listRequestId.current;
     setLoading(true);
     setFetchError(null);
     try {
-      const result = await listRecruiterVacanciesPage({ page, pageSize });
+      const result = await listRecruiterVacanciesPage({
+        page,
+        pageSize,
+        search: debouncedTitle || undefined,
+        companyId: filters.companyId || undefined,
+        vacancyTypeId: filters.vacancyTypeId || undefined,
+        vacancyModalityId: filters.modalityId || undefined,
+        countryCode: filters.countryCode || undefined,
+        vacancyDepartmentId: filters.departmentId || undefined,
+      });
+      if (requestId !== listRequestId.current) return;
       setVacancies(
         result.items.map((item, i) =>
           mapVacancyFromApi(item as Record<string, unknown>, i)
@@ -231,6 +262,7 @@ function VacantesPageContent() {
       );
       setTotalCount(result.totalCount);
     } catch (err: unknown) {
+      if (requestId !== listRequestId.current) return;
       const message =
         (err as { message?: string })?.message ||
         (err as { detail?: string })?.detail ||
@@ -239,13 +271,25 @@ function VacantesPageContent() {
       setVacancies([]);
       setTotalCount(0);
     } finally {
-      setLoading(false);
+      if (requestId === listRequestId.current) {
+        setLoading(false);
+      }
     }
-  }, [t, page, pageSize]);
+  }, [
+    t,
+    page,
+    pageSize,
+    debouncedTitle,
+    filters.companyId,
+    filters.vacancyTypeId,
+    filters.modalityId,
+    filters.countryCode,
+    filters.departmentId,
+  ]);
 
   useEffect(() => {
     if (view) return;
-    fetchVacancies();
+    void fetchVacancies();
   }, [fetchVacancies, view]);
 
   const viewRequest = useRef(0);
@@ -352,11 +396,7 @@ function VacantesPageContent() {
   const pagedViewList = viewListItems.slice(pageStart, pageStart + pageSize);
   const pagedViewProgress = viewProgressRows.slice(pageStart, pageStart + pageSize);
 
-  const filteredVacancies = useMemo(() => {
-    const filtered = filterVacancyList(vacancies, filters);
-    if (statusFilter === "todas") return filtered;
-    return filtered.filter((v) => v.status === statusFilter);
-  }, [vacancies, filters, statusFilter]);
+  const filteredVacancies = vacancies;
 
   const handleSnackbar = (message: string, variant: "success" | "error" = "success") => {
     setSnackbar({ open: true, message, variant });
@@ -393,7 +433,7 @@ function VacantesPageContent() {
         ) : (
           <VacancyListFilters
             value={filters}
-            onChange={setFilters}
+            onChange={handleFiltersChange}
             disabled={loading}
           />
         )}
