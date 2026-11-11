@@ -4927,7 +4927,8 @@
         "defaultStage": "Fase predefinita",
         "finalStage": "Fase finale",
         "hiredStage": "Fase di assunzione",
-        "interviewStage": "Fase colloquio"
+        "interviewStage": "Fase colloquio",
+        "evaluationStage": "Fase di valutazione"
       },
       "switches": {
         "defaultActive": "{name}: fase predefinita attiva",
@@ -4937,7 +4938,9 @@
         "hiredActive": "{name}: fase di assunzione attiva",
         "markHired": "Segna {name} come fase di assunzione",
         "interviewActive": "{name}: fase colloquio attiva",
-        "markInterview": "Segna {name} come fase colloquio"
+        "markInterview": "Segna {name} come fase colloquio",
+        "evaluationActive": "{name}: fase di valutazione attiva",
+        "markEvaluation": "Segna {name} come fase di valutazione"
       },
       "loadingStates": {
         "savingOrder": "Salvataggio ordine...",
@@ -4956,10 +4959,17 @@
         "updateFailed": "Impossibile aggiornare la fase. Riprova.",
         "hiredUpdateFailed": "Impossibile aggiornare la fase di assunzione. Riprova.",
         "interviewUpdateFailed": "Impossibile aggiornare la fase colloquio. Riprova.",
+        "evaluationUpdateFailed": "Impossibile aggiornare la fase di valutazione. Riprova.",
         "interviewCannotCombineFinal": "Una fase colloquio non può essere una fase finale.",
         "interviewCannotCombineHired": "Una fase colloquio non può essere una fase di assunzione.",
+        "interviewCannotCombineEvaluation": "Una fase colloquio non può essere una fase di valutazione.",
+        "evaluationCannotCombineInterview": "Una fase di valutazione non può essere una fase colloquio.",
+        "evaluationCannotCombineFinal": "Una fase di valutazione non può essere una fase finale.",
+        "evaluationCannotCombineHired": "Una fase di valutazione non può essere una fase di assunzione.",
         "finalCannotCombineInterview": "Una fase colloquio non può essere contrassegnata come finale.",
+        "finalCannotCombineEvaluation": "Una fase di valutazione non può essere contrassegnata come finale.",
         "hiredCannotCombineInterview": "Una fase colloquio non può essere contrassegnata come fase di assunzione.",
+        "hiredCannotCombineEvaluation": "Una fase di valutazione non può essere contrassegnata come fase di assunzione.",
         "forbidden": "Non hai i permessi per modificare questa fase.",
         "notFound": "La fase non esiste più. Ricaricamento elenco...",
         "deleteFailed": "Impossibile eliminare la fase. Riprova.",
@@ -4975,6 +4985,8 @@
         "hiredUnmarked": "Fase non più contrassegnata come fase di assunzione.",
         "interviewMarked": "Fase contrassegnata come fase colloquio.",
         "interviewUnmarked": "Fase non più contrassegnata come fase colloquio.",
+        "evaluationMarked": "Fase contrassegnata come fase di valutazione.",
+        "evaluationUnmarked": "Fase non più contrassegnata come fase di valutazione.",
         "deleted": "Fase eliminata correttamente.",
         "orderSaved": "Ordine salvato correttamente."
       },

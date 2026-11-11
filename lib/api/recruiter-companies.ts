@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api"
+import { readIsEvaluationStageFromApi } from "@/lib/recruiter/evaluation-stage"
 import { readIsInterviewStageFromApi } from "@/lib/recruiter/interview-stage"
 
 export interface RecruiterCompanyOption {
@@ -20,6 +21,7 @@ export interface RecruiterStageOption {
   final?: boolean
   isHiredStage?: boolean
   isInterviewStage?: boolean
+  isEvaluationStage?: boolean
 }
 
 export interface RecruiterApplicantStatusOption {
@@ -112,6 +114,7 @@ export async function listRecruiterStages(): Promise<RecruiterStageOption[]> {
         final: Boolean(item?.final ?? false),
         isHiredStage: Boolean(item?.isHiredStage ?? item?.is_hired_stage ?? false),
         isInterviewStage: readIsInterviewStageFromApi(item),
+        isEvaluationStage: readIsEvaluationStageFromApi(item),
       }
     })
     .sort((a, b) => {

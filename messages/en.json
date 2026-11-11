@@ -4927,7 +4927,8 @@
         "defaultStage": "Default stage",
         "finalStage": "Final stage",
         "hiredStage": "Hiring stage",
-        "interviewStage": "Interview stage"
+        "interviewStage": "Interview stage",
+        "evaluationStage": "Evaluation stage"
       },
       "switches": {
         "defaultActive": "{name}: default stage active",
@@ -4937,7 +4938,9 @@
         "hiredActive": "{name}: hiring stage active",
         "markHired": "Mark {name} as hiring stage",
         "interviewActive": "{name}: interview stage active",
-        "markInterview": "Mark {name} as interview stage"
+        "markInterview": "Mark {name} as interview stage",
+        "evaluationActive": "{name}: evaluation stage active",
+        "markEvaluation": "Mark {name} as evaluation stage"
       },
       "loadingStates": {
         "savingOrder": "Saving order...",
@@ -4956,10 +4959,17 @@
         "updateFailed": "Could not update the stage. Please try again.",
         "hiredUpdateFailed": "Could not update the hiring stage. Please try again.",
         "interviewUpdateFailed": "Could not update the interview stage. Please try again.",
+        "evaluationUpdateFailed": "Could not update the evaluation stage. Please try again.",
         "interviewCannotCombineFinal": "An interview stage cannot also be a final stage.",
         "interviewCannotCombineHired": "An interview stage cannot also be a hiring stage.",
+        "interviewCannotCombineEvaluation": "An interview stage cannot also be an evaluation stage.",
+        "evaluationCannotCombineInterview": "An evaluation stage cannot also be an interview stage.",
+        "evaluationCannotCombineFinal": "An evaluation stage cannot also be a final stage.",
+        "evaluationCannotCombineHired": "An evaluation stage cannot also be a hiring stage.",
         "finalCannotCombineInterview": "An interview stage cannot be marked as final.",
+        "finalCannotCombineEvaluation": "An evaluation stage cannot be marked as final.",
         "hiredCannotCombineInterview": "An interview stage cannot be marked as a hiring stage.",
+        "hiredCannotCombineEvaluation": "An evaluation stage cannot be marked as a hiring stage.",
         "forbidden": "You do not have permission to change this stage.",
         "notFound": "The stage no longer exists. Reloading list...",
         "deleteFailed": "Could not delete the stage. Please try again.",
@@ -4975,6 +4985,8 @@
         "hiredUnmarked": "Stage unmarked as hiring stage.",
         "interviewMarked": "Stage marked as interview stage.",
         "interviewUnmarked": "Stage unmarked as interview stage.",
+        "evaluationMarked": "Stage marked as evaluation stage.",
+        "evaluationUnmarked": "Stage unmarked as evaluation stage.",
         "deleted": "Stage deleted successfully.",
         "orderSaved": "Order saved successfully."
       },

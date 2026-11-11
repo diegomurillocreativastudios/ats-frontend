@@ -4927,7 +4927,8 @@
         "defaultStage": "Standardphase",
         "finalStage": "Endphase",
         "hiredStage": "Einstellungsphase",
-        "interviewStage": "Interviewphase"
+        "interviewStage": "Interviewphase",
+        "evaluationStage": "Bewertungsphase"
       },
       "switches": {
         "defaultActive": "{name}: Standardphase aktiv",
@@ -4937,7 +4938,9 @@
         "hiredActive": "{name}: Einstellungsphase aktiv",
         "markHired": "{name} als Einstellungsphase markieren",
         "interviewActive": "{name}: Interviewphase aktiv",
-        "markInterview": "{name} als Interviewphase markieren"
+        "markInterview": "{name} als Interviewphase markieren",
+        "evaluationActive": "{name}: Bewertungsphase aktiv",
+        "markEvaluation": "{name} als Bewertungsphase markieren"
       },
       "loadingStates": {
         "savingOrder": "Reihenfolge wird gespeichert...",
@@ -4956,10 +4959,17 @@
         "updateFailed": "Die Phase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "hiredUpdateFailed": "Die Einstellungsphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "interviewUpdateFailed": "Die Interviewphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "evaluationUpdateFailed": "Die Bewertungsphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "interviewCannotCombineFinal": "Eine Interviewphase kann keine Endphase sein.",
         "interviewCannotCombineHired": "Eine Interviewphase kann keine Einstellungsphase sein.",
+        "interviewCannotCombineEvaluation": "Eine Interviewphase kann keine Bewertungsphase sein.",
+        "evaluationCannotCombineInterview": "Eine Bewertungsphase kann keine Interviewphase sein.",
+        "evaluationCannotCombineFinal": "Eine Bewertungsphase kann keine Endphase sein.",
+        "evaluationCannotCombineHired": "Eine Bewertungsphase kann keine Einstellungsphase sein.",
         "finalCannotCombineInterview": "Eine Interviewphase kann nicht als Endphase markiert werden.",
+        "finalCannotCombineEvaluation": "Eine Bewertungsphase kann nicht als Endphase markiert werden.",
         "hiredCannotCombineInterview": "Eine Interviewphase kann nicht als Einstellungsphase markiert werden.",
+        "hiredCannotCombineEvaluation": "Eine Bewertungsphase kann nicht als Einstellungsphase markiert werden.",
         "forbidden": "Sie haben keine Berechtigung, diese Phase zu ändern.",
         "notFound": "Die Phase existiert nicht mehr. Liste wird neu geladen...",
         "deleteFailed": "Die Phase konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
@@ -4975,6 +4985,8 @@
         "hiredUnmarked": "Markierung als Einstellungsphase entfernt.",
         "interviewMarked": "Phase als Interviewphase markiert.",
         "interviewUnmarked": "Markierung als Interviewphase entfernt.",
+        "evaluationMarked": "Phase als Bewertungsphase markiert.",
+        "evaluationUnmarked": "Markierung als Bewertungsphase entfernt.",
         "deleted": "Phase erfolgreich gelöscht.",
         "orderSaved": "Reihenfolge erfolgreich gespeichert."
       },

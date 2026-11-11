@@ -4927,7 +4927,8 @@
         "defaultStage": "Étape par défaut",
         "finalStage": "Étape finale",
         "hiredStage": "Étape d'embauche",
-        "interviewStage": "Étape entretien"
+        "interviewStage": "Étape entretien",
+        "evaluationStage": "Étape d'évaluation"
       },
       "switches": {
         "defaultActive": "{name} : étape par défaut active",
@@ -4937,7 +4938,9 @@
         "hiredActive": "{name} : étape d'embauche active",
         "markHired": "Marquer {name} comme étape d'embauche",
         "interviewActive": "{name} : étape entretien active",
-        "markInterview": "Marquer {name} comme étape entretien"
+        "markInterview": "Marquer {name} comme étape entretien",
+        "evaluationActive": "{name} : étape d'évaluation active",
+        "markEvaluation": "Marquer {name} comme étape d'évaluation"
       },
       "loadingStates": {
         "savingOrder": "Enregistrement de l'ordre...",
@@ -4956,10 +4959,17 @@
         "updateFailed": "Impossible de mettre à jour l'étape. Veuillez réessayer.",
         "hiredUpdateFailed": "Impossible de mettre à jour l'étape d'embauche. Veuillez réessayer.",
         "interviewUpdateFailed": "Impossible de mettre à jour l'étape entretien. Veuillez réessayer.",
+        "evaluationUpdateFailed": "Impossible de mettre à jour l'étape d'évaluation. Veuillez réessayer.",
         "interviewCannotCombineFinal": "Une étape entretien ne peut pas être une étape finale.",
         "interviewCannotCombineHired": "Une étape entretien ne peut pas être une étape d'embauche.",
+        "interviewCannotCombineEvaluation": "Une étape entretien ne peut pas être une étape d'évaluation.",
+        "evaluationCannotCombineInterview": "Une étape d'évaluation ne peut pas être une étape entretien.",
+        "evaluationCannotCombineFinal": "Une étape d'évaluation ne peut pas être une étape finale.",
+        "evaluationCannotCombineHired": "Une étape d'évaluation ne peut pas être une étape d'embauche.",
         "finalCannotCombineInterview": "Une étape entretien ne peut pas être marquée comme finale.",
+        "finalCannotCombineEvaluation": "Une étape d'évaluation ne peut pas être marquée comme finale.",
         "hiredCannotCombineInterview": "Une étape entretien ne peut pas être marquée comme étape d'embauche.",
+        "hiredCannotCombineEvaluation": "Une étape d'évaluation ne peut pas être marquée comme étape d'embauche.",
         "forbidden": "Vous n'avez pas l'autorisation de modifier cette étape.",
         "notFound": "L'étape n'existe plus. Rechargement de la liste...",
         "deleteFailed": "Impossible de supprimer l'étape. Veuillez réessayer.",
@@ -4975,6 +4985,8 @@
         "hiredUnmarked": "Étape démarquée comme étape d'embauche.",
         "interviewMarked": "Étape marquée comme étape entretien.",
         "interviewUnmarked": "Étape démarquée comme étape entretien.",
+        "evaluationMarked": "Étape marquée comme étape d'évaluation.",
+        "evaluationUnmarked": "Étape démarquée comme étape d'évaluation.",
         "deleted": "Étape supprimée avec succès.",
         "orderSaved": "Ordre enregistré avec succès."
       },
