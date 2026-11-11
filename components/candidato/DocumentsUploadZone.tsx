@@ -15,6 +15,7 @@ import { flushSync } from "react-dom"
 import { useTranslations } from "next-intl"
 import { Upload, X, Sparkles, Loader2, Check } from "lucide-react"
 import { getApiErrorMessage, isSilentError } from "@/lib/api-error"
+import { prepareMultipartPdfFile } from "@/lib/document-prevalidation"
 import {
   PDF_DOCX_ACCEPT,
   PDF_DOCX_EXTENSIONS,
@@ -266,53 +267,56 @@ export default function DocumentsUploadZone({
 
   const processFiles = useCallback((fileList: File[]) => {
     if (!fileList?.length) return
-    const newEntries: StagedFile[] = []
-    let firstError: string | null = null
-    for (let i = 0; i < fileList.length; i++) {
-      const file = fileList[i]
-      const { valid, reason } = validateFile(
-        file,
-        effectiveAcceptedTypes,
-        effectiveAcceptedExtensions,
-        maxSizeBytes
-      );
-      if (valid) {
-        newEntries.push({ id: createStagedFileId(file), file })
-      } else if (!firstError) {
-        firstError =
-          reason === "size"
-            ? t("errorTooLarge", { size: formatCvSizeMegabytes(file.size) })
-            : t("errorTypeNotAllowed");
+    void (async () => {
+      const newEntries: StagedFile[] = []
+      let firstError: string | null = null
+      for (let i = 0; i < fileList.length; i++) {
+        const selected = fileList[i]
+        const file = await prepareMultipartPdfFile(selected)
+        const { valid, reason } = validateFile(
+          file,
+          effectiveAcceptedTypes,
+          effectiveAcceptedExtensions,
+          maxSizeBytes
+        );
+        if (valid) {
+          newEntries.push({ id: createStagedFileId(file), file })
+        } else if (!firstError) {
+          firstError =
+            reason === "size"
+              ? t("errorTooLarge", { size: formatCvSizeMegabytes(file.size) })
+              : t("errorTypeNotAllowed");
+        }
       }
-    }
 
-    if (newEntries.length === 0) {
-      if (firstError) setError(firstError)
-      clearNativeInputValue()
-      return
-    }
+      if (newEntries.length === 0) {
+        if (firstError) setError(firstError)
+        clearNativeInputValue()
+        return
+      }
 
-    const limit = maxFiles != null && maxFiles > 0 ? maxFiles : null
-    let skippedDuplicates = 0
+      const limit = maxFiles != null && maxFiles > 0 ? maxFiles : null
+      let skippedDuplicates = 0
 
-    // Commit queue + ref in one synchronous turn so a follow-up drop/click
-    // never merges against a stale queue after clear/remove.
-    flushSync(() => {
-      setStagedFiles((prev) => {
-        const result = mergeStagedWithoutDuplicates(prev, newEntries, limit)
-        skippedDuplicates = result.skippedDuplicates
-        stagedFilesRef.current = result.next
-        return result.next
+      // Commit queue + ref in one synchronous turn so a follow-up drop/click
+      // never merges against a stale queue after clear/remove.
+      flushSync(() => {
+        setStagedFiles((prev) => {
+          const result = mergeStagedWithoutDuplicates(prev, newEntries, limit)
+          skippedDuplicates = result.skippedDuplicates
+          stagedFilesRef.current = result.next
+          return result.next
+        })
       })
-    })
 
-    if (firstError) setError(firstError)
-    else if (skippedDuplicates > 0) {
-      setError(t("errorDuplicate", { count: skippedDuplicates }))
-    } else {
-      setError(null)
-    }
-    clearNativeInputValue()
+      if (firstError) setError(firstError)
+      else if (skippedDuplicates > 0) {
+        setError(t("errorDuplicate", { count: skippedDuplicates }))
+      } else {
+        setError(null)
+      }
+      clearNativeInputValue()
+    })()
   }, [
     clearNativeInputValue,
     effectiveAcceptedTypes,

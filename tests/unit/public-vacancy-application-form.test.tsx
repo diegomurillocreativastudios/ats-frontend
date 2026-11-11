@@ -117,6 +117,7 @@ async function fillAndSubmit(locale: "es" | "en" = "es") {
       files: [new File(["%PDF-1.7\ncv"], "mi-cv.pdf", { type: "application/pdf" })],
     },
   })
+  expect(await screen.findByText("mi-cv.pdf")).toBeInTheDocument()
 
   fireEvent.click(screen.getByRole("button", { name: submitLabel }))
   const reviewCopy = (locale === "en" ? enMessages : esMessages)

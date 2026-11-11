@@ -15,6 +15,7 @@ import {
   applySubmitProgressPanelClass,
 } from "@/components/public/public-application-submit-progress"
 import { downloadCandidateProfileCvAsFile } from "@/lib/candidate-profile-cv"
+import { prepareMultipartPdfFile } from "@/lib/document-prevalidation"
 import { getApiErrorCode } from "@/lib/candidate-auth-consent"
 import type { CandidateProfile } from "@/lib/candidate-profile"
 import {
@@ -107,7 +108,9 @@ export function PublicVacancyLoggedInApplyConfirm({
       setShowAlreadyAppliedLink(false)
 
       try {
-        const cvFile = await downloadCandidateProfileCvAsFile()
+        const cvFile = await prepareMultipartPdfFile(
+          await downloadCandidateProfileCvAsFile()
+        )
         if (!isAllowedCvFile(cvFile)) {
           setSubmitPhase("idle")
           setServerError(tForm("validation.fileType"))
