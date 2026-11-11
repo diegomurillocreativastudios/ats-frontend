@@ -50,14 +50,16 @@ vi.mock("@/lib/api/identity-document-types", () => ({
   listIdentityDocumentTypes: vi.fn(async () => []),
 }))
 
-function stageAndUpload(locale: Locale = "es") {
+async function stageAndUpload(locale: Locale = "es") {
   const view = renderWithIntl(<DocumentosContent />, { locale })
   const inputs = document.querySelectorAll('input[type="file"]')
   expect(inputs.length).toBeGreaterThan(0)
-  const file = new File(["%PDF"], "CV-Mateo-Flores-Aleman-Frontend.pdf", {
+  const fileName = "CV-Mateo-Flores-Aleman-Frontend.pdf"
+  const file = new File(["%PDF"], fileName, {
     type: "application/pdf",
   })
   fireEvent.change(inputs[0], { target: { files: [file] } })
+  expect(await screen.findByText(fileName)).toBeInTheDocument()
   const uploadButtons = screen.getAllByRole("button", {
     name: UPLOAD_GENERAL_ARIA[locale],
   })
@@ -93,14 +95,13 @@ describe("DocumentosContent general upload", () => {
 
     const inputs = document.querySelectorAll('input[type="file"]')
     expect(inputs.length).toBeGreaterThan(0)
-    const file = new File(["%PDF"], "CV-Mateo-Flores-Aleman-Frontend.pdf", {
+    const fileName = "CV-Mateo-Flores-Aleman-Frontend.pdf"
+    const file = new File(["%PDF"], fileName, {
       type: "application/pdf",
     })
     fireEvent.change(inputs[0], { target: { files: [file] } })
 
-    expect(
-      screen.getAllByText("CV-Mateo-Flores-Aleman-Frontend.pdf").length,
-    ).toBeGreaterThan(0)
+    expect(await screen.findByText(fileName)).toBeInTheDocument()
     expect(screen.queryByText("Procesar")).not.toBeInTheDocument()
 
     const uploadButtons = screen.getAllByRole("button", {
@@ -124,7 +125,7 @@ describe("DocumentosContent general upload", () => {
   })
 
   it("envía outputLanguage según el idioma activo de la interfaz", async () => {
-    stageAndUpload("de")
+    await stageAndUpload("de")
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
     expect(getLastFormData().get("outputLanguage")).toBe("DE")
@@ -141,7 +142,7 @@ describe("DocumentosContent general upload", () => {
         },
       }),
     )
-    stageAndUpload()
+    await stageAndUpload()
 
     await waitFor(() =>
       expect(showSnackbar).toHaveBeenCalledWith(
@@ -158,7 +159,7 @@ describe("DocumentosContent general upload", () => {
         body: { errors: { outputLanguage: ["outputLanguage is required."] } },
       }),
     )
-    stageAndUpload()
+    await stageAndUpload()
 
     await waitFor(() =>
       expect(showSnackbar).toHaveBeenCalledWith(

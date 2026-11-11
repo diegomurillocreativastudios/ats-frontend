@@ -74,12 +74,7 @@ export default function MiPerfilContent() {
     return () => {
       cancelled = true
     }
-  }, [
-    apiLoading,
-    notFound,
-    apiProfile?.id,
-    apiProfile?.authAndConsentVerification,
-  ])
+  }, [apiLoading, notFound, apiProfile])
 
   const handleSaveProfile = useCallback(
     async (body: CandidateProfileSaveBody) => {
