@@ -2277,7 +2277,6 @@ function VacanteDetallePage() {
     mergedTypeOptions,
     createCatalogSummary,
     companySelectOptions,
-    t,
     tDetail,
   ]);
 
@@ -2602,14 +2601,21 @@ function VacanteDetallePage() {
     />
   );
   /** AI match suggestions from vacancy (for "Posibles candidatos" container). */
-  const vacancyCandidates = Array.isArray(vacancy?.aiMatchSuggestions)
-    ? vacancy.aiMatchSuggestions
-    : Array.isArray(vacancy?.matches)
-      ? vacancy.matches
-      : [];
+  const vacancyCandidates = useMemo(
+    () =>
+      Array.isArray(vacancy?.aiMatchSuggestions)
+        ? vacancy.aiMatchSuggestions
+        : Array.isArray(vacancy?.matches)
+          ? vacancy.matches
+          : [],
+    [vacancy?.aiMatchSuggestions, vacancy?.matches]
+  );
 
   /** Applicants for Kanban board. */
-  const applicants = Array.isArray(vacancy?.applicants) ? vacancy.applicants : [];
+  const applicants = useMemo(
+    () => (Array.isArray(vacancy?.applicants) ? vacancy.applicants : []),
+    [vacancy?.applicants]
+  );
 
   /** Calculate if process can be finished based on the current kanban state. */
   const canFinishProcess = useMemo(() => {

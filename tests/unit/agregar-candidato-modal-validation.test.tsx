@@ -28,6 +28,7 @@ async function stageStaffCvAndOpenReview(fileName = "cv-candidato.pdf") {
     type: "application/pdf",
   })
   fireEvent.change(input, { target: { files: [file] } })
+  expect(await screen.findByText(fileName)).toBeInTheDocument()
   fireEvent.click(screen.getByRole("button", { name: "Validar" }))
   expect(
     await screen.findByRole("heading", { name: "Validar currículums" }),
@@ -79,10 +80,13 @@ describe("AgregarCandidatoModal CV required validation", () => {
       type: "application/pdf",
     })
     fireEvent.change(input, { target: { files: [file] } })
+    expect(await screen.findByText("cv-candidato.pdf")).toBeInTheDocument()
 
-    expect(
-      screen.queryByText("El CV del candidato es un campo obligatorio."),
-    ).not.toBeInTheDocument()
+    await waitFor(() => {
+      expect(
+        screen.queryByText("El CV del candidato es un campo obligatorio."),
+      ).not.toBeInTheDocument()
+    })
   })
 
   it("muestra que el CV propio es obligatorio en la variante self", async () => {
@@ -169,6 +173,7 @@ describe("AgregarCandidatoModal outputLanguage", () => {
         ],
       },
     })
+    expect(await screen.findByText("cv.pdf")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: submitName }))
     const confirmName =
       frMessages.DocumentPrevalidation.review.confirmRecruiterOne
@@ -282,6 +287,8 @@ describe("AgregarCandidatoModal outputLanguage", () => {
         ],
       },
     })
+    expect(await screen.findByText("one.pdf")).toBeInTheDocument()
+    expect(await screen.findByText("two.pdf")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: "Validar" }))
     fireEvent.click(
       await screen.findByRole("button", { name: "Procesar 2 currículums" }),
@@ -328,6 +335,8 @@ describe("AgregarCandidatoModal self single POST", () => {
         ],
       },
     })
+    expect(await screen.findByText("mi-cv.pdf")).toBeInTheDocument()
+    expect(await screen.findByText("dui.pdf")).toBeInTheDocument()
 
     const select = screen.getByLabelText("Tipo de documento de identidad")
     fireEvent.change(select, { target: { value: "doc-type-1" } })

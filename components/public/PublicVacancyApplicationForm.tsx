@@ -61,6 +61,7 @@ import {
 } from "@/lib/cv-output-language"
 import {
   getDocumentFileIdentityKey,
+  prepareMultipartPdfFile,
   prevalidateDocumentFile,
   type DocumentBatchItem,
 } from "@/lib/document-prevalidation"
@@ -453,8 +454,10 @@ export function PublicVacancyApplicationForm({
   }, [])
 
   const applyCvFile = useCallback(
-    (file: File | null) => {
-      if (file && !isAllowedCvFile(file)) {
+    async (file: File | null) => {
+      const resolved =
+        file == null ? null : await prepareMultipartPdfFile(file)
+      if (resolved && !isAllowedCvFile(resolved)) {
         flushSync(() => {
           setCvFile(null)
           setErrors((prev) => ({ ...prev, cvFile: t("validation.fileType") }))
@@ -465,13 +468,13 @@ export function PublicVacancyApplicationForm({
         clearCvNativeInputValue()
         return
       }
-      if (file && !isCvFileWithinSizeLimit(file)) {
+      if (resolved && !isCvFileWithinSizeLimit(resolved)) {
         flushSync(() => {
           setCvFile(null)
           setErrors((prev) => ({
             ...prev,
             cvFile: t("validation.fileTooLarge", {
-              size: formatCvSizeMegabytes(file.size),
+              size: formatCvSizeMegabytes(resolved.size),
             }),
           }))
           setServerError(null)
@@ -483,7 +486,7 @@ export function PublicVacancyApplicationForm({
       }
       // Commit in one synchronous turn so clear → immediate re-drop never races.
       flushSync(() => {
-        setCvFile(file)
+        setCvFile(resolved)
         setErrors((prev) => ({ ...prev, cvFile: undefined }))
         setServerError(null)
         setIsCvDragging(false)
@@ -500,7 +503,7 @@ export function PublicVacancyApplicationForm({
       const selected = event.target.files?.[0] ?? null
       event.target.value = ""
       if (!selected) return
-      applyCvFile(selected)
+      void applyCvFile(selected)
     },
     [applyCvFile]
   )
@@ -555,7 +558,7 @@ export function PublicVacancyApplicationForm({
       cvDragDepthRef.current = 0
       setIsCvDragging(false)
       const dropped = filesFromDataTransfer(event.dataTransfer)
-      if (dropped.length) applyCvFile(dropped[0] ?? null)
+      if (dropped.length) void applyCvFile(dropped[0] ?? null)
     },
     [applyCvFile, rateLimitSecondsLeft, submitPhase]
   )
@@ -573,7 +576,7 @@ export function PublicVacancyApplicationForm({
 
   const handleRemoveCvFile = useCallback(() => {
     if (submitPhase === "loading" || rateLimitSecondsLeft > 0) return
-    applyCvFile(null)
+    void applyCvFile(null)
   }, [applyCvFile, rateLimitSecondsLeft, submitPhase])
 
   const validateClient = useCallback((): Partial<Record<FieldKey, string>> => {
@@ -640,7 +643,9 @@ export function PublicVacancyApplicationForm({
     let resolvedCvFile = cvFile
     if (useSavedProfileCv) {
       try {
-        resolvedCvFile = await downloadCandidateProfileCvAsFile()
+        resolvedCvFile = await prepareMultipartPdfFile(
+          await downloadCandidateProfileCvAsFile()
+        )
       } catch {
         setSubmitPhase("idle")
         setServerError(t("validation.fileInvalid"))
@@ -824,16 +829,17 @@ export function PublicVacancyApplicationForm({
       ])
       try {
         const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        setCvFile(result.file)
         setCvReviewItems([
           {
             id: "apply-cv",
-            file,
+            file: result.file,
             role: "cv",
             reviewStatus: result.valid ? "valid" : "invalid",
             reason: result.reason,
           },
         ])
-        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(result.file))
       } finally {
         setIsCvReviewValidating(false)
       }
@@ -843,8 +849,9 @@ export function PublicVacancyApplicationForm({
 
   const handleReplaceApplyCv = useCallback(
     async (_id: string, file: File) => {
-      applyCvFile(file)
-      if (!isAllowedCvFile(file) || !isCvFileWithinSizeLimit(file)) {
+      const prepared = await prepareMultipartPdfFile(file)
+      await applyCvFile(prepared)
+      if (!isAllowedCvFile(prepared) || !isCvFileWithinSizeLimit(prepared)) {
         setIsCvReviewModalOpen(false)
         setCvReviewItems([])
         setCvReviewIdentityKey(null)
@@ -854,23 +861,24 @@ export function PublicVacancyApplicationForm({
       setCvReviewItems([
         {
           id: "apply-cv",
-          file,
+          file: prepared,
           role: "cv",
           reviewStatus: "validating",
         },
       ])
       try {
-        const result = await prevalidateDocumentFile(file, APPLY_CV_ALLOWLIST)
+        const result = await prevalidateDocumentFile(prepared, APPLY_CV_ALLOWLIST)
+        setCvFile(result.file)
         setCvReviewItems([
           {
             id: "apply-cv",
-            file,
+            file: result.file,
             role: "cv",
             reviewStatus: result.valid ? "valid" : "invalid",
             reason: result.reason,
           },
         ])
-        setCvReviewIdentityKey(getDocumentFileIdentityKey(file))
+        setCvReviewIdentityKey(getDocumentFileIdentityKey(result.file))
       } finally {
         setIsCvReviewValidating(false)
       }

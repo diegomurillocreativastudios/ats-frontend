@@ -93,7 +93,7 @@ export default function ReporteResumenPage() {
     } finally {
       setLoading(false)
     }
-  }, [appliedClientId, appliedDateFrom, appliedDateTo])
+  }, [appliedClientId, appliedDateFrom, appliedDateTo, t])
 
   useEffect(() => {
     loadSummary()
