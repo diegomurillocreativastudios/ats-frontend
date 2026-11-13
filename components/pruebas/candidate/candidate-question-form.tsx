@@ -2,11 +2,13 @@
 
 import { useTranslations } from "next-intl"
 
+import type { CandidateSafeQuestion } from "@/lib/candidato/candidate-assessments"
 import type { MockQuestion } from "@/lib/pruebas/types"
 import { LIKERT_SCALE_MAX, LIKERT_SCALE_MIN } from "@/lib/pruebas/question-editor"
 
 type CandidateQuestionFormProps = {
-  question: MockQuestion
+  /** Safe take payload or demo MockQuestion (keys never rendered). */
+  question: CandidateSafeQuestion | MockQuestion
   value: unknown
   onChange: (value: unknown) => void
   disabled?: boolean

@@ -43,6 +43,10 @@ export function shouldLeaveDocumentTitleToServer(pathname: string): boolean {
   if (normalized === "/pruebas" || normalized.startsWith("/pruebas/")) {
     return true
   }
+  // Standalone assessment take uses absolute server metadata (no portal chrome).
+  if (normalized === "/evaluacion" || normalized.startsWith("/evaluacion/")) {
+    return true
+  }
   return (
     normalized === "/portal-oportunidades" ||
     normalized.startsWith("/portal-oportunidades/")

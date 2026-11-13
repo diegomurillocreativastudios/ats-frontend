@@ -2,7 +2,15 @@
 
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Sparkles, Home, User, FileText, Calendar, Briefcase } from "lucide-react"
+import {
+  Sparkles,
+  Home,
+  User,
+  FileText,
+  Calendar,
+  ClipboardList,
+  Briefcase,
+} from "lucide-react"
 import {
   PortalSidebarFrame,
   SidebarNavItem,
@@ -20,6 +28,11 @@ const navItems = [
   },
   { href: "/portal-candidato/documentos", labelKey: "documents", icon: FileText },
   { href: "/portal-candidato/entrevistas", labelKey: "interviews", icon: Calendar },
+  {
+    href: "/portal-candidato/evaluaciones",
+    labelKey: "evaluations",
+    icon: ClipboardList,
+  },
   {
     href: PORTAL_HOME_HREF.opportunities,
     labelKey: "opportunitiesPortal",

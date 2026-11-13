@@ -36,11 +36,19 @@ export type SessionStatus = "in_progress" | "submitted" | "expired"
 export type TrackingAction = "remind" | "cancel" | "extend" | "retry"
 
 export type TrackingEventKind =
-  | "reminded"
+  | "created"
   | "cancelled"
+  | "expired"
+  | "reminded"
   | "extended"
   | "retried"
+  | "started"
+  | "submitted"
+  | "attempt_authorized"
+  | "answer_reviewed"
+  | "scored"
   | "reviewed"
+  | "unknown"
 
 /** Visible only when assignment.status === "completed". */
 export type TrackingQualificationLabel =
@@ -81,11 +89,18 @@ export interface MockCandidateProfile {
   email: string
 }
 
+export interface MockPipelineStage {
+  id: string
+  name: string
+  isEvaluationStage: boolean
+}
+
 export interface MockApplication {
   id: string
   candidateProfileId: string
   vacancyId: string
-  stage: string
+  /** Catalog stage id; display name comes from MockPipelineStage. */
+  stageId: string
   status: ApplicationStatus
   isActive: boolean
 }
@@ -236,6 +251,7 @@ export interface MockPruebasStore {
   companies: MockCompany[]
   vacancies: MockVacancy[]
   candidates: MockCandidateProfile[]
+  stages: MockPipelineStage[]
   applications: MockApplication[]
   tests: MockAssessmentTest[]
   versions: MockAssessmentVersion[]

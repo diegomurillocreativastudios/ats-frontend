@@ -5,16 +5,14 @@ import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasAssignmentsScreen } from "@/components/pruebas/assignments/pruebas-assignments-screen"
 import esMessages from "@/messages/es.json"
-import { MOCK_IDS } from "@/lib/pruebas/mock-fixtures"
-import {
-  debugSnapshotStore,
-  listAssignments,
-  resetMockStore,
-  setMockScenario,
-} from "@/lib/pruebas/mock-service"
 import { waitForDialogClosed } from "@/tests/helpers/wait-for-dialog-closed"
 
 const searchParamsGet = vi.fn(() => null)
+
+const getAssessmentLinksCatalog = vi.fn()
+const listAssessmentTests = vi.fn()
+const getEligibleCandidates = vi.fn()
+const createAssessmentAssignments = vi.fn()
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -26,6 +24,41 @@ vi.mock("next/navigation", () => ({
   }),
 }))
 
+vi.mock("@/lib/api/recruiter-assessments-links", () => ({
+  getAssessmentLinksCatalog: (...args: unknown[]) =>
+    getAssessmentLinksCatalog(...args),
+}))
+
+vi.mock("@/lib/api/recruiter-assessments-tests", () => ({
+  listAssessmentTests: (...args: unknown[]) => listAssessmentTests(...args),
+}))
+
+vi.mock("@/lib/api/recruiter-assessments-assignments", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/lib/api/recruiter-assessments-assignments")
+  >("@/lib/api/recruiter-assessments-assignments")
+  return {
+    ...actual,
+    getEligibleCandidates: (...args: unknown[]) => getEligibleCandidates(...args),
+    createAssessmentAssignments: (...args: unknown[]) =>
+      createAssessmentAssignments(...args),
+  }
+})
+
+const ACTIVE_LINK = {
+  id: "link-analista-razonamiento",
+  testVersionId: "ver-razonamiento-v1",
+  testId: "test-razonamiento",
+  testTitle: "Razonamiento lógico",
+  versionNumber: 1,
+  vacancyId: "vac-analista-datos",
+  vacancyTitle: "Analista de datos",
+  companyId: "co-applican-demo",
+  companyName: "Applican Demo",
+  active: true,
+  linkedAt: "2026-09-20T10:00:00.000Z",
+}
+
 function renderWithIntl(ui: ReactNode) {
   return render(
     <NextIntlClientProvider locale="es" messages={esMessages}>
@@ -35,35 +68,115 @@ function renderWithIntl(ui: ReactNode) {
 }
 
 beforeEach(() => {
-  resetMockStore()
-  setMockScenario("populated")
   searchParamsGet.mockReturnValue(null)
+  getAssessmentLinksCatalog.mockResolvedValue({
+    versions: [
+      {
+        id: ACTIVE_LINK.testVersionId,
+        testId: ACTIVE_LINK.testId,
+        testTitle: ACTIVE_LINK.testTitle,
+        versionNumber: 1,
+      },
+    ],
+    vacancies: [],
+    links: [
+      ACTIVE_LINK,
+      {
+        ...ACTIVE_LINK,
+        id: "link-psico-inactive",
+        testId: "test-psico",
+        testTitle: "Perfil de dimensiones",
+        testVersionId: "ver-psico-v1",
+        active: false,
+      },
+    ],
+  })
+  listAssessmentTests.mockResolvedValue([
+    {
+      id: "test-razonamiento",
+      title: "Razonamiento lógico",
+      kind: "technical",
+      lifecycleStatus: "published",
+    },
+    {
+      id: "test-psico",
+      title: "Perfil de dimensiones",
+      kind: "psychometric",
+      lifecycleStatus: "published",
+    },
+  ])
+  getEligibleCandidates.mockResolvedValue({
+    linkId: ACTIVE_LINK.id,
+    vacancyId: ACTIVE_LINK.vacancyId,
+    vacancyTitle: ACTIVE_LINK.vacancyTitle,
+    testVersionId: ACTIVE_LINK.testVersionId,
+    testTitle: ACTIVE_LINK.testTitle,
+    versionNumber: 1,
+    candidates: [
+      {
+        applicationId: "app-sofia",
+        candidateProfileId: "cand-sofia",
+        fullName: "Sofía Ruiz",
+        email: "sofia.ruiz@example.com",
+        stageId: "stage-evaluation",
+        stageName: "Evaluación",
+        isEligible: true,
+        reason: null,
+      },
+      {
+        applicationId: "app-nora",
+        candidateProfileId: "cand-nora",
+        fullName: "Nora Gil",
+        email: "nora.gil@example.com",
+        stageId: "stage-evaluation",
+        stageName: "Evaluación",
+        isEligible: true,
+        reason: null,
+      },
+      {
+        applicationId: "app-maria",
+        candidateProfileId: "cand-maria",
+        fullName: "María López",
+        email: "maria.lopez@example.com",
+        stageId: "stage-evaluation",
+        stageName: "Evaluación",
+        isEligible: false,
+        reason: "duplicate_assignment",
+      },
+    ],
+  })
+  createAssessmentAssignments.mockResolvedValue({
+    assignments: [
+      {
+        id: "asg-sofia",
+        applicationId: "app-sofia",
+        testVersionId: ACTIVE_LINK.testVersionId,
+        status: "pending",
+        assignedAt: "2026-10-13T18:00:00.000Z",
+        expiresAt: "2026-10-27T18:00:00.000Z",
+        allowedAttempts: 1,
+      },
+    ],
+  })
 })
 
 afterEach(() => {
-  resetMockStore()
+  vi.clearAllMocks()
 })
 
-async function selectOpenVacancyAndTechnicalVersion() {
+async function openActiveTechnicalLinkModal() {
   await waitFor(() => {
-    expect(screen.getByTestId("assignments-vacancy-select")).toBeInTheDocument()
+    expect(screen.getAllByTestId("assignment-link-row").length).toBeGreaterThan(0)
   })
-  fireEvent.change(screen.getByTestId("assignments-vacancy-select"), {
-    target: { value: MOCK_IDS.vacancyOpen },
-  })
-  await waitFor(() => {
-    expect(screen.getByTestId("assignments-version-select")).toHaveValue("")
-  })
-  fireEvent.change(screen.getByTestId("assignments-version-select"), {
-    target: { value: MOCK_IDS.versionTechnicalV1 },
-  })
+  const openButtons = screen.getAllByTestId(`assignment-open-${ACTIVE_LINK.id}`)
+  fireEvent.click(openButtons[0]!)
   await waitFor(() => {
     expect(screen.getAllByTestId("assignment-candidate-row").length).toBeGreaterThan(0)
   })
 }
 
-describe("PruebasAssignmentsScreen UI", () => {
-  it("excludes closed vacancy and omits inactive linked version", async () => {
+describe("PruebasAssignmentsScreen UI (API)", () => {
+  it("lists only technical links and opens the assign modal", async () => {
     renderWithIntl(<PruebasAssignmentsScreen />)
 
     await waitFor(() => {
@@ -72,46 +185,115 @@ describe("PruebasAssignmentsScreen UI", () => {
       ).toBeInTheDocument()
     })
 
-    expect(screen.getByTestId("assignments-excluded-vacancies")).toHaveTextContent(
-      /Inventario de almacén \(cerrada\)/i,
-    )
-
-    const vacancySelect = screen.getByTestId("assignments-vacancy-select")
+    const linkRows = screen.getAllByTestId("assignment-link-row")
+    expect(linkRows.length).toBe(2)
     expect(
-      within(vacancySelect).queryByRole("option", {
-        name: "Inventario de almacén",
-      }),
-    ).not.toBeInTheDocument()
+      linkRows.every(
+        (row) => row.getAttribute("data-link-id") === ACTIVE_LINK.id,
+      ),
+    ).toBe(true)
+    expect(screen.getAllByText("Razonamiento lógico").length).toBeGreaterThan(0)
+    expect(screen.queryByText("Perfil de dimensiones")).not.toBeInTheDocument()
 
-    fireEvent.change(vacancySelect, {
-      target: { value: MOCK_IDS.vacancyOpen },
-    })
-    const versionSelect = screen.getByTestId("assignments-version-select")
+    await openActiveTechnicalLinkModal()
+    expect(getEligibleCandidates).toHaveBeenCalledWith(ACTIVE_LINK.id)
     expect(
-      within(versionSelect).getByRole("option", {
-        name: /Razonamiento lógico/i,
-      }),
+      screen.getByRole("heading", { name: "Nueva asignación" }),
     ).toBeInTheDocument()
-    expect(
-      within(versionSelect).queryByRole("option", {
-        name: /Perfil de dimensiones/i,
-      }),
-    ).not.toBeInTheDocument()
+    expect(screen.getByTestId("assignments-expires")).toBeInTheDocument()
   })
 
-  it("marks Sofía and Nora eligible and assigns Sofía in demo mode", async () => {
-    const before = (await listAssignments()).length
+  it("assigns Sofía via POST and refreshes eligible candidates", async () => {
+    getEligibleCandidates
+      .mockResolvedValueOnce({
+        linkId: ACTIVE_LINK.id,
+        vacancyId: ACTIVE_LINK.vacancyId,
+        vacancyTitle: ACTIVE_LINK.vacancyTitle,
+        testVersionId: ACTIVE_LINK.testVersionId,
+        testTitle: ACTIVE_LINK.testTitle,
+        versionNumber: 1,
+        candidates: [
+          {
+            applicationId: "app-sofia",
+            candidateProfileId: "cand-sofia",
+            fullName: "Sofía Ruiz",
+            email: "sofia.ruiz@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: true,
+            reason: null,
+          },
+          {
+            applicationId: "app-nora",
+            candidateProfileId: "cand-nora",
+            fullName: "Nora Gil",
+            email: "nora.gil@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: true,
+            reason: null,
+          },
+          {
+            applicationId: "app-maria",
+            candidateProfileId: "cand-maria",
+            fullName: "María López",
+            email: "maria.lopez@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: false,
+            reason: "duplicate_assignment",
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        linkId: ACTIVE_LINK.id,
+        vacancyId: ACTIVE_LINK.vacancyId,
+        vacancyTitle: ACTIVE_LINK.vacancyTitle,
+        testVersionId: ACTIVE_LINK.testVersionId,
+        testTitle: ACTIVE_LINK.testTitle,
+        versionNumber: 1,
+        candidates: [
+          {
+            applicationId: "app-sofia",
+            candidateProfileId: "cand-sofia",
+            fullName: "Sofía Ruiz",
+            email: "sofia.ruiz@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: false,
+            reason: "duplicate_assignment",
+          },
+          {
+            applicationId: "app-nora",
+            candidateProfileId: "cand-nora",
+            fullName: "Nora Gil",
+            email: "nora.gil@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: true,
+            reason: null,
+          },
+          {
+            applicationId: "app-maria",
+            candidateProfileId: "cand-maria",
+            fullName: "María López",
+            email: "maria.lopez@example.com",
+            stageId: "stage-evaluation",
+            stageName: "Evaluación",
+            isEligible: false,
+            reason: "duplicate_assignment",
+          },
+        ],
+      })
+
     renderWithIntl(<PruebasAssignmentsScreen />)
-    await selectOpenVacancyAndTechnicalVersion()
+    await openActiveTechnicalLinkModal()
 
-    const sofiaCheck = screen.getByTestId(`assignment-check-${MOCK_IDS.appSofia}`)
-    const noraCheck = screen.getByTestId(`assignment-check-${MOCK_IDS.appNora}`)
-    const mariaCheck = screen.getByTestId(`assignment-check-${MOCK_IDS.appMaria}`)
-    expect(sofiaCheck).not.toBeDisabled()
-    expect(noraCheck).not.toBeDisabled()
-    expect(mariaCheck).toBeDisabled()
+    expect(screen.getByTestId("assignment-check-app-sofia")).not.toBeDisabled()
+    expect(screen.getByTestId("assignment-check-app-nora")).not.toBeDisabled()
+    expect(screen.getByTestId("assignment-check-app-maria")).toBeDisabled()
 
-    fireEvent.click(sofiaCheck)
+    fireEvent.click(screen.getByTestId("assignment-check-app-sofia"))
     fireEvent.click(screen.getByTestId("assignments-submit"))
 
     const dialog = await screen.findByRole("dialog", {
@@ -120,35 +302,23 @@ describe("PruebasAssignmentsScreen UI", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Asignar" }))
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/asignación creada en modo demostración/i),
-      ).toBeInTheDocument()
+      expect(createAssessmentAssignments).toHaveBeenCalledWith(
+        expect.objectContaining({
+          linkId: ACTIVE_LINK.id,
+          applicationIds: ["app-sofia"],
+          allowedAttempts: 1,
+        }),
+      )
+    })
+    await waitFor(() => {
+      expect(screen.getByText(/asignación creada/i)).toBeInTheDocument()
     })
     await waitForDialogClosed("Confirmar asignación")
-    expect((await listAssignments()).length).toBe(before + 1)
+    expect(getEligibleCandidates).toHaveBeenCalledTimes(2)
 
     const sofiaRow = screen
       .getAllByTestId("assignment-candidate-row")
-      .find((row) => row.getAttribute("data-application-id") === MOCK_IDS.appSofia)
+      .find((row) => row.getAttribute("data-application-id") === "app-sofia")
     expect(sofiaRow?.getAttribute("data-eligible")).toBe("false")
-  })
-
-  it("does not create rows when the batch includes an ineligible application", async () => {
-    const before = debugSnapshotStore().assignments.length
-    renderWithIntl(<PruebasAssignmentsScreen />)
-    await selectOpenVacancyAndTechnicalVersion()
-
-    fireEvent.click(screen.getByTestId(`assignment-check-${MOCK_IDS.appSofia}`))
-    // Force an ineligible id into the selection path by submitting a second
-    // assign call is covered by mock-service; UI cannot check María.
-    // Simulate rejected toast path via selecting Sofía then corrupting via service
-    // is already covered. Here assert María stays disabled and Luis is absent.
-    expect(
-      screen.queryByTestId(`assignment-check-${MOCK_IDS.appMaria}`),
-    ).toBeDisabled()
-    expect(
-      screen.queryByText("Luis Ortega"),
-    ).not.toBeInTheDocument()
-    expect(debugSnapshotStore().assignments.length).toBe(before)
   })
 })

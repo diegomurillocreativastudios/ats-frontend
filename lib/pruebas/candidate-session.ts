@@ -175,7 +175,7 @@ export function resolveCandidateDemo(
 }
 
 export function isAnswerComplete(
-  question: MockQuestion,
+  question: { kind: MockQuestion["kind"] },
   value: unknown,
 ): boolean {
   switch (question.kind) {

@@ -86,6 +86,7 @@ export function emptyStoreSnapshot(): MockPruebasStore {
     companies: [],
     vacancies: [],
     candidates: [],
+    stages: [],
     applications: [],
     tests: [],
     versions: [],

@@ -13,6 +13,7 @@ import {
   Calendar,
   CalendarCheck,
   CheckSquare,
+  ClipboardList,
   FileText,
   Gift,
   Loader2,
@@ -89,6 +90,7 @@ import {
   InterviewFeedbackModal,
   type InterviewFeedbackCompletePayload,
 } from "@/components/rrhh/interview-feedback-modal"
+import { EvaluationFollowUpModal } from "@/components/rrhh/evaluation-follow-up-modal"
 import { InterviewCreateModal } from "@/components/rrhh/interviews/interview-create-modal"
 import { InterviewDetailModal } from "@/components/rrhh/interviews/interview-detail-modal"
 import {
@@ -139,6 +141,12 @@ import {
   validateInterviewStageLeaveMove,
   type VacancyInterviewsLoadState,
 } from "@/lib/recruiter/interview-stage"
+import { isEvaluationPipelineStage } from "@/lib/recruiter/evaluation-stage"
+import {
+  buildAssessmentCompletedByApplication,
+  resolveEvaluationKanbanCardControls,
+} from "@/lib/recruiter/evaluation-follow-up"
+import { listAllAssessmentAssignmentsForVacancy } from "@/lib/api/recruiter-assessments-assignments"
 import {
   downloadRecruiterCandidateCv,
   isRecruiterCandidateCvError,
@@ -599,6 +607,9 @@ const KanbanCard = ({
   stage,
   stageId = null,
   isInterviewStage = false,
+  isEvaluationStage = false,
+  assessmentCompleted = false,
+  assignmentsReady = false,
   statuses,
   currentStatusId,
   onStatusChange,
@@ -617,6 +628,9 @@ const KanbanCard = ({
   onInterviewBoardRefresh = () => {},
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
+  isEvaluationStage?: boolean
+  assessmentCompleted?: boolean
+  assignmentsReady?: boolean
   [key: string]: any
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
@@ -627,6 +641,7 @@ const KanbanCard = ({
   const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
   const [manageInterviewOpen, setManageInterviewOpen] = useState(false);
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
+  const [evaluationFollowUpOpen, setEvaluationFollowUpOpen] = useState(false);
   const sheetCandidateProfileId =
     match.candidateProfileId != null && String(match.candidateProfileId).trim() !== ""
       ? String(match.candidateProfileId).trim()
@@ -710,10 +725,18 @@ const KanbanCard = ({
   const displayName = emptyToDash(match.name);
   const showTechnicalSheetButton = Boolean(vacancyId && sheetCandidateProfileId);
   const showInterviewFeedbackButton = interviewControls.showInterviewFeedback;
+  const evaluationControls = resolveEvaluationKanbanCardControls({
+    isEvaluationStage,
+    assessmentCompleted,
+    assignmentsReady,
+  });
   const hasStatuses = statuses.length > 0;
   const showStatusSelect =
     hasStatuses &&
-    (isInterviewStage !== true || interviewControls.showStatusSelect);
+    (isInterviewStage !== true || interviewControls.showStatusSelect) &&
+    evaluationControls.showStatusSelect;
+  const showEvaluationFollowUp =
+    evaluationControls.showFollowUp && Boolean(applicationId);
   const visibleShortcutStages = Array.isArray(shortcutStages) ? shortcutStages : [];
   const canLeaveStageByStatus = isFinalApplicationStatus(currentStatusId, statuses);
   const showShortcutActions =
@@ -721,6 +744,8 @@ const KanbanCard = ({
   const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
   const interviewPrimaryButtonClass =
     "inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-vo-purple px-2.5 py-1.5 font-sans text-xs font-medium text-white transition-colors hover:bg-vo-purple/90 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
+  const secondaryKanbanButtonClass =
+    "inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
 
   return (
     <>
@@ -804,12 +829,30 @@ const KanbanCard = ({
             setAnalysisModalOpen(true);
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+          className={secondaryKanbanButtonClass}
           aria-label={tMatching("kanban.analysisAria", { name: displayName })}
         >
           <GiBrain className="h-3.5 w-3.5" aria-hidden />
           {tMatching("kanban.analysis")}
         </button>
+
+        {showEvaluationFollowUp ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setEvaluationFollowUpOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={secondaryKanbanButtonClass}
+            aria-label={tMatching("evaluationFollowUp.buttonAria", {
+              name: displayName,
+            })}
+          >
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("evaluationFollowUp.button")}
+          </button>
+        ) : null}
 
         {interviewControls.showScheduleInterview && vacancyId && sheetCandidateProfileId ? (
           <button
@@ -953,6 +996,14 @@ const KanbanCard = ({
           onComplete={onInterviewFeedbackComplete}
         />
       ) : null}
+      {showEvaluationFollowUp && evaluationFollowUpOpen ? (
+        <EvaluationFollowUpModal
+          isOpen={evaluationFollowUpOpen}
+          onClose={() => setEvaluationFollowUpOpen(false)}
+          applicationId={applicationId}
+          candidateLabel={displayName}
+        />
+      ) : null}
       {vacancyId && sheetCandidateProfileId && scheduleInterviewOpen ? (
         <InterviewCreateModal
           isOpen={scheduleInterviewOpen}
@@ -1075,8 +1126,12 @@ const KanbanColumn = ({
   interviewsLoadState = "idle",
   activeInterviewIdByCandidate = null,
   onInterviewBoardRefresh,
+  assessmentCompletedByApplication = null,
+  assignmentsReady = false,
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
+  assessmentCompletedByApplication?: Map<string, boolean> | null
+  assignmentsReady?: boolean
   [key: string]: any
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
@@ -1226,6 +1281,12 @@ const KanbanColumn = ({
             profileId && activeInterviewIdByCandidate
               ? activeInterviewIdByCandidate.get(profileId) ?? null
               : null
+          const cardApplicationId = readApplicationId(match)
+          const cardAssessmentCompleted =
+            cardApplicationId != null &&
+            assessmentCompletedByApplication != null
+              ? assessmentCompletedByApplication.get(cardApplicationId) === true
+              : false
           return (
           <KanbanCard
             key={candidateId}
@@ -1234,6 +1295,9 @@ const KanbanColumn = ({
             stage={stage}
             stageId={stageMeta?.id ?? null}
             isInterviewStage={isInterviewPipelineStage(stageMeta)}
+            isEvaluationStage={isEvaluationPipelineStage(stageMeta)}
+            assessmentCompleted={cardAssessmentCompleted}
+            assignmentsReady={assignmentsReady}
             statuses={statuses}
             currentStatusId={getCurrentStatusId(match, candidateId)}
             onStatusChange={onStatusChange}
@@ -1366,6 +1430,11 @@ function VacanteDetallePage() {
   const [vacancyInterviewsLoadState, setVacancyInterviewsLoadState] =
     useState<VacancyInterviewsLoadState>("idle");
   const vacancyInterviewsRequestId = useRef(0);
+  const [assessmentCompletedByApplication, setAssessmentCompletedByApplication] =
+    useState<Map<string, boolean>>(() => new Map());
+  const [assessmentAssignmentsLoadState, setAssessmentAssignmentsLoadState] =
+    useState<VacancyInterviewsLoadState>("idle");
+  const assessmentAssignmentsRequestId = useRef(0);
   const [finishProcessModalOpen, setFinishProcessModalOpen] = useState(false);
   const [finishingProcess, setFinishingProcess] = useState(false);
   const [updatingPublication, setUpdatingPublication] = useState(false);
@@ -1670,15 +1739,57 @@ function VacanteDetallePage() {
     void fetchVacancyInterviews({ soft: false });
   }, [fetchVacancyInterviews]);
 
+  const fetchVacancyAssessmentAssignments = useCallback(
+    async (opts?: { soft?: boolean }) => {
+      if (!vacancyId) {
+        setAssessmentCompletedByApplication(new Map());
+        setAssessmentAssignmentsLoadState("idle");
+        return;
+      }
+      const soft = opts?.soft === true;
+      const requestId = ++assessmentAssignmentsRequestId.current;
+      if (soft) {
+        setAssessmentAssignmentsLoadState((prev) =>
+          prev === "ready" ? "ready" : "loading"
+        );
+      } else {
+        setAssessmentCompletedByApplication(new Map());
+        setAssessmentAssignmentsLoadState("loading");
+      }
+      try {
+        const rows = await listAllAssessmentAssignmentsForVacancy(vacancyId);
+        if (requestId !== assessmentAssignmentsRequestId.current) return;
+        setAssessmentCompletedByApplication(
+          buildAssessmentCompletedByApplication(rows)
+        );
+        setAssessmentAssignmentsLoadState("ready");
+      } catch {
+        if (requestId !== assessmentAssignmentsRequestId.current) return;
+        setAssessmentAssignmentsLoadState((prev) =>
+          soft && prev === "ready" ? "ready" : "error"
+        );
+      }
+    },
+    [vacancyId]
+  );
+
+  useEffect(() => {
+    void fetchVacancyAssessmentAssignments({ soft: false });
+  }, [fetchVacancyAssessmentAssignments]);
+
   const activeInterviewIdByCandidate = useMemo(
     () => buildActiveInterviewIdByCandidate(vacancyInterviews),
     [vacancyInterviews]
   );
 
+  const assessmentAssignmentsReady =
+    assessmentAssignmentsLoadState === "ready";
+
   const refreshVacancyInterviewBoard = useCallback(() => {
     void fetchVacancy(true);
     void fetchVacancyInterviews({ soft: true });
-  }, [fetchVacancy, fetchVacancyInterviews]);
+    void fetchVacancyAssessmentAssignments({ soft: true });
+  }, [fetchVacancy, fetchVacancyInterviews, fetchVacancyAssessmentAssignments]);
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -4466,6 +4577,10 @@ function VacanteDetallePage() {
                                 interviewsLoadState={vacancyInterviewsLoadState}
                                 activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                                 onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                                assessmentCompletedByApplication={
+                                  assessmentCompletedByApplication
+                                }
+                                assignmentsReady={assessmentAssignmentsReady}
                               />
                               );
                             })}
@@ -5564,6 +5679,10 @@ function VacanteDetallePage() {
                               interviewsLoadState={vacancyInterviewsLoadState}
                               activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                               onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                              assessmentCompletedByApplication={
+                                assessmentCompletedByApplication
+                              }
+                              assignmentsReady={assessmentAssignmentsReady}
                             />
                             );
                           })}

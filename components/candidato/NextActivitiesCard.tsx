@@ -127,6 +127,21 @@ export default function NextActivitiesCard({
               );
             }
 
+            if (act.kind === "assessment" && act.id) {
+              return (
+                <Link
+                  key={act.id}
+                  href={`/evaluacion/${act.id}`}
+                  target="_blank"
+                  rel="opener"
+                  aria-label={t("evaluationLinkAria")}
+                  className={`${ACTIVITY_ROW_CLASS} cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2`}
+                >
+                  {content}
+                </Link>
+              );
+            }
+
             return (
               <div key={act.id} className={ACTIVITY_ROW_CLASS}>
                 {content}

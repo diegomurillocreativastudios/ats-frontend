@@ -88,6 +88,7 @@
     "myProfile": "Il mio profilo",
     "documents": "Documenti",
     "interviews": "Colloqui",
+    "evaluations": "Valutazioni",
     "opportunitiesPortal": "Portale opportunità",
     "candidates": "Candidati",
     "vacancies": "Posizioni",
@@ -546,6 +547,14 @@
       "interviews": {
         "title": "ApplicanTree | Portal Candidate | Interviews",
         "description": "View tus interviews agendadas e historial en el portal del candidate"
+      },
+      "evaluations": {
+        "title": "ApplicanTree | Portale candidato | Valutazioni",
+        "description": "Consulta e svolge le valutazioni assegnate alle tue candidature",
+        "detailTitle": "ApplicanTree | Portale candidato | Dettaglio valutazione",
+        "detailDescription": "Protocollo e istruzioni della valutazione assegnata",
+        "takeTitle": "ApplicanTree | Svolgi valutazione",
+        "takeDescription": "Completa la valutazione assegnata nel tuo processo di selezione"
       },
       "profileTailoring": {
         "title": "ApplicanTree | Portale candidato | Adatta profilo",
@@ -1267,7 +1276,7 @@
     },
     "assignments": {
       "title": "Assegnazioni",
-      "description": "Assegna una versione collegata alle candidature attive della posizione. Nella demo non vengono inviate e-mail.",
+      "description": "Scegli un collegamento vacante–valutazione e assegna il test ai candidati nella fase di valutazione.",
       "backToRrhh": "Indietro",
       "backToRrhhAria": "Torna alle Risorse umane",
       "form": {
@@ -1283,7 +1292,7 @@
         "excludedListSeparator": "; ",
         "noActiveLinks": "Questa posizione non ha versioni con collegamento attivo. Collega prima una prova pubblicata.",
         "expiresAt": "Scade il",
-        "expiresHint": "Valore demo: {days} giorni dall’orologio simulato.",
+        "expiresHint": "Predefinito: {days} giorni da oggi.",
         "attempts": "Tentativi consentiti",
         "submit": "Assegna selezionati"
       },
@@ -1291,11 +1300,11 @@
         "vacancyRequired": "Seleziona una posizione aperta.",
         "versionRequired": "Seleziona una versione con collegamento attivo.",
         "selectionRequired": "Seleziona almeno un candidato idoneo.",
-        "expiresInvalid": "La data di scadenza non può essere precedente a oggi nella demo.",
+        "expiresInvalid": "La data di scadenza non può essere precedente a oggi.",
         "attemptsInvalid": "I tentativi devono essere un intero maggiore o uguale a 1."
       },
       "candidates": {
-        "title": "Candidature della posizione",
+        "title": "Candidati nella fase di valutazione",
         "select": "Seleziona",
         "selectAria": "Seleziona {name}",
         "name": "Candidato",
@@ -1320,41 +1329,68 @@
       "preview": {
         "title": "Anteprima destinatari",
         "summary": "{version} · {vacancy} · scade {expires} · {attempts, plural, one {# tentativo} other {# tentativi}}",
-        "noEmail": "Non verrà inviata alcuna e-mail. Viene creata solo l’assegnazione demo."
+        "noEmail": "Non verrà inviata alcuna email alla creazione dell’assegnazione."
       },
       "confirm": {
         "title": "Conferma assegnazione",
-        "description": "Assegnerai {count, plural, one {# candidato} other {# candidati}} a {version} su {vacancy}. Scade il {expires}. Tentativi: {attempts}. Non verranno inviate e-mail.",
+        "description": "Assegnerai {count, plural, one {# candidato} other {# candidati}} a {version} su {vacancy}. Scade il {expires}. Tentativi: {attempts}. Non verranno inviate email.",
         "confirm": "Assegna",
         "cancel": "Annulla"
       },
       "toasts": {
-        "assigned": "{count, plural, one {# assegnazione creata in modalità demo.} other {# assegnazioni create in modalità demo.}}",
+        "assigned": "{count, plural, one {# assegnazione creata.} other {# assegnazioni create.}}",
         "rejected": "Non è stata creata alcuna assegnazione. {details}",
         "failureItem": "{name}: {reason}",
         "failureSeparator": "; "
       },
       "errors": {
-        "generic": "Impossibile completare l’azione demo.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
-        "link_missing": "Non esiste un collegamento attivo per quella versione e posizione."
+        "generic": "Impossibile completare l’azione.",
+        "scenario_error": "Impossibile caricare le assegnazioni.",
+        "link_missing": "Non esiste un collegamento attivo per quella versione e vacante.",
+        "not_found": "La risorsa richiesta non è stata trovata.",
+        "assignment_batch_rejected": "Non è stata creata alcuna assegnazione. Controlla i candidati selezionati.",
+        "vacancy_closed": "La vacante è chiusa e non può essere assegnata.",
+        "version_not_published": "Si possono assegnare solo versioni pubblicate.",
+        "test_not_published": "Si possono assegnare solo valutazioni pubblicate.",
+        "selection_required": "Seleziona almeno un candidato idoneo.",
+        "expires_invalid": "La data di scadenza non è valida.",
+        "attempts_invalid": "I tentativi devono essere un intero maggiore o uguale a 1."
       },
       "states": {
         "loading": "Caricamento assegnazioni…",
-        "emptyTitle": "Nessun dato demo",
-        "emptyDescription": "Lo scenario simulato è vuoto. Ripristina i dati demo per continuare.",
+        "emptyTitle": "Nessun dato",
+        "emptyDescription": "Non ci sono ancora collegamenti tecnici disponibili.",
         "errorTitle": "Impossibile caricare le assegnazioni",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
+        "errorDescription": "Impossibile caricare il catalogo. Riprova.",
         "retry": "Riprova",
-        "selectPromptTitle": "Scegli posizione e versione",
-        "selectPromptDescription": "Seleziona una posizione aperta e una versione con collegamento attivo per vedere le candidature idonee.",
-        "noApplicationsTitle": "Nessuna candidatura",
-        "noApplicationsDescription": "Non ci sono candidature per questa posizione nella demo."
+        "listEmptyTitle": "Nessun collegamento tecnico",
+        "listEmptyDescription": "Collega una valutazione tecnica pubblicata a una vacante prima di assegnare i candidati.",
+        "noEvaluationCandidatesTitle": "Nessun candidato in valutazione",
+        "noEvaluationCandidatesDescription": "Non ci sono candidature nella fase di valutazione per questa vacante."
+      },
+      "list": {
+        "title": "Collegamenti vacante–valutazione",
+        "test": "Valutazione",
+        "version": "Versione",
+        "versionValue": "v{number}",
+        "vacancy": "Vacante",
+        "company": "Azienda",
+        "status": "Stato",
+        "statusActive": "Attivo",
+        "statusInactive": "Inattivo",
+        "linkedAt": "Collegato",
+        "actions": "Azioni",
+        "assign": "Assegna"
+      },
+      "modal": {
+        "title": "Nuova assegnazione",
+        "description": "{version} · {vacancy}",
+        "close": "Chiudi"
       }
     },
     "tracking": {
       "title": "Monitoraggio",
-      "description": "Consulta lo stato delle assegnazioni e gestisci scadenze o nuovi tentativi in modalità dimostrazione.",
+      "description": "Consulta lo stato delle assegnazioni e gestisci scadenze o nuovi tentativi.",
       "search": "Cerca",
       "searchPlaceholder": "Candidato, posizione o valutazione",
       "filters": {
@@ -1396,37 +1432,86 @@
       "detail": {
         "title": "Monitoraggio di {name}",
         "titleFallback": "Dettaglio assegnazione",
+        "subtitle": "{vacancy} · {version}",
         "close": "Chiudi",
         "vacancy": "Posizione",
         "version": "Versione",
         "assignedAt": "Assegnata",
         "expiresAt": "Scade",
+        "submittedAt": "Consegnata",
         "attempts": "Tentativi",
         "attemptsValue": "{used} di {allowed}",
         "status": "Stato",
+        "scoreHeading": "Punteggio",
+        "scoreEmpty": "Non ancora valutato",
+        "tabsAria": "Sezioni del monitoraggio",
+        "tabs": {
+          "results": "Risultati",
+          "timeline": "Cronologia"
+        },
         "applicationInactive": "La candidatura non è più attiva. Puoi annullare solo se lo stato lo consente.",
         "applicationFinal": "La candidatura è in uno stato finale. Puoi annullare solo se lo stato lo consente.",
         "extendDate": "Nuova data di scadenza",
-        "extendHint": "La data deve essere successiva all’orologio della demo.",
-        "simulateFailure": "Simula errore dell’operazione",
+        "extendHint": "La data deve essere successiva a oggi.",
         "openCandidate": "Apri esperienza candidato",
         "openReview": "Apri revisione manuale",
         "openResult": "Vedi risultato"
       },
+      "results": {
+        "hide": "Nascondi risultato",
+        "loading": "Caricamento risultati…",
+        "errorGeneric": "Impossibile caricare i risultati. Riprova.",
+        "retry": "Riprova",
+        "title": "Risultati della valutazione",
+        "noAssignmentTitle": "Nessuna prova assegnata",
+        "versionLabel": "Versione {version}",
+        "statusLabel": "Stato",
+        "assignedAt": "Assegnata: {date}",
+        "expiresAt": "Scade: {date}",
+        "submittedAt": "Consegnata: {date}",
+        "pendingHint": "Il candidato non ha ancora completato la prova. Punteggio e risposte compariranno qui dopo l’invio.",
+        "scoreLabel": "Punteggio {score} / {maxScore}",
+        "questionsAria": "Risposte della valutazione",
+        "selectedAnswer": "Risposta scelta",
+        "correctAnswer": "Risposta corretta",
+        "emptyValue": "—",
+        "outcomes": {
+          "not_assigned": "Non assegnata",
+          "not_started": "Da avviare",
+          "in_progress": "In corso",
+          "expired": "Scaduta",
+          "cancelled": "Annullata",
+          "completed": "Completata"
+        },
+        "verdicts": {
+          "correct": "Corretta",
+          "incorrect": "Errata",
+          "unanswered": "Senza risposta",
+          "not_applicable": "Senza verdetto automatico"
+        }
+      },
       "timeline": {
         "title": "Cronologia",
-        "empty": "Non ci sono ancora azioni registrate nella demo.",
+        "empty": "Non ci sono ancora eventi registrati per questa assegnazione.",
         "kind": {
-          "reminded": "Promemoria simulato",
+          "reminded": "Promemoria inviato",
           "cancelled": "Assegnazione annullata",
-          "extended": "Scadenza prolungata",
+          "extended": "Scadenza estesa",
           "retried": "Nuovo tentativo autorizzato",
-          "reviewed": "Revisione manuale completata"
+          "reviewed": "Revisione manuale completata",
+          "created": "Assegnazione creata",
+          "expired": "Assegnazione scaduta",
+          "started": "Sessione avviata",
+          "submitted": "Risposte inviate",
+          "attempt_authorized": "Tentativo autorizzato",
+          "answer_reviewed": "Risposta revisionata",
+          "scored": "Valutazione punteggiata",
+          "unknown": "Evento registrato"
         }
       },
       "confirm": {
         "cancelTitle": "Annulla assegnazione",
-        "cancelDescription": "Stai per annullare l’assegnazione di {name}. La riga resta nella demo.",
+        "cancelDescription": "Stai per annullare l’assegnazione di {name}. La riga resta nell’elenco.",
         "cancelConfirm": "Annulla assegnazione",
         "extendTitle": "Prolunga scadenza",
         "extendDescription": "Stai per prolungare la scadenza di {name} al {date}. Se era scaduta, torna in attesa.",
@@ -1434,19 +1519,18 @@
         "dismiss": "Indietro"
       },
       "toasts": {
-        "reminded": "Promemoria registrato in modalità dimostrazione. Non è stata inviata alcuna e-mail.",
-        "cancelled": "Assegnazione annullata in modalità dimostrazione.",
-        "extended": "Scadenza prolungata in modalità dimostrazione.",
-        "retried": "Nuovo tentativo autorizzato in modalità dimostrazione.",
-        "simulatedFailure": "L’operazione è fallita in modo simulato. Non è stata applicata alcuna modifica."
+        "reminded": "Promemoria inviato.",
+        "cancelled": "Assegnazione annullata.",
+        "extended": "Scadenza estesa.",
+        "retried": "Nuovo tentativo autorizzato."
       },
       "errors": {
-        "generic": "Non è stato possibile completare l’azione di dimostrazione.",
+        "generic": "Non è stato possibile completare l’azione.",
         "not_found": "Assegnazione non trovata.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
         "action_not_allowed": "Questa azione non è disponibile nello stato attuale.",
         "application_closed": "La candidatura è chiusa per questa azione.",
-        "invalid_expires_at": "La data di scadenza non è valida nella demo."
+        "invalid_expires_at": "La data di scadenza non è valida.",
+        "forbidden": "Non hai i permessi per eseguire questa azione."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -1459,10 +1543,10 @@
       },
       "states": {
         "loading": "Caricamento del monitoraggio…",
-        "emptyTitle": "Nessun dato di dimostrazione",
-        "emptyDescription": "Lo scenario simulato è vuoto. Reimposta i dati di dimostrazione per continuare.",
+        "emptyTitle": "Nessuna assegnazione",
+        "emptyDescription": "Quando assegnerai valutazioni tecniche, appariranno qui per il monitoraggio.",
         "errorTitle": "Impossibile caricare il monitoraggio",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
+        "errorDescription": "Impossibile caricare il monitoraggio. Riprova.",
         "retry": "Riprova",
         "filterEmptyTitle": "Nessuna corrispondenza",
         "filterEmptyDescription": "Nessuna assegnazione soddisfa i filtri. Modifica o cancella i filtri."
@@ -1862,7 +1946,8 @@
       "title": "Prossime attività",
       "emptyTitle": "Non hai attività in programma",
       "emptyDescription": "Quando avrai colloqui, valutazioni o appuntamenti programmati, appariranno qui.",
-      "interviewLinkAria": "Vedi i colloqui"
+      "interviewLinkAria": "Vedi i colloqui",
+      "evaluationLinkAria": "Inizia la valutazione"
     },
     "applications": {
       "title": "Le mie candidature",
@@ -1912,6 +1997,90 @@
       "durationMinutes": "{minutes} min",
       "durationHours": "{hours} h",
       "durationHoursMinutes": "{hours} h {minutes} min"
+    },
+    "evaluations": {
+      "breadcrumb": "Valutazioni",
+      "detailBreadcrumb": "Dettaglio valutazione",
+      "takeBreadcrumb": "Svolgi valutazione",
+      "doneBreadcrumb": "Valutazione inviata",
+      "headerTitle": "Le tue valutazioni",
+      "headerDescription": "Test assegnati alle tue candidature: consulta il protocollo e inizia quando sei pronto.",
+      "detailHeaderDescription": "Istruzioni, scadenze e tentativi di questa valutazione.",
+      "detailTitleFallback": "Valutazione",
+      "loading": "Caricamento delle valutazioni…",
+      "loadError": "Non siamo riusciti a caricare le tue valutazioni. Riprova tra pochi secondi.",
+      "retry": "Riprova",
+      "empty": "Non hai ancora valutazioni. Quando HR ti assegnerà un test, lo vedrai qui raggruppato per posizione.",
+      "notFound": "Non abbiamo trovato questa valutazione. Il link potrebbe non essere valido.",
+      "vacancyGroupAria": "Valutazioni di {title}",
+      "vacancyGroupDescription": "Valutazioni collegate a questa posizione.",
+      "backToList": "Torna alle valutazioni",
+      "backToDetail": "Torna al dettaglio",
+      "privacy": "Le tue risposte vengono salvate in modo sicuro mentre completi la valutazione. Non vedrai punteggi né soluzioni al termine.",
+      "questionCount": "{count} domande",
+      "card": {
+        "version": "Versione {version}",
+        "expires": "Scade: {date}"
+      },
+      "status": {
+        "pending": "In attesa",
+        "in_progress": "In corso",
+        "completed": "Completata",
+        "expired": "Scaduta",
+        "cancelled": "Annullata"
+      },
+      "cta": {
+        "start": "Inizia",
+        "continue": "Continua",
+        "viewDetail": "Vedi dettaglio"
+      },
+      "fields": {
+        "vacancy": "Posizione",
+        "duration": "Durata",
+        "durationValue": "{minutes} minuti",
+        "expires": "Scadenza",
+        "attempts": "Tentativi",
+        "attemptsValue": "{used} di {allowed}",
+        "questions": "Domande",
+        "description": "Descrizione",
+        "instructions": "Istruzioni"
+      },
+      "gate": {
+        "pending": "Puoi iniziare questa valutazione quando sei pronto.",
+        "in_progress": "Hai una sessione in corso. Continua per terminarla.",
+        "completed": "Hai già inviato questa valutazione. Non puoi rifarla.",
+        "expired": "Il termine di questa valutazione è scaduto.",
+        "cancelled": "Questa valutazione è stata annullata.",
+        "notFound": "Non abbiamo trovato questa valutazione.",
+        "attempts_exhausted": "Hai esaurito tutti i tentativi consentiti.",
+        "time_up": "Il tempo di questa sessione è scaduto.",
+        "application_closed": "La tua candidatura non è più attiva. Non puoi continuare questa valutazione.",
+        "session_closed": "Questa sessione non accetta più risposte."
+      },
+      "gateTitle": {
+        "not_found": "Valutazione non trovata",
+        "expired": "Valutazione scaduta",
+        "cancelled": "Valutazione annullata",
+        "completed": "Valutazione già inviata",
+        "attempts_exhausted": "Tentativi esauriti",
+        "time_up": "Tempo scaduto",
+        "application_closed": "Candidatura chiusa",
+        "session_closed": "Sessione chiusa"
+      },
+      "taking": {
+        "saveFailed": "Non siamo riusciti a salvare le risposte. Riprova.",
+        "submitFailed": "Non siamo riusciti a inviare la valutazione. Riprova."
+      },
+      "confirm": {
+        "title": "Invia valutazione",
+        "description": "Stai per inviare le tue risposte. Non vedrai punteggi né soluzioni al termine.",
+        "submit": "Invia",
+        "cancel": "Continua a rispondere"
+      },
+      "done": {
+        "title": "Valutazione inviata",
+        "description": "Le tue risposte sono state registrate. Il team di selezione le esaminerà; qui non viene mostrato il risultato."
+      }
     },
     "documents": {
       "breadcrumb": "Documenti",
@@ -3950,6 +4119,42 @@
           "historyAnonymous": "Voce precedente",
           "historyScore": "{previous}% → {next}% ({signedDelta})",
           "conflictInterviewNotDone": "Segna il colloquio come effettuato prima di continuare."
+        },
+        "evaluationFollowUp": {
+          "button": "Risultati della valutazione",
+          "buttonAria": "Vedi i risultati della valutazione di {name}",
+          "modalTitle": "Risultati della valutazione",
+          "modalDescription": "Stato del test di {name}",
+          "loading": "Caricamento dei risultati…",
+          "errorGeneric": "Impossibile caricare i risultati. Riprova.",
+          "retry": "Riprova",
+          "close": "Chiudi",
+          "statusLabel": "Stato",
+          "noAssignmentTitle": "Nessun test assegnato",
+          "versionLabel": "Versione {version}",
+          "assignedAt": "Assegnato: {date}",
+          "expiresAt": "Scade: {date}",
+          "submittedAt": "Consegnato: {date}",
+          "pendingHint": "Il candidato non ha ancora completato il test. Qui vedrai il punteggio e le risposte dopo la consegna.",
+          "scoreLabel": "Punteggio {score} / {maxScore}",
+          "questionsAria": "Risposte della valutazione",
+          "selectedAnswer": "Risposta scelta",
+          "correctAnswer": "Risposta corretta",
+          "emptyValue": "—",
+          "outcomes": {
+            "not_assigned": "Non assegnato",
+            "not_started": "Da avviare",
+            "in_progress": "In corso",
+            "expired": "Scaduto",
+            "cancelled": "Annullato",
+            "completed": "Completato"
+          },
+          "verdicts": {
+            "correct": "Corretta",
+            "incorrect": "Errata",
+            "unanswered": "Senza risposta",
+            "not_applicable": "Senza verdetto automatico"
+          }
         },
         "aria": {
           "matchedCandidates": "Candidati con corrispondenza",

@@ -118,6 +118,8 @@ etimedout
 Evalart
 evalu
 Evalua
+evaluacion
+Evaluacion
 exploracion
 Explorá
 finaliz

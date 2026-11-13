@@ -141,82 +141,51 @@ describe("answer helpers", () => {
   it("validates required answers by kind", () => {
     expect(isAnswerComplete(single, "a")).toBe(true)
     expect(isAnswerComplete(single, "")).toBe(false)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q2",
-          kind: "multiple_choice",
-          prompt: "p",
-          options: [{ id: "a", label: "A" }],
-          correctOptionIds: ["a"],
-          points: 1,
-        },
-        ["a"],
-      ),
-    ).toBe(true)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q3",
-          kind: "true_false",
-          prompt: "p",
-          correct: true,
-          points: 1,
-        },
-        true,
-      ),
-    ).toBe(true)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q4",
-          kind: "likert",
-          prompt: "p",
-          scaleMin: 1,
-          scaleMax: 5,
-          dimension: "A",
-          reversed: false,
-        },
-        3,
-      ),
-    ).toBe(true)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q5",
-          kind: "numeric",
-          prompt: "p",
-          expected: 1,
-          tolerance: 0,
-          points: 1,
-        },
-        1,
-      ),
-    ).toBe(true)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q6",
-          kind: "open",
-          prompt: "p",
-          rubric: "r",
-          maxPoints: 2,
-        },
-        "  text ",
-      ),
-    ).toBe(true)
-    expect(
-      isAnswerComplete(
-        {
-          id: "q6b",
-          kind: "open",
-          prompt: "p",
-          rubric: "r",
-          maxPoints: 2,
-        },
-        "   ",
-      ),
-    ).toBe(false)
+    const multiple: MockQuestion = {
+      id: "q2",
+      kind: "multiple_choice",
+      prompt: "p",
+      options: [{ id: "a", label: "A" }],
+      correctOptionIds: ["a"],
+      points: 1,
+    }
+    const trueFalse: MockQuestion = {
+      id: "q3",
+      kind: "true_false",
+      prompt: "p",
+      correct: true,
+      points: 1,
+    }
+    const likert: MockQuestion = {
+      id: "q4",
+      kind: "likert",
+      prompt: "p",
+      scaleMin: 1,
+      scaleMax: 5,
+      dimension: "A",
+      reversed: false,
+    }
+    const numeric: MockQuestion = {
+      id: "q5",
+      kind: "numeric",
+      prompt: "p",
+      expected: 1,
+      tolerance: 0,
+      points: 1,
+    }
+    const open: MockQuestion = {
+      id: "q6",
+      kind: "open",
+      prompt: "p",
+      rubric: "r",
+      maxPoints: 2,
+    }
+    expect(isAnswerComplete(multiple, ["a"])).toBe(true)
+    expect(isAnswerComplete(trueFalse, true)).toBe(true)
+    expect(isAnswerComplete(likert, 3)).toBe(true)
+    expect(isAnswerComplete(numeric, 1)).toBe(true)
+    expect(isAnswerComplete(open, "  text ")).toBe(true)
+    expect(isAnswerComplete(open, "   ")).toBe(false)
   })
 
   it("builds session deadline from wall clock", () => {

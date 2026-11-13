@@ -34,6 +34,7 @@ export interface CandidatePortalApplicationRow {
 
 export interface CandidatePortalActivity {
   id: string
+  /** Backend values: `interview` | `assessment`. */
   kind: string
   title: string
   detailLine: string

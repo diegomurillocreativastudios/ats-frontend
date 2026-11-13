@@ -4,7 +4,6 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasCandidateScreen } from "@/components/pruebas/candidate/pruebas-candidate-screen"
-import { PruebasTrackingScreen } from "@/components/pruebas/tracking/pruebas-tracking-screen"
 import esMessages from "@/messages/es.json"
 import { MOCK_IDS } from "@/lib/pruebas/mock-fixtures"
 import {
@@ -187,26 +186,5 @@ describe("PruebasCandidateScreen UI", () => {
     ).toBe("completed")
 
     await waitForDialogClosed("Enviar evaluación")
-  })
-})
-
-describe("tracking entry to candidate demo", () => {
-  it("links each detail to the candidate experience", async () => {
-    renderWithIntl(<PruebasTrackingScreen />)
-    await waitFor(() => {
-      expect(
-        screen.getAllByTestId(`tracking-open-${MOCK_IDS.assignmentMariaDup}`)
-          .length,
-      ).toBeGreaterThan(0)
-    })
-    fireEvent.click(
-      screen.getAllByTestId(`tracking-open-${MOCK_IDS.assignmentMariaDup}`)[0]!,
-    )
-    await waitFor(() => {
-      expect(screen.getByTestId("tracking-open-candidate")).toHaveAttribute(
-        "href",
-        `/pruebas/${MOCK_IDS.assignmentMariaDup}`,
-      )
-    })
   })
 })

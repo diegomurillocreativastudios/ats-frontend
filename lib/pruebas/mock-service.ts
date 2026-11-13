@@ -265,6 +265,11 @@ export async function listApplications() {
   return [...store.applications]
 }
 
+export async function listStages() {
+  const store = await gate()
+  return [...store.stages]
+}
+
 export async function listVacancies() {
   const store = await gate()
   return [...store.vacancies]

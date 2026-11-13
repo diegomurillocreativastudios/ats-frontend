@@ -1,17 +1,116 @@
 import type { ReactNode } from "react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasTrackingScreen } from "@/components/pruebas/tracking/pruebas-tracking-screen"
+import type { AssessmentTrackingAssignment } from "@/lib/api/recruiter-assessments-tracking"
+import { getEvaluationFollowUpPreview } from "@/lib/recruiter/evaluation-follow-up"
 import esMessages from "@/messages/es.json"
-import { MOCK_IDS } from "@/lib/pruebas/mock-fixtures"
-import {
-  debugSnapshotStore,
-  resetMockStore,
-  setMockScenario,
-} from "@/lib/pruebas/mock-service"
 import { waitForDialogClosed } from "@/tests/helpers/wait-for-dialog-closed"
+
+const listMock = vi.fn()
+const remindMock = vi.fn()
+const cancelMock = vi.fn()
+const extendMock = vi.fn()
+const retryMock = vi.fn()
+const followUpMock = vi.fn()
+
+vi.mock("@/lib/api/recruiter-assessments-tracking", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/lib/api/recruiter-assessments-tracking")
+  >("@/lib/api/recruiter-assessments-tracking")
+  return {
+    ...actual,
+    listAllAssessmentTrackingAssignments: (...args: unknown[]) =>
+      listMock(...args),
+    remindAssessmentAssignment: (...args: unknown[]) => remindMock(...args),
+    cancelAssessmentAssignment: (...args: unknown[]) => cancelMock(...args),
+    extendAssessmentAssignment: (...args: unknown[]) => extendMock(...args),
+    retryAssessmentAssignment: (...args: unknown[]) => retryMock(...args),
+  }
+})
+
+vi.mock("@/lib/api/recruiter-assessment-follow-up", () => ({
+  fetchAssessmentFollowUp: (...args: unknown[]) => followUpMock(...args),
+}))
+
+const IDS = {
+  carlos: "asg-carlos-expired",
+  elena: "asg-elena-pending",
+  maria: "asg-maria-dup",
+  ana: "asg-ana-in-progress",
+  diego: "asg-diego-pending-review",
+}
+
+function baseRow(
+  overrides: Partial<AssessmentTrackingAssignment> &
+    Pick<AssessmentTrackingAssignment, "id" | "status" | "candidateName">,
+): AssessmentTrackingAssignment {
+  return {
+    applicationId: `app-${overrides.id}`,
+    vacancyId: "vac-1",
+    vacancyTitle: "Analista QA",
+    candidateProfileId: `cand-${overrides.id}`,
+    candidateEmail: `${overrides.id}@example.com`,
+    testVersionId: "ver-1",
+    testTitle: "Razonamiento lógico",
+    versionNumber: 1,
+    assignedAt: "2026-10-01T12:00:00.000Z",
+    expiresAt: "2026-10-20T12:00:00.000Z",
+    allowedAttempts: 1,
+    attemptsUsed: 0,
+    gradingStatus: null,
+    applicationClosed: false,
+    events: [],
+    ...overrides,
+  }
+}
+
+function seedAssignments(): AssessmentTrackingAssignment[] {
+  return [
+    baseRow({
+      id: IDS.carlos,
+      candidateName: "Carlos Pérez",
+      status: "expired",
+      attemptsUsed: 1,
+      allowedAttempts: 1,
+    }),
+    baseRow({
+      id: IDS.elena,
+      candidateName: "Elena Soto",
+      status: "pending",
+      applicationClosed: true,
+    }),
+    baseRow({
+      id: IDS.maria,
+      candidateName: "María López",
+      status: "pending",
+    }),
+    baseRow({
+      id: IDS.ana,
+      candidateName: "Ana Ruiz",
+      status: "in_progress",
+    }),
+    baseRow({
+      id: IDS.diego,
+      candidateName: "Diego Mora",
+      status: "completed",
+      gradingStatus: "pending_review",
+    }),
+    baseRow({
+      id: "asg-sofia-pending",
+      candidateName: "Sofía Ruiz",
+      status: "pending",
+    }),
+    baseRow({
+      id: "asg-lucia-completed",
+      candidateName: "Lucía Vega",
+      status: "completed",
+      gradingStatus: "reviewed",
+    }),
+  ]
+}
 
 function renderWithIntl(ui: ReactNode) {
   return render(
@@ -20,15 +119,6 @@ function renderWithIntl(ui: ReactNode) {
     </NextIntlClientProvider>,
   )
 }
-
-beforeEach(() => {
-  resetMockStore()
-  setMockScenario("populated")
-})
-
-afterEach(() => {
-  resetMockStore()
-})
 
 async function openAssignment(assignmentId: string) {
   await waitFor(() => {
@@ -42,8 +132,36 @@ async function openAssignment(assignmentId: string) {
   })
 }
 
+beforeEach(() => {
+  listMock.mockReset()
+  remindMock.mockReset()
+  cancelMock.mockReset()
+  extendMock.mockReset()
+  retryMock.mockReset()
+  followUpMock.mockReset()
+  listMock.mockResolvedValue(seedAssignments())
+  followUpMock.mockImplementation(async (applicationId: string) =>
+    getEvaluationFollowUpPreview(applicationId, "completed"),
+  )
+  remindMock.mockImplementation(async (id: string) =>
+    baseRow({ id, candidateName: "María López", status: "pending" }),
+  )
+  cancelMock.mockImplementation(async (id: string) =>
+    baseRow({ id, candidateName: "Ana Ruiz", status: "cancelled" }),
+  )
+  retryMock.mockImplementation(async (id: string) =>
+    baseRow({
+      id,
+      candidateName: "Carlos Pérez",
+      status: "pending",
+      allowedAttempts: 2,
+      attemptsUsed: 1,
+    }),
+  )
+})
+
 describe("PruebasTrackingScreen UI", () => {
-  it("lists seed assignments and shows Carlos retry action", async () => {
+  it("lists assignments and shows Carlos retry action", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
 
     await waitFor(() => {
@@ -54,14 +172,14 @@ describe("PruebasTrackingScreen UI", () => {
 
     expect(screen.getAllByTestId("tracking-row").length).toBe(7)
 
-    await openAssignment(MOCK_IDS.assignmentCarlosExpired)
+    await openAssignment(IDS.carlos)
     expect(screen.getByTestId("tracking-action-retry")).toBeInTheDocument()
     expect(screen.queryByTestId("tracking-action-cancel")).not.toBeInTheDocument()
   })
 
-  it("lets Elena cancel but not remind, and records a reminder without claiming email", async () => {
+  it("lets Elena cancel but not remind when application is closed", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
-    await openAssignment(MOCK_IDS.assignmentElenaPending)
+    await openAssignment(IDS.elena)
 
     expect(screen.getByTestId("tracking-application-closed")).toBeInTheDocument()
     expect(screen.getByTestId("tracking-action-cancel")).toBeInTheDocument()
@@ -69,26 +187,23 @@ describe("PruebasTrackingScreen UI", () => {
     expect(screen.queryByTestId("tracking-action-extend")).not.toBeInTheDocument()
   })
 
-  it("records a simulated reminder toast that does not claim email was sent", async () => {
+  it("records a reminder toast from the real API", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
-    await openAssignment(MOCK_IDS.assignmentMariaDup)
+    await openAssignment(IDS.maria)
 
-    const beforeEvents = debugSnapshotStore().trackingEvents.length
     fireEvent.click(screen.getByTestId("tracking-action-remind"))
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/No se envió ningún correo/i),
-      ).toBeInTheDocument()
+      expect(screen.getByText(/Recordatorio enviado/i)).toBeInTheDocument()
     })
-    expect(debugSnapshotStore().trackingEvents.length).toBe(beforeEvents + 1)
+    expect(remindMock).toHaveBeenCalledWith(IDS.maria)
+    expect(listMock.mock.calls.length).toBeGreaterThan(1)
   })
 
-  it("cancels with confirmation and supports simulated failure", async () => {
+  it("cancels with confirmation and relists", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
-    await openAssignment(MOCK_IDS.assignmentAnaInProgress)
+    await openAssignment(IDS.ana)
 
-    fireEvent.click(screen.getByTestId("tracking-simulate-failure"))
     fireEvent.click(screen.getByTestId("tracking-action-cancel"))
 
     const dialog = await screen.findByRole("dialog", {
@@ -99,70 +214,62 @@ describe("PruebasTrackingScreen UI", () => {
     )
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/falló de forma simulada/i),
-      ).toBeInTheDocument()
+      expect(screen.getByText(/Asignación cancelada\./i)).toBeInTheDocument()
     })
-    expect(
-      debugSnapshotStore().assignments.find(
-        (item) => item.id === MOCK_IDS.assignmentAnaInProgress,
-      )?.status,
-    ).toBe("in_progress")
-
+    expect(cancelMock).toHaveBeenCalledWith(IDS.ana)
     await waitForDialogClosed("Cancelar asignación")
-
-    fireEvent.click(screen.getByTestId("tracking-simulate-failure"))
-    fireEvent.click(screen.getByTestId("tracking-action-cancel"))
-    const confirmDialog = await screen.findByRole("dialog", {
-      name: "Cancelar asignación",
-    })
-    fireEvent.click(
-      within(confirmDialog).getByRole("button", { name: "Cancelar asignación" }),
-    )
-
-    await waitFor(() => {
-      expect(
-        screen.getByText(/Asignación cancelada en modo demostración/i),
-      ).toBeInTheDocument()
-    })
-    expect(
-      debugSnapshotStore().assignments.find(
-        (item) => item.id === MOCK_IDS.assignmentAnaInProgress,
-      )?.status,
-    ).toBe("cancelled")
   })
 
-  it("links Diego pending review to the manual review detail and results", async () => {
+  it("links Diego pending review to the manual review detail", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
-    await openAssignment(MOCK_IDS.assignmentDiegoPendingReview)
+    await openAssignment(IDS.diego)
 
     const reviewLink = screen.getByTestId("tracking-open-review")
     expect(reviewLink).toHaveAttribute(
       "href",
-      `/portal-pruebas/revision/${MOCK_IDS.assignmentDiegoPendingReview}`,
+      `/portal-pruebas/revision/${IDS.diego}`,
     )
-    expect(screen.getByTestId("tracking-open-result")).toHaveAttribute(
-      "href",
-      `/portal-pruebas/resultados/${MOCK_IDS.assignmentDiegoPendingReview}`,
-    )
+    expect(screen.getByTestId("tracking-open-result")).toBeInTheDocument()
   })
 
-  it("authorizes retry for Carlos and returns assignment to pending", async () => {
+  it("shows assessment results in the tracking modal results tab", async () => {
     renderWithIntl(<PruebasTrackingScreen />)
-    await openAssignment(MOCK_IDS.assignmentCarlosExpired)
+    await openAssignment(IDS.diego)
+
+    const dialog = screen.getByRole("dialog")
+    fireEvent.click(within(dialog).getByTestId("tracking-open-result"))
+
+    await waitFor(() => {
+      expect(
+        within(dialog).getByTestId("tracking-results-panel"),
+      ).toBeInTheDocument()
+    })
+    expect(
+      await within(dialog).findByTestId("assessment-follow-up-score"),
+    ).toHaveTextContent("Puntaje 51 / 100")
+    expect(
+      within(dialog).getByTestId("assessment-follow-up-questions"),
+    ).toBeInTheDocument()
+    expect(followUpMock).toHaveBeenCalledWith(`app-${IDS.diego}`)
+
+    fireEvent.click(
+      within(dialog).getByRole("tab", { name: "Línea de tiempo" }),
+    )
+    expect(
+      within(dialog).queryByTestId("tracking-results-panel"),
+    ).not.toBeInTheDocument()
+  })
+
+  it("authorizes retry for Carlos and shows success toast", async () => {
+    renderWithIntl(<PruebasTrackingScreen />)
+    await openAssignment(IDS.carlos)
 
     fireEvent.click(screen.getByTestId("tracking-action-retry"))
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/Reintento autorizado en modo demostración/i),
-      ).toBeInTheDocument()
+      expect(screen.getByText(/Reintento autorizado\./i)).toBeInTheDocument()
     })
-
-    const carlos = debugSnapshotStore().assignments.find(
-      (item) => item.id === MOCK_IDS.assignmentCarlosExpired,
-    )
-    expect(carlos?.status).toBe("pending")
-    expect(carlos?.allowedAttempts).toBe(2)
+    expect(retryMock).toHaveBeenCalledWith(IDS.carlos)
+    expect(listMock.mock.calls.length).toBeGreaterThan(1)
   })
 })

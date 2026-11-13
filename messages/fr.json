@@ -88,6 +88,7 @@
     "myProfile": "Mon profil",
     "documents": "Documents",
     "interviews": "Entretiens",
+    "evaluations": "Évaluations",
     "opportunitiesPortal": "Portail opportunités",
     "candidates": "Candidats",
     "vacancies": "Postes",
@@ -546,6 +547,14 @@
       "interviews": {
         "title": "ApplicanTree | Portal Candidate | Interviews",
         "description": "View tus interviews agendadas e historial en el portal del candidate"
+      },
+      "evaluations": {
+        "title": "ApplicanTree | Portail candidat | Évaluations",
+        "description": "Consultez et réalisez les évaluations assignées à vos candidatures",
+        "detailTitle": "ApplicanTree | Portail candidat | Détail de l'évaluation",
+        "detailDescription": "Protocole et instructions de l'évaluation assignée",
+        "takeTitle": "ApplicanTree | Réaliser l'évaluation",
+        "takeDescription": "Complétez l'évaluation assignée dans votre processus de sélection"
       },
       "profileTailoring": {
         "title": "ApplicanTree | Portail candidat | Adapter le profil",
@@ -1267,7 +1276,7 @@
     },
     "assignments": {
       "title": "Affectations",
-      "description": "Affectez une version liée aux candidatures actives de l’offre. Aucun e-mail n’est envoyé en démonstration.",
+      "description": "Choisissez un lien poste–évaluation et attribuez le test aux candidats à l’étape d’évaluation.",
       "backToRrhh": "Retour",
       "backToRrhhAria": "Retour aux Ressources humaines",
       "form": {
@@ -1283,7 +1292,7 @@
         "excludedListSeparator": "; ",
         "noActiveLinks": "Cette offre n’a aucune version avec un lien actif. Liez d’abord une évaluation publiée.",
         "expiresAt": "Expire le",
-        "expiresHint": "Valeur de démonstration : {days} jours à partir de l’horloge simulée.",
+        "expiresHint": "Par défaut : {days} jours à partir d’aujourd’hui.",
         "attempts": "Tentatives autorisées",
         "submit": "Affecter la sélection"
       },
@@ -1291,11 +1300,11 @@
         "vacancyRequired": "Sélectionnez une offre ouverte.",
         "versionRequired": "Sélectionnez une version avec un lien actif.",
         "selectionRequired": "Sélectionnez au moins un candidat éligible.",
-        "expiresInvalid": "La date d’expiration ne peut pas être antérieure à aujourd’hui en démonstration.",
+        "expiresInvalid": "La date d’expiration ne peut pas être antérieure à aujourd’hui.",
         "attemptsInvalid": "Les tentatives doivent être un entier supérieur ou égal à 1."
       },
       "candidates": {
-        "title": "Candidatures de l’offre",
+        "title": "Candidats à l’étape d’évaluation",
         "select": "Sélectionner",
         "selectAria": "Sélectionner {name}",
         "name": "Candidat",
@@ -1320,41 +1329,68 @@
       "preview": {
         "title": "Aperçu des destinataires",
         "summary": "{version} · {vacancy} · expire le {expires} · {attempts, plural, one {# tentative} other {# tentatives}}",
-        "noEmail": "Aucun e-mail ne sera envoyé. Seule l’affectation de démonstration est créée."
+        "noEmail": "Aucun e-mail ne sera envoyé lors de la création de l’affectation."
       },
       "confirm": {
         "title": "Confirmer l’affectation",
-        "description": "Vous allez affecter {count, plural, one {# candidat} other {# candidats}} à {version} pour {vacancy}. Expire le {expires}. Tentatives : {attempts}. Aucun e-mail ne sera envoyé.",
+        "description": "Vous allez attribuer {count, plural, one {# candidat} other {# candidats}} à {version} sur {vacancy}. Expire le {expires}. Tentatives : {attempts}. Aucun e-mail ne sera envoyé.",
         "confirm": "Affecter",
         "cancel": "Annuler"
       },
       "toasts": {
-        "assigned": "{count, plural, one {# affectation créée en mode démonstration.} other {# affectations créées en mode démonstration.}}",
+        "assigned": "{count, plural, one {# affectation créée.} other {# affectations créées.}}",
         "rejected": "Aucune affectation n’a été créée. {details}",
         "failureItem": "{name} : {reason}",
         "failureSeparator": "; "
       },
       "errors": {
-        "generic": "L’action de démonstration n’a pas pu être terminée.",
-        "scenario_error": "Le service simulé a renvoyé une erreur.",
-        "link_missing": "Il n’y a pas de lien actif pour cette version et cette offre."
+        "generic": "L’action n’a pas pu être terminée.",
+        "scenario_error": "Impossible de charger les affectations.",
+        "link_missing": "Il n’y a pas de lien actif pour cette version et ce poste.",
+        "not_found": "La ressource demandée est introuvable.",
+        "assignment_batch_rejected": "Aucune affectation n’a été créée. Vérifiez les candidats sélectionnés.",
+        "vacancy_closed": "Le poste est fermé et ne peut pas être attribué.",
+        "version_not_published": "Seules les versions publiées peuvent être attribuées.",
+        "test_not_published": "Seules les évaluations publiées peuvent être attribuées.",
+        "selection_required": "Sélectionnez au moins un candidat éligible.",
+        "expires_invalid": "La date d’expiration est invalide.",
+        "attempts_invalid": "Les tentatives doivent être un entier supérieur ou égal à 1."
       },
       "states": {
         "loading": "Chargement des affectations…",
-        "emptyTitle": "Aucune donnée de démonstration",
-        "emptyDescription": "Le scénario simulé est vide. Réinitialisez les données de démonstration pour continuer.",
+        "emptyTitle": "Aucune donnée",
+        "emptyDescription": "Aucun lien technique n’est encore disponible.",
         "errorTitle": "Impossible de charger les affectations",
-        "errorDescription": "Le service simulé a renvoyé une erreur. Réessayez.",
+        "errorDescription": "Impossible de charger le catalogue. Réessayez.",
         "retry": "Réessayer",
-        "selectPromptTitle": "Choisissez l’offre et la version",
-        "selectPromptDescription": "Sélectionnez une offre ouverte et une version avec un lien actif pour voir les candidatures éligibles.",
-        "noApplicationsTitle": "Aucune candidature",
-        "noApplicationsDescription": "Il n’y a aucune candidature pour cette offre dans la démonstration."
+        "listEmptyTitle": "Aucun lien technique",
+        "listEmptyDescription": "Liez une évaluation technique publiée à un poste avant d’attribuer des candidats.",
+        "noEvaluationCandidatesTitle": "Aucun candidat en évaluation",
+        "noEvaluationCandidatesDescription": "Il n’y a pas de candidatures à l’étape d’évaluation pour ce poste."
+      },
+      "list": {
+        "title": "Liens poste–évaluation",
+        "test": "Évaluation",
+        "version": "Version",
+        "versionValue": "v{number}",
+        "vacancy": "Poste",
+        "company": "Entreprise",
+        "status": "Statut",
+        "statusActive": "Actif",
+        "statusInactive": "Inactif",
+        "linkedAt": "Lié",
+        "actions": "Actions",
+        "assign": "Attribuer"
+      },
+      "modal": {
+        "title": "Nouvelle affectation",
+        "description": "{version} · {vacancy}",
+        "close": "Fermer"
       }
     },
     "tracking": {
       "title": "Suivi",
-      "description": "Consultez l’état des affectations et gérez les délais ou les nouvelles tentatives en mode démonstration.",
+      "description": "Consultez l’état des affectations et gérez les échéances ou les nouvelles tentatives.",
       "search": "Rechercher",
       "searchPlaceholder": "Candidat, offre ou évaluation",
       "filters": {
@@ -1396,37 +1432,86 @@
       "detail": {
         "title": "Suivi de {name}",
         "titleFallback": "Détail de l’affectation",
+        "subtitle": "{vacancy} · {version}",
         "close": "Fermer",
         "vacancy": "Offre",
         "version": "Version",
         "assignedAt": "Affectée",
         "expiresAt": "Expire",
+        "submittedAt": "Remise",
         "attempts": "Tentatives",
         "attemptsValue": "{used} sur {allowed}",
         "status": "État",
+        "scoreHeading": "Score",
+        "scoreEmpty": "Pas encore noté",
+        "tabsAria": "Sections du suivi",
+        "tabs": {
+          "results": "Résultats",
+          "timeline": "Chronologie"
+        },
         "applicationInactive": "La candidature n’est plus active. Vous ne pouvez annuler que si l’état le permet.",
         "applicationFinal": "La candidature est dans un état final. Vous ne pouvez annuler que si l’état le permet.",
         "extendDate": "Nouvelle date d’expiration",
-        "extendHint": "La date doit être postérieure à l’horloge de démonstration.",
-        "simulateFailure": "Simuler un échec de l’opération",
+        "extendHint": "La date doit être postérieure à aujourd’hui.",
         "openCandidate": "Ouvrir l’expérience candidat",
         "openReview": "Ouvrir la révision manuelle",
         "openResult": "Voir le résultat"
       },
+      "results": {
+        "hide": "Masquer le résultat",
+        "loading": "Chargement des résultats…",
+        "errorGeneric": "Impossible de charger les résultats. Réessayez.",
+        "retry": "Réessayer",
+        "title": "Résultats de l’évaluation",
+        "noAssignmentTitle": "Aucune épreuve assignée",
+        "versionLabel": "Version {version}",
+        "statusLabel": "État",
+        "assignedAt": "Affectée : {date}",
+        "expiresAt": "Expire : {date}",
+        "submittedAt": "Remise : {date}",
+        "pendingHint": "Le candidat n’a pas encore terminé l’épreuve. Le score et les réponses apparaîtront ici après l’envoi.",
+        "scoreLabel": "Score {score} / {maxScore}",
+        "questionsAria": "Réponses de l’évaluation",
+        "selectedAnswer": "Réponse choisie",
+        "correctAnswer": "Bonne réponse",
+        "emptyValue": "—",
+        "outcomes": {
+          "not_assigned": "Non assignée",
+          "not_started": "À démarrer",
+          "in_progress": "En cours",
+          "expired": "Expirée",
+          "cancelled": "Annulée",
+          "completed": "Terminée"
+        },
+        "verdicts": {
+          "correct": "Correcte",
+          "incorrect": "Incorrecte",
+          "unanswered": "Sans réponse",
+          "not_applicable": "Sans verdict automatique"
+        }
+      },
       "timeline": {
         "title": "Chronologie",
-        "empty": "Aucune action n’a encore été enregistrée dans la démonstration.",
+        "empty": "Aucun événement n’a encore été enregistré pour cette affectation.",
         "kind": {
-          "reminded": "Rappel simulé",
+          "reminded": "Rappel envoyé",
           "cancelled": "Affectation annulée",
           "extended": "Délai prolongé",
           "retried": "Nouvelle tentative autorisée",
-          "reviewed": "Révision manuelle terminée"
+          "reviewed": "Revue manuelle terminée",
+          "created": "Affectation créée",
+          "expired": "Affectation expirée",
+          "started": "Session démarrée",
+          "submitted": "Réponses envoyées",
+          "attempt_authorized": "Tentative autorisée",
+          "answer_reviewed": "Réponse revue",
+          "scored": "Évaluation notée",
+          "unknown": "Événement enregistré"
         }
       },
       "confirm": {
         "cancelTitle": "Annuler l’affectation",
-        "cancelDescription": "Vous allez annuler l’affectation de {name}. La ligne est conservée dans la démonstration.",
+        "cancelDescription": "Vous allez annuler l’affectation de {name}. La ligne reste dans la liste.",
         "cancelConfirm": "Annuler l’affectation",
         "extendTitle": "Prolonger le délai",
         "extendDescription": "Vous allez prolonger l’échéance de {name} au {date}. Si elle était expirée, elle repasse en attente.",
@@ -1434,19 +1519,18 @@
         "dismiss": "Retour"
       },
       "toasts": {
-        "reminded": "Rappel enregistré en mode démonstration. Aucun e-mail n’a été envoyé.",
-        "cancelled": "Affectation annulée en mode démonstration.",
-        "extended": "Délai prolongé en mode démonstration.",
-        "retried": "Nouvelle tentative autorisée en mode démonstration.",
-        "simulatedFailure": "L’opération a échoué de façon simulée. Aucune modification n’a été appliquée."
+        "reminded": "Rappel envoyé.",
+        "cancelled": "Affectation annulée.",
+        "extended": "Délai prolongé.",
+        "retried": "Nouvelle tentative autorisée."
       },
       "errors": {
-        "generic": "L’action de démonstration n’a pas pu être terminée.",
-        "not_found": "L’affectation est introuvable.",
-        "scenario_error": "Le service simulé a renvoyé une erreur.",
+        "generic": "L’action n’a pas pu être terminée.",
+        "not_found": "Affectation introuvable.",
         "action_not_allowed": "Cette action n’est pas disponible dans l’état actuel.",
         "application_closed": "La candidature est fermée pour cette action.",
-        "invalid_expires_at": "La date d’expiration n’est pas valide dans la démonstration."
+        "invalid_expires_at": "La date d’expiration n’est pas valide.",
+        "forbidden": "Vous n’avez pas l’autorisation d’effectuer cette action."
       },
       "pagination": {
         "perPage": "Par page",
@@ -1459,10 +1543,10 @@
       },
       "states": {
         "loading": "Chargement du suivi…",
-        "emptyTitle": "Aucune donnée de démonstration",
-        "emptyDescription": "Le scénario simulé est vide. Réinitialisez les données de démonstration pour continuer.",
+        "emptyTitle": "Aucune affectation",
+        "emptyDescription": "Lorsque vous affecterez des évaluations techniques, elles apparaîtront ici pour le suivi.",
         "errorTitle": "Impossible de charger le suivi",
-        "errorDescription": "Le service simulé a renvoyé une erreur. Réessayez.",
+        "errorDescription": "Le suivi n’a pas pu être chargé. Réessayez.",
         "retry": "Réessayer",
         "filterEmptyTitle": "Aucun résultat",
         "filterEmptyDescription": "Aucune affectation ne correspond aux filtres. Ajustez ou effacez les filtres."
@@ -1862,7 +1946,8 @@
       "title": "Prochaines activités",
       "emptyTitle": "Vous n'avez aucune activité à venir",
       "emptyDescription": "Lorsque vous aurez des entretiens, des évaluations ou des rendez-vous programmés, ils apparaîtront ici.",
-      "interviewLinkAria": "Voir les entretiens"
+      "interviewLinkAria": "Voir les entretiens",
+      "evaluationLinkAria": "Commencer l'évaluation"
     },
     "applications": {
       "title": "Mes candidatures",
@@ -1912,6 +1997,90 @@
       "durationMinutes": "{minutes} min",
       "durationHours": "{hours} h",
       "durationHoursMinutes": "{hours} h {minutes} min"
+    },
+    "evaluations": {
+      "breadcrumb": "Évaluations",
+      "detailBreadcrumb": "Détail de l'évaluation",
+      "takeBreadcrumb": "Réaliser l'évaluation",
+      "doneBreadcrumb": "Évaluation envoyée",
+      "headerTitle": "Vos évaluations",
+      "headerDescription": "Tests assignés à vos candidatures : consultez le protocole et commencez quand vous êtes prêt.",
+      "detailHeaderDescription": "Instructions, délais et tentatives pour cette évaluation.",
+      "detailTitleFallback": "Évaluation",
+      "loading": "Chargement de vos évaluations…",
+      "loadError": "Impossible de charger vos évaluations. Réessayez dans quelques secondes.",
+      "retry": "Réessayer",
+      "empty": "Vous n'avez pas encore d'évaluations. Lorsqu'un test vous sera assigné, vous le verrez ici groupé par poste.",
+      "notFound": "Nous n'avons pas trouvé cette évaluation. Le lien est peut-être invalide.",
+      "vacancyGroupAria": "Évaluations pour {title}",
+      "vacancyGroupDescription": "Évaluations liées à ce poste.",
+      "backToList": "Retour aux évaluations",
+      "backToDetail": "Retour au détail",
+      "privacy": "Vos réponses sont enregistrées de façon sécurisée pendant l'évaluation. Vous ne verrez ni scores ni solutions à la fin.",
+      "questionCount": "{count} questions",
+      "card": {
+        "version": "Version {version}",
+        "expires": "Échéance : {date}"
+      },
+      "status": {
+        "pending": "En attente",
+        "in_progress": "En cours",
+        "completed": "Terminée",
+        "expired": "Expirée",
+        "cancelled": "Annulée"
+      },
+      "cta": {
+        "start": "Commencer",
+        "continue": "Continuer",
+        "viewDetail": "Voir le détail"
+      },
+      "fields": {
+        "vacancy": "Poste",
+        "duration": "Durée",
+        "durationValue": "{minutes} minutes",
+        "expires": "Échéance",
+        "attempts": "Tentatives",
+        "attemptsValue": "{used} sur {allowed}",
+        "questions": "Questions",
+        "description": "Description",
+        "instructions": "Instructions"
+      },
+      "gate": {
+        "pending": "Vous pouvez commencer cette évaluation quand vous êtes prêt.",
+        "in_progress": "Vous avez une session en cours. Continuez pour la terminer.",
+        "completed": "Vous avez déjà envoyé cette évaluation. Vous ne pouvez pas la refaire.",
+        "expired": "Le délai de cette évaluation est passé.",
+        "cancelled": "Cette évaluation a été annulée.",
+        "notFound": "Nous n'avons pas trouvé cette évaluation.",
+        "attempts_exhausted": "Vous avez utilisé toutes les tentatives autorisées.",
+        "time_up": "Le temps de cette session est écoulé.",
+        "application_closed": "Votre candidature n'est plus active. Vous ne pouvez pas continuer cette évaluation.",
+        "session_closed": "Cette session n'accepte plus de réponses."
+      },
+      "gateTitle": {
+        "not_found": "Évaluation introuvable",
+        "expired": "Évaluation expirée",
+        "cancelled": "Évaluation annulée",
+        "completed": "Évaluation déjà envoyée",
+        "attempts_exhausted": "Tentatives épuisées",
+        "time_up": "Temps écoulé",
+        "application_closed": "Candidature fermée",
+        "session_closed": "Session fermée"
+      },
+      "taking": {
+        "saveFailed": "Impossible d'enregistrer les réponses. Réessayez.",
+        "submitFailed": "Impossible d'envoyer l'évaluation. Réessayez."
+      },
+      "confirm": {
+        "title": "Envoyer l'évaluation",
+        "description": "Vous allez envoyer vos réponses. Vous ne verrez ni scores ni solutions à la fin.",
+        "submit": "Envoyer",
+        "cancel": "Continuer à répondre"
+      },
+      "done": {
+        "title": "Évaluation envoyée",
+        "description": "Vos réponses ont été enregistrées. L'équipe de sélection les examinera ; aucun résultat n'est affiché ici."
+      }
     },
     "documents": {
       "breadcrumb": "Documents",
@@ -3950,6 +4119,42 @@
           "historyAnonymous": "Entrée précédente",
           "historyScore": "{previous}% → {next}% ({signedDelta})",
           "conflictInterviewNotDone": "Marquez l'entretien comme effectué avant de continuer."
+        },
+        "evaluationFollowUp": {
+          "button": "Résultats de l'évaluation",
+          "buttonAria": "Voir les résultats de l'évaluation de {name}",
+          "modalTitle": "Résultats de l'évaluation",
+          "modalDescription": "État du test de {name}",
+          "loading": "Chargement des résultats…",
+          "errorGeneric": "Impossible de charger les résultats. Réessayez.",
+          "retry": "Réessayer",
+          "close": "Fermer",
+          "statusLabel": "État",
+          "noAssignmentTitle": "Aucun test assigné",
+          "versionLabel": "Version {version}",
+          "assignedAt": "Assigné : {date}",
+          "expiresAt": "Expire : {date}",
+          "submittedAt": "Remis : {date}",
+          "pendingHint": "Le candidat n'a pas encore terminé le test. Le score et les réponses apparaîtront ici après la remise.",
+          "scoreLabel": "Score {score} / {maxScore}",
+          "questionsAria": "Réponses de l'évaluation",
+          "selectedAnswer": "Réponse choisie",
+          "correctAnswer": "Réponse correcte",
+          "emptyValue": "—",
+          "outcomes": {
+            "not_assigned": "Non assigné",
+            "not_started": "À démarrer",
+            "in_progress": "En cours",
+            "expired": "Expiré",
+            "cancelled": "Annulé",
+            "completed": "Terminé"
+          },
+          "verdicts": {
+            "correct": "Correcte",
+            "incorrect": "Incorrecte",
+            "unanswered": "Sans réponse",
+            "not_applicable": "Sans verdict automatique"
+          }
         },
         "aria": {
           "matchedCandidates": "Candidats correspondants",
