@@ -321,4 +321,51 @@ describe("PruebasAssignmentsScreen UI (API)", () => {
       .find((row) => row.getAttribute("data-application-id") === "app-sofia")
     expect(sofiaRow?.getAttribute("data-eligible")).toBe("false")
   })
+
+  it("shows Volver for a safe returnTo when the catalog is empty", async () => {
+    searchParamsGet.mockImplementation((key: string) =>
+      key === "returnTo" ? "/portal-rrhh/vacantes" : null,
+    )
+    getAssessmentLinksCatalog.mockResolvedValue({
+      versions: [],
+      vacancies: [],
+      links: [],
+    })
+    listAssessmentTests.mockResolvedValue([])
+
+    renderWithIntl(<PruebasAssignmentsScreen />)
+
+    await waitFor(() => {
+      expect(screen.getByTestId("assignments-back-to-rrhh")).toHaveAttribute(
+        "href",
+        "/portal-rrhh/vacantes",
+      )
+    })
+    expect(
+      screen.getByRole("heading", { name: "Sin vínculos técnicos" }),
+    ).toBeInTheDocument()
+  })
+
+  it("hides Volver when returnTo is unsafe even if the catalog is empty", async () => {
+    searchParamsGet.mockImplementation((key: string) =>
+      key === "returnTo" ? "https://evil.example/x" : null,
+    )
+    getAssessmentLinksCatalog.mockResolvedValue({
+      versions: [],
+      vacancies: [],
+      links: [],
+    })
+    listAssessmentTests.mockResolvedValue([])
+
+    renderWithIntl(<PruebasAssignmentsScreen />)
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Sin vínculos técnicos" }),
+      ).toBeInTheDocument()
+    })
+    expect(
+      screen.queryByTestId("assignments-back-to-rrhh"),
+    ).not.toBeInTheDocument()
+  })
 })

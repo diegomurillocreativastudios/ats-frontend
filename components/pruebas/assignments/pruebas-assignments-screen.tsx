@@ -79,6 +79,40 @@ function LinkStatusBadge({
   )
 }
 
+function AssignmentsPageHeader({
+  returnTo,
+  title,
+  description,
+  backLabel,
+  backAria,
+}: {
+  returnTo: string | null
+  title: string
+  description: string
+  backLabel: string
+  backAria: string
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      {returnTo ? (
+        <Link
+          href={returnTo}
+          className="inline-flex min-h-11 w-fit items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+          data-testid="assignments-back-to-rrhh"
+          aria-label={backAria}
+        >
+          {backLabel}
+        </Link>
+      ) : null}
+      <PortalPageHeader
+        id="pruebas-assignments"
+        title={title}
+        description={description}
+      />
+    </div>
+  )
+}
+
 export function PruebasAssignmentsScreen() {
   const t = useTranslations("PruebasPortal.assignments")
   const locale = useLocale()
@@ -324,14 +358,20 @@ export function PruebasAssignmentsScreen() {
     }
   }, [expiresYmd, locale, nowIso])
 
+  const pageHeader = (
+    <AssignmentsPageHeader
+      returnTo={returnTo}
+      title={t("title")}
+      description={t("description")}
+      backLabel={t("backToRrhh")}
+      backAria={t("backToRrhhAria")}
+    />
+  )
+
   if (isLoading && links.length === 0 && !loadError) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <PortalPageHeader
-          id="pruebas-assignments"
-          title={t("title")}
-          description={t("description")}
-        />
+        {pageHeader}
         <p className="sr-only" role="status">
           {t("states.loading")}
         </p>
@@ -343,11 +383,7 @@ export function PruebasAssignmentsScreen() {
   if (loadError) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <PortalPageHeader
-          id="pruebas-assignments"
-          title={t("title")}
-          description={t("description")}
-        />
+        {pageHeader}
         <ErrorState
           title={t("states.errorTitle")}
           description={loadError || t("states.errorDescription")}
@@ -364,11 +400,7 @@ export function PruebasAssignmentsScreen() {
   if (isCatalogEmpty) {
     return (
       <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <PortalPageHeader
-          id="pruebas-assignments"
-          title={t("title")}
-          description={t("description")}
-        />
+        {pageHeader}
         <EmptyState
           title={t("states.listEmptyTitle")}
           description={t("states.listEmptyDescription")}
@@ -379,23 +411,7 @@ export function PruebasAssignmentsScreen() {
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 md:px-6 lg:px-8">
-      <div className="flex flex-col gap-3">
-        {returnTo ? (
-          <Link
-            href={returnTo}
-            className="inline-flex min-h-11 w-fit items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            data-testid="assignments-back-to-rrhh"
-            aria-label={t("backToRrhhAria")}
-          >
-            {t("backToRrhh")}
-          </Link>
-        ) : null}
-        <PortalPageHeader
-          id="pruebas-assignments"
-          title={t("title")}
-          description={t("description")}
-        />
-      </div>
+      {pageHeader}
 
       <section
         aria-labelledby="pruebas-assignments-links-heading"
