@@ -7,7 +7,7 @@ import { PruebasAssignmentsScreen } from "@/components/pruebas/assignments/prueb
 import esMessages from "@/messages/es.json"
 import { waitForDialogClosed } from "@/tests/helpers/wait-for-dialog-closed"
 
-const searchParamsGet = vi.fn(() => null)
+const searchParamsGet = vi.fn<(key: string) => string | null>(() => null)
 
 const getAssessmentLinksCatalog = vi.fn()
 const listAssessmentTests = vi.fn()
