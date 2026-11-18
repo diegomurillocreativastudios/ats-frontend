@@ -5,6 +5,7 @@ adjuntá
 administracion
 Administracion
 admon
+aeiouun
 Ajustá
 Almeria
 america
@@ -97,6 +98,7 @@ descart
 Descripcion
 descripcion
 Deutsch
+diacríticos
 Dont
 DSGVO
 dotnet
@@ -311,4 +313,5 @@ wordmark
 wordprocessingml
 workexperience
 áéíóúñü
+áéíóúüñ
 ÁÉÍÓÚÑÜ

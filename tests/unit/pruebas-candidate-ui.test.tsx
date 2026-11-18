@@ -5,7 +5,7 @@ import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasCandidateScreen } from "@/components/pruebas/candidate/pruebas-candidate-screen"
 import esMessages from "@/messages/es.json"
-import { MOCK_IDS } from "@/lib/pruebas/mock-fixtures"
+import { MOCK_IDS, MOCK_NOW } from "@/lib/pruebas/mock-fixtures"
 import {
   debugSnapshotStore,
   resetMockStore,
@@ -37,12 +37,15 @@ function renderWithIntl(ui: ReactNode) {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true })
+  vi.setSystemTime(new Date(MOCK_NOW))
   resetMockStore()
   setMockScenario("populated")
 })
 
 afterEach(() => {
   resetMockStore()
+  vi.useRealTimers()
 })
 
 async function answerCurrentAndNext(options?: {
