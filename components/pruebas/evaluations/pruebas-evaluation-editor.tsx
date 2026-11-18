@@ -42,6 +42,10 @@ import {
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies"
 import { listReusableQuestions } from "@/lib/api/recruiter-assessments-questions"
+import {
+  createAndLinkVacancyAssessment,
+  resolveVacancyAssessmentErrorMessage,
+} from "@/lib/api/recruiter-vacancy-assessments"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
 import {
   ATTEMPTS_MAX,
@@ -132,12 +136,21 @@ type QuestionDialogState = {
 
 export interface EvaluationPersistNotice {
   published: boolean
+  /** Id del vínculo creado (`link.id`), solo en el atajo desde una vacante. */
+  linkId?: string
+  /** Id de versión publicada que necesita el flujo de asignación. */
+  testVersionId?: string
 }
 
 interface PruebasEvaluationEditorProps {
   mode: "create" | "edit"
   testId?: string
   presentation?: "page" | "modal"
+  /**
+   * Atajo desde una vacante: al guardar, crea + publica + vincula en una sola
+   * llamada atómica en vez de dejar un borrador sin vincular.
+   */
+  vacancyId?: string
   onRequestClose?: () => void
   onPersisted?: (notice: EvaluationPersistNotice) => void
 }
@@ -193,6 +206,7 @@ export function PruebasEvaluationEditor({
   mode,
   testId: initialTestId,
   presentation = "page",
+  vacancyId,
   onRequestClose,
   onPersisted,
 }: PruebasEvaluationEditorProps) {
@@ -448,10 +462,25 @@ export function PruebasEvaluationEditor({
     })
   }, [form, questions, savedQuestions, savedSnapshot])
 
+  const createAndLinkVacancyId = useMemo(() => {
+    if (mode !== "create" || testId) return null
+    const trimmed = vacancyId?.trim() ?? ""
+    return trimmed === "" ? null : trimmed
+  }, [mode, testId, vacancyId])
+
   const companySelection = useMemo((): CompanySelection | undefined => {
     if (mode !== "create" || testId || companyOptions.length <= 1) return undefined
+    // El atajo desde una vacante hereda la empresa de la vacante y el endpoint
+    // ignora `ownerCompanyId`: no se pide elegir empresa.
+    if (createAndLinkVacancyId) return undefined
     return { requireCompany: true, ownerCompanyId }
-  }, [companyOptions.length, mode, ownerCompanyId, testId])
+  }, [
+    companyOptions.length,
+    createAndLinkVacancyId,
+    mode,
+    ownerCompanyId,
+    testId,
+  ])
 
   const patchForm = useCallback((patch: Partial<EvaluationEditorForm>) => {
     setForm((current) => ({ ...current, ...patch }))
@@ -551,6 +580,41 @@ export function PruebasEvaluationEditor({
     testId,
   ])
 
+  const persistCreateAndLink = useCallback(
+    async (targetVacancyId: string): Promise<EvaluationPersistNotice | null> => {
+      setIsSaving(true)
+      try {
+        const orderedQuestions = form.questionIds
+          .map((questionId) =>
+            questions.find((question) => question.id === questionId),
+          )
+          .filter((question): question is AssessmentQuestionView =>
+            Boolean(question),
+          )
+        const result = await createAndLinkVacancyAssessment(targetVacancyId, {
+          title: form.title.trim(),
+          description: form.description.trim(),
+          instructions: form.instructions.trim(),
+          durationMinutes: form.durationMinutes,
+          maxAttempts: form.maxAttempts,
+          questions: orderedQuestions,
+          linkQuestionIds: linkQuestionIdsRef.current,
+        })
+        return {
+          published: true,
+          linkId: result.link.id,
+          testVersionId: result.link.testVersionId,
+        }
+      } catch (error) {
+        showToast("error", resolveVacancyAssessmentErrorMessage(error, tEval))
+        return null
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [form, questions, showToast, tEval],
+  )
+
   const handleNext = useCallback(() => {
     const errors = validateStep(step, form, questions, companySelection)
     if (Object.keys(errors).length > 0) {
@@ -579,6 +643,13 @@ export function PruebasEvaluationEditor({
       return
     }
 
+    if (createAndLinkVacancyId) {
+      const notice = await persistCreateAndLink(createAndLinkVacancyId)
+      if (!notice) return
+      onPersisted?.(notice)
+      return
+    }
+
     const id = await persistDraft()
     if (!id) return
     if (presentation === "modal") {
@@ -588,8 +659,10 @@ export function PruebasEvaluationEditor({
     }
   }, [
     companySelection,
+    createAndLinkVacancyId,
     form,
     onPersisted,
+    persistCreateAndLink,
     persistDraft,
     presentation,
     questions,
@@ -993,7 +1066,10 @@ export function PruebasEvaluationEditor({
             form={form}
             t={t}
             companies={
-              mode === "create" && !testId && companyOptions.length > 1
+              mode === "create" &&
+              !testId &&
+              !createAndLinkVacancyId &&
+              companyOptions.length > 1
                 ? companyOptions
                 : []
             }
@@ -1039,7 +1115,11 @@ export function PruebasEvaluationEditor({
           />
         ) : null}
         {step === "publish" ? (
-          <PublishStep form={form} t={t} />
+          <PublishStep
+            form={form}
+            t={t}
+            linkToVacancy={Boolean(createAndLinkVacancyId)}
+          />
         ) : null}
       </div>
     </>
@@ -1078,7 +1158,11 @@ export function PruebasEvaluationEditor({
                   void handleSave()
                 }}
               >
-                {isSaving ? t("actions.saving") : t("actions.save")}
+                {isSaving
+                  ? t("actions.saving")
+                  : createAndLinkVacancyId
+                    ? t("actions.createAndLink")
+                    : t("actions.save")}
               </Button>
             ) : null}
           </div>
@@ -1843,18 +1927,24 @@ function PreviewStep({
 function PublishStep({
   form,
   t,
+  linkToVacancy = false,
 }: {
   form: EvaluationEditorForm
   t: ReturnType<typeof useTranslations>
+  linkToVacancy?: boolean
 }) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="font-display text-base font-semibold text-foreground">
-        {t("publish.summaryTitle")}
+        {linkToVacancy
+          ? t("publish.vacancySummaryTitle")
+          : t("publish.summaryTitle")}
       </h2>
       <p className="font-sans text-sm text-foreground">{form.title}</p>
       <p className="rounded-md border border-border bg-muted/40 px-3 py-3 font-sans text-sm text-muted-foreground">
-        {t("publish.versionNotice")}
+        {linkToVacancy
+          ? t("publish.vacancyNotice")
+          : t("publish.versionNotice")}
       </p>
     </div>
   )

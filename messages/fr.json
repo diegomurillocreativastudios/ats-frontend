@@ -846,7 +846,10 @@
         "questions_required": "Ajoutez au moins une question avant de publier.",
         "questions_incompatible": "Certaines questions sont incompatibles avec la catégorie.",
         "publish_integrity": "Impossible de publier sans altérer les versions existantes.",
-        "scenario_error": "L’action n’a pas pu être terminée."
+        "scenario_error": "L’action n’a pas pu être terminée.",
+        "vacancy_closed": "L’offre est fermée et ne peut pas être associée.",
+        "duplicate_link": "Une association existe déjà pour cette version et cette offre.",
+        "forbidden": "Vous n'avez pas l'autorisation pour l'entreprise de cette offre."
       },
       "pagination": {
         "perPage": "Par page",
@@ -1021,7 +1024,9 @@
           "confirmTitle": "Publier l'évaluation",
           "confirmDescription": "La version {number} sera figée. Une modification ultérieure n’altère pas ce snapshot.",
           "confirm": "Publier",
-          "cancel": "Annuler"
+          "cancel": "Annuler",
+          "vacancySummaryTitle": "Prêt à créer et associer",
+          "vacancyNotice": "L'évaluation sera créée, publiée et associée à cette offre en une seule étape. L'affecter aux candidats est une étape distincte."
         },
         "clonePublished": {
           "title": "Créer un brouillon depuis la version publiée",
@@ -1033,7 +1038,8 @@
           "back": "Retour",
           "next": "Suivant",
           "save": "Enregistrer",
-          "saving": "Enregistrement…"
+          "saving": "Enregistrement…",
+          "createAndLink": "Créer et associer"
         },
         "toasts": {
           "saved": "Évaluation enregistrée.",
@@ -3772,7 +3778,8 @@
           "linkCopyFailed": "Impossible de copier le lien public.",
           "published": "Offre publiée sur le portail des opportunités.",
           "archived": "Offre archivée : elle n'apparaît plus sur le portail des opportunités.",
-          "evaluationCreated": "Évaluation créée."
+          "evaluationCreated": "Évaluation créée.",
+          "evaluationLinked": "Évaluation créée et associée à l’offre."
         },
         "readOnlyBanner": {
           "vacancy": {

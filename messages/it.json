@@ -846,7 +846,10 @@
         "questions_required": "Aggiungi almeno una domanda prima di pubblicare.",
         "questions_incompatible": "Alcune domande sono incompatibili con la categoria.",
         "publish_integrity": "Impossibile pubblicare senza alterare le versioni esistenti.",
-        "scenario_error": "Impossibile completare l’azione."
+        "scenario_error": "Impossibile completare l’azione.",
+        "vacancy_closed": "La posizione è chiusa e non può essere collegata.",
+        "duplicate_link": "Esiste già un collegamento per quella versione e posizione.",
+        "forbidden": "Non hai i permessi per l'azienda di questa posizione."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -1021,7 +1024,9 @@
           "confirmTitle": "Pubblica valutazione",
           "confirmDescription": "Si congela la versione {number}. Modificare dopo non altera questo snapshot.",
           "confirm": "Pubblica",
-          "cancel": "Annulla"
+          "cancel": "Annulla",
+          "vacancySummaryTitle": "Pronto per creare e collegare",
+          "vacancyNotice": "La valutazione verrà creata, pubblicata e collegata a questa posizione in un solo passaggio. Assegnarla ai candidati è un passaggio separato."
         },
         "clonePublished": {
           "title": "Crea bozza dalla versione pubblicata",
@@ -1033,7 +1038,8 @@
           "back": "Indietro",
           "next": "Avanti",
           "save": "Salva",
-          "saving": "Salvataggio…"
+          "saving": "Salvataggio…",
+          "createAndLink": "Crea e collega"
         },
         "toasts": {
           "saved": "Valutazione salvata.",
@@ -3772,7 +3778,8 @@
           "linkCopyFailed": "Impossibile copiare il link pubblico.",
           "published": "Posizione pubblicata sul portale delle opportunità.",
           "archived": "Posizione archiviata: non compare più sul portale delle opportunità.",
-          "evaluationCreated": "Valutazione creata."
+          "evaluationCreated": "Valutazione creata.",
+          "evaluationLinked": "Valutazione creata e collegata alla posizione."
         },
         "readOnlyBanner": {
           "vacancy": {

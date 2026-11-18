@@ -3833,7 +3833,7 @@ function VacanteDetallePage() {
                             >
                               {tDetail("actions.interviews")}
                             </Link>
-                            {!isVacancyReadOnly ? (
+                            {!isVacancyReadOnly && vacancyId ? (
                               <button
                                 type="button"
                                 onClick={() => setIsCreateEvaluationOpen(true)}
@@ -4929,7 +4929,7 @@ function VacanteDetallePage() {
                           >
                             {tDetail("actions.interviews")}
                           </Link>
-                          {!isVacancyReadOnly ? (
+                          {!isVacancyReadOnly && vacancyId ? (
                             <button
                               type="button"
                               onClick={() => setIsCreateEvaluationOpen(true)}
@@ -5700,17 +5700,20 @@ function VacanteDetallePage() {
         message={snackbar.message}
       />
 
-      {isCreateEvaluationOpen ? (
+      {isCreateEvaluationOpen && vacancyId ? (
         <PruebasEvaluationEditor
           mode="create"
           presentation="modal"
+          vacancyId={vacancyId}
           onRequestClose={() => setIsCreateEvaluationOpen(false)}
-          onPersisted={() => {
+          onPersisted={(notice) => {
             setIsCreateEvaluationOpen(false);
             setSnackbar({
               open: true,
               variant: "success",
-              message: tDetail("toasts.evaluationCreated"),
+              message: notice.linkId
+                ? tDetail("toasts.evaluationLinked")
+                : tDetail("toasts.evaluationCreated"),
             });
           }}
         />

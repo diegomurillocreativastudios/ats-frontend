@@ -846,7 +846,10 @@
         "questions_required": "Fügen Sie vor dem Veröffentlichen mindestens eine Frage hinzu.",
         "questions_incompatible": "Einige Fragen sind mit der Kategorie nicht kompatibel.",
         "publish_integrity": "Veröffentlichen ohne Änderung bestehender Versionen nicht möglich.",
-        "scenario_error": "Die Aktion konnte nicht abgeschlossen werden."
+        "scenario_error": "Die Aktion konnte nicht abgeschlossen werden.",
+        "vacancy_closed": "Die Stelle ist geschlossen und kann nicht verknüpft werden.",
+        "duplicate_link": "Für diese Version und Stelle existiert bereits eine Verknüpfung.",
+        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -1021,7 +1024,9 @@
           "confirmTitle": "Bewertung veröffentlichen",
           "confirmDescription": "Version {number} wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
           "confirm": "Veröffentlichen",
-          "cancel": "Abbrechen"
+          "cancel": "Abbrechen",
+          "vacancySummaryTitle": "Bereit zum Erstellen und Verknüpfen",
+          "vacancyNotice": "Die Bewertung wird in einem Schritt erstellt, veröffentlicht und mit dieser Stelle verknüpft. Die Zuweisung an Kandidaten erfolgt separat."
         },
         "clonePublished": {
           "title": "Entwurf aus veröffentlichter Version erstellen",
@@ -1033,7 +1038,8 @@
           "back": "Zurück",
           "next": "Weiter",
           "save": "Speichern",
-          "saving": "Wird gespeichert…"
+          "saving": "Wird gespeichert…",
+          "createAndLink": "Erstellen und verknüpfen"
         },
         "toasts": {
           "saved": "Bewertung gespeichert.",
@@ -3772,7 +3778,8 @@
           "linkCopyFailed": "Der öffentliche Link konnte nicht kopiert werden.",
           "published": "Stelle im Stellenportal veröffentlicht.",
           "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal.",
-          "evaluationCreated": "Bewertung erstellt."
+          "evaluationCreated": "Bewertung erstellt.",
+          "evaluationLinked": "Bewertung erstellt und mit der Stelle verknüpft."
         },
         "readOnlyBanner": {
           "vacancy": {

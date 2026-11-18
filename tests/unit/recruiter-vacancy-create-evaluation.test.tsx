@@ -75,23 +75,43 @@ vi.mock("@/components/shared/VacancyLocationLabel", () => ({
 }))
 
 vi.mock("@/components/ui/Snackbar", () => ({
-  default: () => null,
+  default: ({ open, message }: { open?: boolean; message?: string }) =>
+    open ? <div role="status">{message}</div> : null,
 }))
 
 vi.mock("@/components/pruebas/evaluations/pruebas-evaluation-editor", () => ({
   PruebasEvaluationEditor: ({
+    vacancyId,
     onRequestClose,
     onPersisted,
   }: {
+    vacancyId?: string
     onRequestClose?: () => void
-    onPersisted?: () => void
+    onPersisted?: (notice: {
+      published: boolean
+      linkId?: string
+      testVersionId?: string
+    }) => void
   }) => (
     <div role="dialog" aria-label="Nueva evaluación">
+      <span data-testid="editor-vacancy-id">{vacancyId ?? ""}</span>
       <button type="button" onClick={onRequestClose}>
         Cerrar
       </button>
-      <button type="button" onClick={() => onPersisted?.()}>
-        Persistir
+      <button
+        type="button"
+        onClick={() =>
+          onPersisted?.({
+            published: true,
+            linkId: "link-1",
+            testVersionId: "ver-1",
+          })
+        }
+      >
+        Crear y vincular
+      </button>
+      <button type="button" onClick={() => onPersisted?.({ published: false })}>
+        Persistir borrador
       </button>
     </div>
   ),
@@ -144,5 +164,77 @@ describe("VacanteDetallePage create evaluation", () => {
     expect(
       await screen.findByRole("dialog", { name: "Nueva evaluación" }),
     ).toBeInTheDocument()
+  })
+
+  it("pasa el id de la vacante al editor para crear y vincular", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <VacanteDetallePage />
+      </NextIntlClientProvider>,
+    )
+
+    const createButtons = await waitFor(() => {
+      const buttons = screen.getAllByRole("button", {
+        name: "Crear una evaluación técnica para esta vacante",
+      })
+      expect(buttons.length).toBeGreaterThan(0)
+      return buttons
+    })
+
+    fireEvent.click(createButtons[0]!)
+
+    expect(await screen.findByTestId("editor-vacancy-id")).toHaveTextContent(
+      "vac-99",
+    )
+  })
+
+  it("avisa que la evaluación quedó vinculada cuando vuelve un linkId", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <VacanteDetallePage />
+      </NextIntlClientProvider>,
+    )
+
+    const createButtons = await waitFor(() => {
+      const buttons = screen.getAllByRole("button", {
+        name: "Crear una evaluación técnica para esta vacante",
+      })
+      expect(buttons.length).toBeGreaterThan(0)
+      return buttons
+    })
+
+    fireEvent.click(createButtons[0]!)
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Crear y vincular" }),
+    )
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Evaluación creada y vinculada a la vacante.",
+    )
+  })
+
+  it("mantiene el aviso de borrador cuando no hubo vínculo", async () => {
+    render(
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <VacanteDetallePage />
+      </NextIntlClientProvider>,
+    )
+
+    const createButtons = await waitFor(() => {
+      const buttons = screen.getAllByRole("button", {
+        name: "Crear una evaluación técnica para esta vacante",
+      })
+      expect(buttons.length).toBeGreaterThan(0)
+      return buttons
+    })
+
+    fireEvent.click(createButtons[0]!)
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Persistir borrador" }),
+    )
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Evaluación creada.",
+    )
   })
 })
