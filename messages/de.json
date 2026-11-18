@@ -899,7 +899,11 @@
         "openVersions": "Versionen ansehen",
         "questionCount": "{count} Fragen",
         "versionCaption": "Version",
-        "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet."
+        "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet.",
+        "linksLoading": "Verknüpfungen werden geladen…",
+        "linksErrorTitle": "Verknüpfungen konnten nicht geladen werden",
+        "linksErrorDescription": "Die Bewertung wird vollständig angezeigt; nur die Liste der verknüpften Stellen ist fehlgeschlagen. Versuchen Sie es erneut.",
+        "linkedOn": "Verknüpft am {date}"
       },
       "candidatePreview": {
         "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",

@@ -899,7 +899,11 @@
         "openVersions": "View versions",
         "questionCount": "{count} questions",
         "versionCaption": "Version",
-        "linksCtaDescription": "Links are managed from Links, associated with a vacancy."
+        "linksCtaDescription": "Links are managed from Links, associated with a vacancy.",
+        "linksLoading": "Loading links…",
+        "linksErrorTitle": "Could not load the links",
+        "linksErrorDescription": "The assessment is shown in full; only the linked vacancies list failed. Try again.",
+        "linkedOn": "Linked on {date}"
       },
       "candidatePreview": {
         "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",

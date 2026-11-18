@@ -899,7 +899,11 @@
         "createdAtValue": "{date} a las {time}",
         "openVersions": "Ver versiones",
         "questionCount": "{count} preguntas",
-        "versionCaption": "Versión"
+        "versionCaption": "Versión",
+        "linksLoading": "Cargando vínculos…",
+        "linksErrorTitle": "No se pudieron cargar los vínculos",
+        "linksErrorDescription": "La evaluación se muestra completa; solo falló la lista de vacantes vinculadas. Intenta de nuevo.",
+        "linkedOn": "Vinculada el {date}"
       },
       "candidatePreview": {
         "notice": "Vista para el personal. Así verá el candidato la prueba. No se envía ningún intento.",

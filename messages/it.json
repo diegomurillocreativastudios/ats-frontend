@@ -899,7 +899,11 @@
         "openVersions": "Vedi versioni",
         "questionCount": "{count} domande",
         "versionCaption": "Versione",
-        "linksCtaDescription": "I collegamenti si gestiscono da Collegamenti, associati a una posizione."
+        "linksCtaDescription": "I collegamenti si gestiscono da Collegamenti, associati a una posizione.",
+        "linksLoading": "Caricamento dei collegamenti…",
+        "linksErrorTitle": "Impossibile caricare i collegamenti",
+        "linksErrorDescription": "La valutazione è mostrata per intero; è fallito solo l'elenco delle posizioni collegate. Riprova.",
+        "linkedOn": "Collegata il {date}"
       },
       "candidatePreview": {
         "notice": "Anteprima per il personale. Così il candidato vedrà la prova. Non viene inviato alcun tentativo.",

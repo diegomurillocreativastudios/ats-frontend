@@ -899,7 +899,11 @@
         "openVersions": "Voir les versions",
         "questionCount": "{count} questions",
         "versionCaption": "Version",
-        "linksCtaDescription": "Les liens se gèrent depuis Liens, associés à une offre."
+        "linksCtaDescription": "Les liens se gèrent depuis Liens, associés à une offre.",
+        "linksLoading": "Chargement des associations…",
+        "linksErrorTitle": "Impossible de charger les associations",
+        "linksErrorDescription": "L'évaluation s'affiche en entier ; seule la liste des offres associées a échoué. Réessayez.",
+        "linkedOn": "Associée le {date}"
       },
       "candidatePreview": {
         "notice": "Aperçu pour le personnel. Voici comment le candidat verra l'épreuve. Aucune tentative n'est envoyée.",
