@@ -3736,6 +3736,8 @@
           "interviewsAria": "Vedi i colloqui di questa posizione",
           "assignTest": "Assegna prova",
           "assignTestAria": "Vai alle assegnazioni delle prove (demo)",
+          "createEvaluation": "Crea valutazione",
+          "createEvaluationAria": "Crea una valutazione tecnica per questa posizione",
           "results": "Risultati",
           "resultsAria": "Vedi risultati e metriche di questa posizione",
           "copy": "Copia",
@@ -3769,7 +3771,8 @@
           "linkCopied": "Link pubblico copiato.",
           "linkCopyFailed": "Impossibile copiare il link pubblico.",
           "published": "Posizione pubblicata sul portale delle opportunità.",
-          "archived": "Posizione archiviata: non compare più sul portale delle opportunità."
+          "archived": "Posizione archiviata: non compare più sul portale delle opportunità.",
+          "evaluationCreated": "Valutazione creata."
         },
         "readOnlyBanner": {
           "vacancy": {

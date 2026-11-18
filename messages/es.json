@@ -3736,6 +3736,8 @@
           "interviewsAria": "Ver entrevistas de esta vacante",
           "assignTest": "Asignar prueba",
           "assignTestAria": "Ir a asignaciones de pruebas (demostración)",
+          "createEvaluation": "Crear evaluación",
+          "createEvaluationAria": "Crear una evaluación técnica para esta vacante",
           "results": "Resultados",
           "resultsAria": "Ver resultados y métricas de esta vacante",
           "copy": "Copiar",
@@ -3769,7 +3771,8 @@
           "linkCopied": "Enlace público copiado.",
           "linkCopyFailed": "No se pudo copiar el enlace público.",
           "published": "Vacante publicada en el portal de oportunidades.",
-          "archived": "Vacante archivada: ya no aparece en el portal de oportunidades."
+          "archived": "Vacante archivada: ya no aparece en el portal de oportunidades.",
+          "evaluationCreated": "Evaluación creada."
         },
         "readOnlyBanner": {
           "vacancy": {

@@ -3736,6 +3736,8 @@
           "interviewsAria": "View interviews for this vacancy",
           "assignTest": "Assign assessment",
           "assignTestAria": "Go to assessment assignments (demo)",
+          "createEvaluation": "Create assessment",
+          "createEvaluationAria": "Create a technical assessment for this vacancy",
           "results": "Results",
           "resultsAria": "View results and metrics for this vacancy",
           "copy": "Copy",
@@ -3769,7 +3771,8 @@
           "linkCopied": "Public link copied.",
           "linkCopyFailed": "Could not copy the public link.",
           "published": "Vacancy published on the opportunities portal.",
-          "archived": "Vacancy archived: it no longer appears on the opportunities portal."
+          "archived": "Vacancy archived: it no longer appears on the opportunities portal.",
+          "evaluationCreated": "Assessment created."
         },
         "readOnlyBanner": {
           "vacancy": {

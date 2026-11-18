@@ -254,9 +254,9 @@ export function AiDisclosureBadge({
   const resolvedLabel = label ?? t("assistedByAi");
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-vo-purple/40 bg-vo-purple/15 px-2.5 py-1 font-sans text-xs font-semibold text-vo-purple ${className}`.trim()}
+      className={`inline-flex items-center gap-1.5 font-sans text-xs font-medium tracking-wide text-vo-purple/80 ${className}`.trim()}
     >
-      <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <Sparkles className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
       {resolvedLabel}
     </span>
   );

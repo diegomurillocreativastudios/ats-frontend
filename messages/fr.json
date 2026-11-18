@@ -3736,6 +3736,8 @@
           "interviewsAria": "Voir les entretiens de ce poste",
           "assignTest": "Affecter une évaluation",
           "assignTestAria": "Aller aux affectations d’évaluations (démonstration)",
+          "createEvaluation": "Créer une évaluation",
+          "createEvaluationAria": "Créer une évaluation technique pour ce poste",
           "results": "Résultats",
           "resultsAria": "Voir les résultats et métriques de ce poste",
           "copy": "Copier",
@@ -3769,7 +3771,8 @@
           "linkCopied": "Lien public copié.",
           "linkCopyFailed": "Impossible de copier le lien public.",
           "published": "Offre publiée sur le portail des opportunités.",
-          "archived": "Offre archivée : elle n'apparaît plus sur le portail des opportunités."
+          "archived": "Offre archivée : elle n'apparaît plus sur le portail des opportunités.",
+          "evaluationCreated": "Évaluation créée."
         },
         "readOnlyBanner": {
           "vacancy": {

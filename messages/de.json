@@ -3736,6 +3736,8 @@
           "interviewsAria": "Vorstellungsgespräche dieser Stelle anzeigen",
           "assignTest": "Prüfung zuweisen",
           "assignTestAria": "Zu Zuweisungen von Prüfungen (Demo)",
+          "createEvaluation": "Bewertung erstellen",
+          "createEvaluationAria": "Eine technische Bewertung für diese Stelle erstellen",
           "results": "Ergebnisse",
           "resultsAria": "Ergebnisse und Kennzahlen dieser Stelle anzeigen",
           "copy": "Kopieren",
@@ -3769,7 +3771,8 @@
           "linkCopied": "Öffentlicher Link kopiert.",
           "linkCopyFailed": "Der öffentliche Link konnte nicht kopiert werden.",
           "published": "Stelle im Stellenportal veröffentlicht.",
-          "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal."
+          "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal.",
+          "evaluationCreated": "Bewertung erstellt."
         },
         "readOnlyBanner": {
           "vacancy": {
