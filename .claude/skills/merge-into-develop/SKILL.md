@@ -55,7 +55,7 @@ Guarda `FEATURE` para el delete final.
 
 ### 1 — Commit de los cambios pendientes
 
-Hazlo **sin preguntar**, con esta convención:
+Sigue el skill **`git-commit-messages`** (`.claude/skills/git-commit-messages/SKILL.md`) **sin preguntar**. En resumen:
 
 1. `git status`, `git diff`, `git diff --staged`.
 2. Bloquear secretos (`.env`, claves, PEM, etc.).

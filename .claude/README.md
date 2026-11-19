@@ -20,8 +20,8 @@ cuando cambien las convenciones del producto.
   `deployment-ci-pipeline` se acota a `app/`, `components/`, `lib/` y `tests/`.
 - Los skills que publican o mergean (`push-ats-*`, `merge-into-develop`) llevan
   `disable-model-invocation: true`: solo corren cuando tú los invocas.
-- `merge-into-develop` trae la convención de commits inline (el skill
-  `git-commit-messages` que referenciaba no vive en el repo).
+- `git-commit-messages` (`/git-commit-messages`) es nuevo: commit en inglés, Conventional Commits + emoji.
+  `merge-into-develop` lo usa en su paso de commit.
 
 ## Cómo añadir algo
 
