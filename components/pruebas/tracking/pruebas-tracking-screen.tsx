@@ -843,17 +843,8 @@ export function PruebasTrackingScreen() {
             <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               {renderActionButtons(selectedRow)}
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                {selectedRow.status === "completed" ? (
-                  <button
-                    type="button"
-                    onClick={openResultsTab}
-                    className="inline-flex min-h-11 min-w-[10rem] items-center justify-center rounded-md border border-emerald-300 bg-emerald-50 px-4 font-sans text-sm font-medium text-emerald-900 hover:bg-emerald-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                    data-testid="tracking-open-result"
-                    aria-controls="tracking-tab-results"
-                  >
-                    {t("detail.openResult")}
-                  </button>
-                ) : selectedRow.qualification === "pending_review" ? (
+                {selectedRow.status !== "completed" &&
+                selectedRow.qualification === "pending_review" ? (
                   <Link
                     href={`${PRUEBAS_HOME_HREF}/revision/${selectedRow.assignment.id}`}
                     className="inline-flex min-h-11 min-w-[10rem] items-center justify-center rounded-md border border-amber-300 bg-amber-50 px-4 font-sans text-sm font-medium text-amber-800 hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"

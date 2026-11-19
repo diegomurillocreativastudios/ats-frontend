@@ -229,7 +229,7 @@ describe("PruebasTrackingScreen UI", () => {
       "href",
       `/portal-pruebas/revision/${IDS.diego}`,
     )
-    expect(screen.getByTestId("tracking-open-result")).toBeInTheDocument()
+    expect(screen.queryByTestId("tracking-open-result")).not.toBeInTheDocument()
   })
 
   it("shows assessment results in the tracking modal results tab", async () => {
@@ -237,7 +237,7 @@ describe("PruebasTrackingScreen UI", () => {
     await openAssignment(IDS.diego)
 
     const dialog = screen.getByRole("dialog")
-    fireEvent.click(within(dialog).getByTestId("tracking-open-result"))
+    fireEvent.click(within(dialog).getByRole("tab", { name: "Resultados" }))
 
     await waitFor(() => {
       expect(
