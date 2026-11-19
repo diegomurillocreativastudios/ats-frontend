@@ -1929,6 +1929,136 @@
         "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova"
       }
+    },
+    "resultsComparison": {
+      "title": "Risultati",
+      "description": "Confronta le prestazioni dei candidati in un test tecnico.",
+      "filters": {
+        "title": "Filtri",
+        "toggle": "Filtri",
+        "regionLabel": "Filtri di confronto",
+        "test": "Test",
+        "testPlaceholder": "Seleziona un test",
+        "noTests": "Nessun test tecnico disponibile.",
+        "vacancy": "Posizione",
+        "vacancyPlaceholder": "Seleziona una posizione",
+        "version": "Versione",
+        "versionPlaceholder": "Seleziona una versione",
+        "versionValue": "Versione {version}",
+        "versionInactive": "Versione {version} (collegamento inattivo)"
+      },
+      "candidates": {
+        "title": "Candidati",
+        "mode": {
+          "manual": "Scegli candidati",
+          "all": "Tutti",
+          "top": "Seleziona un intervallo"
+        },
+        "orderBy": "Ordina per",
+        "order": {
+          "score_desc": "Punteggio più alto",
+          "score_asc": "Punteggio più basso",
+          "name_asc": "Nome A-Z",
+          "name_desc": "Nome Z-A",
+          "date_desc": "Data (più recente)"
+        },
+        "topLabel": "Mostra i candidati da 1 a…",
+        "topInvalid": "Inserisci un numero intero maggiore o uguale a 1.",
+        "search": "Cerca candidato",
+        "searchPlaceholder": "Nome del candidato",
+        "selectedCount": "{count, plural, one {# candidato selezionato} other {# candidati selezionati}}",
+        "clearSelection": "Rimuovi selezione",
+        "optionsTruncated": "Ci sono più candidati di quelli elencabili. Usa la ricerca.",
+        "listLabel": "Candidati che hanno inviato il test",
+        "loading": "Caricamento dei candidati…",
+        "noOptions": "Nessun candidato ha inviato questo test.",
+        "rangeHint": "Mostra i candidati da 1 a {count} nell’ordine scelto. Con «Punteggio più alto» sono i migliori {count}.",
+        "multi": {
+          "label": "Candidati",
+          "placeholder": "Seleziona uno o più candidati",
+          "searchPlaceholder": "Cerca per nome…",
+          "selectVisible": "Seleziona i visibili",
+          "more": "+{count} altri",
+          "remove": "Rimuovi {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidato} other {# candidati}} · Media: {average} · Migliore: {best} · Da revisionare: {pending}"
+      },
+      "chart": {
+        "title": "Miglior tentativo per candidato",
+        "ariaLabel": "{count, plural, one {# Grafico a barre con il miglior punteggio di # candidato} other {# Grafico a barre con il miglior punteggio di # candidati}}",
+        "attempts": "{count, plural, one {# tentativo} other {# tentativi}}",
+        "provisionalLegend": "Ci sono risposte aperte non valutate; il punteggio può aumentare.",
+        "tooltipScore": "Punteggio: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Inviato: {date}",
+        "tooltipVersion": "Versione {version}"
+      },
+      "table": {
+        "title": "Dettaglio",
+        "columns": {
+          "candidateName": "Candidato",
+          "bestScorePercent": "Miglior %",
+          "rawScore": "Punteggio",
+          "attempts": "Tentativi",
+          "versionNumber": "Versione",
+          "bestSubmittedAt": "Data",
+          "status": "Stato"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Valutato",
+          "pending_review": "Da revisionare"
+        }
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Dimensione pagina",
+        "regionAria": "Paginazione del dettaglio",
+        "summary": "Pagina {page} di {totalPages}",
+        "prev": "Precedente",
+        "next": "Successivo",
+        "count": "{count, plural, one {# candidato} other {# candidati}}"
+      },
+      "notices": {
+        "truncated": "Visualizzati {shown} di {total} candidati. Affina i filtri per vedere gli altri.",
+        "otherVersion": "{count, plural, one {# candidato ha svolto} other {# candidati hanno svolto}} un’altra versione di questo test."
+      },
+      "states": {
+        "selectTest": "Seleziona un test per iniziare.",
+        "selectVacancy": "Seleziona una posizione e una versione per vedere i risultati.",
+        "selectCandidates": "Scegli almeno un candidato da confrontare.",
+        "invalidTop": "Indica quanti candidati mostrare (1 o più).",
+        "noLinks": "Questo test non è collegato a nessuna posizione.",
+        "noItems": "Nessun candidato ha inviato questo test.",
+        "loading": "Caricamento dei risultati…"
+      },
+      "errors": {
+        "title": "Impossibile caricare i risultati",
+        "generic": "Si è verificato un errore. Riprova.",
+        "retry": "Riprova"
+      },
+      "detail": {
+        "title": "Risultato di {name}",
+        "attempt": "Tentativo {number}",
+        "scoring": {
+          "scored": "Valutato",
+          "pending_review": "Da revisionare",
+          "other": "In corso"
+        },
+        "score": "Punteggio: {raw} / {max}",
+        "noSessions": "Questo candidato non ha tentativi inviati.",
+        "noOpenAnswers": "Questo tentativo non ha risposte aperte.",
+        "noAnswerText": "Nessuna risposta",
+        "pointsLabel": "Punti (da 0 a {max})",
+        "invalidPoints": "Inserisci un valore tra 0 e {max}.",
+        "grade": "Valuta",
+        "regrade": "Aggiorna",
+        "reviewed": "Valutata",
+        "notReviewed": "Non valutata"
+      }
     }
   },
   "CandidatePortal": {
