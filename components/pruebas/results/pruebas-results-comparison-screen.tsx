@@ -369,7 +369,7 @@ export function PruebasResultsComparisonScreen() {
                     checked={mode === option}
                     onChange={() => setMode(option)}
                     data-testid={`results-comparison-mode-${option}`}
-                    className="h-4 w-4"
+                    className="h-4 w-4 accent-[color:var(--color-green-deep)]"
                   />
                   {t(`candidates.mode.${option}`)}
                 </label>
