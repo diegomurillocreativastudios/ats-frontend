@@ -1559,11 +1559,10 @@
     },
     "review": {
       "title": "Révision manuelle",
-      "description": "Notez les réponses ouvertes en attente avec la grille de la démonstration.",
+      "description": "Notez les réponses ouvertes des tentatives envoyées.",
       "pendingCount": "{count, plural, one {# en attente} other {# en attente}}",
-      "filteredCount": "{count, plural, one {# visible} other {# visibles}}",
       "search": "Rechercher",
-      "searchPlaceholder": "Candidat ou poste",
+      "searchPlaceholder": "Candidat, e-mail ou offre",
       "filters": {
         "title": "Filtres",
         "toggle": "Filtres",
@@ -1579,7 +1578,10 @@
         "openQuestions": "Ouvertes",
         "completedAt": "Envoyée",
         "actions": "Actions",
-        "open": "Réviser"
+        "open": "Réviser",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Tentative {n}",
+        "lockedBy": "En cours de révision par {name}"
       },
       "detail": {
         "title": "Révision de {name}",
@@ -1593,15 +1595,23 @@
         "rubric": "Grille",
         "maxPoints": "Maximum : {max} points",
         "points": "Points attribués",
-        "pointsHint": "Entier de 0 à {max}.",
+        "pointsHint": "Nombre entre 0 et {max}.",
         "notes": "Observations (facultatif)",
         "save": "Enregistrer",
         "saving": "Enregistrement…",
-        "finish": "Terminer la révision"
+        "finish": "Terminer la révision",
+        "progress": "{graded}/{open} notées",
+        "lastSaved": "Dernière sauvegarde par {name}, {at}",
+        "reviewed": "Révisée",
+        "remaining": "{count, plural, one {Il reste # à noter} other {Il en reste # à noter}}",
+        "reopen": "Rouvrir",
+        "reopening": "Réouverture…",
+        "finalizedNotice": "Cette révision est finalisée. Rouvrez-la pour la modifier.",
+        "missing": "Cette réponse doit encore être notée.",
+        "notesHint": "Interne, jamais montré au candidat. {max} caractères maximum."
       },
       "validation": {
-        "pointsRequired": "Indiquez les points attribués.",
-        "pointsInvalid": "Utilisez un entier de 0 à {max}."
+        "pointsInvalid": "Utilisez un nombre entre 0 et {max}."
       },
       "confirm": {
         "finishTitle": "Terminer la révision",
@@ -1610,30 +1620,25 @@
         "dismiss": "Retour"
       },
       "toasts": {
-        "saved": "Brouillon de révision enregistré en mode démonstration.",
-        "finished": "Révision terminée en mode démonstration.",
-        "validationFailed": "Corrigez les points invalides avant de continuer."
+        "saved": "Brouillon de révision enregistré.",
+        "finished": "Révision finalisée.",
+        "reopened": "Révision rouverte.",
+        "validationFailed": "Corrigez les champs invalides avant de continuer."
       },
       "errors": {
-        "generic": "L’action de démonstration n’a pas pu être terminée.",
-        "not_found": "La révision est introuvable.",
-        "scenario_error": "Le service simulé a renvoyé une erreur.",
-        "action_not_allowed": "Cette action n’est pas disponible dans l’état actuel.",
-        "invalid_points": "Les points indiqués ne sont pas valides."
+        "generic": "L'action n'a pas pu être effectuée.",
+        "not_found": "Révision introuvable."
       },
       "states": {
         "loading": "Chargement de la file de révision…",
-        "emptyTitle": "Aucune donnée de démonstration",
-        "emptyDescription": "Le scénario simulé est vide. Réinitialisez les données de démonstration pour continuer.",
         "queueEmptyTitle": "Rien en attente de révision",
-        "queueEmptyDescription": "Il n’y a pas de résultats avec des réponses ouvertes en attente dans la démonstration.",
+        "queueEmptyDescription": "Aucune tentative avec des réponses ouvertes en attente.",
         "filterEmptyTitle": "Aucun résultat",
-        "filterEmptyDescription": "Aucune ligne ne correspond aux filtres. Ajustez-les ou effacez-les.",
+        "filterEmptyDescription": "Aucune tentative ne correspond aux filtres. Ajustez-les ou effacez-les.",
         "errorTitle": "Impossible de charger la révision",
-        "errorDescription": "Le service simulé a renvoyé une erreur. Réessayez.",
         "retry": "Réessayer",
         "notFoundTitle": "Révision indisponible",
-        "notFoundDescription": "Cette affectation n’est pas dans la file de révision ou a déjà été notée."
+        "notFoundDescription": "Cette tentative n'existe pas ou vous n'y avez pas accès."
       }
     },
     "results": {

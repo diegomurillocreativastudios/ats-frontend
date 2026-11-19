@@ -2,238 +2,303 @@
 
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { ArrowLeft } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
 
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
-import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { PruebasReviewDetailSkeleton } from "@/components/pruebas/review/pruebas-review-detail-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
 import {
-  buildReviewDetail,
-  validateReviewDrafts,
+  REVIEW_COMMENT_MAX_LENGTH,
+  completeReview,
+  getReview,
+  getReviewApiStatus,
+  getReviewMissingAnswerIds,
+  lockReview,
+  reopenReview,
+  resolveReviewErrorMessage,
+  saveReviewDraft,
+  unlockReview,
+  type ReviewAnswerInput,
   type ReviewDetail,
-} from "@/lib/pruebas/review"
-import {
-  finishReview,
-  listApplications,
-  listAssignments,
-  listCandidates,
-  listQuestions,
-  listResults,
-  listReviews,
-  listSessions,
-  listTests,
-  listVacancies,
-  listVersions,
-  MockServiceError,
-  saveReviewDrafts,
-} from "@/lib/pruebas/mock-service"
+} from "@/lib/api/recruiter-assessments-reviews"
+import { formatMockDate } from "@/lib/pruebas/formatters"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 const CONTROL_CLASS =
-  "h-11 w-full rounded-md border border-border bg-background px-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-11 w-full rounded-md border border-foreground/30 bg-background px-3 shadow-sm hover:border-foreground/50 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
 const TEXTAREA_CLASS =
-  "min-h-24 w-full rounded-md border border-border bg-background px-3 py-2 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  "min-h-24 w-full rounded-md border border-foreground/30 bg-background px-3 shadow-sm hover:border-foreground/50 py-2 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
-type DraftMap = Record<string, { pointsRaw: string; notes: string }>
+const SECONDARY_BUTTON_CLASS =
+  "inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
-const KNOWN_ERROR_CODES = new Set([
-  "not_found",
-  "scenario_error",
-  "action_not_allowed",
-  "invalid_points",
-])
+/** Visible outline + tint so it reads as a button next to the solid primary one. */
+const OUTLINE_BUTTON_CLASS =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 font-sans text-sm font-semibold text-emerald-900 shadow-sm transition-colors hover:bg-vo-purple/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
-function resolveErrorMessage(
-  error: unknown,
-  t: (key: string) => string,
-): string {
-  if (error instanceof MockServiceError && KNOWN_ERROR_CODES.has(error.code)) {
-    return t(`errors.${error.code}`)
-  }
-  return t("errors.generic")
+const BACK_BUTTON_CLASS =
+  "inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-md border border-foreground/25 bg-background px-4 font-sans text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+
+const ENTER_CLASS = "animate-slide-up motion-reduce:animate-none"
+
+function enterDelay(index: number): { animationDelay: string } {
+  return { animationDelay: `${Math.min(index, 8) * 60}ms` }
 }
+
+interface AnswerDraft {
+  pointsRaw: string
+  comment: string
+  checked: boolean
+}
+
+type DraftMap = Record<string, AnswerDraft>
+type PointsError = "invalid"
 
 function draftsFromDetail(detail: ReviewDetail): DraftMap {
   const next: DraftMap = {}
-  for (const item of detail.openItems) {
-    next[item.question.id] = {
-      pointsRaw:
-        item.review?.pointsAwarded != null
-          ? String(item.review.pointsAwarded)
-          : "",
-      notes: item.review?.reviewerNotes ?? "",
+  for (const answer of detail.answers) {
+    next[answer.answerId] = {
+      pointsRaw: answer.points != null ? String(answer.points) : "",
+      comment: answer.comment ?? "",
+      checked: answer.checked,
     }
   }
   return next
 }
 
+/** Empty string means "no points" (null). Otherwise a finite number in [0, max]. */
+function parsePoints(
+  raw: string,
+  max: number | null,
+): { ok: true; value: number | null } | { ok: false } {
+  const trimmed = raw.trim()
+  if (trimmed === "") return { ok: true, value: null }
+  const value = Number(trimmed)
+  if (!Number.isFinite(value) || value < 0) return { ok: false }
+  if (max != null && value > max) return { ok: false }
+  return { ok: true, value }
+}
+
 export function PruebasReviewDetailScreen() {
   const t = useTranslations("PruebasPortal.review")
-  const params = useParams<{ assignmentId: string }>()
+  const locale = useLocale()
+  const params = useParams<{ sessionId: string }>()
   const router = useRouter()
-  const assignmentId = params.assignmentId
+  const sessionId = params.sessionId
 
   const [detail, setDetail] = useState<ReviewDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
+  const [lockMessage, setLockMessage] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<DraftMap>({})
-  const [fieldErrors, setFieldErrors] = useState<
-    Record<string, "empty" | "invalid">
-  >({})
+  const [pointsErrors, setPointsErrors] = useState<Record<string, PointsError>>(
+    {},
+  )
+  const [missingIds, setMissingIds] = useState<string[]>([])
   const [isSaving, setIsSaving] = useState(false)
   const [isFinishing, setIsFinishing] = useState(false)
+  const [isReopening, setIsReopening] = useState(false)
   const [confirmFinish, setConfirmFinish] = useState(false)
   const [snackbar, setSnackbar] = useState({
     open: false,
     variant: "success" as "success" | "error",
     message: "",
   })
+  const holdsLock = useRef(false)
 
+  const showToast = useCallback(
+    (variant: "success" | "error", message: string) => {
+      setSnackbar({ open: true, variant, message })
+    },
+    [],
+  )
+
+  const applyDetail = useCallback((next: ReviewDetail) => {
+    setDetail(next)
+    setDrafts(draftsFromDetail(next))
+    setPointsErrors({})
+    setMissingIds([])
+  }, [])
+
+  /** GET detail, then take the lock unless the attempt is already finalized. */
   const load = useCallback(async () => {
     setIsLoading(true)
     setLoadError(null)
     setNotFound(false)
+    setLockMessage(null)
+    holdsLock.current = false
     try {
-      const [
-        assignments,
-        applications,
-        candidates,
-        vacancies,
-        tests,
-        versions,
-        questions,
-        results,
-        sessions,
-        reviews,
-      ] = await Promise.all([
-        listAssignments(),
-        listApplications(),
-        listCandidates(),
-        listVacancies(),
-        listTests(),
-        listVersions(),
-        listQuestions(),
-        listResults(),
-        listSessions(),
-        listReviews(assignmentId),
-      ])
-      const next = buildReviewDetail({
-        assignmentId,
-        assignments,
-        applications,
-        candidates,
-        vacancies,
-        tests,
-        versions,
-        questions,
-        results,
-        sessions,
-        reviews,
-      })
-      if (!next) {
-        setDetail(null)
-        setNotFound(true)
-        return
+      const next = await getReview(sessionId)
+      applyDetail(next)
+      if (next.status === "pending") {
+        try {
+          await lockReview(sessionId)
+          holdsLock.current = true
+        } catch (error) {
+          if (getReviewApiStatus(error) === 409) {
+            setLockMessage(resolveReviewErrorMessage(error, t("errors.generic")))
+          } else {
+            throw error
+          }
+        }
       }
-      setDetail(next)
-      setDrafts(draftsFromDetail(next))
-      setFieldErrors({})
     } catch (error) {
       setDetail(null)
-      setLoadError(resolveErrorMessage(error, t))
+      if (getReviewApiStatus(error) === 404) {
+        setNotFound(true)
+      } else {
+        setLoadError(resolveReviewErrorMessage(error, t("errors.generic")))
+      }
     } finally {
       setIsLoading(false)
     }
-  }, [assignmentId, t])
+  }, [sessionId, applyDetail, t])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const validationItems = useMemo(() => {
-    if (!detail) return []
-    return detail.openItems.map((item) => ({
-      questionId: item.question.id,
-      maxPoints: item.question.maxPoints,
-      pointsRaw: drafts[item.question.id]?.pointsRaw ?? "",
-    }))
-  }, [detail, drafts])
-
-  const showToast = (variant: "success" | "error", message: string) => {
-    setSnackbar({ open: true, variant, message })
-  }
-
-  const collectItemsOrErrors = () => {
-    const errors = validateReviewDrafts(validationItems)
-    setFieldErrors(errors)
-    if (Object.keys(errors).length > 0 || !detail) {
-      return null
+  const releaseLock = useCallback(async () => {
+    if (!holdsLock.current) return
+    holdsLock.current = false
+    try {
+      await unlockReview(sessionId)
+    } catch {
+      // The lock expires on its own after 2 h without activity.
     }
-    return detail.openItems.map((item) => {
-      const draft = drafts[item.question.id]!
-      return {
-        questionId: item.question.id,
-        pointsAwarded: Number(draft.pointsRaw.trim()),
-        reviewerNotes: draft.notes.trim() || undefined,
+  }, [sessionId])
+
+  // Leaving the screen by any other route also frees the lock.
+  useEffect(() => {
+    return () => {
+      void releaseLock()
+    }
+  }, [releaseLock])
+
+  const isFinalized = detail?.status === "finalized"
+  const isReadOnly = isFinalized || lockMessage != null
+  const isPsychometric = detail?.isPsychometric ?? false
+  const busy = isSaving || isFinishing || isReopening
+
+  const gradedCount = useMemo(() => {
+    if (!detail) return 0
+    if (isReadOnly) return detail.gradedCount
+    return detail.answers.filter((answer) => {
+      const draft = drafts[answer.answerId]
+      if (!draft) return false
+      return isPsychometric ? draft.checked : draft.pointsRaw.trim() !== ""
+    }).length
+  }, [detail, drafts, isReadOnly, isPsychometric])
+
+  const openCount = detail?.openCount ?? 0
+  const remaining = Math.max(0, openCount - gradedCount)
+
+  /** Validates the screen and builds the PUT /draft body (every answer, full state). */
+  const buildDraftBody = (): ReviewAnswerInput[] | null => {
+    if (!detail) return null
+    const errors: Record<string, PointsError> = {}
+    const body: ReviewAnswerInput[] = []
+    for (const answer of detail.answers) {
+      const draft = drafts[answer.answerId]
+      if (!draft) continue
+      if (isPsychometric) {
+        body.push({ answerId: answer.answerId, checked: draft.checked })
+        continue
       }
-    })
+      const parsed = parsePoints(draft.pointsRaw, answer.maxPoints)
+      if (parsed.ok === false || draft.comment.length > REVIEW_COMMENT_MAX_LENGTH) {
+        errors[answer.answerId] = "invalid"
+        continue
+      }
+      body.push({
+        answerId: answer.answerId,
+        points: parsed.value,
+        comment: draft.comment.trim() === "" ? null : draft.comment,
+      })
+    }
+    setPointsErrors(errors)
+    return Object.keys(errors).length > 0 ? null : body
   }
 
   const handleSave = async () => {
-    const items = collectItemsOrErrors()
-    if (!items) {
+    const body = buildDraftBody()
+    if (!body) {
       showToast("error", t("toasts.validationFailed"))
       return
     }
     setIsSaving(true)
     try {
-      await saveReviewDrafts({ assignmentId, items })
+      applyDetail(await saveReviewDraft(sessionId, body))
       showToast("success", t("toasts.saved"))
-      await load()
     } catch (error) {
-      showToast("error", resolveErrorMessage(error, t))
+      showToast("error", resolveReviewErrorMessage(error, t("errors.generic")))
     } finally {
       setIsSaving(false)
     }
   }
 
   const handleFinishConfirm = async () => {
-    const items = collectItemsOrErrors()
-    if (!items) {
+    const body = buildDraftBody()
+    if (!body) {
       setConfirmFinish(false)
       showToast("error", t("toasts.validationFailed"))
       return
     }
     setIsFinishing(true)
     try {
-      await finishReview({ assignmentId, items })
+      await saveReviewDraft(sessionId, body)
+      await completeReview(sessionId)
+      holdsLock.current = false
       showToast("success", t("toasts.finished"))
       setConfirmFinish(false)
       router.push(`${PRUEBAS_HOME_HREF}/revision`)
     } catch (error) {
-      showToast("error", resolveErrorMessage(error, t))
+      const ids = getReviewMissingAnswerIds(error)
+      if (ids.length > 0) setMissingIds(ids)
+      showToast("error", resolveReviewErrorMessage(error, t("errors.generic")))
       setConfirmFinish(false)
     } finally {
       setIsFinishing(false)
     }
   }
 
+  const handleReopen = async () => {
+    setIsReopening(true)
+    try {
+      await reopenReview(sessionId)
+      showToast("success", t("toasts.reopened"))
+      await load()
+    } catch (error) {
+      showToast("error", resolveReviewErrorMessage(error, t("errors.generic")))
+    } finally {
+      setIsReopening(false)
+    }
+  }
+
+  const handleBackToQueue = async () => {
+    await releaseLock()
+    router.push(`${PRUEBAS_HOME_HREF}/revision`)
+  }
+
+  const updateDraft = (answerId: string, patch: Partial<AnswerDraft>) => {
+    setDrafts((current) => ({
+      ...current,
+      [answerId]: {
+        ...(current[answerId] ?? { pointsRaw: "", comment: "", checked: false }),
+        ...patch,
+      },
+    }))
+  }
+
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-        <PortalPageHeader
-          title={t("detail.titleFallback")}
-          description={t("description")}
-        />
-        <LoadingSkeleton rows={6} />
-      </div>
-    )
+    return <PruebasReviewDetailSkeleton />
   }
 
   if (loadError) {
@@ -245,12 +310,12 @@ export function PruebasReviewDetailScreen() {
         />
         <ErrorState
           title={t("states.errorTitle")}
-          description={t("states.errorDescription")}
+          description={loadError}
           action={
             <button
               type="button"
               onClick={() => void load()}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+              className={SECONDARY_BUTTON_CLASS}
             >
               {t("states.retry")}
             </button>
@@ -286,63 +351,138 @@ export function PruebasReviewDetailScreen() {
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8">
-      <PortalPageHeader
-        title={t("detail.title", { name: detail.candidateName })}
-        description={t("detail.subtitle", {
-          vacancy: detail.vacancyTitle,
-          test: detail.testTitle,
-          version: detail.versionNumber,
-        })}
-      />
-
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href={`${PRUEBAS_HOME_HREF}/revision`}
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+      <div className={`flex flex-col gap-3 ${ENTER_CLASS}`}>
+        <button
+          type="button"
+          className={BACK_BUTTON_CLASS}
           data-testid="review-back-queue"
+          disabled={busy}
+          onClick={() => void handleBackToQueue()}
         >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {t("detail.backToQueue")}
-        </Link>
+        </button>
+        <PortalPageHeader
+          title={t("detail.title", { name: detail.candidateName })}
+          description={t("detail.subtitle", {
+            vacancy: detail.vacancyTitle,
+            test: detail.assessmentTitle,
+            version: detail.versionNumber,
+          })}
+        />
       </div>
 
-      <section
-        className="glass-card rounded-xl border border-border p-4 md:p-5"
-        aria-labelledby="review-instructions-heading"
+      <div
+        className={`flex flex-wrap items-center gap-3 ${ENTER_CLASS}`}
+        style={enterDelay(1)}
       >
-        <h2
-          id="review-instructions-heading"
-          className="font-display text-base font-semibold text-foreground"
+        {isFinalized ? (
+          <button
+            type="button"
+            data-testid="review-reopen"
+            className={OUTLINE_BUTTON_CLASS}
+            disabled={busy}
+            onClick={() => void handleReopen()}
+          >
+            {isReopening ? t("detail.reopening") : t("detail.reopen")}
+          </button>
+        ) : null}
+        <p
+          className="font-sans text-sm text-muted-foreground"
+          data-testid="review-progress"
         >
-          {t("detail.instructions")}
-        </h2>
-        <p className="mt-2 font-sans text-sm text-foreground">
-          {detail.instructions}
+          {t("detail.progress", { graded: gradedCount, open: openCount })}
         </p>
-      </section>
+        {detail.lastSaved ? (
+          <p
+            className="font-sans text-sm text-muted-foreground"
+            data-testid="review-last-saved"
+          >
+            {t("detail.lastSaved", {
+              name: detail.lastSaved.userName,
+              at: formatMockDate(detail.lastSaved.atUtc, locale),
+            })}
+          </p>
+        ) : null}
+      </div>
+
+      {lockMessage ? (
+        <p
+          role="status"
+          data-testid="review-lock-message"
+          className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 font-sans text-sm text-amber-800"
+        >
+          {lockMessage}
+        </p>
+      ) : null}
+      {isFinalized ? (
+        <p
+          role="status"
+          data-testid="review-finalized-message"
+          className="rounded-md border border-border bg-muted/40 px-3 py-2 font-sans text-sm text-foreground"
+        >
+          {t("detail.finalizedNotice")}
+        </p>
+      ) : null}
+
+      {detail.instructions ? (
+        <section
+          className={`glass-card rounded-xl border border-border p-4 md:p-5 ${ENTER_CLASS}`}
+          style={enterDelay(2)}
+          aria-labelledby="review-instructions-heading"
+        >
+          <h2
+            id="review-instructions-heading"
+            className="font-display text-base font-semibold text-foreground"
+          >
+            {t("detail.instructions")}
+          </h2>
+          <p className="mt-2 whitespace-pre-wrap font-sans text-sm text-foreground">
+            {detail.instructions}
+          </p>
+        </section>
+      ) : null}
 
       <ol className="flex flex-col gap-4" data-testid="review-open-items">
-        {detail.openItems.map((item, index) => {
-          const draft = drafts[item.question.id] ?? {
+        {detail.answers.map((answer, index) => {
+          const draft = drafts[answer.answerId] ?? {
             pointsRaw: "",
-            notes: "",
+            comment: "",
+            checked: false,
           }
-          const error = fieldErrors[item.question.id]
-          const pointsId = `review-points-${item.question.id}`
-          const notesId = `review-notes-${item.question.id}`
+          const id = answer.answerId
+          const pointsId = `review-points-${id}`
+          const notesId = `review-notes-${id}`
+          const checkId = `review-checked-${id}`
+          const hasError = Boolean(pointsErrors[id])
+          const isMissing = missingIds.includes(id)
           return (
             <li
-              key={item.question.id}
-              className="glass-card flex flex-col gap-4 rounded-xl border border-border p-4 md:p-5"
+              key={id}
+              className={`glass-card flex flex-col gap-4 rounded-xl border p-4 md:p-5 ${ENTER_CLASS} ${
+                isMissing ? "border-destructive" : "border-border"
+              }`}
+              style={enterDelay(index + 3)}
               data-testid="review-open-item"
-              data-question-id={item.question.id}
+              data-answer-id={id}
+              data-missing={isMissing ? "true" : undefined}
             >
               <div>
                 <p className="font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {t("detail.questionLabel", { index: index + 1 })}
                 </p>
                 <h3 className="mt-1 font-display text-lg font-semibold text-foreground">
-                  {item.question.prompt}
+                  {answer.prompt}
                 </h3>
+                {isMissing ? (
+                  <p
+                    className="mt-1 font-sans text-sm text-destructive"
+                    role="alert"
+                    data-testid={`review-missing-${id}`}
+                  >
+                    {t("detail.missing")}
+                  </p>
+                ) : null}
               </div>
 
               <div>
@@ -351,108 +491,128 @@ export function PruebasReviewDetailScreen() {
                 </p>
                 <p
                   className="mt-1 whitespace-pre-wrap font-sans text-sm text-foreground"
-                  data-testid={`review-answer-${item.question.id}`}
+                  data-testid={`review-answer-${id}`}
                 >
-                  {item.answerText ?? t("detail.noAnswer")}
+                  {answer.text ?? t("detail.noAnswer")}
                 </p>
               </div>
 
-              <div>
-                <p className="font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  {t("detail.rubric")}
-                </p>
-                <p className="mt-1 font-sans text-sm text-foreground">
-                  {item.question.rubric}
-                </p>
-                <p className="mt-1 font-sans text-xs text-muted-foreground">
-                  {t("detail.maxPoints", { max: item.question.maxPoints })}
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor={pointsId}
-                  className="font-sans text-sm font-medium text-foreground"
-                >
-                  {t("detail.points")}
-                </label>
-                <input
-                  id={pointsId}
-                  type="text"
-                  inputMode="numeric"
-                  data-testid={`review-points-${item.question.id}`}
-                  className={CONTROL_CLASS}
-                  value={draft.pointsRaw}
-                  aria-invalid={Boolean(error)}
-                  aria-describedby={
-                    error ? `${pointsId}-error` : `${pointsId}-hint`
-                  }
-                  onChange={(event) =>
-                    setDrafts((current) => ({
-                      ...current,
-                      [item.question.id]: {
-                        ...draft,
-                        pointsRaw: event.target.value,
-                      },
-                    }))
-                  }
-                />
-                <p
-                  id={`${pointsId}-hint`}
-                  className="font-sans text-xs text-muted-foreground"
-                >
-                  {t("detail.pointsHint", { max: item.question.maxPoints })}
-                </p>
-                {error ? (
-                  <p
-                    id={`${pointsId}-error`}
-                    className="font-sans text-sm text-destructive"
-                    role="alert"
-                    data-testid={`review-points-error-${item.question.id}`}
-                  >
-                    {error === "empty"
-                      ? t("validation.pointsRequired")
-                      : t("validation.pointsInvalid", {
-                          max: item.question.maxPoints,
-                        })}
+              {answer.rubric ? (
+                <div>
+                  <p className="font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {t("detail.rubric")}
                   </p>
-                ) : null}
-              </div>
+                  <p className="mt-1 whitespace-pre-wrap font-sans text-sm text-foreground">
+                    {answer.rubric}
+                  </p>
+                  {!isPsychometric && answer.maxPoints != null ? (
+                    <p className="mt-1 font-sans text-xs text-muted-foreground">
+                      {t("detail.maxPoints", { max: answer.maxPoints })}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
-              <div className="flex flex-col gap-1.5">
+              {isPsychometric ? (
                 <label
-                  htmlFor={notesId}
-                  className="font-sans text-sm font-medium text-foreground"
+                  htmlFor={checkId}
+                  className="flex min-h-11 items-center gap-2 font-sans text-sm font-medium text-foreground"
                 >
-                  {t("detail.notes")}
+                  <input
+                    id={checkId}
+                    type="checkbox"
+                    data-testid={checkId}
+                    className="h-5 w-5"
+                    checked={draft.checked}
+                    disabled={isReadOnly}
+                    onChange={(event) =>
+                      updateDraft(id, { checked: event.target.checked })
+                    }
+                  />
+                  {t("detail.reviewed")}
                 </label>
-                <textarea
-                  id={notesId}
-                  data-testid={`review-notes-${item.question.id}`}
-                  className={TEXTAREA_CLASS}
-                  value={draft.notes}
-                  onChange={(event) =>
-                    setDrafts((current) => ({
-                      ...current,
-                      [item.question.id]: {
-                        ...draft,
-                        notes: event.target.value,
-                      },
-                    }))
-                  }
-                />
-              </div>
+              ) : (
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor={pointsId}
+                    className="font-sans text-sm font-medium text-foreground"
+                  >
+                    {t("detail.points")}
+                  </label>
+                  <input
+                    id={pointsId}
+                    type="number"
+                    step="any"
+                    min={0}
+                    max={answer.maxPoints ?? undefined}
+                    data-testid={pointsId}
+                    className={CONTROL_CLASS}
+                    value={draft.pointsRaw}
+                    disabled={isReadOnly}
+                    aria-invalid={hasError}
+                    aria-describedby={
+                      hasError ? `${pointsId}-error` : `${pointsId}-hint`
+                    }
+                    onChange={(event) =>
+                      updateDraft(id, { pointsRaw: event.target.value })
+                    }
+                  />
+                  <p
+                    id={`${pointsId}-hint`}
+                    className="font-sans text-xs text-muted-foreground"
+                  >
+                    {t("detail.pointsHint", { max: answer.maxPoints ?? 0 })}
+                  </p>
+                  {hasError ? (
+                    <p
+                      id={`${pointsId}-error`}
+                      className="font-sans text-sm text-destructive"
+                      role="alert"
+                      data-testid={`review-points-error-${id}`}
+                    >
+                      {t("validation.pointsInvalid", {
+                        max: answer.maxPoints ?? 0,
+                      })}
+                    </p>
+                  ) : null}
+                </div>
+              )}
+
+              {isPsychometric ? null : (
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor={notesId}
+                    className="font-sans text-sm font-medium text-foreground"
+                  >
+                    {t("detail.notes")}
+                  </label>
+                  <textarea
+                    id={notesId}
+                    data-testid={notesId}
+                    className={TEXTAREA_CLASS}
+                    value={draft.comment}
+                    maxLength={REVIEW_COMMENT_MAX_LENGTH}
+                    disabled={isReadOnly}
+                    onChange={(event) =>
+                      updateDraft(id, { comment: event.target.value })
+                    }
+                  />
+                  <p className="font-sans text-xs text-muted-foreground">
+                    {t("detail.notesHint", { max: REVIEW_COMMENT_MAX_LENGTH })}
+                  </p>
+                </div>
+              )}
             </li>
           )
         })}
       </ol>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <div className={`flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center ${ENTER_CLASS}`}>
         <button
           type="button"
           data-testid="review-save"
-          className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={isSaving || isFinishing}
+          className={OUTLINE_BUTTON_CLASS}
+          disabled={isReadOnly || busy}
           onClick={() => void handleSave()}
         >
           {isSaving ? t("detail.saving") : t("detail.save")}
@@ -461,10 +621,9 @@ export function PruebasReviewDetailScreen() {
           type="button"
           data-testid="review-finish"
           className="inline-flex min-h-11 items-center justify-center rounded-md bg-vo-purple px-4 font-sans text-sm font-medium text-white hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          disabled={isSaving || isFinishing}
+          disabled={isReadOnly || busy || remaining > 0}
           onClick={() => {
-            const items = collectItemsOrErrors()
-            if (!items) {
+            if (!buildDraftBody()) {
               showToast("error", t("toasts.validationFailed"))
               return
             }
@@ -473,6 +632,14 @@ export function PruebasReviewDetailScreen() {
         >
           {t("detail.finish")}
         </button>
+        {!isReadOnly && remaining > 0 ? (
+          <p
+            className="font-sans text-sm text-muted-foreground"
+            data-testid="review-remaining"
+          >
+            {t("detail.remaining", { count: remaining })}
+          </p>
+        ) : null}
       </div>
 
       <ConfirmDialog

@@ -1559,11 +1559,10 @@
     },
     "review": {
       "title": "Revisione manuale",
-      "description": "Valuta le risposte aperte in attesa con la rubrica della dimostrazione.",
+      "description": "Valuta le risposte aperte dei tentativi inviati.",
       "pendingCount": "{count, plural, one {# in attesa} other {# in attesa}}",
-      "filteredCount": "{count, plural, one {# visibile} other {# visibili}}",
       "search": "Cerca",
-      "searchPlaceholder": "Candidato o posizione",
+      "searchPlaceholder": "Candidato, e-mail o posizione",
       "filters": {
         "title": "Filtri",
         "toggle": "Filtri",
@@ -1579,7 +1578,10 @@
         "openQuestions": "Aperte",
         "completedAt": "Inviata",
         "actions": "Azioni",
-        "open": "Revisiona"
+        "open": "Revisiona",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Tentativo {n}",
+        "lockedBy": "In revisione da {name}"
       },
       "detail": {
         "title": "Revisione di {name}",
@@ -1593,15 +1595,23 @@
         "rubric": "Rubrica",
         "maxPoints": "Massimo: {max} punti",
         "points": "Punti assegnati",
-        "pointsHint": "Intero da 0 a {max}.",
+        "pointsHint": "Numero tra 0 e {max}.",
         "notes": "Osservazioni (facoltativo)",
         "save": "Salva",
         "saving": "Salvataggio…",
-        "finish": "Termina revisione"
+        "finish": "Termina revisione",
+        "progress": "{graded}/{open} valutate",
+        "lastSaved": "Ultimo salvataggio di {name}, {at}",
+        "reviewed": "Rivista",
+        "remaining": "{count, plural, one {Manca # da valutare} other {Mancano # da valutare}}",
+        "reopen": "Riapri",
+        "reopening": "Riapertura…",
+        "finalizedNotice": "Questa revisione è finalizzata. Riaprila per modificarla.",
+        "missing": "Questa risposta deve ancora essere valutata.",
+        "notesHint": "Interno, mai mostrato al candidato. Massimo {max} caratteri."
       },
       "validation": {
-        "pointsRequired": "Indica i punti assegnati.",
-        "pointsInvalid": "Usa un intero da 0 a {max}."
+        "pointsInvalid": "Usa un numero tra 0 e {max}."
       },
       "confirm": {
         "finishTitle": "Termina revisione",
@@ -1610,30 +1620,25 @@
         "dismiss": "Indietro"
       },
       "toasts": {
-        "saved": "Bozza di revisione salvata in modalità dimostrazione.",
-        "finished": "Revisione terminata in modalità dimostrazione.",
-        "validationFailed": "Correggi i punti non validi prima di continuare."
+        "saved": "Bozza di revisione salvata.",
+        "finished": "Revisione finalizzata.",
+        "reopened": "Revisione riaperta.",
+        "validationFailed": "Correggi i campi non validi prima di continuare."
       },
       "errors": {
-        "generic": "Non è stato possibile completare l’azione di dimostrazione.",
-        "not_found": "Revisione non trovata.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
-        "action_not_allowed": "Questa azione non è disponibile nello stato attuale.",
-        "invalid_points": "I punti indicati non sono validi."
+        "generic": "Impossibile completare l'azione.",
+        "not_found": "Revisione non trovata."
       },
       "states": {
         "loading": "Caricamento della coda di revisione…",
-        "emptyTitle": "Nessun dato di dimostrazione",
-        "emptyDescription": "Lo scenario simulato è vuoto. Reimposta i dati di dimostrazione per continuare.",
         "queueEmptyTitle": "Niente in attesa di revisione",
-        "queueEmptyDescription": "Non ci sono risultati con risposte aperte in attesa nella demo.",
+        "queueEmptyDescription": "Nessun tentativo con risposte aperte in sospeso.",
         "filterEmptyTitle": "Nessuna corrispondenza",
-        "filterEmptyDescription": "Nessuna riga soddisfa i filtri. Modificali o puliscili.",
+        "filterEmptyDescription": "Nessun tentativo corrisponde ai filtri. Modificali o cancellali.",
         "errorTitle": "Impossibile caricare la revisione",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova",
         "notFoundTitle": "Revisione non disponibile",
-        "notFoundDescription": "Questa assegnazione non è in coda di revisione o è già stata valutata."
+        "notFoundDescription": "Questo tentativo non esiste o non hai accesso."
       }
     },
     "results": {
