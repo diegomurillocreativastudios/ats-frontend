@@ -287,6 +287,39 @@ export function normalizeAssessmentLinksCatalog(
   return { versions, vacancies, links }
 }
 
+/**
+ * Vínculos de una evaluación (todas sus versiones, activos e inactivos).
+ * El backend ya entrega las filas ordenadas (versionNumber DESC, vacancyTitle
+ * ASC) y con el mismo scoping por empresa que Vinculaciones: no se re-ordena
+ * ni se filtra aquí.
+ */
+export function normalizeAssessmentTestLinks(
+  raw: unknown,
+): AssessmentLinkRow[] {
+  const root = asRecord(raw)
+  const linksRaw = Array.isArray(raw)
+    ? raw
+    : Array.isArray(root?.links)
+      ? root.links
+      : Array.isArray(root?.Links)
+        ? root.Links
+        : []
+  return linksRaw
+    .map(normalizeAssessmentLinkRow)
+    .filter((item): item is AssessmentLinkRow => item != null)
+}
+
+export function assessmentTestLinksPath(testId: string): string {
+  return `/api/recruiter/assessments/tests/${encodeURIComponent(testId)}/links`
+}
+
+export async function listAssessmentTestLinks(
+  testId: string,
+): Promise<AssessmentLinkRow[]> {
+  const raw = await apiClient.get(assessmentTestLinksPath(testId))
+  return normalizeAssessmentTestLinks(raw)
+}
+
 export async function getAssessmentLinksCatalog(): Promise<AssessmentLinksCatalog> {
   const raw = await apiClient.get(LINKS_PATH)
   return normalizeAssessmentLinksCatalog(raw)

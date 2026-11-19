@@ -846,7 +846,10 @@
         "questions_required": "Añade al menos una pregunta antes de publicar.",
         "questions_incompatible": "Hay preguntas incompatibles con la categoría.",
         "publish_integrity": "No se pudo publicar sin alterar versiones existentes.",
-        "scenario_error": "Ocurrió un error al procesar la solicitud."
+        "scenario_error": "Ocurrió un error al procesar la solicitud.",
+        "vacancy_closed": "La vacante está cerrada y no se puede vincular.",
+        "duplicate_link": "Ya existe un vínculo para esa versión y vacante.",
+        "forbidden": "No tienes permiso sobre la empresa de esta vacante."
       },
       "pagination": {
         "perPage": "Por página",
@@ -896,7 +899,11 @@
         "createdAtValue": "{date} a las {time}",
         "openVersions": "Ver versiones",
         "questionCount": "{count} preguntas",
-        "versionCaption": "Versión"
+        "versionCaption": "Versión",
+        "linksLoading": "Cargando vínculos…",
+        "linksErrorTitle": "No se pudieron cargar los vínculos",
+        "linksErrorDescription": "La evaluación se muestra completa; solo falló la lista de vacantes vinculadas. Intenta de nuevo.",
+        "linkedOn": "Vinculada el {date}"
       },
       "candidatePreview": {
         "notice": "Vista para el personal. Así verá el candidato la prueba. No se envía ningún intento.",
@@ -1021,7 +1028,9 @@
           "confirmTitle": "Publicar evaluación",
           "confirmDescription": "Se congela la versión {number}. Editar después no altera este snapshot.",
           "confirm": "Publicar",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "vacancySummaryTitle": "Listo para crear y vincular",
+          "vacancyNotice": "Se creará la evaluación, se publicará y se vinculará a esta vacante en un solo paso. Asignarla a los candidatos es un paso aparte."
         },
         "clonePublished": {
           "title": "Crear borrador desde la versión publicada",
@@ -1033,7 +1042,8 @@
           "back": "Atrás",
           "next": "Siguiente",
           "save": "Guardar",
-          "saving": "Guardando…"
+          "saving": "Guardando…",
+          "createAndLink": "Crear y vincular"
         },
         "toasts": {
           "saved": "Evaluación guardada.",
@@ -3772,7 +3782,8 @@
           "linkCopyFailed": "No se pudo copiar el enlace público.",
           "published": "Vacante publicada en el portal de oportunidades.",
           "archived": "Vacante archivada: ya no aparece en el portal de oportunidades.",
-          "evaluationCreated": "Evaluación creada."
+          "evaluationCreated": "Evaluación creada.",
+          "evaluationLinked": "Evaluación creada y vinculada a la vacante."
         },
         "readOnlyBanner": {
           "vacancy": {

@@ -49,6 +49,19 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   }
 })
 
+const createAndLinkVacancyAssessment = vi.fn()
+
+vi.mock("@/lib/api/recruiter-vacancy-assessments", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/lib/api/recruiter-vacancy-assessments")
+  >("@/lib/api/recruiter-vacancy-assessments")
+  return {
+    ...actual,
+    createAndLinkVacancyAssessment: (...args: unknown[]) =>
+      createAndLinkVacancyAssessment(...args),
+  }
+})
+
 const replaceMock = vi.fn()
 const pushMock = vi.fn()
 
@@ -196,8 +209,13 @@ function renderEditor(
     mode: "create" | "edit"
     testId?: string
     presentation?: "page" | "modal"
+    vacancyId?: string
     onRequestClose?: () => void
-    onPersisted?: (notice: { published: boolean }) => void
+    onPersisted?: (notice: {
+      published: boolean
+      linkId?: string
+      testVersionId?: string
+    }) => void
   } = { mode: "create" },
 ) {
   return render(
@@ -215,10 +233,66 @@ async function saveFromHere() {
   fireEvent.click(await screen.findByRole("button", { name: "Guardar" }))
 }
 
+async function createAndLinkFromHere() {
+  for (let step = 0; step < 4; step += 1) {
+    if (screen.queryByRole("button", { name: "Crear y vincular" })) break
+    fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+  }
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Crear y vincular" }),
+  )
+}
+
+async function fillWizardWithOneQuestion() {
+  fireEvent.change(screen.getByLabelText("Nombre"), {
+    target: { value: "Fundamentos de JavaScript" },
+  })
+  fireEvent.change(screen.getByLabelText("Descripción"), {
+    target: { value: "Evaluación técnica básica." },
+  })
+  fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+  const instructions = await screen.findByLabelText("Instrucciones")
+  fireEvent.change(instructions, {
+    target: { value: "Responde las preguntas." },
+  })
+  fireEvent.click(screen.getByRole("button", { name: "Siguiente" }))
+  await screen.findByText("Preguntas de la evaluación")
+  fireEvent.click(screen.getByRole("button", { name: "Agregar pregunta" }))
+  const questionDialog = await screen.findByRole("dialog", {
+    name: "Agregar pregunta",
+  })
+  fireEvent.change(within(questionDialog).getByLabelText("Enunciado"), {
+    target: { value: "¿Listo?" },
+  })
+  fireEvent.change(
+    within(questionDialog).getByLabelText("Texto de la opción 1"),
+    { target: { value: "Sí" } },
+  )
+  fireEvent.change(
+    within(questionDialog).getByLabelText("Texto de la opción 2"),
+    { target: { value: "No" } },
+  )
+  fireEvent.click(
+    within(questionDialog).getByRole("button", { name: "Guardar" }),
+  )
+  await screen.findByText("¿Listo?")
+}
+
 beforeEach(() => {
   replaceMock.mockReset()
   pushMock.mockReset()
   createAssessmentTest.mockReset()
+  createAndLinkVacancyAssessment.mockReset()
+  createAndLinkVacancyAssessment.mockResolvedValue({
+    test: publishedDetail(),
+    link: {
+      id: "link-1",
+      vacancyId: "vac-99",
+      testVersionId: "ver-1",
+      active: true,
+      linkedAt: "2026-11-18T10:00:00.000Z",
+    },
+  })
   updateAssessmentTest.mockReset()
   getAssessmentTestDetail.mockReset()
   createAssessmentQuestion.mockReset()
@@ -604,6 +678,90 @@ describe("PruebasEvaluationEditor UI", () => {
       )
     })
     expect(updateAssessmentTest).not.toHaveBeenCalled()
+  })
+
+  it("crea, publica y vincula en una sola llamada cuando viene de una vacante", async () => {
+    const onPersisted = vi.fn()
+    renderEditor({
+      mode: "create",
+      presentation: "modal",
+      vacancyId: "vac-99",
+      onPersisted,
+    })
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("dialog", { name: "Nueva evaluación" }),
+      ).toBeInTheDocument()
+    })
+
+    await fillWizardWithOneQuestion()
+    await createAndLinkFromHere()
+
+    await waitFor(() => {
+      expect(createAndLinkVacancyAssessment).toHaveBeenCalledWith(
+        "vac-99",
+        expect.objectContaining({
+          title: "Fundamentos de JavaScript",
+          description: "Evaluación técnica básica.",
+          instructions: "Responde las preguntas.",
+        }),
+      )
+    })
+    const [, input] = createAndLinkVacancyAssessment.mock.calls[0] as [
+      string,
+      { questions: unknown[] },
+    ]
+    expect(input.questions).toHaveLength(1)
+    expect(createAssessmentTest).not.toHaveBeenCalled()
+    expect(onPersisted).toHaveBeenCalledWith({
+      published: true,
+      linkId: "link-1",
+      testVersionId: "ver-1",
+    })
+  })
+
+  it("no pide empresa cuando la vacante la define", async () => {
+    listRecruiterCompanies.mockResolvedValue([
+      { id: "co-1", name: "Uno", isActive: true },
+      { id: "co-2", name: "Dos", isActive: true },
+    ])
+    renderEditor({ mode: "create", presentation: "modal", vacancyId: "vac-99" })
+
+    expect(await screen.findByLabelText("Nombre")).toBeInTheDocument()
+    expect(screen.queryByLabelText("Empresa")).not.toBeInTheDocument()
+  })
+
+  it("avisa y no cierra cuando la vacante está cerrada", async () => {
+    const onPersisted = vi.fn()
+    const closed = new Error("vacancy_closed") as Error & {
+      status: number
+      body: unknown
+    }
+    closed.status = 400
+    closed.body = { code: "vacancy_closed" }
+    createAndLinkVacancyAssessment.mockRejectedValueOnce(closed)
+
+    renderEditor({
+      mode: "create",
+      presentation: "modal",
+      vacancyId: "vac-99",
+      onPersisted,
+    })
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("dialog", { name: "Nueva evaluación" }),
+      ).toBeInTheDocument()
+    })
+
+    await fillWizardWithOneQuestion()
+    await createAndLinkFromHere()
+
+    expect(
+      await screen.findByText("La vacante está cerrada y no se puede vincular."),
+    ).toBeInTheDocument()
+    expect(onPersisted).not.toHaveBeenCalled()
   })
 
   it("keeps form values when save fails", async () => {

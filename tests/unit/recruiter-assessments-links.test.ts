@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   createAssessmentLink,
   getAssessmentLinkApiErrorCode,
+  assessmentTestLinksPath,
   getAssessmentLinksCatalog,
+  listAssessmentTestLinks,
   normalizeAssessmentLinkRow,
+  normalizeAssessmentTestLinks,
   normalizeAssessmentLinksCatalog,
   resolveAssessmentLinkErrorMessage,
   setAssessmentLinkActive,
@@ -240,5 +243,95 @@ describe("assessment links API calls", () => {
     )
     expect(link.active).toBe(false)
     expect(link.linkedAt).toBe("2026-10-13T15:00:00Z")
+  })
+})
+
+describe("listAssessmentTestLinks", () => {
+  const ROW = {
+    id: "link-1",
+    testVersionId: "ver-2",
+    testId: "test-1",
+    testTitle: "Fundamentos de JavaScript",
+    versionNumber: 2,
+    vacancyId: "vac-1",
+    vacancyTitle: "React Senior",
+    companyId: "co-1",
+    companyName: "Creativa",
+    active: true,
+    linkedAtUtc: "2026-11-18T19:42:45.3057124Z",
+  }
+
+  it("apunta al endpoint de vínculos de la evaluación y codifica el id", () => {
+    expect(assessmentTestLinksPath("test-1")).toBe(
+      "/api/recruiter/assessments/tests/test-1/links",
+    )
+    expect(assessmentTestLinksPath("a/b c")).toBe(
+      "/api/recruiter/assessments/tests/a%2Fb%20c/links",
+    )
+  })
+
+  it("reusa AssessmentLinkRow y acepta linkedAtUtc", async () => {
+    getMock.mockResolvedValue({ links: [ROW] })
+
+    const links = await listAssessmentTestLinks("test-1")
+
+    expect(getMock).toHaveBeenCalledWith(
+      "/api/recruiter/assessments/tests/test-1/links",
+    )
+    expect(links).toEqual([
+      {
+        id: "link-1",
+        testVersionId: "ver-2",
+        testId: "test-1",
+        testTitle: "Fundamentos de JavaScript",
+        versionNumber: 2,
+        vacancyId: "vac-1",
+        vacancyTitle: "React Senior",
+        companyId: "co-1",
+        companyName: "Creativa",
+        active: true,
+        linkedAt: "2026-11-18T19:42:45.3057124Z",
+      },
+    ])
+  })
+
+  it("conserva el orden del backend y los inactivos", () => {
+    const links = normalizeAssessmentTestLinks({
+      links: [
+        { ...ROW, id: "b", versionNumber: 2, vacancyTitle: "Zeta" },
+        { ...ROW, id: "a", versionNumber: 2, vacancyTitle: "Alfa" },
+        {
+          ...ROW,
+          id: "c",
+          versionNumber: 1,
+          vacancyTitle: "Frontend Dev",
+          active: false,
+          linkedAtUtc: "2027-01-01T00:00:00Z",
+        },
+      ],
+    })
+
+    expect(links.map((link) => link.id)).toEqual(["b", "a", "c"])
+    expect(links[2]?.active).toBe(false)
+  })
+
+  it("devuelve lista vacía para un 200 sin vínculos", async () => {
+    getMock.mockResolvedValue({ links: [] })
+    expect(await listAssessmentTestLinks("test-1")).toEqual([])
+    expect(normalizeAssessmentTestLinks(null)).toEqual([])
+    expect(normalizeAssessmentTestLinks({})).toEqual([])
+  })
+
+  it("descarta filas incompletas sin romper el resto", () => {
+    expect(
+      normalizeAssessmentTestLinks({ links: [{ id: "x" }, ROW] }).map(
+        (link) => link.id,
+      ),
+    ).toEqual(["link-1"])
+  })
+
+  it("propaga el error de red para que la sección lo maneje", async () => {
+    getMock.mockRejectedValue(new Error("network"))
+    await expect(listAssessmentTestLinks("test-1")).rejects.toThrow("network")
   })
 })

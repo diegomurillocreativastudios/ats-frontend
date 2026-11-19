@@ -846,7 +846,10 @@
         "questions_required": "Add at least one question before publishing.",
         "questions_incompatible": "Some questions are incompatible with the category.",
         "publish_integrity": "Could not publish without altering existing versions.",
-        "scenario_error": "The action could not be completed."
+        "scenario_error": "The action could not be completed.",
+        "vacancy_closed": "The vacancy is closed and cannot be linked.",
+        "duplicate_link": "A link already exists for that version and vacancy.",
+        "forbidden": "You do not have permission for this vacancy's company."
       },
       "pagination": {
         "perPage": "Per page",
@@ -896,7 +899,11 @@
         "openVersions": "View versions",
         "questionCount": "{count} questions",
         "versionCaption": "Version",
-        "linksCtaDescription": "Links are managed from Links, associated with a vacancy."
+        "linksCtaDescription": "Links are managed from Links, associated with a vacancy.",
+        "linksLoading": "Loading links…",
+        "linksErrorTitle": "Could not load the links",
+        "linksErrorDescription": "The assessment is shown in full; only the linked vacancies list failed. Try again.",
+        "linkedOn": "Linked on {date}"
       },
       "candidatePreview": {
         "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",
@@ -1021,7 +1028,9 @@
           "confirmTitle": "Publish evaluation",
           "confirmDescription": "Version {number} will be frozen. Editing later does not change this snapshot.",
           "confirm": "Publish",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "vacancySummaryTitle": "Ready to create and link",
+          "vacancyNotice": "The assessment will be created, published and linked to this vacancy in a single step. Assigning it to candidates is a separate step."
         },
         "clonePublished": {
           "title": "Create draft from published version",
@@ -1033,7 +1042,8 @@
           "back": "Back",
           "next": "Next",
           "save": "Save",
-          "saving": "Saving…"
+          "saving": "Saving…",
+          "createAndLink": "Create and link"
         },
         "toasts": {
           "saved": "Evaluation saved.",
@@ -3772,7 +3782,8 @@
           "linkCopyFailed": "Could not copy the public link.",
           "published": "Vacancy published on the opportunities portal.",
           "archived": "Vacancy archived: it no longer appears on the opportunities portal.",
-          "evaluationCreated": "Assessment created."
+          "evaluationCreated": "Assessment created.",
+          "evaluationLinked": "Assessment created and linked to the vacancy."
         },
         "readOnlyBanner": {
           "vacancy": {

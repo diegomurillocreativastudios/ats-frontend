@@ -851,7 +851,7 @@ export function buildReusableQuestionsQuery(
   return qs === "" ? "" : `?${qs}`
 }
 
-function questionRowsForDraft(
+export function questionRowsForDraft(
   questions: readonly MockQuestion[],
   linkQuestionIds: ReadonlySet<string> | undefined,
 ): Record<string, unknown>[] {
