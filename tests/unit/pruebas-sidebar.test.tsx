@@ -37,7 +37,7 @@ beforeEach(() => {
 })
 
 describe("PruebasSidebar", () => {
-  it("muestra los nueve enlaces del portal agrupados", () => {
+  it("muestra los enlaces del portal agrupados", () => {
     renderSidebar()
 
     const menu = screen.getByRole("navigation", { name: "Menú pruebas" })

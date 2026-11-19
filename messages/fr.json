@@ -664,7 +664,8 @@
       "tracking": "Suivi",
       "review": "Révision",
       "results": "Résultats",
-      "reports": "Rapports"
+      "reports": "Rapports",
+      "ipipCatalog": "Catalogue IPIP"
     },
     "dashboard": {
       "title": "Tableau de bord des évaluations",
@@ -1193,6 +1194,65 @@
         "selectTestDescription": "Les questions vivent dans le brouillon de chaque épreuve. Choisissez-en une pour continuer.",
         "missingTestTitle": "Évaluation manquante",
         "missingTestDescription": "Ouvrez la banque depuis une évaluation sélectionnée pour créer ou modifier des questions."
+      }
+    },
+    "ipipCatalog": {
+      "title": "Catalogue IPIP",
+      "description": "Instruments psychométriques versionnés de l’International Personality Item Pool. Lecture seule.",
+      "table": {
+        "code": "Code",
+        "name": "Nom",
+        "latestVersion": "Dernière version publiée",
+        "versionCount": "Versions",
+        "openInstrument": "Voir les versions de {name}",
+        "versionLabel": "Version",
+        "status": "Statut",
+        "itemCount": "Items",
+        "publishedAt": "Publiée",
+        "contentHash": "Hash",
+        "materialized": "Matérialisée",
+        "openVersion": "Voir le détail de {label}",
+        "scale": "Échelle",
+        "itemCode": "Code",
+        "prompt": "Énoncé",
+        "weight": "Poids",
+        "reverseScored": "Notation",
+        "expectedItems": "Items attendus"
+      },
+      "status": {
+        "Draft": "Brouillon",
+        "Published": "Publiée",
+        "Retired": "Retirée"
+      },
+      "labels": {
+        "unpublished": "Non publiée",
+        "noDate": "Sans date",
+        "materializedYes": "Matérialisée",
+        "materializedNo": "Non matérialisée",
+        "instructions": "Instructions",
+        "scaleRange": "Échelle Likert {min}–{max}",
+        "scalesTitle": "Échelles",
+        "itemsTitle": "Items",
+        "reversed": "Inversé",
+        "notReversed": "Direct",
+        "ungroupedScale": "Sans échelle",
+        "backToInstruments": "Retour aux instruments",
+        "backToVersions": "Retour aux versions",
+        "instrumentMeta": "{code} · {count, plural, one {# version} other {# versions}}"
+      },
+      "states": {
+        "loading": "Chargement du catalogue…",
+        "emptyTitle": "Aucun instrument",
+        "emptyDescription": "Il n’y a pas encore d’instruments dans le catalogue. Lorsqu’un sera publié, il apparaîtra ici.",
+        "emptyVersionsTitle": "Aucune version",
+        "emptyVersionsDescription": "Cet instrument n’a pas encore de versions.",
+        "errorTitle": "Impossible de charger le catalogue",
+        "errorDescription": "Un problème est survenu lors de la récupération des données. Réessayez.",
+        "retry": "Réessayer",
+        "notFoundInstrumentTitle": "Instrument introuvable",
+        "notFoundInstrumentDescription": "Aucun instrument ne correspond à cet identifiant, ou vous n’y avez pas accès.",
+        "notFoundVersionTitle": "Version introuvable",
+        "notFoundVersionDescription": "Aucune version ne correspond à cet identifiant, ou vous n’y avez pas accès."
       }
     },
     "links": {

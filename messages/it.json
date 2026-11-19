@@ -664,7 +664,8 @@
       "tracking": "Monitoraggio",
       "review": "Revisione",
       "results": "Risultati",
-      "reports": "Report"
+      "reports": "Report",
+      "ipipCatalog": "Catalogo IPIP"
     },
     "dashboard": {
       "title": "Dashboard valutazioni",
@@ -1193,6 +1194,65 @@
         "selectTestDescription": "Le domande stanno nella bozza di ogni prova. Scegline una per continuare.",
         "missingTestTitle": "Valutazione mancante",
         "missingTestDescription": "Apri la banca da una valutazione selezionata per creare o modificare domande."
+      }
+    },
+    "ipipCatalog": {
+      "title": "Catalogo IPIP",
+      "description": "Strumenti psicometrici versionati dell’International Personality Item Pool. Solo lettura.",
+      "table": {
+        "code": "Codice",
+        "name": "Nome",
+        "latestVersion": "Ultima versione pubblicata",
+        "versionCount": "Versioni",
+        "openInstrument": "Vedi versioni di {name}",
+        "versionLabel": "Versione",
+        "status": "Stato",
+        "itemCount": "Item",
+        "publishedAt": "Pubblicata",
+        "contentHash": "Hash",
+        "materialized": "Materializzata",
+        "openVersion": "Vedi dettaglio di {label}",
+        "scale": "Scala",
+        "itemCode": "Codice",
+        "prompt": "Enunciato",
+        "weight": "Peso",
+        "reverseScored": "Punteggio",
+        "expectedItems": "Item attesi"
+      },
+      "status": {
+        "Draft": "Bozza",
+        "Published": "Pubblicata",
+        "Retired": "Ritirata"
+      },
+      "labels": {
+        "unpublished": "Non pubblicata",
+        "noDate": "Senza data",
+        "materializedYes": "Materializzata",
+        "materializedNo": "Non materializzata",
+        "instructions": "Istruzioni",
+        "scaleRange": "Scala Likert {min}–{max}",
+        "scalesTitle": "Scale",
+        "itemsTitle": "Item",
+        "reversed": "Invertito",
+        "notReversed": "Diretto",
+        "ungroupedScale": "Senza scala",
+        "backToInstruments": "Torna agli strumenti",
+        "backToVersions": "Torna alle versioni",
+        "instrumentMeta": "{code} · {count, plural, one {# versione} other {# versioni}}"
+      },
+      "states": {
+        "loading": "Caricamento del catalogo…",
+        "emptyTitle": "Nessuno strumento",
+        "emptyDescription": "Non ci sono ancora strumenti nel catalogo. Quando il team ne pubblicherà uno, comparirà qui.",
+        "emptyVersionsTitle": "Nessuna versione",
+        "emptyVersionsDescription": "Questo strumento non ha ancora versioni.",
+        "errorTitle": "Impossibile caricare il catalogo",
+        "errorDescription": "Si è verificato un problema durante il recupero dei dati. Riprova.",
+        "retry": "Riprova",
+        "notFoundInstrumentTitle": "Strumento non trovato",
+        "notFoundInstrumentDescription": "Non esiste uno strumento con questo identificatore oppure non hai accesso.",
+        "notFoundVersionTitle": "Versione non trovata",
+        "notFoundVersionDescription": "Non esiste una versione con questo identificatore oppure non hai accesso."
       }
     },
     "links": {

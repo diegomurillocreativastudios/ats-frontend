@@ -664,7 +664,8 @@
       "tracking": "Tracking",
       "review": "Review",
       "results": "Results",
-      "reports": "Reports"
+      "reports": "Reports",
+      "ipipCatalog": "IPIP catalog"
     },
     "dashboard": {
       "title": "Assessments dashboard",
@@ -1193,6 +1194,65 @@
         "selectTestDescription": "Questions live on each test draft. Choose one to continue.",
         "missingTestTitle": "Assessment required",
         "missingTestDescription": "Open the bank from a selected assessment to create or edit questions."
+      }
+    },
+    "ipipCatalog": {
+      "title": "IPIP catalog",
+      "description": "Versioned psychometric instruments from the International Personality Item Pool. Read-only.",
+      "table": {
+        "code": "Code",
+        "name": "Name",
+        "latestVersion": "Latest published version",
+        "versionCount": "Versions",
+        "openInstrument": "View versions of {name}",
+        "versionLabel": "Version",
+        "status": "Status",
+        "itemCount": "Items",
+        "publishedAt": "Published",
+        "contentHash": "Hash",
+        "materialized": "Materialized",
+        "openVersion": "View details of {label}",
+        "scale": "Scale",
+        "itemCode": "Code",
+        "prompt": "Prompt",
+        "weight": "Weight",
+        "reverseScored": "Scoring",
+        "expectedItems": "Expected items"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Retired": "Retired"
+      },
+      "labels": {
+        "unpublished": "Unpublished",
+        "noDate": "No date",
+        "materializedYes": "Materialized",
+        "materializedNo": "Not materialized",
+        "instructions": "Instructions",
+        "scaleRange": "Likert scale {min}–{max}",
+        "scalesTitle": "Scales",
+        "itemsTitle": "Items",
+        "reversed": "Reversed",
+        "notReversed": "Direct",
+        "ungroupedScale": "Unassigned scale",
+        "backToInstruments": "Back to instruments",
+        "backToVersions": "Back to versions",
+        "instrumentMeta": "{code} · {count, plural, one {# version} other {# versions}}"
+      },
+      "states": {
+        "loading": "Loading the catalog…",
+        "emptyTitle": "No instruments",
+        "emptyDescription": "There are no instruments in the catalog yet. When the team publishes one, it will appear here.",
+        "emptyVersionsTitle": "No versions",
+        "emptyVersionsDescription": "This instrument has no versions yet.",
+        "errorTitle": "Could not load the catalog",
+        "errorDescription": "Something went wrong while fetching the data. Try again.",
+        "retry": "Retry",
+        "notFoundInstrumentTitle": "Instrument not found",
+        "notFoundInstrumentDescription": "There is no instrument with that id, or you do not have access.",
+        "notFoundVersionTitle": "Version not found",
+        "notFoundVersionDescription": "There is no version with that id, or you do not have access."
       }
     },
     "links": {
