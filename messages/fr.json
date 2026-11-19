@@ -619,10 +619,6 @@
     "pruebasPortal": {
       "title": "Portail Évaluations",
       "description": "Évaluations techniques avec données de démonstration"
-    },
-    "pruebasCandidateDemo": {
-      "title": "Passer l’évaluation (démo)",
-      "description": "Expérience candidat pour passer une évaluation en mode démonstration."
     }
   },
   "Maintenance": {
@@ -1463,7 +1459,6 @@
         "applicationFinal": "La candidature est dans un état final. Vous ne pouvez annuler que si l’état le permet.",
         "extendDate": "Nouvelle date d’expiration",
         "extendHint": "La date doit être postérieure à aujourd’hui.",
-        "openCandidate": "Ouvrir l’expérience candidat",
         "openReview": "Ouvrir la révision manuelle",
         "openResult": "Voir le résultat"
       },
@@ -1856,7 +1851,6 @@
         "durationValue": "{minutes} minutes",
         "expires": "Expiration de l’affectation",
         "instructions": "Instructions",
-        "privacy": "Mode démonstration : vos réponses sont enregistrées uniquement dans cette session locale simulée. Elles ne sont pas envoyées à un serveur et ne servent pas à une décision d’embauche.",
         "start": "Commencer",
         "resume": "Continuer"
       },
@@ -1866,9 +1860,7 @@
         "prev": "Précédent",
         "next": "Suivant",
         "submit": "Envoyer l’évaluation",
-        "required": "Répondez à cette question avant de continuer.",
-        "saveFailed": "Impossible d’enregistrer les réponses dans la démo. Réessayez.",
-        "submitFailed": "Impossible d’envoyer l’évaluation dans la démo."
+        "required": "Répondez à cette question avant de continuer."
       },
       "question": {
         "optionsAria": "Options de réponse",
@@ -1879,55 +1871,8 @@
         "numericLabel": "Votre réponse numérique",
         "openLabel": "Votre réponse"
       },
-      "confirm": {
-        "title": "Envoyer l’évaluation",
-        "description": "Vous allez envoyer vos réponses en mode démonstration. Vous ne verrez ni score ni solutions à la fin.",
-        "submit": "Envoyer",
-        "cancel": "Continuer à répondre"
-      },
-      "done": {
-        "title": "Évaluation envoyée",
-        "description": "Vos réponses ont été enregistrées dans la démo. Le résultat n’est pas affiché au candidat."
-      },
-      "blocked": {
-        "invalid": {
-          "title": "Lien non valide",
-          "description": "Aucune affectation de démonstration n’a été trouvée pour ce lien."
-        },
-        "applicationClosed": {
-          "title": "Candidature fermée",
-          "description": "Cette candidature n’est plus active. Vous ne pouvez pas passer cette évaluation."
-        },
-        "cancelled": {
-          "title": "Affectation annulée",
-          "description": "Cette affectation a été annulée dans la démo."
-        },
-        "expired": {
-          "title": "Affectation expirée",
-          "description": "Le délai de cette affectation est dépassé."
-        },
-        "timeUp": {
-          "title": "Temps écoulé",
-          "description": "Le temps de cette session est écoulé. Vous ne pouvez plus envoyer de réponses."
-        },
-        "attemptsExhausted": {
-          "title": "Tentatives épuisées",
-          "description": "Vous avez utilisé toutes les tentatives autorisées pour cette affectation."
-        }
-      },
-      "demo": {
-        "simulateSaveFailure": "Simuler un échec d’enregistrement",
-        "simulateTimeUp": "Simuler le temps écoulé"
-      },
       "actions": {
-        "back": "Retour",
-        "exit": "Quitter vers le suivi"
-      },
-      "states": {
-        "loading": "Chargement de l’expérience candidat…",
-        "errorTitle": "Impossible de charger la démo",
-        "errorDescription": "Le service simulé a renvoyé une erreur. Réessayez.",
-        "retry": "Réessayer"
+        "back": "Retour"
       }
     }
   },

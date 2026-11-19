@@ -7,12 +7,9 @@ export function isPortalPruebasEnabled(): boolean {
   return process.env.PORTAL_PRUEBAS?.trim().toLowerCase() === "true"
 }
 
-/** Exact path match for /portal-pruebas and /pruebas (avoids /portal-pruebas matching /pruebas). */
+/** Exact path match for /portal-pruebas (avoids prefix collisions with other routes). */
 export function isPortalPruebasPath(pathname: string): boolean {
   return (
-    pathname === "/portal-pruebas" ||
-    pathname.startsWith("/portal-pruebas/") ||
-    pathname === "/pruebas" ||
-    pathname.startsWith("/pruebas/")
+    pathname === "/portal-pruebas" || pathname.startsWith("/portal-pruebas/")
   )
 }

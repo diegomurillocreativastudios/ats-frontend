@@ -619,10 +619,6 @@
     "pruebasPortal": {
       "title": "Portale Prove",
       "description": "Valutazioni tecniche con dati dimostrativi"
-    },
-    "pruebasCandidateDemo": {
-      "title": "Svolgi valutazione (demo)",
-      "description": "Esperienza candidato per svolgere una valutazione in modalità dimostrazione."
     }
   },
   "Maintenance": {
@@ -1463,7 +1459,6 @@
         "applicationFinal": "La candidatura è in uno stato finale. Puoi annullare solo se lo stato lo consente.",
         "extendDate": "Nuova data di scadenza",
         "extendHint": "La data deve essere successiva a oggi.",
-        "openCandidate": "Apri esperienza candidato",
         "openReview": "Apri revisione manuale",
         "openResult": "Vedi risultato"
       },
@@ -1856,7 +1851,6 @@
         "durationValue": "{minutes} minuti",
         "expires": "Scadenza assegnazione",
         "instructions": "Istruzioni",
-        "privacy": "Modalità dimostrazione: le risposte sono salvate solo in questa sessione locale simulata. Non vengono inviate a un server e non servono per decisioni di assunzione.",
         "start": "Inizia",
         "resume": "Continua"
       },
@@ -1866,9 +1860,7 @@
         "prev": "Precedente",
         "next": "Successiva",
         "submit": "Invia valutazione",
-        "required": "Rispondi a questa domanda prima di continuare.",
-        "saveFailed": "Non è stato possibile salvare le risposte nella demo. Riprova.",
-        "submitFailed": "Non è stato possibile inviare la valutazione nella demo."
+        "required": "Rispondi a questa domanda prima di continuare."
       },
       "question": {
         "optionsAria": "Opzioni di risposta",
@@ -1879,55 +1871,8 @@
         "numericLabel": "La tua risposta numerica",
         "openLabel": "La tua risposta"
       },
-      "confirm": {
-        "title": "Invia valutazione",
-        "description": "Stai per inviare le risposte in modalità dimostrazione. Non vedrai punteggi né soluzioni al termine.",
-        "submit": "Invia",
-        "cancel": "Continua a rispondere"
-      },
-      "done": {
-        "title": "Valutazione inviata",
-        "description": "Le risposte sono state registrate nella demo. Il risultato non viene mostrato al candidato."
-      },
-      "blocked": {
-        "invalid": {
-          "title": "Link non valido",
-          "description": "Non abbiamo trovato un’assegnazione demo per questo link."
-        },
-        "applicationClosed": {
-          "title": "Candidatura chiusa",
-          "description": "Questa candidatura non è più attiva. Non puoi svolgere questa valutazione."
-        },
-        "cancelled": {
-          "title": "Assegnazione annullata",
-          "description": "Questa assegnazione è stata annullata nella demo."
-        },
-        "expired": {
-          "title": "Assegnazione scaduta",
-          "description": "Il termine di questa assegnazione è scaduto."
-        },
-        "timeUp": {
-          "title": "Tempo scaduto",
-          "description": "Il tempo di questa sessione è terminato. Non puoi inviare altre risposte."
-        },
-        "attemptsExhausted": {
-          "title": "Tentativi esauriti",
-          "description": "Hai usato tutti i tentativi consentiti per questa assegnazione."
-        }
-      },
-      "demo": {
-        "simulateSaveFailure": "Simula errore di salvataggio",
-        "simulateTimeUp": "Simula tempo scaduto"
-      },
       "actions": {
-        "back": "Indietro",
-        "exit": "Esci al monitoraggio"
-      },
-      "states": {
-        "loading": "Caricamento esperienza candidato…",
-        "errorTitle": "Impossibile caricare la demo",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
-        "retry": "Riprova"
+        "back": "Indietro"
       }
     }
   },
