@@ -3744,6 +3744,10 @@
             "body": "Esta vacante ha completado su proceso de reclutamiento. Podés consultar toda la información y resultados, pero no realizar cambios."
           }
         },
+        "aiClosed": {
+          "notice": "Esta vacante está cerrada. Se muestra el historial de evaluaciones de IA ya generadas; no se calcularán nuevas.",
+          "disabledReason": "No disponible: la vacante está cerrada y la IA ya no se ejecuta."
+        },
         "finishedSummary": {
           "title": "Evaluación del proceso",
           "ratingLabel": "Calificación",

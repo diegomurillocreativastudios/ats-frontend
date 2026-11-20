@@ -226,13 +226,14 @@ export function VacancyListCard({ vacancy, onRefresh, onSnackbar }: VacancyListC
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {!isReadOnly ? (
+          {!isReadOnly || vacancy.isClosedForAi ? (
             <RematchButton
               vacancyId={vacancy.id}
               needsRematch={vacancy.needsRematch}
               variant="list"
               onSuccess={onRefresh}
               onSnackbar={onSnackbar}
+              closedReason={vacancy.isClosedForAi ? t("detail.aiClosed.disabledReason") : undefined}
             />
           ) : null}
           <Link

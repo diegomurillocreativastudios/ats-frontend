@@ -64,6 +64,8 @@ import {
 import DeleteConfirmModal from "@/components/rrhh/DeleteConfirmModal"
 import RematchButton from "@/components/rrhh/RematchButton"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
+import { VacancyAiClosedNotice } from "@/components/rrhh/VacancyAiClosedNotice"
+import { isVacancyClosedForAi } from "@/lib/vacancies/is-vacancy-closed-for-ai"
 import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary"
 import { FinishVacancyProcessModal } from "@/components/rrhh/FinishVacancyProcessModal"
 import { VacancyPasteConfirmModal } from "@/components/rrhh/vacancy-paste-confirm-modal"
@@ -2475,6 +2477,10 @@ function VacanteDetallePage() {
 
   const vacancyReadOnlyTitle = vacancyRecruiterReadOnlyTitle(vacancyReadOnlyReason);
 
+  const isClosedForAi = useMemo(() => isVacancyClosedForAi(vacancy), [vacancy]);
+  const aiClosedReason = isClosedForAi ? tDetail("aiClosed.disabledReason") : undefined;
+  const aiActionTitle = aiClosedReason ?? vacancyReadOnlyTitle;
+
   const isVacancyDone = useMemo(() => {
     if (!vacancy || typeof vacancy !== "object") return false
     const record = vacancy as Record<string, unknown>
@@ -2508,6 +2514,7 @@ function VacanteDetallePage() {
   const loadSmartCandidates = useCallback(
     async (options?: { silent?: boolean }) => {
       if (!vacancyId) return;
+      if (isClosedForAi) return;
       if (isVacancyReadOnly && !options?.silent) return;
 
       setLoadingSmart(true);
@@ -2540,17 +2547,19 @@ function VacanteDetallePage() {
         if (!options?.silent) {
           setSnackbar({ open: true, variant: "error", message: msg });
         }
+        if (isVacancyReadOnlyConflict(err)) void fetchVacancy(true);
       } finally {
         setLoadingSmart(false);
       }
     },
-    [vacancyId, isVacancyReadOnly, tMatching]
+    [vacancyId, isVacancyReadOnly, isClosedForAi, tMatching]
   );
 
   const handleSearchSmartRecommendations = useCallback(() => {
+    if (isClosedForAi) return;
     setSearchMode("ai");
     void loadSmartCandidates();
-  }, [loadSmartCandidates]);
+  }, [loadSmartCandidates, isClosedForAi]);
 
   const runManualSearch = useCallback(
     async (query: string) => {
@@ -2618,9 +2627,9 @@ function VacanteDetallePage() {
   }, [manualQuery, searchMode, isVacancyReadOnly, runManualSearch]);
 
   useEffect(() => {
-    if (!vacancyId || loading || !isVacancyReadOnly || smartCandidates !== null) return;
+    if (!vacancyId || loading || !isVacancyReadOnly || isClosedForAi || smartCandidates !== null) return;
     void loadSmartCandidates({ silent: true });
-  }, [vacancyId, loading, isVacancyReadOnly, smartCandidates, loadSmartCandidates]);
+  }, [vacancyId, loading, isVacancyReadOnly, isClosedForAi, smartCandidates, loadSmartCandidates]);
 
   useEffect(() => {
     if (!vacancyId) return;
@@ -3319,7 +3328,7 @@ function VacanteDetallePage() {
     .filter((docId) => docId != null && String(docId).trim() !== "");
 
   const handleMatch = useCallback(async () => {
-    if (!vacancyId || isVacancyReadOnly) return;
+    if (!vacancyId || isVacancyReadOnly || isClosedForAi) return;
     const items = displayCandidates
       .map((match, index) => {
         if (!activeSelectedCandidateIds.has(getCandidateId(match, index))) {
@@ -3403,6 +3412,7 @@ function VacanteDetallePage() {
         getApiErrorMessage(err) || tMatching("toasts.matchFailed");
       setMatchError(msg);
       setSnackbar({ open: true, variant: "error", message: msg });
+      if (isVacancyReadOnlyConflict(err)) void fetchVacancy(true);
     } finally {
       setLoadingMatch(false);
       setMatchProgress({
@@ -3420,6 +3430,7 @@ function VacanteDetallePage() {
     fetchVacancy,
     scrollToPossibleCandidates,
     isVacancyReadOnly,
+    isClosedForAi,
     tMatching,
   ]);
 
@@ -3796,10 +3807,11 @@ function VacanteDetallePage() {
                       <div className="flex max-w-full shrink-0 flex-wrap items-center gap-3">
                         {!isEditing ? (
                           <>
-                            {!isVacancyReadOnly ? (
+                            {!isVacancyReadOnly || isClosedForAi ? (
                               <RematchButton
                                 vacancyId={vacancyId}
                                 needsRematch={vacancy.needsRematch}
+                                closedReason={aiClosedReason}
                                 onSuccess={() => fetchVacancy(true)}
                                 onSnackbar={(message, variant = "success") =>
                                   setSnackbar({ open: true, message, variant })
@@ -4143,16 +4155,19 @@ function VacanteDetallePage() {
                       />
                     ))}
                   </div>
+                    {isClosedForAi ? <VacancyAiClosedNotice /> : null}
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         type="button"
                         onClick={handleSearchSmartRecommendations}
-                        disabled={loadingSmart || isVacancyReadOnly}
-                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={loadingSmart || (isVacancyReadOnly && !isClosedForAi)}
+                        aria-disabled={isClosedForAi || undefined}
+                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         aria-label={tMatching("aria.preliminarySearch")}
+                        aria-description={aiClosedReason}
                         aria-busy={loadingSmart}
                         aria-pressed={!isManualSearchMode}
-                        title={vacancyReadOnlyTitle}
+                        title={aiActionTitle}
                       >
                         {loadingSmart ? (
                           <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
@@ -4183,10 +4198,12 @@ function VacanteDetallePage() {
                         <button
                           type="button"
                           onClick={handleMatch}
-                          disabled={loadingMatch || selectedDocumentIds.length === 0 || isVacancyReadOnly}
-                          className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          disabled={loadingMatch || selectedDocumentIds.length === 0 || (isVacancyReadOnly && !isClosedForAi)}
+                          aria-disabled={isClosedForAi || undefined}
+                          className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                           aria-label={tMatching("aria.preliminaryAnalysis")}
-                          title={vacancyReadOnlyTitle}
+                          aria-description={aiClosedReason}
+                          title={aiActionTitle}
                         >
                           {loadingMatch ? (
                             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
@@ -5242,16 +5259,19 @@ function VacanteDetallePage() {
                       />
                     ))}
                   </div>
+                  {isClosedForAi ? <VacancyAiClosedNotice /> : null}
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={handleSearchSmartRecommendations}
-                      disabled={loadingSmart || isVacancyReadOnly}
-                      className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={loadingSmart || (isVacancyReadOnly && !isClosedForAi)}
+                        aria-disabled={isClosedForAi || undefined}
+                      className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                       aria-label={tMatching("aria.preliminarySearch")}
+                        aria-description={aiClosedReason}
                       aria-busy={loadingSmart}
                       aria-pressed={!isManualSearchMode}
-                      title={vacancyReadOnlyTitle}
+                      title={aiActionTitle}
                     >
                       {loadingSmart ? (
                         <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
@@ -5283,13 +5303,15 @@ function VacanteDetallePage() {
                         type="button"
                         onClick={handleMatch}
                         disabled={
-                          isVacancyReadOnly ||
+                          (isVacancyReadOnly && !isClosedForAi) ||
                           loadingMatch ||
                           selectedDocumentIds.length === 0
                         }
-                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-disabled={isClosedForAi || undefined}
+                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         aria-label={tMatching("aria.preliminaryAnalysis")}
-                        title={vacancyReadOnlyTitle}
+                          aria-description={aiClosedReason}
+                        title={aiActionTitle}
                       >
                         {loadingMatch ? (
                           <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />

@@ -3744,6 +3744,10 @@
             "body": "Questa posizione ha completato il processo di reclutamento. Puoi consultare tutte le informazioni e i risultati, ma non apportare modifiche."
           }
         },
+        "aiClosed": {
+          "notice": "Questa posizione è chiusa. Viene mostrato lo storico delle valutazioni IA già generate; non ne verranno calcolate di nuove.",
+          "disabledReason": "Non disponibile: la posizione è chiusa e l'IA non viene più eseguita."
+        },
         "finishedSummary": {
           "title": "Valutazione del processo",
           "ratingLabel": "Valutazione",

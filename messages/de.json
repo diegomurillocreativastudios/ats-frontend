@@ -3744,6 +3744,10 @@
             "body": "Diese Stelle hat ihren Rekrutierungsprozess abgeschlossen. Du kannst alle Informationen und Ergebnisse einsehen, aber keine Änderungen vornehmen."
           }
         },
+        "aiClosed": {
+          "notice": "Diese Stelle ist geschlossen. Es wird der Verlauf bereits erstellter KI-Bewertungen angezeigt; neue werden nicht berechnet.",
+          "disabledReason": "Nicht verfügbar: Die Stelle ist geschlossen und die KI wird nicht mehr ausgeführt."
+        },
         "finishedSummary": {
           "title": "Prozessbewertung",
           "ratingLabel": "Bewertung",
