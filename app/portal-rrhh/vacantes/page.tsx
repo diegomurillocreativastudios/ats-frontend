@@ -44,6 +44,12 @@ import {
 
 const SEARCH_DEBOUNCE_MS = 300;
 
+/** Whether the create response (Vacancy entity at the JSON root) was stored as a pending draft. */
+function isCreatedVacancyDraft(data: unknown): boolean {
+  if (data == null || typeof data !== "object") return false;
+  return (data as Record<string, unknown>).isPendingActivation === true;
+}
+
 function VacancyListSection({
   loading,
   fetchError,
@@ -354,7 +360,7 @@ function VacantesPageContent() {
     void loadView();
   }, [loadView, view]);
 
-  const handleNuevaVacanteSubmit = () => {
+  const handleNuevaVacanteSubmit = (created?: unknown) => {
     if (view) {
       void loadView();
     } else if (page !== 1) {
@@ -365,7 +371,9 @@ function VacantesPageContent() {
     setSnackbar({
       open: true,
       variant: "success",
-      message: t("toasts.created"),
+      message: isCreatedVacancyDraft(created)
+        ? t("toasts.createdAsDraft")
+        : t("toasts.created"),
     });
   };
 

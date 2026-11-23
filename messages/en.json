@@ -3565,7 +3565,8 @@
         "loadFailed": "Vacancies could not be loaded."
       },
       "toasts": {
-        "created": "Vacancy created successfully."
+        "created": "Vacancy created successfully.",
+        "createdAsDraft": "Vacancy created as a draft. Activate it to publish it."
       },
       "pagination": {
         "perPage": "Per page",
@@ -3643,8 +3644,8 @@
             "removeAria": "Remove requirement {index}"
           },
           "isPublished": {
-            "label": "Publish on the opportunities portal",
-            "helper": "If you turn this off, the vacancy is saved as Archived: candidates will not see it and you can publish it later."
+            "label": "Publish on the portal when activated",
+            "helper": "The vacancy is created as a draft. On: it will appear on the opportunities portal once you activate it. Off: it stays archived even after activation, and you can publish it later."
           },
           "vacancyType": {
             "label": "Vacancy type",
@@ -3835,7 +3836,12 @@
           "archived": "Archived",
           "helperPublished": "Visible on the opportunities portal: candidates can see it and apply.",
           "helperArchived": "Hidden from the opportunities portal. The recruitment process stays active.",
-          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived."
+          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived.",
+          "publishOnActivation": "Will publish on activation",
+          "helperPublishOnActivation": "It's a draft: it will appear on the opportunities portal once you activate it."
+        },
+        "activation": {
+          "draftHint": "It won't be visible to the public until you activate it."
         }
       },
       "results": {
@@ -4263,6 +4269,13 @@
         "processError": "Processing error",
         "toastSuccess": "Matching re-adjusted successfully.",
         "toastError": "Error re-adjusting matching"
+      },
+      "activate": {
+        "label": "Activate",
+        "loading": "Activating…",
+        "aria": "Activate vacancy",
+        "toastSuccess": "Vacancy activated.",
+        "toastError": "Could not activate the vacancy."
       }
     },
     "interviews": {

@@ -3565,7 +3565,8 @@
         "loadFailed": "Impossibile caricare le posizioni."
       },
       "toasts": {
-        "created": "Posizione creata con successo."
+        "created": "Posizione creata con successo.",
+        "createdAsDraft": "Posizione creata come bozza. Attivala per pubblicarla."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -3643,8 +3644,8 @@
             "removeAria": "Elimina requisito {index}"
           },
           "isPublished": {
-            "label": "Pubblica sul portale delle opportunità",
-            "helper": "Se la disattivi, la posizione viene salvata come Archiviata: i candidati non la vedranno e potrai pubblicarla in seguito."
+            "label": "Pubblica sul portale all'attivazione",
+            "helper": "La posizione viene creata come bozza. Attivo: comparirà sul portale delle opportunità quando la attivi. Disattivo: resterà archiviata anche dopo l'attivazione e potrai pubblicarla in seguito."
           },
           "vacancyType": {
             "label": "Tipo di vacante",
@@ -3835,7 +3836,12 @@
           "archived": "Archiviata",
           "helperPublished": "Visibile sul portale delle opportunità: i candidati possono vederla e candidarsi.",
           "helperArchived": "Nascosta sul portale delle opportunità. Il processo di selezione resta attivo.",
-          "readOnlyHint": "Una posizione conclusa o in sola lettura non può essere né pubblicata né archiviata."
+          "readOnlyHint": "Una posizione conclusa o in sola lettura non può essere né pubblicata né archiviata.",
+          "publishOnActivation": "Verrà pubblicata all'attivazione",
+          "helperPublishOnActivation": "È una bozza: comparirà sul portale delle opportunità quando la attivi."
+        },
+        "activation": {
+          "draftHint": "Non sarà visibile al pubblico finché non la attivi."
         }
       },
       "results": {
@@ -4263,6 +4269,13 @@
         "processError": "Errore di elaborazione",
         "toastSuccess": "Corrispondenza ricalibrata correttamente.",
         "toastError": "Errore durante la ricalibrazione della corrispondenza"
+      },
+      "activate": {
+        "label": "Attiva",
+        "loading": "Attivazione…",
+        "aria": "Attiva posizione",
+        "toastSuccess": "Posizione attivata.",
+        "toastError": "Impossibile attivare la posizione."
       }
     },
     "interviews": {
