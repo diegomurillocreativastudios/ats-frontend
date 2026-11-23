@@ -122,6 +122,12 @@ import {
   mapBankCandidateToMatchCard,
 } from "@/lib/rrhh/manual-candidate-search"
 import { runVacancyPreliminaryMatchBatch } from "@/lib/rrhh/run-vacancy-preliminary-match-batch"
+import {
+  isApplicationWithdrawn,
+  isApplicationWithdrawnError,
+  readApplicationWithdrawnMessage,
+  readWithdrawnAtUtc,
+} from "@/lib/rrhh/application-withdrawal"
 import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates"
 import { QUERY_FETCH_ALL_PAGE_SIZE } from "@/lib/api/query-paging"
 import {
@@ -266,7 +272,20 @@ const extractApiErrorMessage = (err) => {
  * El API de move-to-stage exige un "estado de postulación por defecto" en la empresa.
  * Si falta, el backend devuelve un mensaje en inglés; aquí lo traducimos y damos contexto.
  */
+/** 409 `APPLICATION_WITHDRAWN`: se muestra el `message` del backend tal cual. */
+const normalizeApplicationWithdrawnError = (err, t) =>
+  isApplicationWithdrawnError(err)
+    ? {
+        text:
+          readApplicationWithdrawnMessage(err) ?? t("errors.applicationWithdrawn"),
+        showEstadosLink: false,
+        withdrawn: true,
+      }
+    : null
+
 const normalizeMoveStageError = (err, t) => {
+  const withdrawn = normalizeApplicationWithdrawnError(err, t)
+  if (withdrawn) return withdrawn
   const fallback = t("errors.moveStageFailed")
   const raw = extractApiErrorMessage(err) ?? fallback
   const lower = raw.toLowerCase()
@@ -317,6 +336,8 @@ const normalizeMoveStageError = (err, t) => {
 }
 
 const normalizeApplicationStatusError = (err, t) => {
+  const withdrawn = normalizeApplicationWithdrawnError(err, t)
+  if (withdrawn) return withdrawn
   const fallback = t("errors.updateApplicationStatusFailed")
   const raw = extractApiErrorMessage(err) ?? fallback
   const lower = raw.toLowerCase()
@@ -615,7 +636,7 @@ const KanbanCard = ({
   statusSelectDisabled,
   vacancyId = null,
   vacancyTitle = null,
-  readOnly = false,
+  readOnly: vacancyReadOnly = false,
   shortcutStages = [],
   onMoveToStage,
   onPipelineDragStart,
@@ -641,6 +662,10 @@ const KanbanCard = ({
   const [manageInterviewOpen, setManageInterviewOpen] = useState(false);
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
   const [evaluationFollowUpOpen, setEvaluationFollowUpOpen] = useState(false);
+  /* Retirada por el candidato → solo lectura: sin arrastre, atajos, estado ni entrevistas. */
+  const isWithdrawn = isApplicationWithdrawn(match);
+  const withdrawnAtUtc = isWithdrawn ? readWithdrawnAtUtc(match) : null;
+  const readOnly = vacancyReadOnly || isWithdrawn;
   const sheetCandidateProfileId =
     match.candidateProfileId != null && String(match.candidateProfileId).trim() !== ""
       ? String(match.candidateProfileId).trim()
@@ -753,7 +778,8 @@ const KanbanCard = ({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         data-candidate-profile-id={sheetCandidateProfileId ?? undefined}
-        className={`flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 shadow-sm transition-shadow hover:shadow-md data-[focused-candidate=true]:ring-2 data-[focused-candidate=true]:ring-vo-purple data-[focused-candidate=true]:ring-offset-2 ${readOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-50 data-[dragging=true]:cursor-grabbing"}`}
+        data-withdrawn={isWithdrawn ? "true" : undefined}
+        className={`flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 shadow-sm transition-shadow hover:shadow-md data-[withdrawn=true]:border-dashed data-[withdrawn=true]:bg-muted/40 data-[focused-candidate=true]:ring-2 data-[focused-candidate=true]:ring-vo-purple data-[focused-candidate=true]:ring-offset-2 ${readOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-50 data-[dragging=true]:cursor-grabbing"}`}
         role={readOnly ? undefined : "button"}
         tabIndex={readOnly ? -1 : 0}
         aria-label={readOnly ? undefined : tMatching("kanban.moveStageAria", { name: displayName })}
@@ -787,6 +813,22 @@ const KanbanCard = ({
             </button>
           ) : null}
         </div>
+
+        {isWithdrawn ? (
+          <p
+            className="inline-flex items-start gap-1.5 self-start rounded-md border border-gray-200 bg-gray-50 px-2 py-1 font-sans text-xs font-medium text-gray-700"
+            data-testid="kanban-withdrawn-badge"
+          >
+            <Ban className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>
+              {withdrawnAtUtc
+                ? tMatching("kanban.withdrawnBadgeWithDate", {
+                    date: formatShortDate(withdrawnAtUtc, locale),
+                  })
+                : tMatching("kanban.withdrawnBadge")}
+            </span>
+          </p>
+        ) : null}
 
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1 font-sans text-xs">
@@ -1197,6 +1239,15 @@ const KanbanColumn = ({
   };
 
   const hasCandidates = candidates.length > 0;
+  /* Retiradas: siguen visibles (al final) pero no cuentan como pipeline activo. */
+  const orderedCandidates = [
+    ...candidates.filter(({ match }) => !isApplicationWithdrawn(match)),
+    ...candidates.filter(({ match }) => isApplicationWithdrawn(match)),
+  ];
+  const withdrawnCount = candidates.filter(({ match }) =>
+    isApplicationWithdrawn(match)
+  ).length;
+  const activeCount = candidates.length - withdrawnCount;
   const widthClasses = hasCandidates
     ? "min-w-[320px] max-w-[420px] flex-1"
     : "min-w-[140px] max-w-[180px] flex-none";
@@ -1254,11 +1305,18 @@ const KanbanColumn = ({
           ) : null}
           <span className="truncate">{stage}</span>
         </h3>
-        <span
-          className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          {candidates.length}
+        <span className="flex shrink-0 items-center gap-1.5" aria-live="polite">
+          <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs text-muted-foreground">
+            {activeCount}
+          </span>
+          {withdrawnCount > 0 ? (
+            <span
+              className="font-sans text-xs text-muted-foreground"
+              data-testid="kanban-withdrawn-count"
+            >
+              {tMatching("kanban.withdrawnCount", { count: withdrawnCount })}
+            </span>
+          ) : null}
         </span>
       </div>
       <div
@@ -1270,7 +1328,7 @@ const KanbanColumn = ({
         data-stage={stage}
         data-drop-allowed={isDragActive ? String(canAcceptDrop) : undefined}
       >
-        {candidates.map(({ match, candidateId }) => {
+        {orderedCandidates.map(({ match, candidateId }) => {
           const profileId =
             match.candidateProfileId != null &&
             String(match.candidateProfileId).trim() !== ""
@@ -3033,6 +3091,10 @@ function VacanteDetallePage() {
         return next;
       });
       setPendingStageMove(null);
+      if (normalized.withdrawn) {
+        /* El candidato se retiró mientras se veía el tablero: recargar para bloquear la tarjeta. */
+        void fetchVacancy(true).catch(() => {});
+      }
     } finally {
       setLoadingMoveStage(false);
     }
@@ -3198,6 +3260,10 @@ function VacanteDetallePage() {
           delete next[candidateId];
           return next;
         });
+        if (normalized.withdrawn) {
+          /* El candidato se retiró mientras se veía el tablero: recargar para bloquear la tarjeta. */
+          void fetchVacancy(true).catch(() => {});
+        }
       } finally {
         setUpdatingStatusCandidateId(null);
       }
