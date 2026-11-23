@@ -2882,6 +2882,17 @@
     "french": "French"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Export",
+      "exporting": "Exporting…",
+      "tooltip": "Export to Excel (.xlsx) with the applied filters",
+      "aria": "Export to Excel",
+      "vacancyNotFound": "Vacancy not found",
+      "errors": {
+        "invalidFilters": "Check the filters and try again.",
+        "generic": "Could not export. Please try again."
+      }
+    },
     "reports": {
       "breadcrumb": "Reports",
       "page": {
