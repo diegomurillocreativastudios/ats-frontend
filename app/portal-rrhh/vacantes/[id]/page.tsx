@@ -63,6 +63,7 @@ import {
 } from "@/lib/application-source"
 import DeleteConfirmModal from "@/components/rrhh/DeleteConfirmModal"
 import RematchButton from "@/components/rrhh/RematchButton"
+import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
 import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary"
 import { FinishVacancyProcessModal } from "@/components/rrhh/FinishVacancyProcessModal"
@@ -1324,6 +1325,7 @@ const KanbanColumn = ({
 function VacanteDetallePage() {
   const t = useTranslations("RecruiterPortal.vacancies");
   const tDetail = useTranslations("RecruiterPortal.vacancies.detail");
+  const tExport = useTranslations("RecruiterPortal.export");
   const tForm = useTranslations("RecruiterPortal.vacancies.form");
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching");
   const locale = useLocale();
@@ -3825,6 +3827,13 @@ function VacanteDetallePage() {
                               >
                                 {tDetail("actions.editVacancy")}
                               </button>
+                            ) : null}
+                            {vacancyId ? (
+                              <ExportXlsxButton
+                                endpoint={`/api/recruiter/vacancies/${encodeURIComponent(vacancyId)}/applications/export`}
+                                params={{}}
+                                notFoundMessage={tExport("vacancyNotFound")}
+                              />
                             ) : null}
                             <Link
                               href={entrevistasHref}

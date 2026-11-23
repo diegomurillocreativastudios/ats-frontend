@@ -6,13 +6,17 @@ import Link from "next/link";
 import { Search, Eye, Users, Plus, ClipboardList } from "lucide-react";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
 import PortalPageHeader from "@/components/ui/PortalPageHeader";
+import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton";
 import Snackbar from "@/components/ui/Snackbar";
 import { ListPaginationBar } from "@/components/ui/list-pagination-bar";
 import AgregarCandidatoModal from "@/components/candidato/AgregarCandidatoModal";
 import CandidateFollowUpModal, {
   type CandidateProfile,
 } from "@/components/candidato/CandidateFollowUpModal";
-import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates";
+import {
+  CANDIDATE_SEARCH_MAX_LENGTH,
+  listRecruiterCandidatesAll,
+} from "@/lib/api/recruiter-candidates";
 import { QUERY_PAGE_SIZE_DEFAULT } from "@/lib/api/query-paging";
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv";
 import { getInitials } from "@/lib/getInitials";
@@ -393,6 +397,12 @@ export default function CandidatosPage() {
       title={t("title")}
       description={t("description")}
       actions={
+        <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto">
+          <ExportXlsxButton
+            endpoint="/api/recruiter/candidates/all/export"
+            params={{ search: debouncedSearch.slice(0, CANDIDATE_SEARCH_MAX_LENGTH) }}
+            disabled={showLoading}
+          />
         <button
           type="button"
           onClick={() => setIsUploadModalOpen(true)}
@@ -401,6 +411,7 @@ export default function CandidatosPage() {
           <Plus className="h-4 w-4" aria-hidden />
           <span>{t("addCandidate")}</span>
         </button>
+        </div>
       }
     />
   );
