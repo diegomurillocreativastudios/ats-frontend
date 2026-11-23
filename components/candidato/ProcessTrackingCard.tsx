@@ -4,9 +4,8 @@ import { Check, Circle, Clock } from "lucide-react"
 import { useTranslations } from "next-intl"
 import type { CandidatePortalApplicationRow } from "@/lib/candidate-dashboard"
 import {
-  translateApplicationStatus,
   translateStageName,
-  getApplicationStatusStyle,
+  getApplicationStatusDisplay,
 } from "@/lib/candidate-portal-translations"
 
 function StageStatusIcon({ status }: { status: string }) {
@@ -127,6 +126,7 @@ export default function ProcessTrackingCard({
     )
   }
 
+  const statusDisplay = getApplicationStatusDisplay(application)
   const stages = application.stages ?? []
   const hasStages = stages.length > 0
   const progressPercentage = application.totalStages > 0
@@ -152,9 +152,9 @@ export default function ProcessTrackingCard({
             )}
           </div>
           <span
-            className={`inline-flex self-start rounded-full px-3 py-1 font-sans text-xs font-medium ${getApplicationStatusStyle(translateApplicationStatus(application.statusLabel))}`}
+            className={`inline-flex self-start rounded-full px-3 py-1 font-sans text-xs font-medium ${statusDisplay.className}`}
           >
-            {translateApplicationStatus(application.statusLabel)}
+            {statusDisplay.label}
           </span>
         </div>
 

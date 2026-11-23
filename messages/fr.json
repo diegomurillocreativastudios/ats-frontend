@@ -1969,7 +1969,17 @@
       "emptyTitle": "Vous n'avez aucune candidature active",
       "emptyDescription": "Lorsque vous postulerez à un poste, vous pourrez suivre ici l'avancement de votre processus.",
       "stageProgress": "Étape {current} sur {total}",
-      "progressAria": "Avancement : {percentage}%"
+      "progressAria": "Avancement : {percentage}%",
+      "withdraw": {
+        "button": "Retirer la candidature",
+        "dialogTitle": "Retirer votre candidature ?",
+        "dialogBody": "Vous allez retirer votre candidature à « {jobTitle} ». L'entreprise ne vous considérera plus pour ce poste et cette action est irréversible.",
+        "cancel": "Annuler",
+        "confirm": "Oui, retirer",
+        "confirming": "Retrait en cours…",
+        "success": "Votre candidature a été retirée.",
+        "genericError": "Nous n'avons pas pu retirer votre candidature. Veuillez réessayer plus tard."
+      }
     },
     "process": {
       "title": "Suivi de mon processus",
@@ -4096,7 +4106,10 @@
           "hiredColumnAria": "Colonne d'embauche {stage}",
           "confirmStageMoveTitle": "Confirmer le changement d'étape",
           "confirmStageMoveMessage": "Déplacer {name} de «{fromStage}» vers «{toStage}» ?",
-          "confirmStageMoveConfirm": "Confirmer le déplacement"
+          "confirmStageMoveConfirm": "Confirmer le déplacement",
+          "withdrawnBadge": "Retirée par le candidat",
+          "withdrawnBadgeWithDate": "Retirée par le candidat le {date}",
+          "withdrawnCount": "{count, plural, one {+# retirée} other {+# retirées}}"
         },
         "interviewFeedback": {
           "button": "Retour d'entretien",
@@ -4229,7 +4242,8 @@
           "goToStagesAria": "Aller à la section Étapes pour gérer les statuts de candidature",
           "openProfileAria": "Ouvrir le profil du candidat dans un nouvel onglet",
           "interviewNotDone": "Marquez l'entretien comme effectué avant de continuer.",
-          "interviewFeedbackRequired": "Envoyez le feedback de l'entretien avant de passer à l'étape suivante."
+          "interviewFeedbackRequired": "Envoyez le feedback de l'entretien avant de passer à l'étape suivante.",
+          "applicationWithdrawn": "Le candidat a retiré cette candidature."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Mesure dans quelle mesure le contenu du CV correspond à la description du poste, par comparaison sémantique du texte.",
@@ -6174,7 +6188,11 @@
       "alreadyApplied": {
         "title": "Vous êtes déjà en processus",
         "body": "Vous avez déjà postulé à cette offre. Suivez l'état depuis votre portail candidat.",
-        "cta": "Aller au portail candidat"
+        "cta": "Aller au portail candidat",
+        "withdrawnTitle": "Candidature retirée",
+        "withdrawnBody": "Vous avez retiré votre candidature à cette offre.",
+        "closedTitle": "Processus terminé",
+        "closedBody": "Le processus de sélection pour votre candidature est terminé."
       },
       "loggedIn": {
         "sectionLabel": "Candidature avec votre profil",

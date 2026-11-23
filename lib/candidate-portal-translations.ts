@@ -2,12 +2,15 @@
  * Traducciones para el portal del candidato
  */
 
+import type { CandidateApplicationStatusKey } from "@/lib/candidate-dashboard"
+
 const applicationStatusLabels: Record<string, string> = {
   Active: "Activa",
   Pending: "Pendiente",
   Rejected: "No seleccionada",
   Hired: "Contratado",
   Completed: "Finalizada",
+  Withdrawn: "Retirada",
 }
 
 const stageStatusLabels: Record<string, string> = {
@@ -36,6 +39,26 @@ export function translateStageStatus(status: string): string {
 
 export function translateStageName(name: string): string {
   return stageNameLabels[name] ?? name
+}
+
+const NEUTRAL_STATUS_STYLE = "bg-gray-50 text-gray-700 border border-gray-200"
+
+/**
+ * Texto y estilo del badge de una postulación. Decide por `statusKey` (estable);
+ * solo con "Active" (o ausente) se usa `statusLabel`, como antes.
+ */
+export function getApplicationStatusDisplay(row: {
+  statusKey?: CandidateApplicationStatusKey | null
+  statusLabel: string
+}): { label: string; className: string } {
+  if (row.statusKey === "Withdrawn") {
+    return { label: "Retirada", className: NEUTRAL_STATUS_STYLE }
+  }
+  if (row.statusKey === "Closed") {
+    return { label: "Finalizada", className: NEUTRAL_STATUS_STYLE }
+  }
+  const label = translateApplicationStatus(row.statusLabel)
+  return { label, className: getApplicationStatusStyle(label) }
 }
 
 export function getApplicationStatusStyle(statusLabel: string): string {

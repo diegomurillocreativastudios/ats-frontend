@@ -1969,7 +1969,17 @@
       "emptyTitle": "Du hast keine aktiven Bewerbungen",
       "emptyDescription": "Wenn du dich auf eine Stelle bewirbst, kannst du hier den Fortschritt deines Prozesses verfolgen.",
       "stageProgress": "Phase {current} von {total}",
-      "progressAria": "Fortschritt: {percentage}%"
+      "progressAria": "Fortschritt: {percentage}%",
+      "withdraw": {
+        "button": "Bewerbung zurückziehen",
+        "dialogTitle": "Bewerbung zurückziehen?",
+        "dialogBody": "Du ziehst deine Bewerbung für „{jobTitle}“ zurück. Das Unternehmen wird dich für diese Stelle nicht mehr berücksichtigen; dies kann nicht rückgängig gemacht werden.",
+        "cancel": "Abbrechen",
+        "confirm": "Ja, zurückziehen",
+        "confirming": "Wird zurückgezogen…",
+        "success": "Deine Bewerbung wurde zurückgezogen.",
+        "genericError": "Wir konnten deine Bewerbung nicht zurückziehen. Bitte versuche es später erneut."
+      }
     },
     "process": {
       "title": "Verfolgung meines Prozesses",
@@ -4096,7 +4106,10 @@
           "hiredColumnAria": "Einstellungsspalte {stage}",
           "confirmStageMoveTitle": "Phasenwechsel bestätigen",
           "confirmStageMoveMessage": "{name} von „{fromStage}“ nach „{toStage}“ verschieben?",
-          "confirmStageMoveConfirm": "Verschieben bestätigen"
+          "confirmStageMoveConfirm": "Verschieben bestätigen",
+          "withdrawnBadge": "Vom Kandidaten zurückgezogen",
+          "withdrawnBadgeWithDate": "Vom Kandidaten am {date} zurückgezogen",
+          "withdrawnCount": "{count, plural, one {+# zurückgezogen} other {+# zurückgezogen}}"
         },
         "interviewFeedback": {
           "button": "Interview-Feedback",
@@ -4229,7 +4242,8 @@
           "goToStagesAria": "Zum Bereich Phasen gehen, um Bewerbungsstatus zu verwalten",
           "openProfileAria": "Kandidatenprofil in neuem Tab öffnen",
           "interviewNotDone": "Markieren Sie das Interview als durchgeführt, bevor Sie fortfahren.",
-          "interviewFeedbackRequired": "Senden Sie das Interview-Feedback, bevor Sie zur nächsten Phase wechseln."
+          "interviewFeedbackRequired": "Senden Sie das Interview-Feedback, bevor Sie zur nächsten Phase wechseln.",
+          "applicationWithdrawn": "Der Kandidat hat diese Bewerbung zurückgezogen."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Misst, wie gut der Lebenslauf-Inhalt mit der Stellenbeschreibung übereinstimmt, mittels semantischem Textvergleich.",
@@ -6174,7 +6188,11 @@
       "alreadyApplied": {
         "title": "Du bist bereits im Prozess",
         "body": "Du hast dich bereits auf diese Stelle beworben. Den Status findest du in deinem Kandidatenportal.",
-        "cta": "Zum Kandidatenportal"
+        "cta": "Zum Kandidatenportal",
+        "withdrawnTitle": "Bewerbung zurückgezogen",
+        "withdrawnBody": "Du hast deine Bewerbung für diese Stelle zurückgezogen.",
+        "closedTitle": "Prozess abgeschlossen",
+        "closedBody": "Das Auswahlverfahren für deine Bewerbung ist abgeschlossen."
       },
       "loggedIn": {
         "sectionLabel": "Bewerbung mit Ihrem Profil",

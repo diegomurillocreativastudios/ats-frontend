@@ -1969,7 +1969,17 @@
       "emptyTitle": "You have no active applications",
       "emptyDescription": "When you apply to a vacancy, you'll be able to track your process progress here.",
       "stageProgress": "Stage {current} of {total}",
-      "progressAria": "Progress: {percentage}%"
+      "progressAria": "Progress: {percentage}%",
+      "withdraw": {
+        "button": "Withdraw application",
+        "dialogTitle": "Withdraw your application?",
+        "dialogBody": "You are about to withdraw your application to “{jobTitle}”. The company will stop considering you for this role and this cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Yes, withdraw",
+        "confirming": "Withdrawing…",
+        "success": "Your application was withdrawn.",
+        "genericError": "We couldn't withdraw your application. Please try again later."
+      }
     },
     "process": {
       "title": "My process tracking",
@@ -4096,7 +4106,10 @@
           "hiredColumnAria": "Hiring column {stage}",
           "confirmStageMoveTitle": "Confirm stage change",
           "confirmStageMoveMessage": "Move {name} from “{fromStage}” to “{toStage}”?",
-          "confirmStageMoveConfirm": "Confirm move"
+          "confirmStageMoveConfirm": "Confirm move",
+          "withdrawnBadge": "Withdrawn by the candidate",
+          "withdrawnBadgeWithDate": "Withdrawn by the candidate on {date}",
+          "withdrawnCount": "{count, plural, one {+# withdrawn} other {+# withdrawn}}"
         },
         "interviewFeedback": {
           "button": "Interview feedback",
@@ -4229,7 +4242,8 @@
           "goToStagesAria": "Go to the Stages section to manage application statuses",
           "openProfileAria": "Open the applicant profile in a new tab",
           "interviewNotDone": "Mark the interview as done before continuing.",
-          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage."
+          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage.",
+          "applicationWithdrawn": "The candidate withdrew this application."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Measures how closely the CV content aligns with the vacancy description using semantic text comparison.",
@@ -6174,7 +6188,11 @@
       "alreadyApplied": {
         "title": "You're already in process",
         "body": "You already applied to this vacancy. You can track status from your candidate portal.",
-        "cta": "Go to candidate portal"
+        "cta": "Go to candidate portal",
+        "withdrawnTitle": "Application withdrawn",
+        "withdrawnBody": "You withdrew your application to this vacancy.",
+        "closedTitle": "Process finished",
+        "closedBody": "The selection process for your application has finished."
       },
       "loggedIn": {
         "sectionLabel": "Apply with your profile",
