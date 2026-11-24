@@ -2,6 +2,7 @@
 
 import {
   useCallback,
+  useEffect,
   useMemo,
   useState,
   type KeyboardEvent,
@@ -42,6 +43,7 @@ import {
   ProfileEditSocialVideoFields,
   ProfileEditWorkFields,
 } from "@/components/candidato/candidate-profile-edit-field-groups"
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
 import { useCandidateProfileEditor } from "@/hooks/use-candidate-profile-editor"
 import {
   CandidateProfileSectionsProvider,
@@ -137,7 +139,9 @@ export interface RecruiterCandidateProfileViewProps {
   candidateId: string | null
   profile: RecruiterCandidateDetailState | null
   canonicalProfile: CandidateProfile | null
-  onSaveProfile: (body: CandidateProfileSaveBody) => Promise<void>
+  /** Informational "Contratado" flag (editable from the profile form). */
+  hired?: boolean
+  onSaveProfile: (body: CandidateProfileSaveBody & { hired?: boolean }) => Promise<void>
   savingProfile: boolean
   saveProfileError: string | null
   clearSaveProfileError: () => void
@@ -149,6 +153,7 @@ export function RecruiterCandidateProfileView({
   candidateId,
   profile,
   canonicalProfile,
+  hired = false,
   onSaveProfile,
   savingProfile,
   saveProfileError,
@@ -157,7 +162,7 @@ export function RecruiterCandidateProfileView({
 }: RecruiterCandidateProfileViewProps) {
   const t = useTranslations("RecruiterPortal.candidateDetail")
   const nd = (profile?.normalizedData ?? {}) as Record<string, unknown>
-
+  const [hiredDraft, setHiredDraft] = useState(hired)
   const {
     form,
     setForm,
@@ -172,7 +177,7 @@ export function RecruiterCandidateProfileView({
     initialProfile: canonicalProfile,
     enrichedNd: nd,
     isCreating: false,
-    onSave: onSaveProfile,
+    onSave: (body) => onSaveProfile({ ...body, hired: hiredDraft }),
     saving: savingProfile,
     saveError: saveProfileError,
     onDismissSaveError: clearSaveProfileError,
@@ -188,6 +193,12 @@ export function RecruiterCandidateProfileView({
       triggerEdit: t("actions.editProfile"),
     },
   })
+
+  useEffect(() => {
+    if (isEditing) setHiredDraft(hired)
+    // Only re-seed when edit mode opens; keep the user's toggle while editing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEditing])
 
   const firstName = String(nd.FirstName ?? nd.firstName ?? "")
   const lastName = String(nd.LastName ?? nd.lastName ?? "")
@@ -541,6 +552,23 @@ export function RecruiterCandidateProfileView({
                 </p>
               </div>
             </div>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-muted/30 p-3">
+              <input
+                type="checkbox"
+                checked={hiredDraft}
+                onChange={(e) => setHiredDraft(e.target.checked)}
+                disabled={savingProfile}
+                className="mt-0.5 h-4 w-4 rounded border-border text-vo-purple focus:ring-vo-purple focus:ring-offset-0"
+              />
+              <span className="flex flex-col gap-0.5">
+                <span className="font-sans text-sm font-medium text-foreground">
+                  {t("form.hired.label")}
+                </span>
+                <span className="font-sans text-xs text-muted-foreground">
+                  {t("form.hired.hint")}
+                </span>
+              </span>
+            </label>
             <div className="border-t border-border/60 pt-6">
               <ProfileEditHeroFields
                 form={form}
@@ -576,7 +604,10 @@ export function RecruiterCandidateProfileView({
                 {initials}
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="font-sans text-2xl font-bold text-foreground">{displayName}</h1>
+                <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-2xl font-bold text-foreground">
+                  {displayName}
+                  <HiredCandidateBadge hired={hired} />
+                </h1>
                 {headlineDisplay ? (
                   <p className="mt-2 font-sans text-base font-medium text-vo-purple">
                     {headlineDisplay}

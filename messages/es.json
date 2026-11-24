@@ -3092,6 +3092,10 @@
         "prev": "Anterior",
         "next": "Siguiente",
         "count": "{count, plural, one {# candidato} other {# candidatos}}"
+      },
+      "hiredBadge": {
+        "label": "Contratado",
+        "tooltip": "Postulante ya contratado. Si se trata de un error o ya no está contratado, puede quitar este estado en Perfil del candidato → Editar perfil."
       }
     },
     "candidateDetail": {
@@ -3331,6 +3335,10 @@
           "requiredFields": "Completá nombres, apellidos, titular, resumen y pretensión salarial.",
           "jobMinSalaryRequired": "Ingresá la pretensión salarial (monto mensual en USD).",
           "resumeRequired": "El perfil debe incluir currículum en texto. Cargá un CV o contactá soporte."
+        },
+        "hired": {
+          "label": "Contratado",
+          "hint": "Marca informativa. Desmárcala si el candidato ya no está contratado o fue un error; no bloquea ninguna acción."
         }
       },
       "options": {

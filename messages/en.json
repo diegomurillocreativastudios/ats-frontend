@@ -3092,6 +3092,10 @@
         "prev": "Previous",
         "next": "Next",
         "count": "{count, plural, one {# applicant} other {# applicants}}"
+      },
+      "hiredBadge": {
+        "label": "Hired",
+        "tooltip": "Candidate already hired. If this is a mistake or they are no longer hired, you can remove this status in Candidate profile → Edit profile."
       }
     },
     "candidateDetail": {
@@ -3331,6 +3335,10 @@
           "requiredFields": "First names, last names, headline, summary and salary expectation are required.",
           "jobMinSalaryRequired": "Enter the salary expectation (monthly amount in USD).",
           "resumeRequired": "The profile must include resume text. Upload a CV or contact support."
+        },
+        "hired": {
+          "label": "Hired",
+          "hint": "Informational flag. Clear it if the candidate is no longer hired or it was a mistake; it does not block any action."
         }
       },
       "options": {

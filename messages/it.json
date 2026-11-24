@@ -3092,6 +3092,10 @@
         "prev": "Precedente",
         "next": "Successiva",
         "count": "{count, plural, one {# candidato} other {# candidati}}"
+      },
+      "hiredBadge": {
+        "label": "Assunto",
+        "tooltip": "Candidato già assunto. In caso di errore o se non è più assunto, puoi rimuovere questo stato in Profilo del candidato → Modifica profilo."
       }
     },
     "candidateDetail": {
@@ -3331,6 +3335,10 @@
           "requiredFields": "Nomi, cognomi, titolo, riepilogo e pretesa salariale sono obbligatori.",
           "jobMinSalaryRequired": "Inserisci la pretesa salariale (importo mensile in USD).",
           "resumeRequired": "Il profilo deve includere il curriculum in testo. Carica un CV o contatta il supporto."
+        },
+        "hired": {
+          "label": "Assunto",
+          "hint": "Indicatore informativo. Deselezionalo se il candidato non è più assunto o per errore; non blocca alcuna azione."
         }
       },
       "options": {
