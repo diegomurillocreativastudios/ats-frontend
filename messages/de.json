@@ -1939,6 +1939,136 @@
       "actions": {
         "back": "Zurück"
       }
+    },
+    "resultsComparison": {
+      "title": "Ergebnisse",
+      "description": "Vergleiche die Leistung der Kandidaten bei einem technischen Test.",
+      "filters": {
+        "title": "Filter",
+        "toggle": "Filter",
+        "regionLabel": "Vergleichsfilter",
+        "test": "Test",
+        "testPlaceholder": "Test auswählen",
+        "noTests": "Keine technischen Tests verfügbar.",
+        "vacancy": "Stelle",
+        "vacancyPlaceholder": "Stelle auswählen",
+        "version": "Version",
+        "versionPlaceholder": "Version auswählen",
+        "versionValue": "Version {version}",
+        "versionInactive": "Version {version} (inaktive Verknüpfung)"
+      },
+      "candidates": {
+        "title": "Kandidaten",
+        "mode": {
+          "manual": "Kandidaten auswählen",
+          "all": "Alle",
+          "top": "Bereich auswählen"
+        },
+        "orderBy": "Sortieren nach",
+        "order": {
+          "score_desc": "Höchste Punktzahl",
+          "score_asc": "Niedrigste Punktzahl",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A",
+          "date_desc": "Datum (neueste)"
+        },
+        "topLabel": "Kandidaten 1 bis … anzeigen",
+        "topInvalid": "Gib eine ganze Zahl ab 1 ein.",
+        "search": "Kandidat suchen",
+        "searchPlaceholder": "Name des Kandidaten",
+        "selectedCount": "{count, plural, one {# Kandidat ausgewählt} other {# Kandidaten ausgewählt}}",
+        "clearSelection": "Auswahl aufheben",
+        "optionsTruncated": "Es gibt mehr Kandidaten, als aufgelistet werden können. Nutze die Suche.",
+        "listLabel": "Kandidaten, die den Test abgegeben haben",
+        "loading": "Kandidaten werden geladen…",
+        "noOptions": "Kein Kandidat hat diesen Test abgegeben.",
+        "rangeHint": "Zeigt die Kandidaten 1 bis {count} in der gewählten Reihenfolge. Mit „Höchste Punktzahl“ sind das die besten {count}.",
+        "multi": {
+          "label": "Kandidaten",
+          "placeholder": "Einen oder mehrere Kandidaten auswählen",
+          "searchPlaceholder": "Nach Namen suchen…",
+          "selectVisible": "Sichtbare auswählen",
+          "more": "+{count} weitere",
+          "remove": "{name} entfernen"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# Kandidat} other {# Kandidaten}} · Durchschnitt: {average} · Bester: {best} · Ausstehende Prüfung: {pending}"
+      },
+      "chart": {
+        "title": "Bester Versuch pro Kandidat",
+        "ariaLabel": "{count, plural, one {# Balkendiagramm mit der besten Punktzahl von # Kandidat} other {# Balkendiagramm mit der besten Punktzahl von # Kandidaten}}",
+        "attempts": "{count, plural, one {# Versuch} other {# Versuche}}",
+        "provisionalLegend": "Es gibt unbewertete offene Antworten; die Punktzahl kann steigen.",
+        "tooltipScore": "Punktzahl: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Abgegeben: {date}",
+        "tooltipVersion": "Version {version}"
+      },
+      "table": {
+        "title": "Details",
+        "columns": {
+          "candidateName": "Kandidat",
+          "bestScorePercent": "Bester %",
+          "rawScore": "Punktzahl",
+          "attempts": "Versuche",
+          "versionNumber": "Version",
+          "bestSubmittedAt": "Datum",
+          "status": "Status"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Bewertet",
+          "pending_review": "Ausstehende Prüfung"
+        }
+      },
+      "pagination": {
+        "perPage": "Pro Seite",
+        "pageSizeAria": "Seitengröße",
+        "regionAria": "Seitennavigation der Details",
+        "summary": "Seite {page} von {totalPages}",
+        "prev": "Zurück",
+        "next": "Weiter",
+        "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}"
+      },
+      "notices": {
+        "truncated": "Es werden {shown} von {total} Kandidaten angezeigt. Verfeinere die Filter, um den Rest zu sehen.",
+        "otherVersion": "{count, plural, one {# Kandidat hat} other {# Kandidaten haben}} eine andere Version dieses Tests absolviert."
+      },
+      "states": {
+        "selectTest": "Wähle einen Test, um zu beginnen.",
+        "selectVacancy": "Wähle eine Stelle und eine Version, um die Ergebnisse zu sehen.",
+        "selectCandidates": "Wähle mindestens einen Kandidaten zum Vergleichen.",
+        "invalidTop": "Gib an, wie viele Kandidaten angezeigt werden sollen (1 oder mehr).",
+        "noLinks": "Dieser Test ist mit keiner Stelle verknüpft.",
+        "noItems": "Kein Kandidat hat diesen Test abgegeben.",
+        "loading": "Ergebnisse werden geladen…"
+      },
+      "errors": {
+        "title": "Die Ergebnisse konnten nicht geladen werden",
+        "generic": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
+        "retry": "Erneut versuchen"
+      },
+      "detail": {
+        "title": "Ergebnis von {name}",
+        "attempt": "Versuch {number}",
+        "scoring": {
+          "scored": "Bewertet",
+          "pending_review": "Ausstehende Prüfung",
+          "other": "In Bearbeitung"
+        },
+        "score": "Punktzahl: {raw} / {max}",
+        "noSessions": "Dieser Kandidat hat keine abgegebenen Versuche.",
+        "noOpenAnswers": "Dieser Versuch hat keine offenen Antworten.",
+        "noAnswerText": "Keine Antwort",
+        "pointsLabel": "Punkte (0 bis {max})",
+        "invalidPoints": "Gib einen Wert zwischen 0 und {max} ein.",
+        "grade": "Bewerten",
+        "regrade": "Aktualisieren",
+        "reviewed": "Bewertet",
+        "notReviewed": "Nicht bewertet"
+      }
     }
   },
   "CandidatePortal": {

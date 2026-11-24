@@ -1939,6 +1939,136 @@
       "actions": {
         "back": "Back"
       }
+    },
+    "resultsComparison": {
+      "title": "Results",
+      "description": "Compare candidate performance on a technical assessment.",
+      "filters": {
+        "title": "Filters",
+        "toggle": "Filters",
+        "regionLabel": "Comparison filters",
+        "test": "Assessment",
+        "testPlaceholder": "Select an assessment",
+        "noTests": "No technical assessments available.",
+        "vacancy": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "version": "Version",
+        "versionPlaceholder": "Select a version",
+        "versionValue": "Version {version}",
+        "versionInactive": "Version {version} (inactive link)"
+      },
+      "candidates": {
+        "title": "Candidates",
+        "mode": {
+          "manual": "Pick candidates",
+          "all": "All",
+          "top": "Select a range"
+        },
+        "orderBy": "Sort by",
+        "order": {
+          "score_desc": "Highest score",
+          "score_asc": "Lowest score",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A",
+          "date_desc": "Date (most recent)"
+        },
+        "topLabel": "Show candidates 1 to…",
+        "topInvalid": "Enter a whole number of 1 or more.",
+        "search": "Search candidate",
+        "searchPlaceholder": "Candidate name",
+        "selectedCount": "{count, plural, one {# candidate selected} other {# candidates selected}}",
+        "clearSelection": "Clear selection",
+        "optionsTruncated": "There are more candidates than can be listed. Use search to find them.",
+        "listLabel": "Candidates who submitted the assessment",
+        "loading": "Loading candidates…",
+        "noOptions": "No candidate has submitted this assessment.",
+        "rangeHint": "Shows candidates 1 to {count} in the chosen order. With “Highest score” these are the top {count}.",
+        "multi": {
+          "label": "Candidates",
+          "placeholder": "Select one or more candidates",
+          "searchPlaceholder": "Search by name…",
+          "selectVisible": "Select visible",
+          "more": "+{count} more",
+          "remove": "Remove {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidate} other {# candidates}} · Average: {average} · Best: {best} · Pending review: {pending}"
+      },
+      "chart": {
+        "title": "Best attempt per candidate",
+        "ariaLabel": "{count, plural, one {# Bar chart with the best score of # candidate} other {# Bar chart with the best score of # candidates}}",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "provisionalLegend": "There are ungraded open answers; the score may go up.",
+        "tooltipScore": "Score: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Submitted: {date}",
+        "tooltipVersion": "Version {version}"
+      },
+      "table": {
+        "title": "Details",
+        "columns": {
+          "candidateName": "Candidate",
+          "bestScorePercent": "Best %",
+          "rawScore": "Score",
+          "attempts": "Attempts",
+          "versionNumber": "Version",
+          "bestSubmittedAt": "Date",
+          "status": "Status"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Graded",
+          "pending_review": "Pending review"
+        }
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Page size",
+        "regionAria": "Details pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{count, plural, one {# candidate} other {# candidates}}"
+      },
+      "notices": {
+        "truncated": "Showing {shown} of {total} candidates. Refine the filters to see the rest.",
+        "otherVersion": "{count, plural, one {# candidate took} other {# candidates took}} another version of this assessment."
+      },
+      "states": {
+        "selectTest": "Select an assessment to get started.",
+        "selectVacancy": "Select a vacancy and a version to see the results.",
+        "selectCandidates": "Pick at least one candidate to compare.",
+        "invalidTop": "Enter how many candidates to show (1 or more).",
+        "noLinks": "This assessment is not linked to any vacancy.",
+        "noItems": "No candidate has submitted this assessment.",
+        "loading": "Loading results…"
+      },
+      "errors": {
+        "title": "Results could not be loaded",
+        "generic": "Something went wrong. Please try again.",
+        "retry": "Retry"
+      },
+      "detail": {
+        "title": "Result for {name}",
+        "attempt": "Attempt {number}",
+        "scoring": {
+          "scored": "Graded",
+          "pending_review": "Pending review",
+          "other": "In progress"
+        },
+        "score": "Score: {raw} / {max}",
+        "noSessions": "This candidate has no submitted attempts.",
+        "noOpenAnswers": "This attempt has no open answers.",
+        "noAnswerText": "No answer",
+        "pointsLabel": "Points (0 to {max})",
+        "invalidPoints": "Enter a value between 0 and {max}.",
+        "grade": "Grade",
+        "regrade": "Update",
+        "reviewed": "Graded",
+        "notReviewed": "Not graded"
+      }
     }
   },
   "CandidatePortal": {
