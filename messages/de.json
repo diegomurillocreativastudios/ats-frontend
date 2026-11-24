@@ -1619,11 +1619,10 @@
     },
     "review": {
       "title": "Manuelle Bewertung",
-      "description": "Bewerte offene Antworten anhand der Demo-Rubrik.",
+      "description": "Bewerten Sie die offenen Antworten eingereichter Versuche.",
       "pendingCount": "{count, plural, one {# ausstehend} other {# ausstehend}}",
-      "filteredCount": "{count, plural, one {# sichtbar} other {# sichtbar}}",
       "search": "Suchen",
-      "searchPlaceholder": "Kandidat oder Stelle",
+      "searchPlaceholder": "Kandidat, E-Mail oder Stelle",
       "filters": {
         "title": "Filter",
         "toggle": "Filter",
@@ -1639,7 +1638,10 @@
         "openQuestions": "Offen",
         "completedAt": "Eingereicht",
         "actions": "Aktionen",
-        "open": "Bewerten"
+        "open": "Bewerten",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Versuch {n}",
+        "lockedBy": "In Prüfung durch {name}"
       },
       "detail": {
         "title": "Bewertung von {name}",
@@ -1653,15 +1655,23 @@
         "rubric": "Rubrik",
         "maxPoints": "Maximum: {max} Punkte",
         "points": "Vergebene Punkte",
-        "pointsHint": "Ganzzahl von 0 bis {max}.",
+        "pointsHint": "Zahl zwischen 0 und {max}.",
         "notes": "Anmerkungen (optional)",
         "save": "Speichern",
         "saving": "Speichern…",
-        "finish": "Bewertung abschließen"
+        "finish": "Bewertung abschließen",
+        "progress": "{graded}/{open} bewertet",
+        "lastSaved": "Zuletzt gespeichert von {name}, {at}",
+        "reviewed": "Geprüft",
+        "remaining": "{count, plural, one {Noch # zu bewerten} other {Noch # zu bewerten}}",
+        "reopen": "Wieder öffnen",
+        "reopening": "Wird geöffnet…",
+        "finalizedNotice": "Diese Prüfung ist abgeschlossen. Öffnen Sie sie zum Bearbeiten erneut.",
+        "missing": "Diese Antwort muss noch bewertet werden.",
+        "notesHint": "Intern, wird dem Kandidaten nie angezeigt. Maximal {max} Zeichen."
       },
       "validation": {
-        "pointsRequired": "Gib die vergebenen Punkte an.",
-        "pointsInvalid": "Verwende eine Ganzzahl von 0 bis {max}."
+        "pointsInvalid": "Verwenden Sie eine Zahl zwischen 0 und {max}."
       },
       "confirm": {
         "finishTitle": "Bewertung abschließen",
@@ -1670,30 +1680,25 @@
         "dismiss": "Zurück"
       },
       "toasts": {
-        "saved": "Bewertungsentwurf im Demo-Modus gespeichert.",
-        "finished": "Bewertung im Demo-Modus abgeschlossen.",
-        "validationFailed": "Korrigiere ungültige Punkte, bevor du fortfährst."
+        "saved": "Prüfungsentwurf gespeichert.",
+        "finished": "Prüfung abgeschlossen.",
+        "reopened": "Prüfung wieder geöffnet.",
+        "validationFailed": "Korrigieren Sie die ungültigen Felder, bevor Sie fortfahren."
       },
       "errors": {
-        "generic": "Die Demo-Aktion konnte nicht abgeschlossen werden.",
-        "not_found": "Die Bewertung wurde nicht gefunden.",
-        "scenario_error": "Der simulierte Dienst hat einen Fehler zurückgegeben.",
-        "action_not_allowed": "Diese Aktion ist im aktuellen Status nicht verfügbar.",
-        "invalid_points": "Die angegebenen Punkte sind ungültig."
+        "generic": "Die Aktion konnte nicht abgeschlossen werden.",
+        "not_found": "Prüfung nicht gefunden."
       },
       "states": {
         "loading": "Bewertungswarteschlange wird geladen…",
-        "emptyTitle": "Keine Demo-Daten",
-        "emptyDescription": "Das simulierte Szenario ist leer. Setze die Demo-Daten zurück, um fortzufahren.",
         "queueEmptyTitle": "Nichts zur Bewertung ausstehend",
-        "queueEmptyDescription": "Es gibt keine Ergebnisse mit ausstehenden offenen Antworten in der Demo.",
+        "queueEmptyDescription": "Keine Versuche mit offenen Antworten ausstehend.",
         "filterEmptyTitle": "Keine Treffer",
-        "filterEmptyDescription": "Keine Zeile entspricht den Filtern. Passe sie an oder setze sie zurück.",
-        "errorTitle": "Bewertung konnte nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
+        "filterEmptyDescription": "Kein Versuch entspricht den Filtern. Passen Sie sie an oder setzen Sie sie zurück.",
+        "errorTitle": "Die Prüfung konnte nicht geladen werden",
         "retry": "Erneut versuchen",
         "notFoundTitle": "Bewertung nicht verfügbar",
-        "notFoundDescription": "Diese Zuweisung ist nicht in der Warteschlange oder wurde bereits bewertet."
+        "notFoundDescription": "Dieser Versuch existiert nicht oder Sie haben keinen Zugriff."
       }
     },
     "results": {

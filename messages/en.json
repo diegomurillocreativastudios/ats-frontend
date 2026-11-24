@@ -1619,11 +1619,10 @@
     },
     "review": {
       "title": "Manual review",
-      "description": "Score pending open answers using the demo rubric.",
+      "description": "Grade the open answers of submitted attempts.",
       "pendingCount": "{count, plural, one {# pending} other {# pending}}",
-      "filteredCount": "{count, plural, one {# visible} other {# visible}}",
       "search": "Search",
-      "searchPlaceholder": "Candidate or vacancy",
+      "searchPlaceholder": "Candidate, email or vacancy",
       "filters": {
         "title": "Filters",
         "toggle": "Filters",
@@ -1639,7 +1638,10 @@
         "openQuestions": "Open",
         "completedAt": "Submitted",
         "actions": "Actions",
-        "open": "Review"
+        "open": "Review",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Attempt {n}",
+        "lockedBy": "Under review by {name}"
       },
       "detail": {
         "title": "Review for {name}",
@@ -1653,15 +1655,23 @@
         "rubric": "Rubric",
         "maxPoints": "Maximum: {max} points",
         "points": "Points awarded",
-        "pointsHint": "Integer from 0 to {max}.",
+        "pointsHint": "Number between 0 and {max}.",
         "notes": "Notes (optional)",
         "save": "Save",
         "saving": "Saving…",
-        "finish": "Finish review"
+        "finish": "Finish review",
+        "progress": "{graded}/{open} graded",
+        "lastSaved": "Last saved by {name}, {at}",
+        "reviewed": "Reviewed",
+        "remaining": "{count, plural, one {# left to grade} other {# left to grade}}",
+        "reopen": "Reopen",
+        "reopening": "Reopening…",
+        "finalizedNotice": "This review is finalized. Reopen it to edit.",
+        "missing": "This answer still needs a grade.",
+        "notesHint": "Internal, never shown to the candidate. Max {max} characters."
       },
       "validation": {
-        "pointsRequired": "Enter the points awarded.",
-        "pointsInvalid": "Use an integer from 0 to {max}."
+        "pointsInvalid": "Use a number between 0 and {max}."
       },
       "confirm": {
         "finishTitle": "Finish review",
@@ -1670,30 +1680,25 @@
         "dismiss": "Back"
       },
       "toasts": {
-        "saved": "Review draft saved in demo mode.",
-        "finished": "Review finished in demo mode.",
-        "validationFailed": "Fix invalid points before continuing."
+        "saved": "Review draft saved.",
+        "finished": "Review finalized.",
+        "reopened": "Review reopened.",
+        "validationFailed": "Fix the invalid fields before continuing."
       },
       "errors": {
-        "generic": "The demo action could not be completed.",
-        "not_found": "The review was not found.",
-        "scenario_error": "The simulated service returned an error.",
-        "action_not_allowed": "That action is not available in the current status.",
-        "invalid_points": "The points entered are not valid."
+        "generic": "The action could not be completed.",
+        "not_found": "Review not found."
       },
       "states": {
         "loading": "Loading review queue…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
         "queueEmptyTitle": "Nothing pending review",
-        "queueEmptyDescription": "There are no results with pending open answers in the demo.",
+        "queueEmptyDescription": "No attempts with pending open answers.",
         "filterEmptyTitle": "No matches",
-        "filterEmptyDescription": "No rows match the filters. Adjust or clear them.",
-        "errorTitle": "Could not load review",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "filterEmptyDescription": "No attempt matches the filters. Adjust or clear them.",
+        "errorTitle": "The review could not be loaded",
         "retry": "Retry",
         "notFoundTitle": "Review unavailable",
-        "notFoundDescription": "This assignment is not in the review queue or was already scored."
+        "notFoundDescription": "This attempt does not exist or you do not have access."
       }
     },
     "results": {
