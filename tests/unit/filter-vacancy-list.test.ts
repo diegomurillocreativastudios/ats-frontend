@@ -39,6 +39,7 @@ const baseVacancy = (overrides: Partial<VacancyListItem>): VacancyListItem => ({
   stateCode: null,
   isActive: true,
   isPublished: true,
+  isPendingActivation: false,
   logoSrc: null,
   ...overrides,
 })

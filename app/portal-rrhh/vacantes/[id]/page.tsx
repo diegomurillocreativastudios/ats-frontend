@@ -49,6 +49,7 @@ import {
   patchVacancyClientCompany,
   patchVacancyIsPublished,
 } from "@/lib/api/recruiter-vacancies"
+import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
 import { unwrapListArray } from "@/lib/api/query-paging"
@@ -417,6 +418,7 @@ const normalizeVacancyStatusKey = (status) => {
   if (key === "open") return "activa";
   if (key === "closed") return "cerrada";
   if (key === "paused") return "pausada";
+  if (key === "draft") return "borrador";
   return key;
 };
 
@@ -2699,6 +2701,29 @@ function VacanteDetallePage() {
   const statusConfig = vacancy ? getStatusConfig(vacancy.status, t) : getStatusConfig("activa", t);
   const canSharePublicLink = isVacancyPublicLinkShareable(vacancy);
   const vacancyIsPublished = readVacancyIsPublished(vacancy);
+  /** Backend flag for drafts created with `Vacancies:CreateAsDraft`; legacy Draft rows stay `false`. */
+  const isVacancyDraft =
+    vacancy != null &&
+    typeof vacancy === "object" &&
+    (vacancy as Record<string, unknown>).isPendingActivation === true;
+
+  const handleVacancyActivated = useCallback(
+    (result: { status?: string }) => {
+      setVacancy((prev) =>
+        prev && typeof prev === "object"
+          ? { ...prev, status: result.status || "Open", isPendingActivation: false }
+          : prev
+      );
+      void fetchVacancy(true);
+    },
+    [fetchVacancy]
+  );
+
+  const handleActivateSnackbar = useCallback(
+    (message: string, variant: "success" | "error" = "success") =>
+      setSnackbar({ open: true, message, variant }),
+    []
+  );
   const isPublicationLocked =
     isVacancyReadOnly || savingVacancy || finishingProcess;
 
@@ -2749,17 +2774,30 @@ function VacanteDetallePage() {
   );
 
   const renderPublicationSwitch = () => (
+    <>
+    {isVacancyDraft && vacancyId ? (
+      <ActivateVacancyButton
+        vacancyId={vacancyId}
+        onActivated={handleVacancyActivated}
+        onSnackbar={handleActivateSnackbar}
+        disabled={savingVacancy || finishingProcess}
+      />
+    ) : null}
     <VacancyPublicationSwitch
       checked={vacancyIsPublished}
       onCheckedChange={handleTogglePublication}
       label={
         vacancyIsPublished
-          ? tDetail("publication.published")
+          ? isVacancyDraft
+            ? tDetail("publication.publishOnActivation")
+            : tDetail("publication.published")
           : tDetail("publication.archived")
       }
       description={
         vacancyIsPublished
-          ? tDetail("publication.helperPublished")
+          ? isVacancyDraft
+            ? tDetail("publication.helperPublishOnActivation")
+            : tDetail("publication.helperPublished")
           : tDetail("publication.helperArchived")
       }
       disabled={isPublicationLocked}
@@ -2769,6 +2807,12 @@ function VacanteDetallePage() {
       isBusy={updatingPublication}
       variant="compact"
     />
+    {isVacancyDraft ? (
+      <p className="basis-full font-sans text-xs text-muted-foreground">
+        {tDetail("activation.draftHint")}
+      </p>
+    ) : null}
+    </>
   );
   /** AI match suggestions from vacancy (for "Posibles candidatos" container). */
   const vacancyCandidates = useMemo(

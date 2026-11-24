@@ -126,6 +126,35 @@ export async function patchVacancyIsPublished(
   })
 }
 
+export interface ActivateVacancyResponse {
+  message?: string
+  vacancyId?: string
+  vacancyStatusId?: string
+  status?: string
+  isPublished?: boolean
+  isPendingActivation?: boolean
+  /** `false` when it was already active (double click / concurrent activation). */
+  changed?: boolean
+}
+
+/**
+ * Moves a draft vacancy to Open (`POST /activate`, no body).
+ * Does not change `isPublished`.
+ */
+export async function activateVacancy(
+  vacancyId: string
+): Promise<ActivateVacancyResponse> {
+  const id = String(vacancyId ?? "").trim()
+  if (!id) {
+    throw new Error("Falta el id de la vacante.")
+  }
+  const data = await apiClient.request(
+    `${RECRUITER_VACANCIES_PATH}/${encodeURIComponent(id)}/activate`,
+    { method: "POST" }
+  )
+  return data && typeof data === "object" ? (data as ActivateVacancyResponse) : {}
+}
+
 /** Whether a vacancy mutation failed because the vacancy is finished or read-only. */
 export function isVacancyReadOnlyConflict(error: unknown): boolean {
   if (error == null || typeof error !== "object") return false

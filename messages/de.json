@@ -3596,7 +3596,8 @@
         "loadFailed": "Stellen konnten nicht geladen werden."
       },
       "toasts": {
-        "created": "Stelle erfolgreich erstellt."
+        "created": "Stelle erfolgreich erstellt.",
+        "createdAsDraft": "Stelle als Entwurf erstellt. Aktivieren Sie sie, um sie zu veröffentlichen."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -3674,8 +3675,8 @@
             "removeAria": "Anforderung {index} entfernen"
           },
           "isPublished": {
-            "label": "Im Stellenportal veröffentlichen",
-            "helper": "Wenn du dies deaktivierst, wird die Stelle als Archiviert gespeichert: Bewerber sehen sie nicht und du kannst sie später veröffentlichen."
+            "label": "Bei Aktivierung im Portal veröffentlichen",
+            "helper": "Die Stelle wird als Entwurf erstellt. An: Sie erscheint im Stellenportal, sobald du sie aktivierst. Aus: Sie bleibt auch nach der Aktivierung archiviert, und du kannst sie später veröffentlichen."
           },
           "vacancyType": {
             "label": "Vakanztyp",
@@ -3866,7 +3867,12 @@
           "archived": "Archiviert",
           "helperPublished": "Im Stellenportal sichtbar: Bewerber können sie sehen und sich bewerben.",
           "helperArchived": "Im Stellenportal ausgeblendet. Der Recruiting-Prozess bleibt aktiv.",
-          "readOnlyHint": "Eine abgeschlossene oder schreibgeschützte Stelle kann weder veröffentlicht noch archiviert werden."
+          "readOnlyHint": "Eine abgeschlossene oder schreibgeschützte Stelle kann weder veröffentlicht noch archiviert werden.",
+          "publishOnActivation": "Wird bei Aktivierung veröffentlicht",
+          "helperPublishOnActivation": "Entwurf: Die Stelle erscheint im Stellenportal, sobald du sie aktivierst."
+        },
+        "activation": {
+          "draftHint": "Sie ist erst öffentlich sichtbar, wenn Sie sie aktivieren."
         }
       },
       "results": {
@@ -4298,6 +4304,13 @@
         "processError": "Verarbeitungsfehler",
         "toastSuccess": "Matching erfolgreich neu angepasst.",
         "toastError": "Fehler beim Neu-Anpassen des Matchings"
+      },
+      "activate": {
+        "label": "Aktivieren",
+        "loading": "Wird aktiviert…",
+        "aria": "Stelle aktivieren",
+        "toastSuccess": "Stelle aktiviert.",
+        "toastError": "Die Stelle konnte nicht aktiviert werden."
       }
     },
     "interviews": {

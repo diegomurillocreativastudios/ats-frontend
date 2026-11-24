@@ -3596,7 +3596,8 @@
         "loadFailed": "No se pudieron cargar las vacantes."
       },
       "toasts": {
-        "created": "Vacante creada correctamente."
+        "created": "Vacante creada correctamente.",
+        "createdAsDraft": "Vacante creada como borrador. Actívala para publicarla."
       },
       "pagination": {
         "perPage": "Por página",
@@ -3684,8 +3685,8 @@
             "removeAria": "Eliminar requerimiento {index}"
           },
           "isPublished": {
-            "label": "Publicar en el portal de oportunidades",
-            "helper": "Si la desactivas, la vacante queda como Archivado: no aparecerá para los candidatos y podrás publicarla después."
+            "label": "Publicar en el portal al activarla",
+            "helper": "La vacante se crea como borrador. Encendido: aparecerá en el portal de oportunidades cuando la actives. Apagado: quedará archivada aunque la actives y podrás publicarla después."
           }
         },
         "actions": {
@@ -3866,7 +3867,12 @@
           "archived": "Archivado",
           "helperPublished": "Visible en el portal de oportunidades: los candidatos pueden verla y postularse.",
           "helperArchived": "Oculta en el portal de oportunidades. El proceso de reclutamiento sigue activo.",
-          "readOnlyHint": "Una vacante finalizada o de solo lectura no se puede publicar ni archivar."
+          "readOnlyHint": "Una vacante finalizada o de solo lectura no se puede publicar ni archivar.",
+          "publishOnActivation": "Se publicará al activar",
+          "helperPublishOnActivation": "Está en borrador: aparecerá en el portal de oportunidades cuando la actives."
+        },
+        "activation": {
+          "draftHint": "No será visible al público hasta que la actives."
         }
       },
       "results": {
@@ -4298,6 +4304,13 @@
         "processError": "Error al procesar",
         "toastSuccess": "Emparejamiento reajustado correctamente.",
         "toastError": "Error al reajustar emparejamiento"
+      },
+      "activate": {
+        "label": "Activar",
+        "loading": "Activando…",
+        "aria": "Activar vacante",
+        "toastSuccess": "Vacante activada.",
+        "toastError": "No se pudo activar la vacante."
       }
     },
     "interviews": {
