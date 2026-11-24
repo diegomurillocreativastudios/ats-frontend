@@ -23,6 +23,8 @@ import {
   type InterviewPrepRow,
 } from "@/lib/recruiter/vacancy-applicant-interview-prep"
 import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import { RecruiterGuideSection } from "@/components/rrhh/recruiter-guide-section"
 
 export interface VacancyResultadosCandidateFiltersState {
@@ -297,8 +299,9 @@ function VacancyResultadosCandidateCard({
     <article className="flex min-h-0 flex-col rounded-xl border border-border bg-linear-to-b from-background to-muted/10 p-4 shadow-sm">
       <div className="flex min-w-0 items-start justify-between gap-3 border-b border-border pb-3">
         <div className="min-w-0 flex-1">
-          <h3 className="wrap-break-word font-sans text-base font-semibold leading-snug text-foreground">
+          <h3 className="wrap-break-word flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-base font-semibold leading-snug text-foreground">
             {displayName}
+            <HiredCandidateBadge hired={readCandidateHired(match)} />
           </h3>
           {email ? (
             <p className="mt-1 truncate font-sans text-xs text-muted-foreground" title={email}>

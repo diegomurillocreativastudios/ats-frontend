@@ -62,6 +62,8 @@ import {
   isPersonalApplicationSource,
 } from "@/lib/application-source"
 import DeleteConfirmModal from "@/components/rrhh/DeleteConfirmModal"
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import RematchButton from "@/components/rrhh/RematchButton"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
 import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary"
@@ -521,8 +523,9 @@ const MatchCard = ({
                   <AiDisclosureBadge label={aiLabel} />
                 </div>
               ) : null}
-              <h3 className="font-sans text-base font-semibold text-foreground">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-base font-semibold text-foreground">
                 {emptyToDash(match.name)}
+                <HiredCandidateBadge hired={readCandidateHired(match)} />
               </h3>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5">
@@ -772,6 +775,7 @@ const KanbanCard = ({
           >
             {displayName}
           </p>
+          <HiredCandidateBadge hired={readCandidateHired(match)} />
           {showTechnicalSheetButton ? (
             <button
               type="button"

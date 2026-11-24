@@ -17,6 +17,8 @@ import { QUERY_PAGE_SIZE_DEFAULT } from "@/lib/api/query-paging";
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv";
 import { getInitials } from "@/lib/getInitials";
 import { resolveCountryDisplay } from "@/lib/normalizeCountryDisplay";
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge";
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -91,7 +93,7 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
     evalMonth: latestEval?.evalMonth ?? item?.evalMonth ?? null,
     evalComments: latestEval?.evalComments ?? item?.evalComments ?? null,
     evaluations,
-    hired: recruitment?.hired ?? false,
+    hired: readCandidateHired(item),
   };
 };
 
@@ -124,8 +126,9 @@ const CandidateRow = ({ candidate, onFollowUpClick }) => {
             {candidate.initials}
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-sans text-sm font-semibold text-foreground">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
               {candidate.name}
+              <HiredCandidateBadge hired={candidate.hired} />
             </span>
             <span className="font-sans text-xs text-muted-foreground truncate max-w-[200px]">
               {candidate.email}
@@ -204,8 +207,9 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
           {candidate.initials}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-sm font-semibold text-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
             {candidate.name}
+            <HiredCandidateBadge hired={candidate.hired} />
           </p>
           <p className="truncate font-sans text-xs text-muted-foreground">
             {candidate.email}

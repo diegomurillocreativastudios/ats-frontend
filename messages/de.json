@@ -3092,6 +3092,10 @@
         "prev": "Zurück",
         "next": "Weiter",
         "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}"
+      },
+      "hiredBadge": {
+        "label": "Eingestellt",
+        "tooltip": "Bewerber bereits eingestellt. Falls dies ein Irrtum ist oder die Person nicht mehr eingestellt ist, können Sie diesen Status unter Kandidatenprofil → Profil bearbeiten entfernen."
       }
     },
     "candidateDetail": {
@@ -3331,6 +3335,10 @@
           "requiredFields": "Vornamen, Nachnamen, Überschrift, Zusammenfassung und Gehaltsvorstellung sind Pflichtfelder.",
           "jobMinSalaryRequired": "Gib die Gehaltsvorstellung ein (Monatsbetrag in USD).",
           "resumeRequired": "Das Profil muss Lebenslauftext enthalten. Lade einen CV hoch oder kontaktiere den Support."
+        },
+        "hired": {
+          "label": "Eingestellt",
+          "hint": "Informative Markierung. Entfernen, wenn die Person nicht mehr eingestellt ist oder es ein Irrtum war; sie blockiert keine Aktion."
         }
       },
       "options": {
