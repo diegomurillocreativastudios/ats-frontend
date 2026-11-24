@@ -14,6 +14,8 @@ const stageStatusLabels: Record<string, string> = {
   current: "Etapa actual",
   pending: "Pendiente",
   completed: "Completada",
+  skipped: "No alcanzada",
+  rejected: "Rechazada",
 }
 
 const stageNameLabels: Record<string, string> = {
