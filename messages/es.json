@@ -1969,7 +1969,17 @@
       "emptyTitle": "No tienes postulaciones activas",
       "emptyDescription": "Cuando apliques a una vacante, podrás consultar aquí el avance de tu proceso.",
       "stageProgress": "Etapa {current} de {total}",
-      "progressAria": "Progreso: {percentage}%"
+      "progressAria": "Progreso: {percentage}%",
+      "withdraw": {
+        "button": "Retirar postulación",
+        "dialogTitle": "¿Retirar tu postulación?",
+        "dialogBody": "Vas a retirar tu postulación a «{jobTitle}». La empresa dejará de considerarte para esta vacante y no podrás deshacerlo.",
+        "cancel": "Cancelar",
+        "confirm": "Sí, retirar",
+        "confirming": "Retirando…",
+        "success": "Retiraste tu postulación.",
+        "genericError": "No pudimos retirar la postulación. Intenta de nuevo más tarde."
+      }
     },
     "process": {
       "title": "Seguimiento de mi proceso",
@@ -4117,7 +4127,10 @@
           "hiredColumnAria": "Columna de contratación {stage}",
           "confirmStageMoveTitle": "Confirmar cambio de etapa",
           "confirmStageMoveMessage": "¿Mover a {name} de «{fromStage}» a «{toStage}»?",
-          "confirmStageMoveConfirm": "Confirmar movimiento"
+          "confirmStageMoveConfirm": "Confirmar movimiento",
+          "withdrawnBadge": "Retirada por el candidato",
+          "withdrawnBadgeWithDate": "Retirada por el candidato el {date}",
+          "withdrawnCount": "{count, plural, one {+# retirada} other {+# retiradas}}"
         },
         "interviewFeedback": {
           "button": "Feedback de entrevista",
@@ -4250,7 +4263,8 @@
           "goToStagesAria": "Ir a la sección Etapas para administrar estados de postulación",
           "openProfileAria": "Abrir perfil del candidato en una nueva pestaña",
           "interviewNotDone": "Marca la entrevista como efectuada antes de continuar.",
-          "interviewFeedbackRequired": "Envía el feedback de la entrevista antes de avanzar de etapa."
+          "interviewFeedbackRequired": "Envía el feedback de la entrevista antes de avanzar de etapa.",
+          "applicationWithdrawn": "El candidato retiró esta postulación."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Mide qué tan alineado está el contenido del CV con la descripción de la vacante, usando comparación semántica de texto.",
@@ -6195,7 +6209,11 @@
       "alreadyApplied": {
         "title": "Ya estás en proceso",
         "body": "Ya postulaste a esta vacante. Podés seguir el estado desde tu portal de candidato.",
-        "cta": "Ir al portal de candidato"
+        "cta": "Ir al portal de candidato",
+        "withdrawnTitle": "Postulación retirada",
+        "withdrawnBody": "Retiraste tu postulación a esta vacante.",
+        "closedTitle": "Proceso finalizado",
+        "closedBody": "El proceso de selección para tu postulación finalizó."
       },
       "loggedIn": {
         "sectionLabel": "Postulación con tu perfil",

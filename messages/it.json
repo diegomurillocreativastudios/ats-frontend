@@ -1969,7 +1969,17 @@
       "emptyTitle": "Non hai candidature attive",
       "emptyDescription": "Quando ti candidi a una posizione, potrai seguire qui l'avanzamento del tuo processo.",
       "stageProgress": "Fase {current} di {total}",
-      "progressAria": "Avanzamento: {percentage}%"
+      "progressAria": "Avanzamento: {percentage}%",
+      "withdraw": {
+        "button": "Ritira candidatura",
+        "dialogTitle": "Ritirare la tua candidatura?",
+        "dialogBody": "Stai per ritirare la tua candidatura per «{jobTitle}». L'azienda non ti considererà più per questa posizione e l'azione non può essere annullata.",
+        "cancel": "Annulla",
+        "confirm": "Sì, ritira",
+        "confirming": "Ritiro in corso…",
+        "success": "La tua candidatura è stata ritirata.",
+        "genericError": "Non siamo riusciti a ritirare la candidatura. Riprova più tardi."
+      }
     },
     "process": {
       "title": "Monitoraggio del mio processo",
@@ -4117,7 +4127,10 @@
           "hiredColumnAria": "Colonna di assunzione {stage}",
           "confirmStageMoveTitle": "Conferma cambio di fase",
           "confirmStageMoveMessage": "Spostare {name} da «{fromStage}» a «{toStage}»?",
-          "confirmStageMoveConfirm": "Conferma spostamento"
+          "confirmStageMoveConfirm": "Conferma spostamento",
+          "withdrawnBadge": "Ritirata dal candidato",
+          "withdrawnBadgeWithDate": "Ritirata dal candidato il {date}",
+          "withdrawnCount": "{count, plural, one {+# ritirata} other {+# ritirate}}"
         },
         "interviewFeedback": {
           "button": "Feedback del colloquio",
@@ -4250,7 +4263,8 @@
           "goToStagesAria": "Vai alla sezione Fasi per gestire gli stati di candidatura",
           "openProfileAria": "Apri il profilo del candidato in una nuova scheda",
           "interviewNotDone": "Segna il colloquio come effettuato prima di continuare.",
-          "interviewFeedbackRequired": "Invia il feedback del colloquio prima di avanzare di fase."
+          "interviewFeedbackRequired": "Invia il feedback del colloquio prima di avanzare di fase.",
+          "applicationWithdrawn": "Il candidato ha ritirato questa candidatura."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Misura quanto il contenuto del CV è allineato alla descrizione della posizione, usando il confronto semantico del testo.",
@@ -6195,7 +6209,11 @@
       "alreadyApplied": {
         "title": "Sei già in processo",
         "body": "Hai già candidatura per questa posizione. Puoi seguire lo stato dal tuo portale candidato.",
-        "cta": "Vai al portale candidato"
+        "cta": "Vai al portale candidato",
+        "withdrawnTitle": "Candidatura ritirata",
+        "withdrawnBody": "Hai ritirato la tua candidatura per questa posizione.",
+        "closedTitle": "Processo concluso",
+        "closedBody": "Il processo di selezione per la tua candidatura è concluso."
       },
       "loggedIn": {
         "sectionLabel": "Candidatura con il tuo profilo",
