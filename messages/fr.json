@@ -1984,7 +1984,9 @@
       "stageLabel": "Étape {order}",
       "stageCompleted": "Terminée",
       "stageCurrent": "En cours",
-      "stagePending": "En attente"
+      "stagePending": "En attente",
+      "stageRejected": "Refusée",
+      "stageSkipped": "Non atteinte"
     },
     "interviews": {
       "breadcrumb": "Entretiens",

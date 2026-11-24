@@ -1984,7 +1984,9 @@
       "stageLabel": "Fase {order}",
       "stageCompleted": "Completata",
       "stageCurrent": "In corso",
-      "stagePending": "In sospeso"
+      "stagePending": "In sospeso",
+      "stageRejected": "Rifiutata",
+      "stageSkipped": "Non raggiunta"
     },
     "interviews": {
       "breadcrumb": "Colloqui",

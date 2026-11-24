@@ -13,7 +13,7 @@ export interface ApplicationStage {
   id: string
   name: string
   order: number
-  status: "current" | "pending" | "completed"
+  status: "completed" | "current" | "pending" | "skipped" | "rejected"
 }
 
 export interface CandidatePortalApplicationRow {
