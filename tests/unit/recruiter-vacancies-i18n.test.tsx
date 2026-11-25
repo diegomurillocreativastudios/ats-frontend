@@ -213,7 +213,15 @@ describe("RecruiterPortal.vacancies publication keys", () => {
         Object.keys(vacancies.detail.publication).sort(),
         `detail.publication en ${locale}`,
       ).toEqual(
-        ["archived", "helperArchived", "helperPublished", "published", "readOnlyHint"],
+        [
+          "archived",
+          "helperArchived",
+          "helperPublishOnActivation",
+          "helperPublished",
+          "publishOnActivation",
+          "published",
+          "readOnlyHint",
+        ],
       )
       expect(vacancies.detail.toasts.published, locale).toBeTruthy()
       expect(vacancies.detail.toasts.archived, locale).toBeTruthy()
