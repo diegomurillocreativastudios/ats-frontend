@@ -3971,6 +3971,10 @@
             "body": "Ce poste a terminé son processus de recrutement. Vous pouvez consulter toutes les informations et résultats, mais vous ne pouvez pas apporter de modifications."
           }
         },
+        "aiClosed": {
+          "notice": "Ce poste est clôturé. L'historique des évaluations IA déjà générées est affiché ; aucune nouvelle ne sera calculée.",
+          "disabledReason": "Indisponible : le poste est clôturé et l'IA ne s'exécute plus."
+        },
         "finishedSummary": {
           "title": "Évaluation du processus",
           "ratingLabel": "Note",

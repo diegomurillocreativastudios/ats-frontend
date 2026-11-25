@@ -3971,6 +3971,10 @@
             "body": "This vacancy has completed its recruitment process. You can view all information and results, but you cannot make changes."
           }
         },
+        "aiClosed": {
+          "notice": "This vacancy is closed. The history of AI evaluations already generated is shown; no new ones will be calculated.",
+          "disabledReason": "Unavailable: the vacancy is closed and AI no longer runs."
+        },
         "finishedSummary": {
           "title": "Process evaluation",
           "ratingLabel": "Rating",
