@@ -278,8 +278,15 @@ const extractApiErrorMessage = (err) => {
  * El API de move-to-stage exige un "estado de postulación por defecto" en la empresa.
  * Si falta, el backend devuelve un mensaje en inglés; aquí lo traducimos y damos contexto.
  */
+type ApplicationActionNotice = {
+  text: string
+  showEstadosLink: boolean
+  /** Presente cuando el 409 es `APPLICATION_WITHDRAWN`. */
+  withdrawn?: boolean
+}
+
 /** 409 `APPLICATION_WITHDRAWN`: se muestra el `message` del backend tal cual. */
-const normalizeApplicationWithdrawnError = (err, t) =>
+const normalizeApplicationWithdrawnError = (err, t): ApplicationActionNotice | null =>
   isApplicationWithdrawnError(err)
     ? {
         text:
@@ -289,7 +296,7 @@ const normalizeApplicationWithdrawnError = (err, t) =>
       }
     : null
 
-const normalizeMoveStageError = (err, t) => {
+const normalizeMoveStageError = (err, t): ApplicationActionNotice => {
   const withdrawn = normalizeApplicationWithdrawnError(err, t)
   if (withdrawn) return withdrawn
   const fallback = t("errors.moveStageFailed")
@@ -341,7 +348,7 @@ const normalizeMoveStageError = (err, t) => {
   return { text: raw, showEstadosLink: false }
 }
 
-const normalizeApplicationStatusError = (err, t) => {
+const normalizeApplicationStatusError = (err, t): ApplicationActionNotice => {
   const withdrawn = normalizeApplicationWithdrawnError(err, t)
   if (withdrawn) return withdrawn
   const fallback = t("errors.updateApplicationStatusFailed")

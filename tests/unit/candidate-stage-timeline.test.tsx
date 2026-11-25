@@ -38,6 +38,7 @@ function buildRow(
     progressCurrent: 1,
     totalStages: 5,
     stages: [],
+    canWithdraw: false,
     ...overrides,
   }
 }
