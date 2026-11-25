@@ -664,7 +664,8 @@
       "tracking": "Seguimiento",
       "review": "Revisión",
       "results": "Resultados",
-      "reports": "Reportes"
+      "reports": "Reportes",
+      "ipipCatalog": "Catálogo IPIP"
     },
     "dashboard": {
       "title": "Dashboard de pruebas",
@@ -1195,6 +1196,65 @@
         "missingTestDescription": "Abre el banco desde una evaluación seleccionada para crear o editar preguntas."
       }
     },
+    "ipipCatalog": {
+      "title": "Catálogo IPIP",
+      "description": "Instrumentos psicométricos versionados del International Personality Item Pool. Solo lectura.",
+      "table": {
+        "code": "Código",
+        "name": "Nombre",
+        "latestVersion": "Última versión publicada",
+        "versionCount": "Versiones",
+        "openInstrument": "Ver versiones de {name}",
+        "versionLabel": "Versión",
+        "status": "Estado",
+        "itemCount": "Ítems",
+        "publishedAt": "Publicada",
+        "contentHash": "Hash",
+        "materialized": "Materializada",
+        "openVersion": "Ver detalle de {label}",
+        "scale": "Escala",
+        "itemCode": "Código",
+        "prompt": "Enunciado",
+        "weight": "Peso",
+        "reverseScored": "Puntuación",
+        "expectedItems": "Ítems esperados"
+      },
+      "status": {
+        "Draft": "Borrador",
+        "Published": "Publicada",
+        "Retired": "Retirada"
+      },
+      "labels": {
+        "unpublished": "Sin publicar",
+        "noDate": "Sin fecha",
+        "materializedYes": "Materializada",
+        "materializedNo": "Sin materializar",
+        "instructions": "Instrucciones",
+        "scaleRange": "Escala Likert {min}–{max}",
+        "scalesTitle": "Escalas",
+        "itemsTitle": "Ítems",
+        "reversed": "Invertido",
+        "notReversed": "Directo",
+        "ungroupedScale": "Sin escala",
+        "backToInstruments": "Volver a instrumentos",
+        "backToVersions": "Volver a versiones",
+        "instrumentMeta": "{code} · {count, plural, one {# versión} other {# versiones}}"
+      },
+      "states": {
+        "loading": "Cargando el catálogo…",
+        "emptyTitle": "Sin instrumentos",
+        "emptyDescription": "Aún no hay instrumentos en el catálogo. Cuando el equipo publique uno, aparecerá aquí.",
+        "emptyVersionsTitle": "Sin versiones",
+        "emptyVersionsDescription": "Este instrumento todavía no tiene versiones.",
+        "errorTitle": "No se pudo cargar el catálogo",
+        "errorDescription": "Hubo un problema al obtener los datos. Intenta de nuevo.",
+        "retry": "Reintentar",
+        "notFoundInstrumentTitle": "Instrumento no encontrado",
+        "notFoundInstrumentDescription": "No existe un instrumento con ese identificador o no tienes acceso.",
+        "notFoundVersionTitle": "Versión no encontrada",
+        "notFoundVersionDescription": "No existe una versión con ese identificador o no tienes acceso."
+      }
+    },
     "links": {
       "title": "Vinculaciones",
       "description": "Asocia una versión publicada con una vacante abierta. Vincular no asigna candidatos ni envía invitaciones.",
@@ -1559,11 +1619,10 @@
     },
     "review": {
       "title": "Revisión manual",
-      "description": "Califica respuestas abiertas pendientes con la rúbrica de la demostración.",
+      "description": "Califica las respuestas abiertas de los intentos enviados.",
       "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
-      "filteredCount": "{count, plural, one {# visible} other {# visibles}}",
       "search": "Buscar",
-      "searchPlaceholder": "Candidato o vacante",
+      "searchPlaceholder": "Candidato, correo o vacante",
       "filters": {
         "title": "Filtros",
         "toggle": "Filtros",
@@ -1579,7 +1638,10 @@
         "openQuestions": "Abiertas",
         "completedAt": "Enviada",
         "actions": "Acciones",
-        "open": "Revisar"
+        "open": "Revisar",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Intento {n}",
+        "lockedBy": "En revisión por {name}"
       },
       "detail": {
         "title": "Revisión de {name}",
@@ -1593,15 +1655,23 @@
         "rubric": "Rúbrica",
         "maxPoints": "Máximo: {max} puntos",
         "points": "Puntos otorgados",
-        "pointsHint": "Entero entre 0 y {max}.",
+        "pointsHint": "Número entre 0 y {max}.",
         "notes": "Observaciones (opcional)",
         "save": "Guardar",
         "saving": "Guardando…",
-        "finish": "Finalizar revisión"
+        "finish": "Finalizar revisión",
+        "progress": "{graded}/{open} calificadas",
+        "lastSaved": "Último guardado por {name}, {at}",
+        "reviewed": "Revisada",
+        "remaining": "{count, plural, one {Falta # por calificar} other {Faltan # por calificar}}",
+        "reopen": "Reabrir",
+        "reopening": "Reabriendo…",
+        "finalizedNotice": "Esta revisión está finalizada. Reábrela para editar.",
+        "missing": "Falta calificar esta respuesta.",
+        "notesHint": "Interno, nunca se muestra al candidato. Máximo {max} caracteres."
       },
       "validation": {
-        "pointsRequired": "Indica los puntos otorgados.",
-        "pointsInvalid": "Usa un entero entre 0 y {max}."
+        "pointsInvalid": "Usa un número entre 0 y {max}."
       },
       "confirm": {
         "finishTitle": "Finalizar revisión",
@@ -1610,30 +1680,25 @@
         "dismiss": "Volver"
       },
       "toasts": {
-        "saved": "Borrador de revisión guardado en modo demostración.",
-        "finished": "Revisión finalizada en modo demostración.",
-        "validationFailed": "Corrige los puntos inválidos antes de continuar."
+        "saved": "Borrador de revisión guardado.",
+        "finished": "Revisión finalizada.",
+        "reopened": "Revisión reabierta.",
+        "validationFailed": "Corrige los campos inválidos antes de continuar."
       },
       "errors": {
-        "generic": "No se pudo completar la acción de demostración.",
-        "not_found": "No se encontró la revisión.",
-        "scenario_error": "El servicio simulado devolvió un error.",
-        "action_not_allowed": "Esa acción no está disponible en el estado actual.",
-        "invalid_points": "Los puntos indicados no son válidos."
+        "generic": "No se pudo completar la acción.",
+        "not_found": "No se encontró la revisión."
       },
       "states": {
         "loading": "Cargando cola de revisión…",
-        "emptyTitle": "No hay datos de demostración",
-        "emptyDescription": "El escenario simulado está vacío. Restablece los datos de demostración para continuar.",
         "queueEmptyTitle": "Nada pendiente de revisión",
-        "queueEmptyDescription": "No hay resultados con respuestas abiertas pendientes en la demostración.",
+        "queueEmptyDescription": "No hay intentos con respuestas abiertas pendientes.",
         "filterEmptyTitle": "Sin coincidencias",
-        "filterEmptyDescription": "Ninguna fila cumple los filtros. Ajusta o limpia los filtros.",
+        "filterEmptyDescription": "Ningún intento cumple los filtros. Ajusta o limpia los filtros.",
         "errorTitle": "No se pudo cargar la revisión",
-        "errorDescription": "El servicio simulado devolvió un error. Intenta de nuevo.",
         "retry": "Reintentar",
         "notFoundTitle": "Revisión no disponible",
-        "notFoundDescription": "Esta asignación no está en la cola de revisión o ya fue calificada."
+        "notFoundDescription": "Este intento no existe o no tienes acceso."
       }
     },
     "results": {
@@ -1874,6 +1939,136 @@
       "actions": {
         "back": "Volver"
       }
+    },
+    "resultsComparison": {
+      "title": "Resultados",
+      "description": "Compara el desempeño de los candidatos en una prueba técnica.",
+      "filters": {
+        "title": "Filtros",
+        "toggle": "Filtros",
+        "regionLabel": "Filtros de comparación",
+        "test": "Prueba",
+        "testPlaceholder": "Selecciona una prueba",
+        "noTests": "No hay pruebas técnicas disponibles.",
+        "vacancy": "Vacante",
+        "vacancyPlaceholder": "Selecciona una vacante",
+        "version": "Versión",
+        "versionPlaceholder": "Selecciona una versión",
+        "versionValue": "Versión {version}",
+        "versionInactive": "Versión {version} (vínculo inactivo)"
+      },
+      "candidates": {
+        "title": "Candidatos",
+        "mode": {
+          "manual": "Elegir candidatos",
+          "all": "Todos",
+          "top": "Seleccionar rango"
+        },
+        "orderBy": "Ordenar por",
+        "order": {
+          "score_desc": "Mayor puntaje",
+          "score_asc": "Menor puntaje",
+          "name_asc": "Nombre A-Z",
+          "name_desc": "Nombre Z-A",
+          "date_desc": "Fecha (más reciente)"
+        },
+        "topLabel": "Mostrar del candidato 1 al…",
+        "topInvalid": "Ingresa un número entero mayor o igual a 1.",
+        "search": "Buscar candidato",
+        "searchPlaceholder": "Nombre del candidato",
+        "selectedCount": "{count, plural, one {# candidato seleccionado} other {# candidatos seleccionados}}",
+        "clearSelection": "Quitar selección",
+        "optionsTruncated": "Hay más candidatos de los que se pueden listar. Usa el buscador para encontrarlos.",
+        "listLabel": "Candidatos que enviaron la prueba",
+        "loading": "Cargando candidatos…",
+        "noOptions": "Ningún candidato ha enviado esta prueba.",
+        "rangeHint": "Se muestran del 1.º al {count}.º candidato, según el orden elegido. Con «Mayor puntaje» son los {count} mejores.",
+        "multi": {
+          "label": "Candidatos",
+          "placeholder": "Selecciona uno o más candidatos",
+          "searchPlaceholder": "Buscar por nombre…",
+          "selectVisible": "Seleccionar los visibles",
+          "more": "+{count} más",
+          "remove": "Quitar a {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidato} other {# candidatos}} · Promedio: {average} · Mejor: {best} · Pendientes de revisión: {pending}"
+      },
+      "chart": {
+        "title": "Mejor intento por candidato",
+        "ariaLabel": "{count, plural, one {# Gráfica de barras con el mejor puntaje de # candidato} other {# Gráfica de barras con el mejor puntaje de # candidatos}}",
+        "attempts": "{count, plural, one {# intento} other {# intentos}}",
+        "provisionalLegend": "Hay respuestas abiertas sin calificar; el puntaje puede subir.",
+        "tooltipScore": "Puntaje: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Enviado: {date}",
+        "tooltipVersion": "Versión {version}"
+      },
+      "table": {
+        "title": "Detalle",
+        "columns": {
+          "candidateName": "Candidato",
+          "bestScorePercent": "Mejor %",
+          "rawScore": "Puntaje",
+          "attempts": "Intentos",
+          "versionNumber": "Versión",
+          "bestSubmittedAt": "Fecha",
+          "status": "Estado"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Calificada",
+          "pending_review": "Pendiente de revisión"
+        }
+      },
+      "pagination": {
+        "perPage": "Por página",
+        "pageSizeAria": "Tamaño de página",
+        "regionAria": "Paginación del detalle",
+        "summary": "Página {page} de {totalPages}",
+        "prev": "Anterior",
+        "next": "Siguiente",
+        "count": "{count, plural, one {# candidato} other {# candidatos}}"
+      },
+      "notices": {
+        "truncated": "Mostrando {shown} de {total} candidatos. Refina los filtros para ver el resto.",
+        "otherVersion": "{count, plural, one {# candidato hizo} other {# candidatos hicieron}} otra versión de esta prueba."
+      },
+      "states": {
+        "selectTest": "Selecciona una prueba para empezar.",
+        "selectVacancy": "Selecciona una vacante y una versión para ver los resultados.",
+        "selectCandidates": "Elige al menos un candidato para comparar.",
+        "invalidTop": "Indica cuántos candidatos quieres ver (1 o más).",
+        "noLinks": "Esta prueba no está vinculada a ninguna vacante.",
+        "noItems": "Ningún candidato ha enviado esta prueba.",
+        "loading": "Cargando resultados…"
+      },
+      "errors": {
+        "title": "No se pudieron cargar los resultados",
+        "generic": "Ocurrió un error. Intenta de nuevo.",
+        "retry": "Reintentar"
+      },
+      "detail": {
+        "title": "Resultado de {name}",
+        "attempt": "Intento {number}",
+        "scoring": {
+          "scored": "Calificado",
+          "pending_review": "Pendiente de revisión",
+          "other": "En proceso"
+        },
+        "score": "Puntaje: {raw} / {max}",
+        "noSessions": "Este candidato no tiene intentos enviados.",
+        "noOpenAnswers": "Este intento no tiene respuestas abiertas.",
+        "noAnswerText": "Sin respuesta",
+        "pointsLabel": "Puntos (0 a {max})",
+        "invalidPoints": "Ingresa un valor entre 0 y {max}.",
+        "grade": "Calificar",
+        "regrade": "Actualizar",
+        "reviewed": "Calificada",
+        "notReviewed": "Sin calificar"
+      }
     }
   },
   "CandidatePortal": {
@@ -1909,7 +2104,17 @@
       "emptyTitle": "No tienes postulaciones activas",
       "emptyDescription": "Cuando apliques a una vacante, podrás consultar aquí el avance de tu proceso.",
       "stageProgress": "Etapa {current} de {total}",
-      "progressAria": "Progreso: {percentage}%"
+      "progressAria": "Progreso: {percentage}%",
+      "withdraw": {
+        "button": "Retirar postulación",
+        "dialogTitle": "¿Retirar tu postulación?",
+        "dialogBody": "Vas a retirar tu postulación a «{jobTitle}». La empresa dejará de considerarte para esta vacante y no podrás deshacerlo.",
+        "cancel": "Cancelar",
+        "confirm": "Sí, retirar",
+        "confirming": "Retirando…",
+        "success": "Retiraste tu postulación.",
+        "genericError": "No pudimos retirar la postulación. Intenta de nuevo más tarde."
+      }
     },
     "process": {
       "title": "Seguimiento de mi proceso",
@@ -1924,7 +2129,9 @@
       "stageLabel": "Etapa {order}",
       "stageCompleted": "Completada",
       "stageCurrent": "En curso",
-      "stagePending": "Pendiente"
+      "stagePending": "Pendiente",
+      "stageRejected": "Rechazada",
+      "stageSkipped": "No alcanzada"
     },
     "interviews": {
       "breadcrumb": "Entrevistas",
@@ -2822,6 +3029,17 @@
     "french": "Francés"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Exportar",
+      "exporting": "Exportando…",
+      "tooltip": "Exportar a Excel (.xlsx) con los filtros aplicados",
+      "aria": "Exportar a Excel",
+      "vacancyNotFound": "Vacante no encontrada",
+      "errors": {
+        "invalidFilters": "Revisa los filtros e inténtalo de nuevo.",
+        "generic": "No se pudo exportar. Inténtalo de nuevo."
+      }
+    },
     "reports": {
       "breadcrumb": "Reportes",
       "page": {
@@ -3032,6 +3250,10 @@
         "prev": "Anterior",
         "next": "Siguiente",
         "count": "{count, plural, one {# candidato} other {# candidatos}}"
+      },
+      "hiredBadge": {
+        "label": "Contratado",
+        "tooltip": "Postulante ya contratado. Si se trata de un error o ya no está contratado, puede quitar este estado en Perfil del candidato → Editar perfil."
       }
     },
     "candidateDetail": {
@@ -3271,6 +3493,10 @@
           "requiredFields": "Completá nombres, apellidos, titular, resumen y pretensión salarial.",
           "jobMinSalaryRequired": "Ingresá la pretensión salarial (monto mensual en USD).",
           "resumeRequired": "El perfil debe incluir currículum en texto. Cargá un CV o contactá soporte."
+        },
+        "hired": {
+          "label": "Contratado",
+          "hint": "Marca informativa. Desmárcala si el candidato ya no está contratado o fue un error; no bloquea ninguna acción."
         }
       },
       "options": {
@@ -3505,7 +3731,8 @@
         "loadFailed": "No se pudieron cargar las vacantes."
       },
       "toasts": {
-        "created": "Vacante creada correctamente."
+        "created": "Vacante creada correctamente.",
+        "createdAsDraft": "Vacante creada como borrador. Actívala para publicarla."
       },
       "pagination": {
         "perPage": "Por página",
@@ -3593,8 +3820,8 @@
             "removeAria": "Eliminar requerimiento {index}"
           },
           "isPublished": {
-            "label": "Publicar en el portal de oportunidades",
-            "helper": "Si la desactivas, la vacante queda como Archivado: no aparecerá para los candidatos y podrás publicarla después."
+            "label": "Publicar en el portal al activarla",
+            "helper": "La vacante se crea como borrador. Encendido: aparecerá en el portal de oportunidades cuando la actives. Apagado: quedará archivada aunque la actives y podrás publicarla después."
           }
         },
         "actions": {
@@ -3779,7 +4006,12 @@
           "archived": "Archivado",
           "helperPublished": "Visible en el portal de oportunidades: los candidatos pueden verla y postularse.",
           "helperArchived": "Oculta en el portal de oportunidades. El proceso de reclutamiento sigue activo.",
-          "readOnlyHint": "Una vacante finalizada o de solo lectura no se puede publicar ni archivar."
+          "readOnlyHint": "Una vacante finalizada o de solo lectura no se puede publicar ni archivar.",
+          "publishOnActivation": "Se publicará al activar",
+          "helperPublishOnActivation": "Está en borrador: aparecerá en el portal de oportunidades cuando la actives."
+        },
+        "activation": {
+          "draftHint": "No será visible al público hasta que la actives."
         }
       },
       "results": {
@@ -4040,7 +4272,10 @@
           "hiredColumnAria": "Columna de contratación {stage}",
           "confirmStageMoveTitle": "Confirmar cambio de etapa",
           "confirmStageMoveMessage": "¿Mover a {name} de «{fromStage}» a «{toStage}»?",
-          "confirmStageMoveConfirm": "Confirmar movimiento"
+          "confirmStageMoveConfirm": "Confirmar movimiento",
+          "withdrawnBadge": "Retirada por el candidato",
+          "withdrawnBadgeWithDate": "Retirada por el candidato el {date}",
+          "withdrawnCount": "{count, plural, one {+# retirada} other {+# retiradas}}"
         },
         "interviewFeedback": {
           "button": "Feedback de entrevista",
@@ -4173,7 +4408,8 @@
           "goToStagesAria": "Ir a la sección Etapas para administrar estados de postulación",
           "openProfileAria": "Abrir perfil del candidato en una nueva pestaña",
           "interviewNotDone": "Marca la entrevista como efectuada antes de continuar.",
-          "interviewFeedbackRequired": "Envía el feedback de la entrevista antes de avanzar de etapa."
+          "interviewFeedbackRequired": "Envía el feedback de la entrevista antes de avanzar de etapa.",
+          "applicationWithdrawn": "El candidato retiró esta postulación."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Mide qué tan alineado está el contenido del CV con la descripción de la vacante, usando comparación semántica de texto.",
@@ -4207,6 +4443,13 @@
         "processError": "Error al procesar",
         "toastSuccess": "Emparejamiento reajustado correctamente.",
         "toastError": "Error al reajustar emparejamiento"
+      },
+      "activate": {
+        "label": "Activar",
+        "loading": "Activando…",
+        "aria": "Activar vacante",
+        "toastSuccess": "Vacante activada.",
+        "toastError": "No se pudo activar la vacante."
       }
     },
     "interviews": {
@@ -6118,7 +6361,11 @@
       "alreadyApplied": {
         "title": "Ya estás en proceso",
         "body": "Ya postulaste a esta vacante. Podés seguir el estado desde tu portal de candidato.",
-        "cta": "Ir al portal de candidato"
+        "cta": "Ir al portal de candidato",
+        "withdrawnTitle": "Postulación retirada",
+        "withdrawnBody": "Retiraste tu postulación a esta vacante.",
+        "closedTitle": "Proceso finalizado",
+        "closedBody": "El proceso de selección para tu postulación finalizó."
       },
       "loggedIn": {
         "sectionLabel": "Postulación con tu perfil",

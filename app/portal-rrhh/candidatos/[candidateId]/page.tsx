@@ -24,6 +24,7 @@ export default function CandidatoDetallePage() {
   const {
     profile,
     canonicalProfile,
+    hired,
     loading,
     fetchError,
     refetch,
@@ -45,7 +46,7 @@ export default function CandidatoDetallePage() {
   }, [])
 
   const handleSaveProfile = useCallback(
-    async (body: CandidateProfileSaveBody) => {
+    async (body: CandidateProfileSaveBody & { hired?: boolean }) => {
       try {
         await save(body)
         setSnackbar({
@@ -167,6 +168,7 @@ export default function CandidatoDetallePage() {
             candidateId={candidateId}
             profile={profile}
             canonicalProfile={canonicalProfile}
+            hired={hired}
             onSaveProfile={handleSaveProfile}
             savingProfile={saving}
             saveProfileError={saveError}

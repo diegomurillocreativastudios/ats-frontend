@@ -57,6 +57,8 @@ export interface VacancyListItem {
   stateCode: string | null
   isActive: boolean
   isPublished: boolean
+  /** Backend `isPendingActivation`: new draft waiting for the Activate action. */
+  isPendingActivation: boolean
   logoSrc: string | null
 }
 
@@ -227,6 +229,7 @@ export const mapVacancyFromApi = (
     isActive:
       readVacancyIsActive(item) && readCompanyIsActiveForVacancy(item),
     isPublished: readVacancyIsPublished(item),
+    isPendingActivation: item?.isPendingActivation === true,
     logoSrc: resolveLogoSrc(item),
   }
 }

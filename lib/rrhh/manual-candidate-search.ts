@@ -1,4 +1,5 @@
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import {
   getCandidateId,
   isPersonInIdentitySet,
@@ -80,6 +81,7 @@ export function mapBankCandidateToMatchCard(
     email: email ?? null,
     phone: phone === "—" ? null : phone,
     uploadedAt: uploadedAt ?? null,
+    hired: readCandidateHired(root),
   }
   if (expectedSalaryUsd != null) {
     mapped.expectedSalaryUsd = expectedSalaryUsd

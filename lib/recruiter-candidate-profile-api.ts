@@ -16,7 +16,7 @@ export interface RecruiterCandidateDetailState {
 export type RecruiterCandidateProfilePutCandidate = Omit<
   CandidateProfileSaveBody,
   "nationalId"
-> & { nationalId?: string }
+> & { nationalId?: string; hired?: boolean }
 
 export interface RecruiterCandidateProfilePutBody {
   normalizedData?: Record<string, unknown>

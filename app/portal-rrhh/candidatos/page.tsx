@@ -6,17 +6,23 @@ import Link from "next/link";
 import { Search, Eye, Users, Plus, ClipboardList } from "lucide-react";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
 import PortalPageHeader from "@/components/ui/PortalPageHeader";
+import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton";
 import Snackbar from "@/components/ui/Snackbar";
 import { ListPaginationBar } from "@/components/ui/list-pagination-bar";
 import AgregarCandidatoModal from "@/components/candidato/AgregarCandidatoModal";
 import CandidateFollowUpModal, {
   type CandidateProfile,
 } from "@/components/candidato/CandidateFollowUpModal";
-import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates";
+import {
+  CANDIDATE_SEARCH_MAX_LENGTH,
+  listRecruiterCandidatesAll,
+} from "@/lib/api/recruiter-candidates";
 import { QUERY_PAGE_SIZE_DEFAULT } from "@/lib/api/query-paging";
 import { formatPhoneSvDisplay } from "@/lib/formatPhoneSv";
 import { getInitials } from "@/lib/getInitials";
 import { resolveCountryDisplay } from "@/lib/normalizeCountryDisplay";
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge";
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -91,7 +97,7 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
     evalMonth: latestEval?.evalMonth ?? item?.evalMonth ?? null,
     evalComments: latestEval?.evalComments ?? item?.evalComments ?? null,
     evaluations,
-    hired: recruitment?.hired ?? false,
+    hired: readCandidateHired(item),
   };
 };
 
@@ -124,8 +130,9 @@ const CandidateRow = ({ candidate, onFollowUpClick }) => {
             {candidate.initials}
           </div>
           <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-sans text-sm font-semibold text-foreground">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
               {candidate.name}
+              <HiredCandidateBadge hired={candidate.hired} />
             </span>
             <span className="font-sans text-xs text-muted-foreground truncate max-w-[200px]">
               {candidate.email}
@@ -204,8 +211,9 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
           {candidate.initials}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-sm font-semibold text-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
             {candidate.name}
+            <HiredCandidateBadge hired={candidate.hired} />
           </p>
           <p className="truncate font-sans text-xs text-muted-foreground">
             {candidate.email}
@@ -393,6 +401,12 @@ export default function CandidatosPage() {
       title={t("title")}
       description={t("description")}
       actions={
+        <div className="flex w-full flex-wrap items-start gap-2 sm:w-auto">
+          <ExportXlsxButton
+            endpoint="/api/recruiter/candidates/all/export"
+            params={{ search: debouncedSearch.slice(0, CANDIDATE_SEARCH_MAX_LENGTH) }}
+            disabled={showLoading}
+          />
         <button
           type="button"
           onClick={() => setIsUploadModalOpen(true)}
@@ -401,6 +415,7 @@ export default function CandidatosPage() {
           <Plus className="h-4 w-4" aria-hidden />
           <span>{t("addCandidate")}</span>
         </button>
+        </div>
       }
     />
   );

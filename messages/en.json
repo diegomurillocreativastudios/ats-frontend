@@ -664,7 +664,8 @@
       "tracking": "Tracking",
       "review": "Review",
       "results": "Results",
-      "reports": "Reports"
+      "reports": "Reports",
+      "ipipCatalog": "IPIP catalog"
     },
     "dashboard": {
       "title": "Assessments dashboard",
@@ -1195,6 +1196,65 @@
         "missingTestDescription": "Open the bank from a selected assessment to create or edit questions."
       }
     },
+    "ipipCatalog": {
+      "title": "IPIP catalog",
+      "description": "Versioned psychometric instruments from the International Personality Item Pool. Read-only.",
+      "table": {
+        "code": "Code",
+        "name": "Name",
+        "latestVersion": "Latest published version",
+        "versionCount": "Versions",
+        "openInstrument": "View versions of {name}",
+        "versionLabel": "Version",
+        "status": "Status",
+        "itemCount": "Items",
+        "publishedAt": "Published",
+        "contentHash": "Hash",
+        "materialized": "Materialized",
+        "openVersion": "View details of {label}",
+        "scale": "Scale",
+        "itemCode": "Code",
+        "prompt": "Prompt",
+        "weight": "Weight",
+        "reverseScored": "Scoring",
+        "expectedItems": "Expected items"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Retired": "Retired"
+      },
+      "labels": {
+        "unpublished": "Unpublished",
+        "noDate": "No date",
+        "materializedYes": "Materialized",
+        "materializedNo": "Not materialized",
+        "instructions": "Instructions",
+        "scaleRange": "Likert scale {min}–{max}",
+        "scalesTitle": "Scales",
+        "itemsTitle": "Items",
+        "reversed": "Reversed",
+        "notReversed": "Direct",
+        "ungroupedScale": "Unassigned scale",
+        "backToInstruments": "Back to instruments",
+        "backToVersions": "Back to versions",
+        "instrumentMeta": "{code} · {count, plural, one {# version} other {# versions}}"
+      },
+      "states": {
+        "loading": "Loading the catalog…",
+        "emptyTitle": "No instruments",
+        "emptyDescription": "There are no instruments in the catalog yet. When the team publishes one, it will appear here.",
+        "emptyVersionsTitle": "No versions",
+        "emptyVersionsDescription": "This instrument has no versions yet.",
+        "errorTitle": "Could not load the catalog",
+        "errorDescription": "Something went wrong while fetching the data. Try again.",
+        "retry": "Retry",
+        "notFoundInstrumentTitle": "Instrument not found",
+        "notFoundInstrumentDescription": "There is no instrument with that id, or you do not have access.",
+        "notFoundVersionTitle": "Version not found",
+        "notFoundVersionDescription": "There is no version with that id, or you do not have access."
+      }
+    },
     "links": {
       "title": "Links",
       "description": "Associate a published version with an open vacancy. Linking does not assign candidates or send invitations.",
@@ -1559,11 +1619,10 @@
     },
     "review": {
       "title": "Manual review",
-      "description": "Score pending open answers using the demo rubric.",
+      "description": "Grade the open answers of submitted attempts.",
       "pendingCount": "{count, plural, one {# pending} other {# pending}}",
-      "filteredCount": "{count, plural, one {# visible} other {# visible}}",
       "search": "Search",
-      "searchPlaceholder": "Candidate or vacancy",
+      "searchPlaceholder": "Candidate, email or vacancy",
       "filters": {
         "title": "Filters",
         "toggle": "Filters",
@@ -1579,7 +1638,10 @@
         "openQuestions": "Open",
         "completedAt": "Submitted",
         "actions": "Actions",
-        "open": "Review"
+        "open": "Review",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Attempt {n}",
+        "lockedBy": "Under review by {name}"
       },
       "detail": {
         "title": "Review for {name}",
@@ -1593,15 +1655,23 @@
         "rubric": "Rubric",
         "maxPoints": "Maximum: {max} points",
         "points": "Points awarded",
-        "pointsHint": "Integer from 0 to {max}.",
+        "pointsHint": "Number between 0 and {max}.",
         "notes": "Notes (optional)",
         "save": "Save",
         "saving": "Saving…",
-        "finish": "Finish review"
+        "finish": "Finish review",
+        "progress": "{graded}/{open} graded",
+        "lastSaved": "Last saved by {name}, {at}",
+        "reviewed": "Reviewed",
+        "remaining": "{count, plural, one {# left to grade} other {# left to grade}}",
+        "reopen": "Reopen",
+        "reopening": "Reopening…",
+        "finalizedNotice": "This review is finalized. Reopen it to edit.",
+        "missing": "This answer still needs a grade.",
+        "notesHint": "Internal, never shown to the candidate. Max {max} characters."
       },
       "validation": {
-        "pointsRequired": "Enter the points awarded.",
-        "pointsInvalid": "Use an integer from 0 to {max}."
+        "pointsInvalid": "Use a number between 0 and {max}."
       },
       "confirm": {
         "finishTitle": "Finish review",
@@ -1610,30 +1680,25 @@
         "dismiss": "Back"
       },
       "toasts": {
-        "saved": "Review draft saved in demo mode.",
-        "finished": "Review finished in demo mode.",
-        "validationFailed": "Fix invalid points before continuing."
+        "saved": "Review draft saved.",
+        "finished": "Review finalized.",
+        "reopened": "Review reopened.",
+        "validationFailed": "Fix the invalid fields before continuing."
       },
       "errors": {
-        "generic": "The demo action could not be completed.",
-        "not_found": "The review was not found.",
-        "scenario_error": "The simulated service returned an error.",
-        "action_not_allowed": "That action is not available in the current status.",
-        "invalid_points": "The points entered are not valid."
+        "generic": "The action could not be completed.",
+        "not_found": "Review not found."
       },
       "states": {
         "loading": "Loading review queue…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
         "queueEmptyTitle": "Nothing pending review",
-        "queueEmptyDescription": "There are no results with pending open answers in the demo.",
+        "queueEmptyDescription": "No attempts with pending open answers.",
         "filterEmptyTitle": "No matches",
-        "filterEmptyDescription": "No rows match the filters. Adjust or clear them.",
-        "errorTitle": "Could not load review",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "filterEmptyDescription": "No attempt matches the filters. Adjust or clear them.",
+        "errorTitle": "The review could not be loaded",
         "retry": "Retry",
         "notFoundTitle": "Review unavailable",
-        "notFoundDescription": "This assignment is not in the review queue or was already scored."
+        "notFoundDescription": "This attempt does not exist or you do not have access."
       }
     },
     "results": {
@@ -1874,6 +1939,136 @@
       "actions": {
         "back": "Back"
       }
+    },
+    "resultsComparison": {
+      "title": "Results",
+      "description": "Compare candidate performance on a technical assessment.",
+      "filters": {
+        "title": "Filters",
+        "toggle": "Filters",
+        "regionLabel": "Comparison filters",
+        "test": "Assessment",
+        "testPlaceholder": "Select an assessment",
+        "noTests": "No technical assessments available.",
+        "vacancy": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "version": "Version",
+        "versionPlaceholder": "Select a version",
+        "versionValue": "Version {version}",
+        "versionInactive": "Version {version} (inactive link)"
+      },
+      "candidates": {
+        "title": "Candidates",
+        "mode": {
+          "manual": "Pick candidates",
+          "all": "All",
+          "top": "Select a range"
+        },
+        "orderBy": "Sort by",
+        "order": {
+          "score_desc": "Highest score",
+          "score_asc": "Lowest score",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A",
+          "date_desc": "Date (most recent)"
+        },
+        "topLabel": "Show candidates 1 to…",
+        "topInvalid": "Enter a whole number of 1 or more.",
+        "search": "Search candidate",
+        "searchPlaceholder": "Candidate name",
+        "selectedCount": "{count, plural, one {# candidate selected} other {# candidates selected}}",
+        "clearSelection": "Clear selection",
+        "optionsTruncated": "There are more candidates than can be listed. Use search to find them.",
+        "listLabel": "Candidates who submitted the assessment",
+        "loading": "Loading candidates…",
+        "noOptions": "No candidate has submitted this assessment.",
+        "rangeHint": "Shows candidates 1 to {count} in the chosen order. With “Highest score” these are the top {count}.",
+        "multi": {
+          "label": "Candidates",
+          "placeholder": "Select one or more candidates",
+          "searchPlaceholder": "Search by name…",
+          "selectVisible": "Select visible",
+          "more": "+{count} more",
+          "remove": "Remove {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidate} other {# candidates}} · Average: {average} · Best: {best} · Pending review: {pending}"
+      },
+      "chart": {
+        "title": "Best attempt per candidate",
+        "ariaLabel": "{count, plural, one {# Bar chart with the best score of # candidate} other {# Bar chart with the best score of # candidates}}",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "provisionalLegend": "There are ungraded open answers; the score may go up.",
+        "tooltipScore": "Score: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Submitted: {date}",
+        "tooltipVersion": "Version {version}"
+      },
+      "table": {
+        "title": "Details",
+        "columns": {
+          "candidateName": "Candidate",
+          "bestScorePercent": "Best %",
+          "rawScore": "Score",
+          "attempts": "Attempts",
+          "versionNumber": "Version",
+          "bestSubmittedAt": "Date",
+          "status": "Status"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Graded",
+          "pending_review": "Pending review"
+        }
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Page size",
+        "regionAria": "Details pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{count, plural, one {# candidate} other {# candidates}}"
+      },
+      "notices": {
+        "truncated": "Showing {shown} of {total} candidates. Refine the filters to see the rest.",
+        "otherVersion": "{count, plural, one {# candidate took} other {# candidates took}} another version of this assessment."
+      },
+      "states": {
+        "selectTest": "Select an assessment to get started.",
+        "selectVacancy": "Select a vacancy and a version to see the results.",
+        "selectCandidates": "Pick at least one candidate to compare.",
+        "invalidTop": "Enter how many candidates to show (1 or more).",
+        "noLinks": "This assessment is not linked to any vacancy.",
+        "noItems": "No candidate has submitted this assessment.",
+        "loading": "Loading results…"
+      },
+      "errors": {
+        "title": "Results could not be loaded",
+        "generic": "Something went wrong. Please try again.",
+        "retry": "Retry"
+      },
+      "detail": {
+        "title": "Result for {name}",
+        "attempt": "Attempt {number}",
+        "scoring": {
+          "scored": "Graded",
+          "pending_review": "Pending review",
+          "other": "In progress"
+        },
+        "score": "Score: {raw} / {max}",
+        "noSessions": "This candidate has no submitted attempts.",
+        "noOpenAnswers": "This attempt has no open answers.",
+        "noAnswerText": "No answer",
+        "pointsLabel": "Points (0 to {max})",
+        "invalidPoints": "Enter a value between 0 and {max}.",
+        "grade": "Grade",
+        "regrade": "Update",
+        "reviewed": "Graded",
+        "notReviewed": "Not graded"
+      }
     }
   },
   "CandidatePortal": {
@@ -1909,7 +2104,17 @@
       "emptyTitle": "You have no active applications",
       "emptyDescription": "When you apply to a vacancy, you'll be able to track your process progress here.",
       "stageProgress": "Stage {current} of {total}",
-      "progressAria": "Progress: {percentage}%"
+      "progressAria": "Progress: {percentage}%",
+      "withdraw": {
+        "button": "Withdraw application",
+        "dialogTitle": "Withdraw your application?",
+        "dialogBody": "You are about to withdraw your application to “{jobTitle}”. The company will stop considering you for this role and this cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Yes, withdraw",
+        "confirming": "Withdrawing…",
+        "success": "Your application was withdrawn.",
+        "genericError": "We couldn't withdraw your application. Please try again later."
+      }
     },
     "process": {
       "title": "My process tracking",
@@ -1924,7 +2129,9 @@
       "stageLabel": "Stage {order}",
       "stageCompleted": "Completed",
       "stageCurrent": "In progress",
-      "stagePending": "Pending"
+      "stagePending": "Pending",
+      "stageRejected": "Rejected",
+      "stageSkipped": "Not reached"
     },
     "interviews": {
       "breadcrumb": "Interviews",
@@ -2822,6 +3029,17 @@
     "french": "French"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Export",
+      "exporting": "Exporting…",
+      "tooltip": "Export to Excel (.xlsx) with the applied filters",
+      "aria": "Export to Excel",
+      "vacancyNotFound": "Vacancy not found",
+      "errors": {
+        "invalidFilters": "Check the filters and try again.",
+        "generic": "Could not export. Please try again."
+      }
+    },
     "reports": {
       "breadcrumb": "Reports",
       "page": {
@@ -3032,6 +3250,10 @@
         "prev": "Previous",
         "next": "Next",
         "count": "{count, plural, one {# applicant} other {# applicants}}"
+      },
+      "hiredBadge": {
+        "label": "Hired",
+        "tooltip": "Candidate already hired. If this is a mistake or they are no longer hired, you can remove this status in Candidate profile → Edit profile."
       }
     },
     "candidateDetail": {
@@ -3271,6 +3493,10 @@
           "requiredFields": "First names, last names, headline, summary and salary expectation are required.",
           "jobMinSalaryRequired": "Enter the salary expectation (monthly amount in USD).",
           "resumeRequired": "The profile must include resume text. Upload a CV or contact support."
+        },
+        "hired": {
+          "label": "Hired",
+          "hint": "Informational flag. Clear it if the candidate is no longer hired or it was a mistake; it does not block any action."
         }
       },
       "options": {
@@ -3505,7 +3731,8 @@
         "loadFailed": "Vacancies could not be loaded."
       },
       "toasts": {
-        "created": "Vacancy created successfully."
+        "created": "Vacancy created successfully.",
+        "createdAsDraft": "Vacancy created as a draft. Activate it to publish it."
       },
       "pagination": {
         "perPage": "Per page",
@@ -3583,8 +3810,8 @@
             "removeAria": "Remove requirement {index}"
           },
           "isPublished": {
-            "label": "Publish on the opportunities portal",
-            "helper": "If you turn this off, the vacancy is saved as Archived: candidates will not see it and you can publish it later."
+            "label": "Publish on the portal when activated",
+            "helper": "The vacancy is created as a draft. On: it will appear on the opportunities portal once you activate it. Off: it stays archived even after activation, and you can publish it later."
           },
           "vacancyType": {
             "label": "Vacancy type",
@@ -3779,7 +4006,12 @@
           "archived": "Archived",
           "helperPublished": "Visible on the opportunities portal: candidates can see it and apply.",
           "helperArchived": "Hidden from the opportunities portal. The recruitment process stays active.",
-          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived."
+          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived.",
+          "publishOnActivation": "Will publish on activation",
+          "helperPublishOnActivation": "It's a draft: it will appear on the opportunities portal once you activate it."
+        },
+        "activation": {
+          "draftHint": "It won't be visible to the public until you activate it."
         }
       },
       "results": {
@@ -4040,7 +4272,10 @@
           "hiredColumnAria": "Hiring column {stage}",
           "confirmStageMoveTitle": "Confirm stage change",
           "confirmStageMoveMessage": "Move {name} from “{fromStage}” to “{toStage}”?",
-          "confirmStageMoveConfirm": "Confirm move"
+          "confirmStageMoveConfirm": "Confirm move",
+          "withdrawnBadge": "Withdrawn by the candidate",
+          "withdrawnBadgeWithDate": "Withdrawn by the candidate on {date}",
+          "withdrawnCount": "{count, plural, one {+# withdrawn} other {+# withdrawn}}"
         },
         "interviewFeedback": {
           "button": "Interview feedback",
@@ -4173,7 +4408,8 @@
           "goToStagesAria": "Go to the Stages section to manage application statuses",
           "openProfileAria": "Open the applicant profile in a new tab",
           "interviewNotDone": "Mark the interview as done before continuing.",
-          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage."
+          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage.",
+          "applicationWithdrawn": "The candidate withdrew this application."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Measures how closely the CV content aligns with the vacancy description using semantic text comparison.",
@@ -4207,6 +4443,13 @@
         "processError": "Processing error",
         "toastSuccess": "Matching re-adjusted successfully.",
         "toastError": "Error re-adjusting matching"
+      },
+      "activate": {
+        "label": "Activate",
+        "loading": "Activating…",
+        "aria": "Activate vacancy",
+        "toastSuccess": "Vacancy activated.",
+        "toastError": "Could not activate the vacancy."
       }
     },
     "interviews": {
@@ -6118,7 +6361,11 @@
       "alreadyApplied": {
         "title": "You're already in process",
         "body": "You already applied to this vacancy. You can track status from your candidate portal.",
-        "cta": "Go to candidate portal"
+        "cta": "Go to candidate portal",
+        "withdrawnTitle": "Application withdrawn",
+        "withdrawnBody": "You withdrew your application to this vacancy.",
+        "closedTitle": "Process finished",
+        "closedBody": "The selection process for your application has finished."
       },
       "loggedIn": {
         "sectionLabel": "Apply with your profile",

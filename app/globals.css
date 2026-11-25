@@ -846,6 +846,24 @@ h6 {
   .animate-apply-shimmer {
     animation: apply-shimmer 1.45s ease-in-out infinite;
   }
+  /* Skeleton con brillo que recorre la barra (se desactiva con reduced-motion) */
+  .skeleton-shimmer {
+    background-color: color-mix(in srgb, var(--foreground, #1f2a24) 9%, transparent);
+    background-image: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in srgb, var(--foreground, #1f2a24) 16%, transparent) 50%,
+      transparent 80%
+    );
+    background-size: 220% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.3s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      animation: none;
+    }
+  }
 
   /* Panel de marca (login): movimiento orgánico continuo */
   .auth-brand-grid,
@@ -927,6 +945,15 @@ h6 {
   }
   100% {
     transform: translateX(400%);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 180% 0;
+  }
+  to {
+    background-position: -80% 0;
   }
 }
 
