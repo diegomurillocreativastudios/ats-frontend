@@ -21,3 +21,9 @@ export type { LoadingSkeletonProps } from "@/components/pruebas/shared/loading-s
 
 export { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 export type { ConfirmDialogProps } from "@/components/pruebas/shared/confirm-dialog"
+
+export { AssessmentFollowUpResultsBody } from "@/components/pruebas/shared/assessment-follow-up-results"
+export type {
+  AssessmentFollowUpResultsBodyProps,
+  AssessmentFollowUpResultsLabels,
+} from "@/components/pruebas/shared/assessment-follow-up-results"

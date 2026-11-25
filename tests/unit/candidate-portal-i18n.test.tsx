@@ -99,7 +99,7 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
     expect(screen.getByText("You have no upcoming activities")).toBeInTheDocument()
   })
 
-  it("enlaza actividades de tipo interview a /portal-candidato/entrevistas", () => {
+  it("enlaza entrevistas y evaluaciones a sus rutas del portal", () => {
     renderWithIntl(
       <NextActivitiesCard
         activities={[
@@ -113,7 +113,7 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
           },
           {
             id: "act-2",
-            kind: "evaluation",
+            kind: "assessment",
             title: "Evaluación técnica",
             detailLine: "Pendiente",
             statusLabel: "Pendiente",
@@ -129,7 +129,13 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
     expect(interviewLink).toHaveAttribute("href", "/portal-candidato/entrevistas")
     expect(interviewLink).toHaveTextContent("Entrevista — Desarrollador .NET")
 
-    expect(screen.getByText("Evaluación técnica").closest("a")).toBeNull()
+    const evaluationLink = screen.getByRole("link", {
+      name: "Realizar evaluación",
+    })
+    expect(evaluationLink).toHaveAttribute("href", "/evaluacion/act-2")
+    expect(evaluationLink).toHaveAttribute("target", "_blank")
+    expect(evaluationLink).toHaveAttribute("rel", "opener")
+    expect(evaluationLink).toHaveTextContent("Evaluación técnica")
   })
 })
 

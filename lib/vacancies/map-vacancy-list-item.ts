@@ -1,4 +1,5 @@
 import { readCompanyIsActiveForVacancy } from "@/lib/vacancies/read-company-is-active"
+import { isVacancyClosedForAi } from "@/lib/vacancies/is-vacancy-closed-for-ai"
 import { readVacancyIsActive } from "@/lib/vacancies/read-vacancy-is-active"
 import { readVacancyIsPublished } from "@/lib/vacancies/read-vacancy-is-published"
 import { formatVacancyCountryLabel } from "@/lib/vacancies/vacancy-location-display"
@@ -48,6 +49,7 @@ export interface VacancyListItem {
   statusRaw: string
   iconKey: "palette" | "code" | "briefcase"
   needsRematch: boolean
+  isClosedForAi?: boolean
   createdAt: string | null
   createdAtLabel: string | null
   countryCode: string | null
@@ -55,6 +57,8 @@ export interface VacancyListItem {
   stateCode: string | null
   isActive: boolean
   isPublished: boolean
+  /** Backend `isPendingActivation`: new draft waiting for the Activate action. */
+  isPendingActivation: boolean
   logoSrc: string | null
 }
 
@@ -216,6 +220,7 @@ export const mapVacancyFromApi = (
     statusRaw,
     iconKey: resolveIconKey(department, title),
     needsRematch: Boolean(item?.needsRematch ?? item?.needs_rematch),
+    isClosedForAi: isVacancyClosedForAi(item),
     createdAt,
     createdAtLabel: formatCreatedAtLabel(createdAt),
     countryCode,
@@ -224,6 +229,7 @@ export const mapVacancyFromApi = (
     isActive:
       readVacancyIsActive(item) && readCompanyIsActiveForVacancy(item),
     isPublished: readVacancyIsPublished(item),
+    isPendingActivation: item?.isPendingActivation === true,
     logoSrc: resolveLogoSrc(item),
   }
 }

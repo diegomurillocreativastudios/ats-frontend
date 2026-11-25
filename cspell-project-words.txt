@@ -5,8 +5,10 @@ adjuntá
 administracion
 Administracion
 admon
+aeiouun
 Ajustá
 Almeria
+alvaro
 america
 american
 analisis
@@ -97,6 +99,7 @@ descart
 Descripcion
 descripcion
 Deutsch
+diacríticos
 Dont
 DSGVO
 dotnet
@@ -118,6 +121,8 @@ etimedout
 Evalart
 evalu
 Evalua
+evaluacion
+Evaluacion
 exploracion
 Explorá
 finaliz
@@ -152,6 +157,9 @@ Iniciá
 inlinada
 inlinea
 intentá
+ipip
+Ipip
+IPIP
 irene
 italian
 jobboard
@@ -173,6 +181,7 @@ navbars
 necesitás
 noasist
 nora
+Normalised
 noshow
 nosniff
 officedocument
@@ -192,6 +201,8 @@ parseo
 paus
 Pedile
 pendient
+pendingmanualreview
+pendingreview
 Pensilvania
 phonecode
 pqji
@@ -275,6 +286,7 @@ Sofía
 Solicitá
 spanish
 sparticuz
+spreadsheetml
 subpuntajes
 subrutas
 Sumá
@@ -309,4 +321,5 @@ wordmark
 wordprocessingml
 workexperience
 áéíóúñü
+áéíóúüñ
 ÁÉÍÓÚÑÜ

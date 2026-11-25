@@ -11,6 +11,11 @@ describe("vacancyMatchesSearch", () => {
     company: { name: "Mercedes Benz" },
   }
 
+  const creditsVacancy = {
+    title: "Ejecutivo de Negocios y Créditos",
+    company: { name: "Banco Señor" },
+  }
+
   it("coincide por título", () => {
     expect(vacancyMatchesSearch(vacancy, "fórmula")).toBe(true)
     expect(vacancyMatchesSearch(vacancy, "piloto")).toBe(true)
@@ -24,12 +29,39 @@ describe("vacancyMatchesSearch", () => {
     expect(vacancyMatchesSearch(vacancy, "  MERCEDES  ")).toBe(true)
   })
 
+  it("pliega acentos españoles en título (alineado al backend)", () => {
+    expect(vacancyMatchesSearch(creditsVacancy, "creditos")).toBe(true)
+    expect(vacancyMatchesSearch(creditsVacancy, "CREDITOS")).toBe(true)
+    expect(vacancyMatchesSearch(creditsVacancy, "créditos")).toBe(true)
+    expect(vacancyMatchesSearch(vacancy, "formula")).toBe(true)
+  })
+
+  it("pliega ñ/ü en título y empresa", () => {
+    expect(vacancyMatchesSearch(creditsVacancy, "senor")).toBe(true)
+    expect(
+      vacancyMatchesSearch(
+        { title: "Ingeniero", company: { name: "München SA" } },
+        "munchen"
+      )
+    ).toBe(true)
+  })
+
   it("devuelve todas las vacantes si la búsqueda está vacía", () => {
     expect(vacancyMatchesSearch(vacancy, "   ")).toBe(true)
+    expect(vacancyMatchesSearch(creditsVacancy, "")).toBe(true)
   })
 
   it("no coincide si el texto no está en título ni empresa", () => {
     expect(vacancyMatchesSearch(vacancy, "creativa")).toBe(false)
+  })
+
+  it("no hace stemming: ingeniero no matchea ingeniería", () => {
+    expect(
+      vacancyMatchesSearch(
+        { title: "Ingeniería de Software", company: { name: null } },
+        "ingeniero"
+      )
+    ).toBe(false)
   })
 })
 

@@ -72,6 +72,15 @@ describe("PruebasPortal i18n (UI-02)", () => {
       expect(sortedKeys(portal.questionsBank.validation)).toEqual(
         sortedKeys(esMessages.PruebasPortal.questionsBank.validation),
       )
+      expect(sortedKeys(portal.ipipCatalog)).toEqual(
+        sortedKeys(esMessages.PruebasPortal.ipipCatalog),
+      )
+      expect(sortedKeys(portal.ipipCatalog.status)).toEqual(
+        sortedKeys(esMessages.PruebasPortal.ipipCatalog.status),
+      )
+      expect(sortedKeys(portal.ipipCatalog.states)).toEqual(
+        sortedKeys(esMessages.PruebasPortal.ipipCatalog.states),
+      )
       expect(sortedKeys(portal.links)).toEqual(
         sortedKeys(esMessages.PruebasPortal.links),
       )

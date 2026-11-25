@@ -75,8 +75,8 @@ describe("public SEO metadata", () => {
     ).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/privacy-policy/")).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/terms-of-service/")).toBe(true)
-    expect(shouldLeaveDocumentTitleToServer("/pruebas/asg-maria-dup")).toBe(true)
-    expect(shouldLeaveDocumentTitleToServer("/pruebas")).toBe(true)
+    expect(shouldLeaveDocumentTitleToServer("/evaluacion")).toBe(true)
+    expect(shouldLeaveDocumentTitleToServer("/evaluacion/asg-123")).toBe(true)
     expect(shouldLeaveDocumentTitleToServer("/portal-pruebas/asignaciones")).toBe(
       false,
     )

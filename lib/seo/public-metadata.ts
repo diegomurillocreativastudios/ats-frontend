@@ -39,8 +39,8 @@ export function shouldLeaveDocumentTitleToServer(pathname: string): boolean {
   if (normalized === "/privacy-policy") return true
   if (normalized === "/terms-of-service") return true
   if (normalized === "/mantenimiento") return true
-  // Candidate demo tokens are opaque ids; keep layout metadata titles.
-  if (normalized === "/pruebas" || normalized.startsWith("/pruebas/")) {
+  // Standalone assessment take uses absolute server metadata (no portal chrome).
+  if (normalized === "/evaluacion" || normalized.startsWith("/evaluacion/")) {
     return true
   }
   return (

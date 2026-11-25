@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
+import { Plus } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { Button } from "@/components/ui/Button"
+import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
+import { SearchableSelect } from "@/components/ui/searchable-select"
 import Snackbar from "@/components/ui/Snackbar"
 import {
   createAssessmentLink,
@@ -24,9 +28,10 @@ import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 
 const CONTROL_CLASS =
-  "h-11 w-full rounded-md border border-border bg-background px-3 font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  "glass-input h-11 w-full rounded-md px-3 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-60"
 
 type ConfirmKind = "create" | "deactivate" | "reactivate"
+type StatusFilter = "all" | "active" | "inactive"
 
 interface VersionSelectOption {
   versionId: string
@@ -88,6 +93,36 @@ function partitionCatalogVacancies(
   return { open, excluded }
 }
 
+function LinkStatusBadge({
+  active,
+  activeLabel,
+  inactiveLabel,
+}: {
+  active: boolean
+  activeLabel: string
+  inactiveLabel: string
+}) {
+  return (
+    <span
+      className={
+        active
+          ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-900"
+          : "inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
+      }
+    >
+      <span
+        className={
+          active
+            ? "h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-700"
+            : "h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground"
+        }
+        aria-hidden
+      />
+      {active ? activeLabel : inactiveLabel}
+    </span>
+  )
+}
+
 export function PruebasLinksScreen() {
   const t = useTranslations("PruebasPortal.links")
   const locale = useLocale()
@@ -105,11 +140,13 @@ export function PruebasLinksScreen() {
 
   const [versionId, setVersionId] = useState("")
   const [vacancyId, setVacancyId] = useState("")
-  const [formError, setFormError] = useState<string | null>(null)
+  const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [confirmKind, setConfirmKind] = useState<ConfirmKind | null>(null)
   const [confirmRow, setConfirmRow] = useState<AssessmentLinkRow | null>(null)
   const [isConfirmLoading, setIsConfirmLoading] = useState(false)
   const [preselectApplied, setPreselectApplied] = useState(false)
+  const [searchQuery, setSearchQuery] = useState("")
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
 
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -171,10 +208,49 @@ export function PruebasLinksScreen() {
     [vacancies],
   )
 
+  const vacancySelectOptions = useMemo(
+    () => [
+      ...openVacancies.map((option) => ({
+        value: option.vacancyId,
+        label: option.title,
+      })),
+      ...excludedVacancies.map((option) => ({
+        value: option.vacancyId,
+        label: t("form.excludedVacancyItem", { title: option.title }),
+        disabled: true,
+      })),
+    ],
+    [openVacancies, excludedVacancies, t],
+  )
+
   const rows = useMemo(
     () => [...links].sort((a, b) => b.linkedAt.localeCompare(a.linkedAt)),
     [links],
   )
+
+  const filteredRows = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase()
+    return rows.filter((row) => {
+      if (statusFilter === "active" && !row.active) return false
+      if (statusFilter === "inactive" && row.active) return false
+      if (!query) return true
+      const haystack = [row.testTitle, row.vacancyTitle, row.companyName]
+        .join(" ")
+        .toLocaleLowerCase()
+      return haystack.includes(query)
+    })
+  }, [rows, searchQuery, statusFilter])
+
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 || statusFilter !== "all"
+
+  const canSubmit = Boolean(versionId && vacancyId)
+
+  const submitDisabledReason = !versionId
+    ? t("validation.versionRequired")
+    : !vacancyId
+      ? t("validation.vacancyRequired")
+      : null
 
   useEffect(() => {
     if (preselectApplied || isLoading || versionOptions.length === 0) return
@@ -196,20 +272,33 @@ export function PruebasLinksScreen() {
     (item) => item.versionId === versionId,
   )
 
+  const summaryText =
+    selectedVacancy && selectedVersion
+      ? t("form.preview", {
+          version: selectedVersion.label,
+          vacancy: selectedVacancy.title,
+          company: selectedVacancy.companyName,
+        })
+      : selectedVacancy
+        ? t("form.companySummary", { company: selectedVacancy.companyName })
+        : t("form.companyEmpty")
+
   const showToast = (variant: "success" | "error", message: string) => {
     setSnackbar({ open: true, variant, message })
   }
 
+  const openCreateModal = () => {
+    setIsCreateOpen(true)
+  }
+
+  const closeCreateModal = () => {
+    if (isConfirmLoading || confirmKind === "create") return
+    setIsCreateOpen(false)
+    setVacancyId("")
+  }
+
   const openCreateConfirm = () => {
-    setFormError(null)
-    if (!versionId) {
-      setFormError(t("validation.versionRequired"))
-      return
-    }
-    if (!vacancyId) {
-      setFormError(t("validation.vacancyRequired"))
-      return
-    }
+    if (!canSubmit) return
     setConfirmKind("create")
     setConfirmRow(null)
   }
@@ -217,6 +306,11 @@ export function PruebasLinksScreen() {
   const openToggleConfirm = (row: AssessmentLinkRow) => {
     setConfirmRow(row)
     setConfirmKind(row.active ? "deactivate" : "reactivate")
+  }
+
+  const handleClearFilters = () => {
+    setSearchQuery("")
+    setStatusFilter("all")
   }
 
   const handleConfirm = async () => {
@@ -227,7 +321,7 @@ export function PruebasLinksScreen() {
         await createAssessmentLink({ vacancyId, testVersionId: versionId })
         showToast("success", t("toasts.linked"))
         setVacancyId("")
-        setFormError(null)
+        setIsCreateOpen(false)
       } else if (confirmRow) {
         const nextActive = confirmKind === "reactivate"
         await setAssessmentLinkActive(confirmRow.id, nextActive)
@@ -252,6 +346,18 @@ export function PruebasLinksScreen() {
       setIsConfirmLoading(false)
     }
   }
+
+  const renderCreateButton = (options?: { testId?: string }) => (
+    <Button
+      variant="primary"
+      className="min-h-11"
+      onClick={openCreateModal}
+      data-testid={options?.testId}
+    >
+      <Plus className="size-4" aria-hidden />
+      {t("form.openCreate")}
+    </Button>
+  )
 
   const confirmTitle =
     confirmKind === "create"
@@ -315,13 +421,9 @@ export function PruebasLinksScreen() {
           title={t("states.errorTitle")}
           description={loadError || t("states.errorDescription")}
           action={
-            <button
-              type="button"
-              onClick={() => void load()}
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            >
+            <Button variant="outline" className="min-h-11" onClick={() => void load()}>
               {t("states.retry")}
-            </button>
+            </Button>
           }
         />
       </div>
@@ -350,106 +452,9 @@ export function PruebasLinksScreen() {
         id="pruebas-links"
         title={t("title")}
         description={t("description")}
+        layout="split"
+        actions={renderCreateButton({ testId: "links-open-create" })}
       />
-
-      <section
-        aria-labelledby="pruebas-links-form-heading"
-        className="glass-card flex flex-col gap-4 rounded-2xl p-4 md:p-6"
-      >
-        <h2
-          id="pruebas-links-form-heading"
-          className="font-display text-lg font-semibold text-foreground"
-        >
-          {t("form.title")}
-        </h2>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          <label className="flex flex-col gap-1.5 font-sans text-sm">
-            <span className="font-medium text-foreground">
-              {t("form.version")}
-            </span>
-            <select
-              className={CONTROL_CLASS}
-              value={versionId}
-              onChange={(event) => {
-                setVersionId(event.target.value)
-                setFormError(null)
-              }}
-              data-testid="links-version-select"
-            >
-              <option value="">{t("form.versionPlaceholder")}</option>
-              {versionOptions.map((option) => (
-                <option key={option.versionId} value={option.versionId}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5 font-sans text-sm">
-            <span className="font-medium text-foreground">
-              {t("form.vacancy")}
-            </span>
-            <select
-              className={CONTROL_CLASS}
-              value={vacancyId}
-              onChange={(event) => {
-                setVacancyId(event.target.value)
-                setFormError(null)
-              }}
-              data-testid="links-vacancy-select"
-            >
-              <option value="">{t("form.vacancyPlaceholder")}</option>
-              {openVacancies.map((option) => (
-                <option key={option.vacancyId} value={option.vacancyId}>
-                  {option.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <p
-          className="font-sans text-sm text-muted-foreground"
-          data-testid="links-company-summary"
-        >
-          {selectedVacancy
-            ? t("form.companySummary", { company: selectedVacancy.companyName })
-            : t("form.companyEmpty")}
-        </p>
-
-        {excludedVacancies.length > 0 ? (
-          <p
-            className="font-sans text-sm text-muted-foreground"
-            data-testid="links-excluded-vacancies"
-          >
-            {t("form.excludedVacancies", {
-              list: excludedVacancies
-                .map((item) =>
-                  t("form.excludedVacancyItem", { title: item.title }),
-                )
-                .join(t("form.excludedListSeparator")),
-            })}
-          </p>
-        ) : null}
-
-        {formError ? (
-          <p className="font-sans text-sm text-destructive" role="alert">
-            {formError}
-          </p>
-        ) : null}
-
-        <div>
-          <button
-            type="button"
-            onClick={openCreateConfirm}
-            className="inline-flex h-11 items-center justify-center rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-            data-testid="links-submit"
-          >
-            {t("form.submit")}
-          </button>
-        </div>
-      </section>
 
       <section
         aria-labelledby="pruebas-links-list-heading"
@@ -466,157 +471,292 @@ export function PruebasLinksScreen() {
           <EmptyState
             title={t("states.listEmptyTitle")}
             description={t("states.listEmptyDescription")}
+            action={renderCreateButton()}
           />
         ) : (
           <>
-            <div className="hidden overflow-x-auto rounded-xl border border-border lg:block">
-              <table className="w-full min-w-[640px] border-collapse text-left font-sans text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.test")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.version")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.vacancy")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.company")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.status")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.linkedAt")}
-                    </th>
-                    <th className="px-4 py-3 font-medium text-foreground">
-                      {t("list.actions")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="flex flex-col gap-1.5 font-sans text-sm">
+                <span className="font-medium text-foreground">
+                  {t("list.searchLabel")}
+                </span>
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder={t("list.searchPlaceholder")}
+                  className={CONTROL_CLASS}
+                  data-testid="links-search"
+                />
+              </label>
+              <label className="flex flex-col gap-1.5 font-sans text-sm">
+                <span className="font-medium text-foreground">
+                  {t("list.statusFilterLabel")}
+                </span>
+                <select
+                  className={CONTROL_CLASS}
+                  value={statusFilter}
+                  onChange={(event) =>
+                    setStatusFilter(event.target.value as StatusFilter)
+                  }
+                  data-testid="links-status-filter"
+                >
+                  <option value="all">{t("list.statusAll")}</option>
+                  <option value="active">{t("list.statusActive")}</option>
+                  <option value="inactive">{t("list.statusInactive")}</option>
+                </select>
+              </label>
+            </div>
+
+            {hasActiveFilters ? (
+              <div>
+                <Button
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={handleClearFilters}
+                  data-testid="links-clear-filters"
+                >
+                  {t("list.clearFilters")}
+                </Button>
+              </div>
+            ) : null}
+
+            {filteredRows.length === 0 ? (
+              <EmptyState
+                title={t("states.filterEmptyTitle")}
+                description={t("states.filterEmptyDescription")}
+                action={
+                  <Button
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={handleClearFilters}
+                  >
+                    {t("list.clearFilters")}
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+                <div className="hidden overflow-x-auto rounded-xl border border-border bg-card lg:block">
+                  <table className="w-full min-w-[640px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-border">
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.test")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.version")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.vacancy")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.company")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.status")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.linkedAt")}
+                        </th>
+                        <th className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {t("list.actions")}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredRows.map((row) => (
+                        <tr
+                          key={row.id}
+                          className="border-b border-border last:border-b-0 transition-colors hover:bg-muted/40"
+                          data-testid="link-row"
+                          data-link-id={row.id}
+                        >
+                          <td className="px-4 py-3 font-sans text-sm font-medium text-foreground">
+                            {row.testTitle}
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="inline-flex rounded-full border border-border bg-muted px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                              {t("list.versionValue", {
+                                number: row.versionNumber,
+                              })}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 font-sans text-sm text-foreground">
+                            {row.vacancyTitle}
+                          </td>
+                          <td className="px-4 py-3 font-sans text-sm text-foreground">
+                            {row.companyName}
+                          </td>
+                          <td className="px-4 py-3">
+                            <LinkStatusBadge
+                              active={row.active}
+                              activeLabel={t("list.statusActive")}
+                              inactiveLabel={t("list.statusInactive")}
+                            />
+                          </td>
+                          <td className="px-4 py-3 font-sans text-sm text-muted-foreground">
+                            {formatMockDate(row.linkedAt, locale)}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Button
+                              variant={row.active ? "outline" : "primary"}
+                              className="min-h-11"
+                              onClick={() => openToggleConfirm(row)}
+                            >
+                              {row.active
+                                ? t("list.deactivate")
+                                : t("list.reactivate")}
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <ul className="flex flex-col gap-3 lg:hidden">
+                  {filteredRows.map((row) => (
+                    <li
                       key={row.id}
-                      className="border-t border-border"
+                      className="glass-card flex flex-col gap-3 rounded-2xl p-4"
                       data-testid="link-row"
                       data-link-id={row.id}
                     >
-                      <td className="px-4 py-3 text-foreground">
-                        {row.testTitle}
-                      </td>
-                      <td className="px-4 py-3 text-foreground">
-                        {t("list.versionValue", {
-                          number: row.versionNumber,
-                        })}
-                      </td>
-                      <td className="px-4 py-3 text-foreground">
-                        {row.vacancyTitle}
-                      </td>
-                      <td className="px-4 py-3 text-foreground">
-                        {row.companyName}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={
-                            row.active
-                              ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-900"
-                              : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
-                          }
-                        >
-                          {row.active
-                            ? t("list.statusActive")
-                            : t("list.statusInactive")}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {formatMockDate(row.linkedAt, locale)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          onClick={() => openToggleConfirm(row)}
-                          className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                        >
-                          {row.active
-                            ? t("list.deactivate")
-                            : t("list.reactivate")}
-                        </button>
-                      </td>
-                    </tr>
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="flex flex-col gap-2">
+                          <p className="font-display text-base font-semibold text-foreground">
+                            {row.testTitle}
+                          </p>
+                          <span className="inline-flex w-fit rounded-full border border-border bg-muted px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                            {t("list.versionValue", {
+                              number: row.versionNumber,
+                            })}
+                          </span>
+                        </div>
+                        <LinkStatusBadge
+                          active={row.active}
+                          activeLabel={t("list.statusActive")}
+                          inactiveLabel={t("list.statusInactive")}
+                        />
+                      </div>
+                      <dl className="grid gap-1 font-sans text-sm">
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-muted-foreground">
+                            {t("list.vacancy")}
+                          </dt>
+                          <dd className="text-foreground">{row.vacancyTitle}</dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-muted-foreground">
+                            {t("list.company")}
+                          </dt>
+                          <dd className="text-foreground">{row.companyName}</dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-muted-foreground">
+                            {t("list.linkedAt")}
+                          </dt>
+                          <dd className="text-foreground">
+                            {formatMockDate(row.linkedAt, locale)}
+                          </dd>
+                        </div>
+                      </dl>
+                      <Button
+                        variant={row.active ? "outline" : "primary"}
+                        className="min-h-11 w-full"
+                        onClick={() => openToggleConfirm(row)}
+                      >
+                        {row.active
+                          ? t("list.deactivate")
+                          : t("list.reactivate")}
+                      </Button>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-
-            <ul className="flex flex-col gap-3 lg:hidden">
-              {rows.map((row) => (
-                <li
-                  key={row.id}
-                  className="glass-card flex flex-col gap-3 rounded-2xl p-4"
-                  data-testid="link-row"
-                  data-link-id={row.id}
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="font-display text-base font-semibold text-foreground">
-                        {row.testTitle}
-                      </p>
-                      <p className="font-sans text-sm text-muted-foreground">
-                        {t("list.versionValue", {
-                          number: row.versionNumber,
-                        })}
-                      </p>
-                    </div>
-                    <span
-                      className={
-                        row.active
-                          ? "inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-900"
-                          : "inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-foreground"
-                      }
-                    >
-                      {row.active
-                        ? t("list.statusActive")
-                        : t("list.statusInactive")}
-                    </span>
-                  </div>
-                  <dl className="grid gap-1 font-sans text-sm">
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted-foreground">
-                        {t("list.vacancy")}
-                      </dt>
-                      <dd className="text-foreground">{row.vacancyTitle}</dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted-foreground">
-                        {t("list.company")}
-                      </dt>
-                      <dd className="text-foreground">{row.companyName}</dd>
-                    </div>
-                    <div className="flex justify-between gap-2">
-                      <dt className="text-muted-foreground">
-                        {t("list.linkedAt")}
-                      </dt>
-                      <dd className="text-foreground">
-                        {formatMockDate(row.linkedAt, locale)}
-                      </dd>
-                    </div>
-                  </dl>
-                  <button
-                    type="button"
-                    onClick={() => openToggleConfirm(row)}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
-                  >
-                    {row.active ? t("list.deactivate") : t("list.reactivate")}
-                  </button>
-                </li>
-              ))}
-            </ul>
+                </ul>
+              </>
+            )}
           </>
         )}
       </section>
+
+      <Modal
+        isOpen={isCreateOpen}
+        onClose={closeCreateModal}
+        title={t("form.title")}
+        size="lg"
+        closeOnEscape={confirmKind !== "create"}
+        closeOnOverlayClick={confirmKind !== "create"}
+        footer={
+          <>
+            <Button
+              variant="outline"
+              className="min-h-11"
+              onClick={closeCreateModal}
+              disabled={isConfirmLoading || confirmKind === "create"}
+            >
+              {t("confirm.cancel")}
+            </Button>
+            <Button
+              variant="primary"
+              className="min-h-11"
+              onClick={openCreateConfirm}
+              disabled={!canSubmit || isConfirmLoading}
+              data-testid="links-submit"
+            >
+              {t("form.submit")}
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="flex flex-col gap-1.5 font-sans text-sm">
+              <span className="font-medium text-foreground">
+                {t("form.version")}
+              </span>
+              <SearchableSelect
+                testId="links-version-select"
+                value={versionId}
+                onChange={setVersionId}
+                placeholder={t("form.versionPlaceholder")}
+                emptyFilterLabel={t("form.noOptions")}
+                openOptionsLabel={t("form.openOptions")}
+                options={versionOptions.map((option) => ({
+                  value: option.versionId,
+                  label: option.label,
+                }))}
+              />
+            </label>
+
+            <label className="flex flex-col gap-1.5 font-sans text-sm">
+              <span className="font-medium text-foreground">
+                {t("form.vacancy")}
+              </span>
+              <SearchableSelect
+                testId="links-vacancy-select"
+                value={vacancyId}
+                onChange={setVacancyId}
+                placeholder={t("form.vacancyPlaceholder")}
+                emptyFilterLabel={t("form.noOptions")}
+                openOptionsLabel={t("form.openOptions")}
+                options={vacancySelectOptions}
+              />
+            </label>
+          </div>
+
+          <p
+            className="font-sans text-sm text-muted-foreground"
+            data-testid="links-company-summary"
+          >
+            {summaryText}
+          </p>
+
+          {submitDisabledReason ? (
+            <p className="sr-only">{submitDisabledReason}</p>
+          ) : null}
+        </div>
+      </Modal>
 
       <ConfirmDialog
         isOpen={confirmKind !== null}
@@ -631,6 +771,9 @@ export function PruebasLinksScreen() {
           setConfirmRow(null)
         }}
         isConfirmLoading={isConfirmLoading}
+        overlayZIndexClass={
+          confirmKind === "create" ? "z-[100]" : undefined
+        }
       />
 
       <Snackbar

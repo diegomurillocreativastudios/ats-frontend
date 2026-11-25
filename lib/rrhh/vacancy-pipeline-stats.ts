@@ -31,6 +31,8 @@ export interface VacancyApplicantLike {
   email?: string | null
   phone?: string | null
   uploadedAt?: string | null
+  /** Informational flag: candidate already hired (never blocks actions). */
+  hired?: boolean | null
   applicationId?: string | null
   application_id?: string | null
   applicationStageId?: string | null

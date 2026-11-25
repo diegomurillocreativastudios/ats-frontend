@@ -16,6 +16,7 @@ export interface InterviewStageFlags {
   final?: boolean
   isHiredStage?: boolean
   isInterviewStage?: boolean
+  isEvaluationStage?: boolean
 }
 
 export type InterviewLeaveGateCode =
@@ -47,19 +48,35 @@ export function isInterviewPipelineStage(
 }
 
 /**
- * Backend rejects combining the interview stage with `final` or `isHiredStage`.
+ * Backend rejects combining the interview stage with `final`, `isHiredStage`,
+ * or `isEvaluationStage`.
  */
 export function canEnableInterviewStage(
-  stage: Pick<InterviewStageFlags, "final" | "isHiredStage"> | null | undefined
+  stage:
+    | Pick<InterviewStageFlags, "final" | "isHiredStage" | "isEvaluationStage">
+    | null
+    | undefined
 ): boolean {
   if (stage == null) return false
-  return stage.final !== true && stage.isHiredStage !== true
+  return (
+    stage.final !== true &&
+    stage.isHiredStage !== true &&
+    stage.isEvaluationStage !== true
+  )
 }
 
+/**
+ * Backend rejects combining final or hired with interview or evaluation.
+ */
 export function canEnableFinalOrHiredStage(
-  stage: Pick<InterviewStageFlags, "isInterviewStage"> | null | undefined
+  stage:
+    | Pick<InterviewStageFlags, "isInterviewStage" | "isEvaluationStage">
+    | null
+    | undefined
 ): boolean {
-  return stage?.isInterviewStage !== true
+  return (
+    stage?.isInterviewStage !== true && stage?.isEvaluationStage !== true
+  )
 }
 
 export function canShowInterviewFeedbackAction(params: {
@@ -191,6 +208,23 @@ export function applyInterviewStageToggleLocal<
       return { ...stage, isInterviewStage: newValue }
     }
     if (newValue) return { ...stage, isInterviewStage: false }
+    return stage
+  })
+}
+
+/**
+ * Optimistic catalog update: enabling hired on one stage clears the flag on the rest.
+ * Disabling only clears the target (zero hired stages is allowed).
+ */
+export function applyHiredStageToggleLocal<
+  T extends { id: string; isHiredStage?: boolean },
+>(stages: readonly T[], stageId: string, newValue: boolean): T[] {
+  const targetId = String(stageId)
+  return stages.map((stage) => {
+    if (String(stage.id) === targetId) {
+      return { ...stage, isHiredStage: newValue }
+    }
+    if (newValue) return { ...stage, isHiredStage: false }
     return stage
   })
 }

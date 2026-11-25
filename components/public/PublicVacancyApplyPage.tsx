@@ -29,6 +29,7 @@ import { apiClient } from "@/lib/api"
 import { hasVacancyFieldValue } from "@/lib/public-vacancy-content"
 import { publicOpportunitiesTheme } from "@/lib/public-opportunities-theme"
 import { fetchCandidateApplicationByVacancy } from "@/lib/candidate-application-by-vacancy"
+import type { CandidateApplicationStatusKey } from "@/lib/candidate-dashboard"
 import { PORTAL_HOME_HREF } from "@/lib/portal-access"
 import {
   isApplyConsentCurrent,
@@ -85,6 +86,8 @@ export function PublicVacancyApplyPage({ vacancyId }: { vacancyId: string }) {
   const [isCandidateDataLoading, setIsCandidateDataLoading] = useState(false)
   const [forcePrefillForm, setForcePrefillForm] = useState(false)
   const [alreadyApplied, setAlreadyApplied] = useState(false)
+  const [appliedStatusKey, setAppliedStatusKey] =
+    useState<CandidateApplicationStatusKey | null>(null)
   const [isAlreadyAppliedLoading, setIsAlreadyAppliedLoading] = useState(false)
 
   const queryString = searchParams.toString()
@@ -205,10 +208,12 @@ export function PublicVacancyApplyPage({ vacancyId }: { vacancyId: string }) {
         const status = await fetchCandidateApplicationByVacancy(vacancyGuid)
         if (isCancelled) return
         setAlreadyApplied(status.hasApplied)
+        setAppliedStatusKey(status.statusKey ?? null)
       } catch {
         if (isCancelled) return
         // Fail open: allow apply UI; submit still maps 409 ALREADY_APPLIED.
         setAlreadyApplied(false)
+        setAppliedStatusKey(null)
       } finally {
         if (!isCancelled) {
           setIsAlreadyAppliedLoading(false)
@@ -433,10 +438,18 @@ export function PublicVacancyApplyPage({ vacancyId }: { vacancyId: string }) {
                       role="status"
                     >
                       <h2 className="text-lg font-semibold text-foreground">
-                        {t("alreadyApplied.title")}
+                        {appliedStatusKey === "Withdrawn"
+                          ? t("alreadyApplied.withdrawnTitle")
+                          : appliedStatusKey === "Closed"
+                            ? t("alreadyApplied.closedTitle")
+                            : t("alreadyApplied.title")}
                       </h2>
                       <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                        {t("alreadyApplied.body")}
+                        {appliedStatusKey === "Withdrawn"
+                          ? t("alreadyApplied.withdrawnBody")
+                          : appliedStatusKey === "Closed"
+                            ? t("alreadyApplied.closedBody")
+                            : t("alreadyApplied.body")}
                       </p>
                       <Link
                         href={PORTAL_HOME_HREF.candidate}

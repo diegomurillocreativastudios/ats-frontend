@@ -88,6 +88,7 @@
     "myProfile": "Mein Profil",
     "documents": "Dokumente",
     "interviews": "Interviews",
+    "evaluations": "Bewertungen",
     "opportunitiesPortal": "Stellenportal",
     "candidates": "Kandidaten",
     "vacancies": "Stellen",
@@ -547,6 +548,14 @@
         "title": "ApplicanTree | Portal Candidate | Interviews",
         "description": "View tus interviews agendadas e historial en el portal del candidate"
       },
+      "evaluations": {
+        "title": "ApplicanTree | Kandidatenportal | Bewertungen",
+        "description": "Sieh und absolviere die Bewertungen, die deinen Bewerbungen zugewiesen sind",
+        "detailTitle": "ApplicanTree | Kandidatenportal | Bewertungsdetail",
+        "detailDescription": "Protokoll und Anweisungen der zugewiesenen Bewertung",
+        "takeTitle": "ApplicanTree | Bewertung absolvieren",
+        "takeDescription": "Schließe die zugewiesene Bewertung in deinem Auswahlprozess ab"
+      },
       "profileTailoring": {
         "title": "ApplicanTree | Kandidatenportal | Profil anpassen",
         "description": "Passen Sie Ihr Berufsprofil mit KI an eine Stellenausschreibung an"
@@ -610,10 +619,6 @@
     "pruebasPortal": {
       "title": "Portal Prüfungen",
       "description": "Technische Prüfungen mit Demodaten"
-    },
-    "pruebasCandidateDemo": {
-      "title": "Bewertung ablegen (Demo)",
-      "description": "Kandidatenerfahrung zum Ablegen von Tests im Demomodus."
     }
   },
   "Maintenance": {
@@ -659,7 +664,8 @@
       "tracking": "Nachverfolgung",
       "review": "Überprüfung",
       "results": "Ergebnisse",
-      "reports": "Berichte"
+      "reports": "Berichte",
+      "ipipCatalog": "IPIP-Katalog"
     },
     "dashboard": {
       "title": "Prüfungs-Dashboard",
@@ -837,7 +843,10 @@
         "questions_required": "Fügen Sie vor dem Veröffentlichen mindestens eine Frage hinzu.",
         "questions_incompatible": "Einige Fragen sind mit der Kategorie nicht kompatibel.",
         "publish_integrity": "Veröffentlichen ohne Änderung bestehender Versionen nicht möglich.",
-        "scenario_error": "Die Aktion konnte nicht abgeschlossen werden."
+        "scenario_error": "Die Aktion konnte nicht abgeschlossen werden.",
+        "vacancy_closed": "Die Stelle ist geschlossen und kann nicht verknüpft werden.",
+        "duplicate_link": "Für diese Version und Stelle existiert bereits eine Verknüpfung.",
+        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -887,7 +896,11 @@
         "openVersions": "Versionen ansehen",
         "questionCount": "{count} Fragen",
         "versionCaption": "Version",
-        "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet."
+        "linksCtaDescription": "Verknüpfungen werden unter Verknüpfungen verwaltet und einer Stelle zugeordnet.",
+        "linksLoading": "Verknüpfungen werden geladen…",
+        "linksErrorTitle": "Verknüpfungen konnten nicht geladen werden",
+        "linksErrorDescription": "Die Bewertung wird vollständig angezeigt; nur die Liste der verknüpften Stellen ist fehlgeschlagen. Versuchen Sie es erneut.",
+        "linkedOn": "Verknüpft am {date}"
       },
       "candidatePreview": {
         "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",
@@ -1012,7 +1025,9 @@
           "confirmTitle": "Bewertung veröffentlichen",
           "confirmDescription": "Version {number} wird eingefroren. Späteres Bearbeiten ändert diesen Snapshot nicht.",
           "confirm": "Veröffentlichen",
-          "cancel": "Abbrechen"
+          "cancel": "Abbrechen",
+          "vacancySummaryTitle": "Bereit zum Erstellen und Verknüpfen",
+          "vacancyNotice": "Die Bewertung wird in einem Schritt erstellt, veröffentlicht und mit dieser Stelle verknüpft. Die Zuweisung an Kandidaten erfolgt separat."
         },
         "clonePublished": {
           "title": "Entwurf aus veröffentlichter Version erstellen",
@@ -1024,7 +1039,8 @@
           "back": "Zurück",
           "next": "Weiter",
           "save": "Speichern",
-          "saving": "Wird gespeichert…"
+          "saving": "Wird gespeichert…",
+          "createAndLink": "Erstellen und verknüpfen"
         },
         "toasts": {
           "saved": "Bewertung gespeichert.",
@@ -1180,20 +1196,85 @@
         "missingTestDescription": "Öffne den Katalog aus einer ausgewählten Bewertung, um Fragen zu erstellen oder zu bearbeiten."
       }
     },
+    "ipipCatalog": {
+      "title": "IPIP-Katalog",
+      "description": "Versionierte psychometrische Instrumente aus dem International Personality Item Pool. Nur Lesen.",
+      "table": {
+        "code": "Code",
+        "name": "Name",
+        "latestVersion": "Zuletzt veröffentlichte Version",
+        "versionCount": "Versionen",
+        "openInstrument": "Versionen von {name} anzeigen",
+        "versionLabel": "Version",
+        "status": "Status",
+        "itemCount": "Items",
+        "publishedAt": "Veröffentlicht",
+        "contentHash": "Hash",
+        "materialized": "Materialisiert",
+        "openVersion": "Details von {label} anzeigen",
+        "scale": "Skala",
+        "itemCode": "Code",
+        "prompt": "Aussage",
+        "weight": "Gewicht",
+        "reverseScored": "Wertung",
+        "expectedItems": "Erwartete Items"
+      },
+      "status": {
+        "Draft": "Entwurf",
+        "Published": "Veröffentlicht",
+        "Retired": "Zurückgezogen"
+      },
+      "labels": {
+        "unpublished": "Nicht veröffentlicht",
+        "noDate": "Kein Datum",
+        "materializedYes": "Materialisiert",
+        "materializedNo": "Nicht materialisiert",
+        "instructions": "Anweisungen",
+        "scaleRange": "Likert-Skala {min}–{max}",
+        "scalesTitle": "Skalen",
+        "itemsTitle": "Items",
+        "reversed": "Umgekehrt",
+        "notReversed": "Direkt",
+        "ungroupedScale": "Ohne Skala",
+        "backToInstruments": "Zurück zu Instrumenten",
+        "backToVersions": "Zurück zu Versionen",
+        "instrumentMeta": "{code} · {count, plural, one {# Version} other {# Versionen}}"
+      },
+      "states": {
+        "loading": "Katalog wird geladen…",
+        "emptyTitle": "Keine Instrumente",
+        "emptyDescription": "Im Katalog gibt es noch keine Instrumente. Sobald das Team eines veröffentlicht, erscheint es hier.",
+        "emptyVersionsTitle": "Keine Versionen",
+        "emptyVersionsDescription": "Dieses Instrument hat noch keine Versionen.",
+        "errorTitle": "Katalog konnte nicht geladen werden",
+        "errorDescription": "Beim Abrufen der Daten ist ein Fehler aufgetreten. Bitte erneut versuchen.",
+        "retry": "Erneut versuchen",
+        "notFoundInstrumentTitle": "Instrument nicht gefunden",
+        "notFoundInstrumentDescription": "Es gibt kein Instrument mit dieser ID oder Sie haben keinen Zugriff.",
+        "notFoundVersionTitle": "Version nicht gefunden",
+        "notFoundVersionDescription": "Es gibt keine Version mit dieser ID oder Sie haben keinen Zugriff."
+      }
+    },
     "links": {
       "title": "Verknüpfungen",
       "description": "Verknüpfe eine veröffentlichte Version mit einer offenen Stelle. Verknüpfen weist keine Kandidaten zu und sendet keine Einladungen.",
       "form": {
         "title": "Neue Verknüpfung",
+        "openCreate": "Neue Verknüpfung",
         "version": "Veröffentlichte Version",
         "versionPlaceholder": "Version auswählen",
         "vacancy": "Stelle",
         "vacancyPlaceholder": "Stelle auswählen",
         "companySummary": "Unternehmen: {company}",
         "companyEmpty": "Wähle eine Stelle, um das Unternehmen zu sehen.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Nicht verfügbare Stellen: {list}.",
         "excludedVacancyItem": "{title} (geschlossen)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# geschlossene Stelle} other {# geschlossene Stellen}}",
+        "closedListLabel": "Geschlossene Stellen",
+        "noOptions": "Keine Treffer",
+        "openOptions": "Optionen öffnen",
         "submit": "Verknüpfen"
       },
       "validation": {
@@ -1210,6 +1291,11 @@
         "status": "Status",
         "statusActive": "Aktiv",
         "statusInactive": "Inaktiv",
+        "statusAll": "Alle",
+        "searchLabel": "Suchen",
+        "searchPlaceholder": "Bewertung, Stelle oder Unternehmen",
+        "statusFilterLabel": "Status",
+        "clearFilters": "Filter zurücksetzen",
         "linkedAt": "Datum",
         "actions": "Aktionen",
         "deactivate": "Deaktivieren",
@@ -1249,12 +1335,14 @@
         "errorDescription": "Der Katalog konnte nicht geladen werden. Versuche es erneut.",
         "retry": "Erneut versuchen",
         "listEmptyTitle": "Keine Verknüpfungen",
-        "listEmptyDescription": "Es sind noch keine Versionen mit Stellen verknüpft."
+        "listEmptyDescription": "Es sind noch keine Versionen mit Stellen verknüpft.",
+        "filterEmptyTitle": "Keine Treffer",
+        "filterEmptyDescription": "Keine Verknüpfung entspricht den Filtern. Passe sie an oder setze sie zurück."
       }
     },
     "assignments": {
       "title": "Zuweisungen",
-      "description": "Weise eine verknüpfte Version aktiven Bewerbungen der Stelle zu. In der Demo werden keine E-Mails gesendet.",
+      "description": "Wähle eine Stellen–Bewertungs-Verknüpfung und weise den Test Kandidaten in der Evaluierungsphase zu.",
       "backToRrhh": "Zurück",
       "backToRrhhAria": "Zurück zu Personalwesen",
       "form": {
@@ -1270,7 +1358,7 @@
         "excludedListSeparator": "; ",
         "noActiveLinks": "Diese Stelle hat keine Versionen mit aktiver Verknüpfung. Verknüpfe zuerst eine veröffentlichte Prüfung.",
         "expiresAt": "Läuft ab am",
-        "expiresHint": "Demo-Standard: {days} Tage ab der simulierten Uhrzeit.",
+        "expiresHint": "Standard: {days} Tage ab heute.",
         "attempts": "Erlaubte Versuche",
         "submit": "Auswahl zuweisen"
       },
@@ -1278,11 +1366,11 @@
         "vacancyRequired": "Wähle eine offene Stelle.",
         "versionRequired": "Wähle eine Version mit aktiver Verknüpfung.",
         "selectionRequired": "Wähle mindestens einen berechtigten Kandidaten.",
-        "expiresInvalid": "Das Ablaufdatum darf nicht vor dem Demo-Heute liegen.",
+        "expiresInvalid": "Das Ablaufdatum darf nicht vor heute liegen.",
         "attemptsInvalid": "Versuche müssen eine ganze Zahl größer oder gleich 1 sein."
       },
       "candidates": {
-        "title": "Bewerbungen dieser Stelle",
+        "title": "Kandidaten in der Evaluierungsphase",
         "select": "Auswählen",
         "selectAria": "{name} auswählen",
         "name": "Kandidat",
@@ -1307,41 +1395,68 @@
       "preview": {
         "title": "Vorschau der Empfänger",
         "summary": "{version} · {vacancy} · läuft ab {expires} · {attempts, plural, one {# Versuch} other {# Versuche}}",
-        "noEmail": "Es wird keine E-Mail gesendet. Es wird nur die Demo-Zuweisung erstellt."
+        "noEmail": "Beim Erstellen der Zuweisung wird keine E-Mail gesendet."
       },
       "confirm": {
         "title": "Zuweisung bestätigen",
-        "description": "Du weist {count, plural, one {# Kandidaten} other {# Kandidaten}} {version} für {vacancy} zu. Läuft ab am {expires}. Versuche: {attempts}. Es werden keine E-Mails gesendet.",
+        "description": "Du weist {count, plural, one {# Kandidaten} other {# Kandidaten}} {version} auf {vacancy} zu. Läuft ab am {expires}. Versuche: {attempts}. Es werden keine E-Mails gesendet.",
         "confirm": "Zuweisen",
         "cancel": "Abbrechen"
       },
       "toasts": {
-        "assigned": "{count, plural, one {# Zuweisung im Demo-Modus erstellt.} other {# Zuweisungen im Demo-Modus erstellt.}}",
+        "assigned": "{count, plural, one {# Zuweisung erstellt.} other {# Zuweisungen erstellt.}}",
         "rejected": "Es wurde keine Zuweisung erstellt. {details}",
         "failureItem": "{name}: {reason}",
         "failureSeparator": "; "
       },
       "errors": {
-        "generic": "Die Demo-Aktion konnte nicht abgeschlossen werden.",
-        "scenario_error": "Der simulierte Dienst hat einen Fehler zurückgegeben.",
-        "link_missing": "Für diese Version und Stelle gibt es keine aktive Verknüpfung."
+        "generic": "Die Aktion konnte nicht abgeschlossen werden.",
+        "scenario_error": "Zuweisungen konnten nicht geladen werden.",
+        "link_missing": "Für diese Version und Stelle gibt es keinen aktiven Link.",
+        "not_found": "Die angeforderte Ressource wurde nicht gefunden.",
+        "assignment_batch_rejected": "Es wurden keine Zuweisungen erstellt. Prüfe die ausgewählten Kandidaten.",
+        "vacancy_closed": "Die Stelle ist geschlossen und kann nicht zugewiesen werden.",
+        "version_not_published": "Nur veröffentlichte Versionen können zugewiesen werden.",
+        "test_not_published": "Nur veröffentlichte Bewertungen können zugewiesen werden.",
+        "selection_required": "Wähle mindestens einen berechtigten Kandidaten.",
+        "expires_invalid": "Das Ablaufdatum ist ungültig.",
+        "attempts_invalid": "Die Versuche müssen eine ganze Zahl größer oder gleich 1 sein."
       },
       "states": {
         "loading": "Zuweisungen werden geladen…",
-        "emptyTitle": "Keine Demo-Daten",
-        "emptyDescription": "Das simulierte Szenario ist leer. Setze die Demo-Daten zurück, um fortzufahren.",
+        "emptyTitle": "Keine Daten",
+        "emptyDescription": "Es sind noch keine technischen Verknüpfungen verfügbar.",
         "errorTitle": "Zuweisungen konnten nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
+        "errorDescription": "Der Katalog konnte nicht geladen werden. Bitte erneut versuchen.",
         "retry": "Erneut versuchen",
-        "selectPromptTitle": "Stelle und Version wählen",
-        "selectPromptDescription": "Wähle eine offene Stelle und eine Version mit aktiver Verknüpfung, um berechtigte Bewerbungen zu sehen.",
-        "noApplicationsTitle": "Keine Bewerbungen",
-        "noApplicationsDescription": "Für diese Stelle gibt es in der Demo keine Bewerbungen."
+        "listEmptyTitle": "Keine technischen Verknüpfungen",
+        "listEmptyDescription": "Verknüpfe eine veröffentlichte technische Bewertung mit einer Stelle, bevor du Kandidaten zuweist.",
+        "noEvaluationCandidatesTitle": "Keine Kandidaten in Evaluierung",
+        "noEvaluationCandidatesDescription": "Für diese Stelle gibt es keine Bewerbungen in der Evaluierungsphase."
+      },
+      "list": {
+        "title": "Stellen–Bewertungs-Verknüpfungen",
+        "test": "Bewertung",
+        "version": "Version",
+        "versionValue": "v{number}",
+        "vacancy": "Stelle",
+        "company": "Unternehmen",
+        "status": "Status",
+        "statusActive": "Aktiv",
+        "statusInactive": "Inaktiv",
+        "linkedAt": "Verknüpft",
+        "actions": "Aktionen",
+        "assign": "Zuweisen"
+      },
+      "modal": {
+        "title": "Neue Zuweisung",
+        "description": "{version} · {vacancy}",
+        "close": "Schließen"
       }
     },
     "tracking": {
       "title": "Nachverfolgung",
-      "description": "Prüfe den Status der Zuweisungen und verwalte Fristen oder Wiederholungen im Demo-Modus.",
+      "description": "Prüfen Sie den Status von Zuweisungen und verwalten Sie Fristen oder Wiederholungen.",
       "search": "Suchen",
       "searchPlaceholder": "Kandidat, Stelle oder Bewertung",
       "filters": {
@@ -1383,37 +1498,85 @@
       "detail": {
         "title": "Nachverfolgung von {name}",
         "titleFallback": "Zuweisungsdetails",
+        "subtitle": "{vacancy} · {version}",
         "close": "Schließen",
         "vacancy": "Stelle",
         "version": "Version",
         "assignedAt": "Zugewiesen",
         "expiresAt": "Läuft ab",
+        "submittedAt": "Eingereicht",
         "attempts": "Versuche",
         "attemptsValue": "{used} von {allowed}",
         "status": "Status",
+        "scoreHeading": "Punktzahl",
+        "scoreEmpty": "Noch nicht bewertet",
+        "tabsAria": "Abschnitte der Nachverfolgung",
+        "tabs": {
+          "results": "Ergebnisse",
+          "timeline": "Zeitlinie"
+        },
         "applicationInactive": "Die Bewerbung ist nicht mehr aktiv. Abbrechen ist nur bei zulässigem Status möglich.",
         "applicationFinal": "Die Bewerbung ist in einem Endstatus. Abbrechen ist nur bei zulässigem Status möglich.",
         "extendDate": "Neues Ablaufdatum",
-        "extendHint": "Das Datum muss nach der Demo-Uhr liegen.",
-        "simulateFailure": "Fehler der Operation simulieren",
-        "openCandidate": "Kandidatenerfahrung öffnen",
+        "extendHint": "Das Datum muss nach dem heutigen Tag liegen.",
         "openReview": "Manuelle Bewertung öffnen",
         "openResult": "Ergebnis ansehen"
       },
+      "results": {
+        "hide": "Ergebnis ausblenden",
+        "loading": "Ergebnisse werden geladen…",
+        "errorGeneric": "Die Ergebnisse konnten nicht geladen werden. Bitte erneut versuchen.",
+        "retry": "Erneut versuchen",
+        "title": "Bewertungsergebnisse",
+        "noAssignmentTitle": "Keine Prüfung zugewiesen",
+        "versionLabel": "Version {version}",
+        "statusLabel": "Status",
+        "assignedAt": "Zugewiesen: {date}",
+        "expiresAt": "Läuft ab: {date}",
+        "submittedAt": "Abgegeben: {date}",
+        "pendingHint": "Der Kandidat hat die Prüfung noch nicht abgeschlossen. Punktzahl und Antworten erscheinen hier nach der Abgabe.",
+        "scoreLabel": "Punktzahl {score} / {maxScore}",
+        "questionsAria": "Antworten der Bewertung",
+        "selectedAnswer": "Gewählte Antwort",
+        "correctAnswer": "Richtige Antwort",
+        "emptyValue": "—",
+        "outcomes": {
+          "not_assigned": "Nicht zugewiesen",
+          "not_started": "Noch nicht begonnen",
+          "in_progress": "In Bearbeitung",
+          "expired": "Abgelaufen",
+          "cancelled": "Storniert",
+          "completed": "Abgeschlossen"
+        },
+        "verdicts": {
+          "correct": "Richtig",
+          "incorrect": "Falsch",
+          "unanswered": "Ohne Antwort",
+          "not_applicable": "Kein automatisches Urteil"
+        }
+      },
       "timeline": {
         "title": "Zeitlinie",
-        "empty": "In der Demo wurden noch keine Aktionen erfasst.",
+        "empty": "Für diese Zuweisung wurden noch keine Ereignisse erfasst.",
         "kind": {
-          "reminded": "Simulierte Erinnerung",
-          "cancelled": "Zuweisung abgebrochen",
+          "reminded": "Erinnerung gesendet",
+          "cancelled": "Zuweisung storniert",
           "extended": "Frist verlängert",
-          "retried": "Wiederholung erlaubt",
-          "reviewed": "Manuelle Bewertung abgeschlossen"
+          "retried": "Wiederholung genehmigt",
+          "reviewed": "Manuelle Prüfung abgeschlossen",
+          "created": "Zuweisung erstellt",
+          "expired": "Zuweisung abgelaufen",
+          "started": "Sitzung gestartet",
+          "submitted": "Antworten eingereicht",
+          "attempt_authorized": "Versuch genehmigt",
+          "answer_reviewed": "Antwort geprüft",
+          "scored": "Bewertung bewertet",
+          "unknown": "Ereignis erfasst"
         }
       },
       "confirm": {
         "cancelTitle": "Zuweisung abbrechen",
-        "cancelDescription": "Du brichst die Zuweisung von {name} ab. Die Zeile bleibt in der Demo erhalten.",
+        "cancelDescription": "Sie stornieren die Zuweisung von {name}. Die Zeile bleibt in der Liste.",
         "cancelConfirm": "Zuweisung abbrechen",
         "extendTitle": "Frist verlängern",
         "extendDescription": "Du verlängerst die Frist von {name} auf {date}. War sie abgelaufen, wird sie wieder ausstehend.",
@@ -1421,19 +1584,18 @@
         "dismiss": "Zurück"
       },
       "toasts": {
-        "reminded": "Erinnerung im Demo-Modus erfasst. Es wurde keine E-Mail gesendet.",
-        "cancelled": "Zuweisung im Demo-Modus abgebrochen.",
-        "extended": "Frist im Demo-Modus verlängert.",
-        "retried": "Wiederholung im Demo-Modus erlaubt.",
-        "simulatedFailure": "Die Operation ist simuliert fehlgeschlagen. Es wurden keine Änderungen übernommen."
+        "reminded": "Erinnerung gesendet.",
+        "cancelled": "Zuweisung storniert.",
+        "extended": "Frist verlängert.",
+        "retried": "Wiederholung genehmigt."
       },
       "errors": {
-        "generic": "Die Demo-Aktion konnte nicht abgeschlossen werden.",
-        "not_found": "Die Zuweisung wurde nicht gefunden.",
-        "scenario_error": "Der simulierte Dienst hat einen Fehler zurückgegeben.",
+        "generic": "Die Aktion konnte nicht abgeschlossen werden.",
+        "not_found": "Zuweisung nicht gefunden.",
         "action_not_allowed": "Diese Aktion ist im aktuellen Status nicht verfügbar.",
         "application_closed": "Die Bewerbung ist für diese Aktion geschlossen.",
-        "invalid_expires_at": "Das Ablaufdatum ist in der Demo ungültig."
+        "invalid_expires_at": "Das Ablaufdatum ist ungültig.",
+        "forbidden": "Sie haben keine Berechtigung für diese Aktion."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -1446,10 +1608,10 @@
       },
       "states": {
         "loading": "Nachverfolgung wird geladen…",
-        "emptyTitle": "Keine Demo-Daten",
-        "emptyDescription": "Das simulierte Szenario ist leer. Setze die Demo-Daten zurück, um fortzufahren.",
+        "emptyTitle": "Keine Zuweisungen",
+        "emptyDescription": "Sobald Sie technische Bewertungen zuweisen, erscheinen sie hier zur Nachverfolgung.",
         "errorTitle": "Nachverfolgung konnte nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
+        "errorDescription": "Die Nachverfolgung konnte nicht geladen werden. Versuchen Sie es erneut.",
         "retry": "Erneut versuchen",
         "filterEmptyTitle": "Keine Treffer",
         "filterEmptyDescription": "Keine Zuweisung entspricht den Filtern. Passe die Filter an oder setze sie zurück."
@@ -1457,11 +1619,10 @@
     },
     "review": {
       "title": "Manuelle Bewertung",
-      "description": "Bewerte offene Antworten anhand der Demo-Rubrik.",
+      "description": "Bewerten Sie die offenen Antworten eingereichter Versuche.",
       "pendingCount": "{count, plural, one {# ausstehend} other {# ausstehend}}",
-      "filteredCount": "{count, plural, one {# sichtbar} other {# sichtbar}}",
       "search": "Suchen",
-      "searchPlaceholder": "Kandidat oder Stelle",
+      "searchPlaceholder": "Kandidat, E-Mail oder Stelle",
       "filters": {
         "title": "Filter",
         "toggle": "Filter",
@@ -1477,7 +1638,10 @@
         "openQuestions": "Offen",
         "completedAt": "Eingereicht",
         "actions": "Aktionen",
-        "open": "Bewerten"
+        "open": "Bewerten",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Versuch {n}",
+        "lockedBy": "In Prüfung durch {name}"
       },
       "detail": {
         "title": "Bewertung von {name}",
@@ -1491,15 +1655,23 @@
         "rubric": "Rubrik",
         "maxPoints": "Maximum: {max} Punkte",
         "points": "Vergebene Punkte",
-        "pointsHint": "Ganzzahl von 0 bis {max}.",
+        "pointsHint": "Zahl zwischen 0 und {max}.",
         "notes": "Anmerkungen (optional)",
         "save": "Speichern",
         "saving": "Speichern…",
-        "finish": "Bewertung abschließen"
+        "finish": "Bewertung abschließen",
+        "progress": "{graded}/{open} bewertet",
+        "lastSaved": "Zuletzt gespeichert von {name}, {at}",
+        "reviewed": "Geprüft",
+        "remaining": "{count, plural, one {Noch # zu bewerten} other {Noch # zu bewerten}}",
+        "reopen": "Wieder öffnen",
+        "reopening": "Wird geöffnet…",
+        "finalizedNotice": "Diese Prüfung ist abgeschlossen. Öffnen Sie sie zum Bearbeiten erneut.",
+        "missing": "Diese Antwort muss noch bewertet werden.",
+        "notesHint": "Intern, wird dem Kandidaten nie angezeigt. Maximal {max} Zeichen."
       },
       "validation": {
-        "pointsRequired": "Gib die vergebenen Punkte an.",
-        "pointsInvalid": "Verwende eine Ganzzahl von 0 bis {max}."
+        "pointsInvalid": "Verwenden Sie eine Zahl zwischen 0 und {max}."
       },
       "confirm": {
         "finishTitle": "Bewertung abschließen",
@@ -1508,30 +1680,25 @@
         "dismiss": "Zurück"
       },
       "toasts": {
-        "saved": "Bewertungsentwurf im Demo-Modus gespeichert.",
-        "finished": "Bewertung im Demo-Modus abgeschlossen.",
-        "validationFailed": "Korrigiere ungültige Punkte, bevor du fortfährst."
+        "saved": "Prüfungsentwurf gespeichert.",
+        "finished": "Prüfung abgeschlossen.",
+        "reopened": "Prüfung wieder geöffnet.",
+        "validationFailed": "Korrigieren Sie die ungültigen Felder, bevor Sie fortfahren."
       },
       "errors": {
-        "generic": "Die Demo-Aktion konnte nicht abgeschlossen werden.",
-        "not_found": "Die Bewertung wurde nicht gefunden.",
-        "scenario_error": "Der simulierte Dienst hat einen Fehler zurückgegeben.",
-        "action_not_allowed": "Diese Aktion ist im aktuellen Status nicht verfügbar.",
-        "invalid_points": "Die angegebenen Punkte sind ungültig."
+        "generic": "Die Aktion konnte nicht abgeschlossen werden.",
+        "not_found": "Prüfung nicht gefunden."
       },
       "states": {
         "loading": "Bewertungswarteschlange wird geladen…",
-        "emptyTitle": "Keine Demo-Daten",
-        "emptyDescription": "Das simulierte Szenario ist leer. Setze die Demo-Daten zurück, um fortzufahren.",
         "queueEmptyTitle": "Nichts zur Bewertung ausstehend",
-        "queueEmptyDescription": "Es gibt keine Ergebnisse mit ausstehenden offenen Antworten in der Demo.",
+        "queueEmptyDescription": "Keine Versuche mit offenen Antworten ausstehend.",
         "filterEmptyTitle": "Keine Treffer",
-        "filterEmptyDescription": "Keine Zeile entspricht den Filtern. Passe sie an oder setze sie zurück.",
-        "errorTitle": "Bewertung konnte nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
+        "filterEmptyDescription": "Kein Versuch entspricht den Filtern. Passen Sie sie an oder setzen Sie sie zurück.",
+        "errorTitle": "Die Prüfung konnte nicht geladen werden",
         "retry": "Erneut versuchen",
         "notFoundTitle": "Bewertung nicht verfügbar",
-        "notFoundDescription": "Diese Zuweisung ist nicht in der Warteschlange oder wurde bereits bewertet."
+        "notFoundDescription": "Dieser Versuch existiert nicht oder Sie haben keinen Zugriff."
       }
     },
     "results": {
@@ -1749,7 +1916,6 @@
         "durationValue": "{minutes} Minuten",
         "expires": "Zuweisung endet",
         "instructions": "Anweisungen",
-        "privacy": "Demomodus: Ihre Antworten werden nur in dieser simulierten lokalen Sitzung gespeichert. Sie werden nicht an einen Server gesendet und nicht für Einstellungsentscheidungen verwendet.",
         "start": "Starten",
         "resume": "Fortsetzen"
       },
@@ -1759,9 +1925,7 @@
         "prev": "Zurück",
         "next": "Weiter",
         "submit": "Bewertung absenden",
-        "required": "Beantworten Sie diese Frage, bevor Sie fortfahren.",
-        "saveFailed": "Antworten konnten in der Demo nicht gespeichert werden. Bitte erneut versuchen.",
-        "submitFailed": "Die Bewertung konnte in der Demo nicht gesendet werden."
+        "required": "Beantworten Sie diese Frage, bevor Sie fortfahren."
       },
       "question": {
         "optionsAria": "Antwortoptionen",
@@ -1772,55 +1936,138 @@
         "numericLabel": "Ihre numerische Antwort",
         "openLabel": "Ihre Antwort"
       },
-      "confirm": {
-        "title": "Bewertung absenden",
-        "description": "Sie senden Ihre Antworten im Demomodus. Sie sehen danach keine Punkte oder Lösungen.",
-        "submit": "Absenden",
-        "cancel": "Weiter beantworten"
+      "actions": {
+        "back": "Zurück"
+      }
+    },
+    "resultsComparison": {
+      "title": "Ergebnisse",
+      "description": "Vergleiche die Leistung der Kandidaten bei einem technischen Test.",
+      "filters": {
+        "title": "Filter",
+        "toggle": "Filter",
+        "regionLabel": "Vergleichsfilter",
+        "test": "Test",
+        "testPlaceholder": "Test auswählen",
+        "noTests": "Keine technischen Tests verfügbar.",
+        "vacancy": "Stelle",
+        "vacancyPlaceholder": "Stelle auswählen",
+        "version": "Version",
+        "versionPlaceholder": "Version auswählen",
+        "versionValue": "Version {version}",
+        "versionInactive": "Version {version} (inaktive Verknüpfung)"
       },
-      "done": {
-        "title": "Bewertung gesendet",
-        "description": "Ihre Antworten wurden in der Demo erfasst. Das Ergebnis wird dem Kandidaten nicht angezeigt."
-      },
-      "blocked": {
-        "invalid": {
-          "title": "Ungültiger Link",
-          "description": "Für diesen Link wurde keine Demo-Zuweisung gefunden."
+      "candidates": {
+        "title": "Kandidaten",
+        "mode": {
+          "manual": "Kandidaten auswählen",
+          "all": "Alle",
+          "top": "Bereich auswählen"
         },
-        "applicationClosed": {
-          "title": "Bewerbung geschlossen",
-          "description": "Diese Bewerbung ist nicht mehr aktiv. Sie können diese Bewertung nicht ablegen."
+        "orderBy": "Sortieren nach",
+        "order": {
+          "score_desc": "Höchste Punktzahl",
+          "score_asc": "Niedrigste Punktzahl",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A",
+          "date_desc": "Datum (neueste)"
         },
-        "cancelled": {
-          "title": "Zuweisung storniert",
-          "description": "Diese Zuweisung wurde in der Demo storniert."
-        },
-        "expired": {
-          "title": "Zuweisung abgelaufen",
-          "description": "Die Frist für diese Zuweisung ist abgelaufen."
-        },
-        "timeUp": {
-          "title": "Zeit abgelaufen",
-          "description": "Die Zeit für diese Sitzung ist abgelaufen. Sie können keine weiteren Antworten senden."
-        },
-        "attemptsExhausted": {
-          "title": "Keine Versuche mehr",
-          "description": "Sie haben alle erlaubten Versuche für diese Zuweisung verwendet."
+        "topLabel": "Kandidaten 1 bis … anzeigen",
+        "topInvalid": "Gib eine ganze Zahl ab 1 ein.",
+        "search": "Kandidat suchen",
+        "searchPlaceholder": "Name des Kandidaten",
+        "selectedCount": "{count, plural, one {# Kandidat ausgewählt} other {# Kandidaten ausgewählt}}",
+        "clearSelection": "Auswahl aufheben",
+        "optionsTruncated": "Es gibt mehr Kandidaten, als aufgelistet werden können. Nutze die Suche.",
+        "listLabel": "Kandidaten, die den Test abgegeben haben",
+        "loading": "Kandidaten werden geladen…",
+        "noOptions": "Kein Kandidat hat diesen Test abgegeben.",
+        "rangeHint": "Zeigt die Kandidaten 1 bis {count} in der gewählten Reihenfolge. Mit „Höchste Punktzahl“ sind das die besten {count}.",
+        "multi": {
+          "label": "Kandidaten",
+          "placeholder": "Einen oder mehrere Kandidaten auswählen",
+          "searchPlaceholder": "Nach Namen suchen…",
+          "selectVisible": "Sichtbare auswählen",
+          "more": "+{count} weitere",
+          "remove": "{name} entfernen"
         }
       },
-      "demo": {
-        "simulateSaveFailure": "Speicherfehler simulieren",
-        "simulateTimeUp": "Zeitablauf simulieren"
+      "summary": {
+        "line": "{count, plural, one {# Kandidat} other {# Kandidaten}} · Durchschnitt: {average} · Bester: {best} · Ausstehende Prüfung: {pending}"
       },
-      "actions": {
-        "back": "Zurück",
-        "exit": "Zur Nachverfolgung"
+      "chart": {
+        "title": "Bester Versuch pro Kandidat",
+        "ariaLabel": "{count, plural, one {# Balkendiagramm mit der besten Punktzahl von # Kandidat} other {# Balkendiagramm mit der besten Punktzahl von # Kandidaten}}",
+        "attempts": "{count, plural, one {# Versuch} other {# Versuche}}",
+        "provisionalLegend": "Es gibt unbewertete offene Antworten; die Punktzahl kann steigen.",
+        "tooltipScore": "Punktzahl: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Abgegeben: {date}",
+        "tooltipVersion": "Version {version}"
+      },
+      "table": {
+        "title": "Details",
+        "columns": {
+          "candidateName": "Kandidat",
+          "bestScorePercent": "Bester %",
+          "rawScore": "Punktzahl",
+          "attempts": "Versuche",
+          "versionNumber": "Version",
+          "bestSubmittedAt": "Datum",
+          "status": "Status"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Bewertet",
+          "pending_review": "Ausstehende Prüfung"
+        }
+      },
+      "pagination": {
+        "perPage": "Pro Seite",
+        "pageSizeAria": "Seitengröße",
+        "regionAria": "Seitennavigation der Details",
+        "summary": "Seite {page} von {totalPages}",
+        "prev": "Zurück",
+        "next": "Weiter",
+        "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}"
+      },
+      "notices": {
+        "truncated": "Es werden {shown} von {total} Kandidaten angezeigt. Verfeinere die Filter, um den Rest zu sehen.",
+        "otherVersion": "{count, plural, one {# Kandidat hat} other {# Kandidaten haben}} eine andere Version dieses Tests absolviert."
       },
       "states": {
-        "loading": "Kandidatenerfahrung wird geladen…",
-        "errorTitle": "Demo konnte nicht geladen werden",
-        "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
+        "selectTest": "Wähle einen Test, um zu beginnen.",
+        "selectVacancy": "Wähle eine Stelle und eine Version, um die Ergebnisse zu sehen.",
+        "selectCandidates": "Wähle mindestens einen Kandidaten zum Vergleichen.",
+        "invalidTop": "Gib an, wie viele Kandidaten angezeigt werden sollen (1 oder mehr).",
+        "noLinks": "Dieser Test ist mit keiner Stelle verknüpft.",
+        "noItems": "Kein Kandidat hat diesen Test abgegeben.",
+        "loading": "Ergebnisse werden geladen…"
+      },
+      "errors": {
+        "title": "Die Ergebnisse konnten nicht geladen werden",
+        "generic": "Es ist ein Fehler aufgetreten. Bitte versuche es erneut.",
         "retry": "Erneut versuchen"
+      },
+      "detail": {
+        "title": "Ergebnis von {name}",
+        "attempt": "Versuch {number}",
+        "scoring": {
+          "scored": "Bewertet",
+          "pending_review": "Ausstehende Prüfung",
+          "other": "In Bearbeitung"
+        },
+        "score": "Punktzahl: {raw} / {max}",
+        "noSessions": "Dieser Kandidat hat keine abgegebenen Versuche.",
+        "noOpenAnswers": "Dieser Versuch hat keine offenen Antworten.",
+        "noAnswerText": "Keine Antwort",
+        "pointsLabel": "Punkte (0 bis {max})",
+        "invalidPoints": "Gib einen Wert zwischen 0 und {max} ein.",
+        "grade": "Bewerten",
+        "regrade": "Aktualisieren",
+        "reviewed": "Bewertet",
+        "notReviewed": "Nicht bewertet"
       }
     }
   },
@@ -1849,14 +2096,25 @@
       "title": "Anstehende Aktivitäten",
       "emptyTitle": "Du hast keine anstehenden Aktivitäten",
       "emptyDescription": "Wenn du Gespräche, Bewertungen oder geplante Termine hast, erscheinen sie hier.",
-      "interviewLinkAria": "Interviews anzeigen"
+      "interviewLinkAria": "Interviews anzeigen",
+      "evaluationLinkAria": "Bewertung starten"
     },
     "applications": {
       "title": "Meine Bewerbungen",
       "emptyTitle": "Du hast keine aktiven Bewerbungen",
       "emptyDescription": "Wenn du dich auf eine Stelle bewirbst, kannst du hier den Fortschritt deines Prozesses verfolgen.",
       "stageProgress": "Phase {current} von {total}",
-      "progressAria": "Fortschritt: {percentage}%"
+      "progressAria": "Fortschritt: {percentage}%",
+      "withdraw": {
+        "button": "Bewerbung zurückziehen",
+        "dialogTitle": "Bewerbung zurückziehen?",
+        "dialogBody": "Du ziehst deine Bewerbung für „{jobTitle}“ zurück. Das Unternehmen wird dich für diese Stelle nicht mehr berücksichtigen; dies kann nicht rückgängig gemacht werden.",
+        "cancel": "Abbrechen",
+        "confirm": "Ja, zurückziehen",
+        "confirming": "Wird zurückgezogen…",
+        "success": "Deine Bewerbung wurde zurückgezogen.",
+        "genericError": "Wir konnten deine Bewerbung nicht zurückziehen. Bitte versuche es später erneut."
+      }
     },
     "process": {
       "title": "Verfolgung meines Prozesses",
@@ -1871,7 +2129,9 @@
       "stageLabel": "Phase {order}",
       "stageCompleted": "Abgeschlossen",
       "stageCurrent": "Laufend",
-      "stagePending": "Ausstehend"
+      "stagePending": "Ausstehend",
+      "stageRejected": "Abgelehnt",
+      "stageSkipped": "Nicht erreicht"
     },
     "interviews": {
       "breadcrumb": "Gespräche",
@@ -1899,6 +2159,90 @@
       "durationMinutes": "{minutes} Min.",
       "durationHours": "{hours} Std.",
       "durationHoursMinutes": "{hours} Std. {minutes} Min."
+    },
+    "evaluations": {
+      "breadcrumb": "Bewertungen",
+      "detailBreadcrumb": "Bewertungsdetail",
+      "takeBreadcrumb": "Bewertung absolvieren",
+      "doneBreadcrumb": "Bewertung eingereicht",
+      "headerTitle": "Deine Bewertungen",
+      "headerDescription": "Tests, die deinen Bewerbungen zugewiesen sind: lies das Protokoll und starte, wenn du bereit bist.",
+      "detailHeaderDescription": "Anweisungen, Fristen und Versuche für diese Bewertung.",
+      "detailTitleFallback": "Bewertung",
+      "loading": "Deine Bewertungen werden geladen…",
+      "loadError": "Deine Bewertungen konnten nicht geladen werden. Bitte versuche es in wenigen Sekunden erneut.",
+      "retry": "Erneut versuchen",
+      "empty": "Du hast noch keine Bewertungen. Wenn HR einen Test zuweist, siehst du ihn hier nach Stelle gruppiert.",
+      "notFound": "Diese Bewertung wurde nicht gefunden. Der Link ist möglicherweise ungültig.",
+      "vacancyGroupAria": "Bewertungen für {title}",
+      "vacancyGroupDescription": "Bewertungen zu dieser Stelle.",
+      "backToList": "Zurück zu Bewertungen",
+      "backToDetail": "Zurück zum Detail",
+      "privacy": "Deine Antworten werden sicher gespeichert, während du die Bewertung absolvierst. Am Ende siehst du keine Punkte oder Lösungen.",
+      "questionCount": "{count} Fragen",
+      "card": {
+        "version": "Version {version}",
+        "expires": "Frist: {date}"
+      },
+      "status": {
+        "pending": "Ausstehend",
+        "in_progress": "In Bearbeitung",
+        "completed": "Abgeschlossen",
+        "expired": "Abgelaufen",
+        "cancelled": "Abgebrochen"
+      },
+      "cta": {
+        "start": "Starten",
+        "continue": "Fortsetzen",
+        "viewDetail": "Detail anzeigen"
+      },
+      "fields": {
+        "vacancy": "Stelle",
+        "duration": "Dauer",
+        "durationValue": "{minutes} Minuten",
+        "expires": "Frist",
+        "attempts": "Versuche",
+        "attemptsValue": "{used} von {allowed}",
+        "questions": "Fragen",
+        "description": "Beschreibung",
+        "instructions": "Anweisungen"
+      },
+      "gate": {
+        "pending": "Du kannst diese Bewertung starten, wenn du bereit bist.",
+        "in_progress": "Du hast eine laufende Sitzung. Setze fort, um sie abzuschließen.",
+        "completed": "Du hast diese Bewertung bereits eingereicht. Du kannst sie nicht erneut absolvieren.",
+        "expired": "Die Frist für diese Bewertung ist abgelaufen.",
+        "cancelled": "Diese Bewertung wurde abgebrochen.",
+        "notFound": "Diese Bewertung wurde nicht gefunden.",
+        "attempts_exhausted": "Du hast alle erlaubten Versuche genutzt.",
+        "time_up": "Die Zeit für diese Sitzung ist abgelaufen.",
+        "application_closed": "Deine Bewerbung ist nicht mehr aktiv. Du kannst diese Bewertung nicht fortsetzen.",
+        "session_closed": "Diese Sitzung akzeptiert keine Antworten mehr."
+      },
+      "gateTitle": {
+        "not_found": "Bewertung nicht gefunden",
+        "expired": "Bewertung abgelaufen",
+        "cancelled": "Bewertung abgebrochen",
+        "completed": "Bewertung bereits eingereicht",
+        "attempts_exhausted": "Versuche aufgebraucht",
+        "time_up": "Zeit abgelaufen",
+        "application_closed": "Bewerbung geschlossen",
+        "session_closed": "Sitzung geschlossen"
+      },
+      "taking": {
+        "saveFailed": "Die Antworten konnten nicht gespeichert werden. Bitte versuche es erneut.",
+        "submitFailed": "Die Bewertung konnte nicht eingereicht werden. Bitte versuche es erneut."
+      },
+      "confirm": {
+        "title": "Bewertung einreichen",
+        "description": "Du bist dabei, deine Antworten einzureichen. Am Ende siehst du keine Punkte oder Lösungen.",
+        "submit": "Einreichen",
+        "cancel": "Weiter antworten"
+      },
+      "done": {
+        "title": "Bewertung eingereicht",
+        "description": "Deine Antworten wurden gespeichert. Das Auswahlteam prüft sie; hier wird kein Ergebnis angezeigt."
+      }
     },
     "documents": {
       "breadcrumb": "Dokumente",
@@ -2685,6 +3029,17 @@
     "french": "Französisch"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Exportieren",
+      "exporting": "Wird exportiert…",
+      "tooltip": "Mit den angewendeten Filtern nach Excel (.xlsx) exportieren",
+      "aria": "Nach Excel exportieren",
+      "vacancyNotFound": "Stelle nicht gefunden",
+      "errors": {
+        "invalidFilters": "Überprüfe die Filter und versuche es erneut.",
+        "generic": "Export fehlgeschlagen. Bitte versuche es erneut."
+      }
+    },
     "reports": {
       "breadcrumb": "Berichte",
       "page": {
@@ -2895,6 +3250,10 @@
         "prev": "Zurück",
         "next": "Weiter",
         "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}"
+      },
+      "hiredBadge": {
+        "label": "Eingestellt",
+        "tooltip": "Bewerber bereits eingestellt. Falls dies ein Irrtum ist oder die Person nicht mehr eingestellt ist, können Sie diesen Status unter Kandidatenprofil → Profil bearbeiten entfernen."
       }
     },
     "candidateDetail": {
@@ -3134,6 +3493,10 @@
           "requiredFields": "Vornamen, Nachnamen, Überschrift, Zusammenfassung und Gehaltsvorstellung sind Pflichtfelder.",
           "jobMinSalaryRequired": "Gib die Gehaltsvorstellung ein (Monatsbetrag in USD).",
           "resumeRequired": "Das Profil muss Lebenslauftext enthalten. Lade einen CV hoch oder kontaktiere den Support."
+        },
+        "hired": {
+          "label": "Eingestellt",
+          "hint": "Informative Markierung. Entfernen, wenn die Person nicht mehr eingestellt ist oder es ein Irrtum war; sie blockiert keine Aktion."
         }
       },
       "options": {
@@ -3368,7 +3731,8 @@
         "loadFailed": "Stellen konnten nicht geladen werden."
       },
       "toasts": {
-        "created": "Stelle erfolgreich erstellt."
+        "created": "Stelle erfolgreich erstellt.",
+        "createdAsDraft": "Stelle als Entwurf erstellt. Aktivieren Sie sie, um sie zu veröffentlichen."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -3446,8 +3810,8 @@
             "removeAria": "Anforderung {index} entfernen"
           },
           "isPublished": {
-            "label": "Im Stellenportal veröffentlichen",
-            "helper": "Wenn du dies deaktivierst, wird die Stelle als Archiviert gespeichert: Bewerber sehen sie nicht und du kannst sie später veröffentlichen."
+            "label": "Bei Aktivierung im Portal veröffentlichen",
+            "helper": "Die Stelle wird als Entwurf erstellt. An: Sie erscheint im Stellenportal, sobald du sie aktivierst. Aus: Sie bleibt auch nach der Aktivierung archiviert, und du kannst sie später veröffentlichen."
           },
           "vacancyType": {
             "label": "Vakanztyp",
@@ -3555,6 +3919,8 @@
           "interviewsAria": "Vorstellungsgespräche dieser Stelle anzeigen",
           "assignTest": "Prüfung zuweisen",
           "assignTestAria": "Zu Zuweisungen von Prüfungen (Demo)",
+          "createEvaluation": "Bewertung erstellen",
+          "createEvaluationAria": "Eine technische Bewertung für diese Stelle erstellen",
           "results": "Ergebnisse",
           "resultsAria": "Ergebnisse und Kennzahlen dieser Stelle anzeigen",
           "copy": "Kopieren",
@@ -3588,7 +3954,9 @@
           "linkCopied": "Öffentlicher Link kopiert.",
           "linkCopyFailed": "Der öffentliche Link konnte nicht kopiert werden.",
           "published": "Stelle im Stellenportal veröffentlicht.",
-          "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal."
+          "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal.",
+          "evaluationCreated": "Bewertung erstellt.",
+          "evaluationLinked": "Bewertung erstellt und mit der Stelle verknüpft."
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -3603,6 +3971,10 @@
             "title": "Prozess abgeschlossen — nur Lesen",
             "body": "Diese Stelle hat ihren Rekrutierungsprozess abgeschlossen. Du kannst alle Informationen und Ergebnisse einsehen, aber keine Änderungen vornehmen."
           }
+        },
+        "aiClosed": {
+          "notice": "Diese Stelle ist geschlossen. Es wird der Verlauf bereits erstellter KI-Bewertungen angezeigt; neue werden nicht berechnet.",
+          "disabledReason": "Nicht verfügbar: Die Stelle ist geschlossen und die KI wird nicht mehr ausgeführt."
         },
         "finishedSummary": {
           "title": "Prozessbewertung",
@@ -3635,7 +4007,12 @@
           "archived": "Archiviert",
           "helperPublished": "Im Stellenportal sichtbar: Bewerber können sie sehen und sich bewerben.",
           "helperArchived": "Im Stellenportal ausgeblendet. Der Recruiting-Prozess bleibt aktiv.",
-          "readOnlyHint": "Eine abgeschlossene oder schreibgeschützte Stelle kann weder veröffentlicht noch archiviert werden."
+          "readOnlyHint": "Eine abgeschlossene oder schreibgeschützte Stelle kann weder veröffentlicht noch archiviert werden.",
+          "publishOnActivation": "Wird bei Aktivierung veröffentlicht",
+          "helperPublishOnActivation": "Entwurf: Die Stelle erscheint im Stellenportal, sobald du sie aktivierst."
+        },
+        "activation": {
+          "draftHint": "Sie ist erst öffentlich sichtbar, wenn Sie sie aktivieren."
         }
       },
       "results": {
@@ -3896,7 +4273,10 @@
           "hiredColumnAria": "Einstellungsspalte {stage}",
           "confirmStageMoveTitle": "Phasenwechsel bestätigen",
           "confirmStageMoveMessage": "{name} von „{fromStage}“ nach „{toStage}“ verschieben?",
-          "confirmStageMoveConfirm": "Verschieben bestätigen"
+          "confirmStageMoveConfirm": "Verschieben bestätigen",
+          "withdrawnBadge": "Vom Kandidaten zurückgezogen",
+          "withdrawnBadgeWithDate": "Vom Kandidaten am {date} zurückgezogen",
+          "withdrawnCount": "{count, plural, one {+# zurückgezogen} other {+# zurückgezogen}}"
         },
         "interviewFeedback": {
           "button": "Interview-Feedback",
@@ -3938,6 +4318,42 @@
           "historyAnonymous": "Vorheriger Eintrag",
           "historyScore": "{previous}% → {next}% ({signedDelta})",
           "conflictInterviewNotDone": "Markieren Sie das Interview als durchgeführt, bevor Sie fortfahren."
+        },
+        "evaluationFollowUp": {
+          "button": "Bewertungsergebnisse",
+          "buttonAria": "Bewertungsergebnisse für {name} anzeigen",
+          "modalTitle": "Bewertungsergebnisse",
+          "modalDescription": "Teststatus für {name}",
+          "loading": "Ergebnisse werden geladen…",
+          "errorGeneric": "Die Ergebnisse konnten nicht geladen werden. Bitte erneut versuchen.",
+          "retry": "Erneut versuchen",
+          "close": "Schließen",
+          "statusLabel": "Status",
+          "noAssignmentTitle": "Kein Test zugewiesen",
+          "versionLabel": "Version {version}",
+          "assignedAt": "Zugewiesen: {date}",
+          "expiresAt": "Läuft ab: {date}",
+          "submittedAt": "Abgegeben: {date}",
+          "pendingHint": "Der Kandidat hat den Test noch nicht abgeschlossen. Punktzahl und Antworten erscheinen hier nach der Abgabe.",
+          "scoreLabel": "Punktzahl {score} / {maxScore}",
+          "questionsAria": "Antworten der Bewertung",
+          "selectedAnswer": "Gewählte Antwort",
+          "correctAnswer": "Richtige Antwort",
+          "emptyValue": "—",
+          "outcomes": {
+            "not_assigned": "Nicht zugewiesen",
+            "not_started": "Nicht gestartet",
+            "in_progress": "In Bearbeitung",
+            "expired": "Abgelaufen",
+            "cancelled": "Abgebrochen",
+            "completed": "Abgeschlossen"
+          },
+          "verdicts": {
+            "correct": "Richtig",
+            "incorrect": "Falsch",
+            "unanswered": "Ohne Antwort",
+            "not_applicable": "Kein automatisches Urteil"
+          }
         },
         "aria": {
           "matchedCandidates": "Gematchte Kandidaten",
@@ -3993,7 +4409,8 @@
           "goToStagesAria": "Zum Bereich Phasen gehen, um Bewerbungsstatus zu verwalten",
           "openProfileAria": "Kandidatenprofil in neuem Tab öffnen",
           "interviewNotDone": "Markieren Sie das Interview als durchgeführt, bevor Sie fortfahren.",
-          "interviewFeedbackRequired": "Senden Sie das Interview-Feedback, bevor Sie zur nächsten Phase wechseln."
+          "interviewFeedbackRequired": "Senden Sie das Interview-Feedback, bevor Sie zur nächsten Phase wechseln.",
+          "applicationWithdrawn": "Der Kandidat hat diese Bewerbung zurückgezogen."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Misst, wie gut der Lebenslauf-Inhalt mit der Stellenbeschreibung übereinstimmt, mittels semantischem Textvergleich.",
@@ -4035,6 +4452,13 @@
         "selectedLabel": "Erlaubte Länder",
         "remove": "{country} entfernen",
         "helper": "Nur Kandidaten aus diesen Ländern können sich bewerben. Der Standort der Stelle dient nur zur Information."
+      },
+      "activate": {
+        "label": "Aktivieren",
+        "loading": "Wird aktiviert…",
+        "aria": "Stelle aktivieren",
+        "toastSuccess": "Stelle aktiviert.",
+        "toastError": "Die Stelle konnte nicht aktiviert werden."
       }
     },
     "interviews": {
@@ -4923,7 +5347,8 @@
         "defaultStage": "Standardphase",
         "finalStage": "Endphase",
         "hiredStage": "Einstellungsphase",
-        "interviewStage": "Interviewphase"
+        "interviewStage": "Interviewphase",
+        "evaluationStage": "Bewertungsphase"
       },
       "switches": {
         "defaultActive": "{name}: Standardphase aktiv",
@@ -4933,7 +5358,9 @@
         "hiredActive": "{name}: Einstellungsphase aktiv",
         "markHired": "{name} als Einstellungsphase markieren",
         "interviewActive": "{name}: Interviewphase aktiv",
-        "markInterview": "{name} als Interviewphase markieren"
+        "markInterview": "{name} als Interviewphase markieren",
+        "evaluationActive": "{name}: Bewertungsphase aktiv",
+        "markEvaluation": "{name} als Bewertungsphase markieren"
       },
       "loadingStates": {
         "savingOrder": "Reihenfolge wird gespeichert...",
@@ -4952,10 +5379,17 @@
         "updateFailed": "Die Phase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "hiredUpdateFailed": "Die Einstellungsphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "interviewUpdateFailed": "Die Interviewphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "evaluationUpdateFailed": "Die Bewertungsphase konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
         "interviewCannotCombineFinal": "Eine Interviewphase kann keine Endphase sein.",
         "interviewCannotCombineHired": "Eine Interviewphase kann keine Einstellungsphase sein.",
+        "interviewCannotCombineEvaluation": "Eine Interviewphase kann keine Bewertungsphase sein.",
+        "evaluationCannotCombineInterview": "Eine Bewertungsphase kann keine Interviewphase sein.",
+        "evaluationCannotCombineFinal": "Eine Bewertungsphase kann keine Endphase sein.",
+        "evaluationCannotCombineHired": "Eine Bewertungsphase kann keine Einstellungsphase sein.",
         "finalCannotCombineInterview": "Eine Interviewphase kann nicht als Endphase markiert werden.",
+        "finalCannotCombineEvaluation": "Eine Bewertungsphase kann nicht als Endphase markiert werden.",
         "hiredCannotCombineInterview": "Eine Interviewphase kann nicht als Einstellungsphase markiert werden.",
+        "hiredCannotCombineEvaluation": "Eine Bewertungsphase kann nicht als Einstellungsphase markiert werden.",
         "forbidden": "Sie haben keine Berechtigung, diese Phase zu ändern.",
         "notFound": "Die Phase existiert nicht mehr. Liste wird neu geladen...",
         "deleteFailed": "Die Phase konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
@@ -4971,6 +5405,8 @@
         "hiredUnmarked": "Markierung als Einstellungsphase entfernt.",
         "interviewMarked": "Phase als Interviewphase markiert.",
         "interviewUnmarked": "Markierung als Interviewphase entfernt.",
+        "evaluationMarked": "Phase als Bewertungsphase markiert.",
+        "evaluationUnmarked": "Markierung als Bewertungsphase entfernt.",
         "deleted": "Phase erfolgreich gelöscht.",
         "orderSaved": "Reihenfolge erfolgreich gespeichert."
       },
@@ -5934,7 +6370,11 @@
       "alreadyApplied": {
         "title": "Du bist bereits im Prozess",
         "body": "Du hast dich bereits auf diese Stelle beworben. Den Status findest du in deinem Kandidatenportal.",
-        "cta": "Zum Kandidatenportal"
+        "cta": "Zum Kandidatenportal",
+        "withdrawnTitle": "Bewerbung zurückgezogen",
+        "withdrawnBody": "Du hast deine Bewerbung für diese Stelle zurückgezogen.",
+        "closedTitle": "Prozess abgeschlossen",
+        "closedBody": "Das Auswahlverfahren für deine Bewerbung ist abgeschlossen."
       },
       "loggedIn": {
         "sectionLabel": "Bewerbung mit Ihrem Profil",

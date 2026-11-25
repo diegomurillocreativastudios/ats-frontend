@@ -1,5 +1,7 @@
-import { evaluateEligibility } from "@/lib/pruebas/eligibility"
+import { isVacancyClosed, evaluateEligibility } from "@/lib/pruebas/eligibility"
 import { partitionVacanciesForLinking } from "@/lib/pruebas/links"
+import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { isEvaluationPipelineStage } from "@/lib/recruiter/evaluation-stage"
 import type {
   EligibilityReason,
   MockApplication,
@@ -9,6 +11,7 @@ import type {
   MockAssignment,
   MockCandidateProfile,
   MockCompany,
+  MockPipelineStage,
   MockVacancy,
 } from "@/lib/pruebas/types"
 
@@ -86,8 +89,27 @@ export function buildActiveLinkedVersionOptions(
 }
 
 /**
- * Applications for the selected vacancy only, classified with evaluateEligibility.
- * Candidates without an application for that vacancy are omitted.
+ * Whether the Assign action may open for this link row in the demo UI.
+ */
+export function canAssignFromLink(input: {
+  link: MockAssessmentLink
+  vacancy: MockVacancy | undefined
+  version: MockAssessmentVersion | undefined
+  test: MockAssessmentTest | undefined
+}): boolean {
+  const { link, vacancy, version, test } = input
+  if (!link.active) return false
+  if (!vacancy || isVacancyClosed(vacancy)) return false
+  if (!version || !version.publishedAt) return false
+  if (!test) return false
+  if (test.lifecycleStatus !== "published") return false
+  if (test.kind !== PORTAL_ASSESSMENT_KIND) return false
+  return true
+}
+
+/**
+ * Applications for the selected vacancy that sit on the evaluation stage,
+ * classified with evaluateEligibility. Others are omitted.
  */
 export function buildAssignmentCandidateRows(input: {
   vacancyId: string
@@ -99,6 +121,7 @@ export function buildAssignmentCandidateRows(input: {
   tests: readonly MockAssessmentTest[]
   versions: readonly MockAssessmentVersion[]
   assignments: readonly MockAssignment[]
+  stages: readonly MockPipelineStage[]
 }): AssignCandidateRow[] {
   const {
     vacancyId,
@@ -110,6 +133,7 @@ export function buildAssignmentCandidateRows(input: {
     tests,
     versions,
     assignments,
+    stages,
   } = input
 
   if (!vacancyId || !testVersionId) {
@@ -128,15 +152,26 @@ export function buildAssignmentCandidateRows(input: {
   const candidateById = new Map(
     candidates.map((candidate) => [candidate.id, candidate]),
   )
+  const stageById = new Map(stages.map((stage) => [stage.id, stage]))
+  const evaluationStageIds = new Set(
+    stages
+      .filter((stage) => isEvaluationPipelineStage(stage))
+      .map((stage) => stage.id),
+  )
 
   if (!vacancy || !version || !test || !link) {
     return []
   }
 
   return applications
-    .filter((application) => application.vacancyId === vacancyId)
+    .filter(
+      (application) =>
+        application.vacancyId === vacancyId &&
+        evaluationStageIds.has(application.stageId),
+    )
     .map((application) => {
       const candidate = candidateById.get(application.candidateProfileId)
+      const stage = stageById.get(application.stageId)
       const result = evaluateEligibility({
         application,
         vacancy,
@@ -151,7 +186,7 @@ export function buildAssignmentCandidateRows(input: {
         candidateProfileId: application.candidateProfileId,
         fullName: candidate?.fullName ?? application.candidateProfileId,
         email: candidate?.email ?? "",
-        stage: application.stage,
+        stage: stage?.name ?? application.stageId,
         status: application.status,
         isEligible: result.ok,
         reason: result.ok === false ? result.reason : null,

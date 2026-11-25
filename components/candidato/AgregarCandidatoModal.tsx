@@ -1177,7 +1177,7 @@ export default function AgregarCandidatoModal({
               aria-live="polite"
               aria-label={t("processingPanelAria")}
             >
-              <AiDisclosureBadge className="w-full justify-center py-1.5" />
+              <AiDisclosureBadge />
               <AiDisclosurePillProgress
                 key={aiProcessingBar.cycleKey}
                 percent={null}

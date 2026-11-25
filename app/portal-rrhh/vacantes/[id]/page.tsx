@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
-import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
   Calendar,
   CalendarCheck,
   CheckSquare,
+  ClipboardList,
   FileText,
   Gift,
   Loader2,
@@ -29,8 +30,7 @@ import {
 } from "lucide-react";
 import { GiBrain } from "react-icons/gi";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
-import { SHOW_PRUEBAS_CROSS_PORTAL_UI } from "@/lib/pruebas/feature";
-import { buildAssignTestHref } from "@/lib/pruebas/reports";
+import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor";
 import Snackbar from "@/components/ui/Snackbar";
 import { CopyPublicVacancyLinkButton } from "@/components/shared/copy-public-vacancy-link-button";
 import { apiClient } from "@/lib/api"
@@ -49,6 +49,7 @@ import {
   patchVacancyClientCompany,
   patchVacancyIsPublished,
 } from "@/lib/api/recruiter-vacancies"
+import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
 import { unwrapListArray } from "@/lib/api/query-paging"
@@ -62,8 +63,13 @@ import {
   isPersonalApplicationSource,
 } from "@/lib/application-source"
 import DeleteConfirmModal from "@/components/rrhh/DeleteConfirmModal"
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import RematchButton from "@/components/rrhh/RematchButton"
+import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
+import { VacancyAiClosedNotice } from "@/components/rrhh/VacancyAiClosedNotice"
+import { isVacancyClosedForAi } from "@/lib/vacancies/is-vacancy-closed-for-ai"
 import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary"
 import { FinishVacancyProcessModal } from "@/components/rrhh/FinishVacancyProcessModal"
 import { VacancyPasteConfirmModal } from "@/components/rrhh/vacancy-paste-confirm-modal"
@@ -96,6 +102,7 @@ import {
   InterviewFeedbackModal,
   type InterviewFeedbackCompletePayload,
 } from "@/components/rrhh/interview-feedback-modal"
+import { EvaluationFollowUpModal } from "@/components/rrhh/evaluation-follow-up-modal"
 import { InterviewCreateModal } from "@/components/rrhh/interviews/interview-create-modal"
 import { InterviewDetailModal } from "@/components/rrhh/interviews/interview-detail-modal"
 import {
@@ -128,6 +135,12 @@ import {
   mapBankCandidateToMatchCard,
 } from "@/lib/rrhh/manual-candidate-search"
 import { runVacancyPreliminaryMatchBatch } from "@/lib/rrhh/run-vacancy-preliminary-match-batch"
+import {
+  isApplicationWithdrawn,
+  isApplicationWithdrawnError,
+  readApplicationWithdrawnMessage,
+  readWithdrawnAtUtc,
+} from "@/lib/rrhh/application-withdrawal"
 import { listRecruiterCandidatesAll } from "@/lib/api/recruiter-candidates"
 import { QUERY_FETCH_ALL_PAGE_SIZE } from "@/lib/api/query-paging"
 import {
@@ -146,6 +159,12 @@ import {
   validateInterviewStageLeaveMove,
   type VacancyInterviewsLoadState,
 } from "@/lib/recruiter/interview-stage"
+import { isEvaluationPipelineStage } from "@/lib/recruiter/evaluation-stage"
+import {
+  buildAssessmentCompletedByApplication,
+  resolveEvaluationKanbanCardControls,
+} from "@/lib/recruiter/evaluation-follow-up"
+import { listAllAssessmentAssignmentsForVacancy } from "@/lib/api/recruiter-assessments-assignments"
 import {
   downloadRecruiterCandidateCv,
   isRecruiterCandidateCvError,
@@ -266,7 +285,27 @@ const extractApiErrorMessage = (err) => {
  * El API de move-to-stage exige un "estado de postulación por defecto" en la empresa.
  * Si falta, el backend devuelve un mensaje en inglés; aquí lo traducimos y damos contexto.
  */
-const normalizeMoveStageError = (err, t) => {
+type ApplicationActionNotice = {
+  text: string
+  showEstadosLink: boolean
+  /** Presente cuando el 409 es `APPLICATION_WITHDRAWN`. */
+  withdrawn?: boolean
+}
+
+/** 409 `APPLICATION_WITHDRAWN`: se muestra el `message` del backend tal cual. */
+const normalizeApplicationWithdrawnError = (err, t): ApplicationActionNotice | null =>
+  isApplicationWithdrawnError(err)
+    ? {
+        text:
+          readApplicationWithdrawnMessage(err) ?? t("errors.applicationWithdrawn"),
+        showEstadosLink: false,
+        withdrawn: true,
+      }
+    : null
+
+const normalizeMoveStageError = (err, t): ApplicationActionNotice => {
+  const withdrawn = normalizeApplicationWithdrawnError(err, t)
+  if (withdrawn) return withdrawn
   const fallback = t("errors.moveStageFailed")
   const raw = extractApiErrorMessage(err) ?? fallback
   const lower = raw.toLowerCase()
@@ -316,7 +355,9 @@ const normalizeMoveStageError = (err, t) => {
   return { text: raw, showEstadosLink: false }
 }
 
-const normalizeApplicationStatusError = (err, t) => {
+const normalizeApplicationStatusError = (err, t): ApplicationActionNotice => {
+  const withdrawn = normalizeApplicationWithdrawnError(err, t)
+  if (withdrawn) return withdrawn
   const fallback = t("errors.updateApplicationStatusFailed")
   const raw = extractApiErrorMessage(err) ?? fallback
   const lower = raw.toLowerCase()
@@ -393,6 +434,7 @@ const normalizeVacancyStatusKey = (status) => {
   if (key === "open") return "activa";
   if (key === "closed") return "cerrada";
   if (key === "paused") return "pausada";
+  if (key === "draft") return "borrador";
   return key;
 };
 
@@ -521,8 +563,9 @@ const MatchCard = ({
                   <AiDisclosureBadge label={aiLabel} />
                 </div>
               ) : null}
-              <h3 className="font-sans text-base font-semibold text-foreground">
+              <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-base font-semibold text-foreground">
                 {emptyToDash(match.name)}
+                <HiredCandidateBadge hired={readCandidateHired(match)} />
               </h3>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-sm text-muted-foreground">
                 <span className="flex items-center gap-1.5">
@@ -606,13 +649,16 @@ const KanbanCard = ({
   stage,
   stageId = null,
   isInterviewStage = false,
+  isEvaluationStage = false,
+  assessmentCompleted = false,
+  assignmentsReady = false,
   statuses,
   currentStatusId,
   onStatusChange,
   statusSelectDisabled,
   vacancyId = null,
   vacancyTitle = null,
-  readOnly = false,
+  readOnly: vacancyReadOnly = false,
   shortcutStages = [],
   onMoveToStage,
   onPipelineDragStart,
@@ -624,6 +670,9 @@ const KanbanCard = ({
   onInterviewBoardRefresh = () => {},
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
+  isEvaluationStage?: boolean
+  assessmentCompleted?: boolean
+  assignmentsReady?: boolean
   [key: string]: any
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
@@ -634,6 +683,11 @@ const KanbanCard = ({
   const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
   const [manageInterviewOpen, setManageInterviewOpen] = useState(false);
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
+  const [evaluationFollowUpOpen, setEvaluationFollowUpOpen] = useState(false);
+  /* Retirada por el candidato → solo lectura: sin arrastre, atajos, estado ni entrevistas. */
+  const isWithdrawn = isApplicationWithdrawn(match);
+  const withdrawnAtUtc = isWithdrawn ? readWithdrawnAtUtc(match) : null;
+  const readOnly = vacancyReadOnly || isWithdrawn;
   const sheetCandidateProfileId =
     match.candidateProfileId != null && String(match.candidateProfileId).trim() !== ""
       ? String(match.candidateProfileId).trim()
@@ -717,10 +771,18 @@ const KanbanCard = ({
   const displayName = emptyToDash(match.name);
   const showTechnicalSheetButton = Boolean(vacancyId && sheetCandidateProfileId);
   const showInterviewFeedbackButton = interviewControls.showInterviewFeedback;
+  const evaluationControls = resolveEvaluationKanbanCardControls({
+    isEvaluationStage,
+    assessmentCompleted,
+    assignmentsReady,
+  });
   const hasStatuses = statuses.length > 0;
   const showStatusSelect =
     hasStatuses &&
-    (isInterviewStage !== true || interviewControls.showStatusSelect);
+    (isInterviewStage !== true || interviewControls.showStatusSelect) &&
+    evaluationControls.showStatusSelect;
+  const showEvaluationFollowUp =
+    evaluationControls.showFollowUp && Boolean(applicationId);
   const visibleShortcutStages = Array.isArray(shortcutStages) ? shortcutStages : [];
   const canLeaveStageByStatus = isFinalApplicationStatus(currentStatusId, statuses);
   const showShortcutActions =
@@ -728,6 +790,8 @@ const KanbanCard = ({
   const salaryExpectationDisplay = readExpectedSalaryUsdDisplay(match);
   const interviewPrimaryButtonClass =
     "inline-flex w-full items-center justify-center gap-1.5 rounded-md bg-vo-purple px-2.5 py-1.5 font-sans text-xs font-medium text-white transition-colors hover:bg-vo-purple/90 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
+  const secondaryKanbanButtonClass =
+    "inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
 
   return (
     <>
@@ -736,7 +800,8 @@ const KanbanCard = ({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         data-candidate-profile-id={sheetCandidateProfileId ?? undefined}
-        className={`flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 shadow-sm transition-shadow hover:shadow-md data-[focused-candidate=true]:ring-2 data-[focused-candidate=true]:ring-vo-purple data-[focused-candidate=true]:ring-offset-2 ${readOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-50 data-[dragging=true]:cursor-grabbing"}`}
+        data-withdrawn={isWithdrawn ? "true" : undefined}
+        className={`flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 shadow-sm transition-shadow hover:shadow-md data-[withdrawn=true]:border-dashed data-[withdrawn=true]:bg-muted/40 data-[focused-candidate=true]:ring-2 data-[focused-candidate=true]:ring-vo-purple data-[focused-candidate=true]:ring-offset-2 ${readOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-50 data-[dragging=true]:cursor-grabbing"}`}
         role={readOnly ? undefined : "button"}
         tabIndex={readOnly ? -1 : 0}
         aria-label={readOnly ? undefined : tMatching("kanban.moveStageAria", { name: displayName })}
@@ -755,6 +820,7 @@ const KanbanCard = ({
           >
             {displayName}
           </p>
+          <HiredCandidateBadge hired={readCandidateHired(match)} />
           {showTechnicalSheetButton ? (
             <button
               type="button"
@@ -770,6 +836,22 @@ const KanbanCard = ({
             </button>
           ) : null}
         </div>
+
+        {isWithdrawn ? (
+          <p
+            className="inline-flex items-start gap-1.5 self-start rounded-md border border-gray-200 bg-gray-50 px-2 py-1 font-sans text-xs font-medium text-gray-700"
+            data-testid="kanban-withdrawn-badge"
+          >
+            <Ban className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>
+              {withdrawnAtUtc
+                ? tMatching("kanban.withdrawnBadgeWithDate", {
+                    date: formatShortDate(withdrawnAtUtc, locale),
+                  })
+                : tMatching("kanban.withdrawnBadge")}
+            </span>
+          </p>
+        ) : null}
 
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1 font-sans text-xs">
@@ -811,12 +893,30 @@ const KanbanCard = ({
             setAnalysisModalOpen(true);
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-1.5 font-sans text-xs font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+          className={secondaryKanbanButtonClass}
           aria-label={tMatching("kanban.analysisAria", { name: displayName })}
         >
           <GiBrain className="h-3.5 w-3.5" aria-hidden />
           {tMatching("kanban.analysis")}
         </button>
+
+        {showEvaluationFollowUp ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setEvaluationFollowUpOpen(true);
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={secondaryKanbanButtonClass}
+            aria-label={tMatching("evaluationFollowUp.buttonAria", {
+              name: displayName,
+            })}
+          >
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden />
+            {tMatching("evaluationFollowUp.button")}
+          </button>
+        ) : null}
 
         {interviewControls.showScheduleInterview && vacancyId && sheetCandidateProfileId ? (
           <button
@@ -960,6 +1060,14 @@ const KanbanCard = ({
           onComplete={onInterviewFeedbackComplete}
         />
       ) : null}
+      {showEvaluationFollowUp && evaluationFollowUpOpen ? (
+        <EvaluationFollowUpModal
+          isOpen={evaluationFollowUpOpen}
+          onClose={() => setEvaluationFollowUpOpen(false)}
+          applicationId={applicationId}
+          candidateLabel={displayName}
+        />
+      ) : null}
       {vacancyId && sheetCandidateProfileId && scheduleInterviewOpen ? (
         <InterviewCreateModal
           isOpen={scheduleInterviewOpen}
@@ -1082,8 +1190,12 @@ const KanbanColumn = ({
   interviewsLoadState = "idle",
   activeInterviewIdByCandidate = null,
   onInterviewBoardRefresh,
+  assessmentCompletedByApplication = null,
+  assignmentsReady = false,
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
+  assessmentCompletedByApplication?: Map<string, boolean> | null
+  assignmentsReady?: boolean
   [key: string]: any
 }) => {
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
@@ -1150,6 +1262,15 @@ const KanbanColumn = ({
   };
 
   const hasCandidates = candidates.length > 0;
+  /* Retiradas: siguen visibles (al final) pero no cuentan como pipeline activo. */
+  const orderedCandidates = [
+    ...candidates.filter(({ match }) => !isApplicationWithdrawn(match)),
+    ...candidates.filter(({ match }) => isApplicationWithdrawn(match)),
+  ];
+  const withdrawnCount = candidates.filter(({ match }) =>
+    isApplicationWithdrawn(match)
+  ).length;
+  const activeCount = candidates.length - withdrawnCount;
   const widthClasses = hasCandidates
     ? "min-w-[320px] max-w-[420px] flex-1"
     : "min-w-[140px] max-w-[180px] flex-none";
@@ -1207,11 +1328,18 @@ const KanbanColumn = ({
           ) : null}
           <span className="truncate">{stage}</span>
         </h3>
-        <span
-          className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          {candidates.length}
+        <span className="flex shrink-0 items-center gap-1.5" aria-live="polite">
+          <span className="rounded-full bg-muted px-2 py-0.5 font-sans text-xs text-muted-foreground">
+            {activeCount}
+          </span>
+          {withdrawnCount > 0 ? (
+            <span
+              className="font-sans text-xs text-muted-foreground"
+              data-testid="kanban-withdrawn-count"
+            >
+              {tMatching("kanban.withdrawnCount", { count: withdrawnCount })}
+            </span>
+          ) : null}
         </span>
       </div>
       <div
@@ -1223,7 +1351,7 @@ const KanbanColumn = ({
         data-stage={stage}
         data-drop-allowed={isDragActive ? String(canAcceptDrop) : undefined}
       >
-        {candidates.map(({ match, candidateId }) => {
+        {orderedCandidates.map(({ match, candidateId }) => {
           const profileId =
             match.candidateProfileId != null &&
             String(match.candidateProfileId).trim() !== ""
@@ -1233,6 +1361,12 @@ const KanbanColumn = ({
             profileId && activeInterviewIdByCandidate
               ? activeInterviewIdByCandidate.get(profileId) ?? null
               : null
+          const cardApplicationId = readApplicationId(match)
+          const cardAssessmentCompleted =
+            cardApplicationId != null &&
+            assessmentCompletedByApplication != null
+              ? assessmentCompletedByApplication.get(cardApplicationId) === true
+              : false
           return (
           <KanbanCard
             key={candidateId}
@@ -1241,6 +1375,9 @@ const KanbanColumn = ({
             stage={stage}
             stageId={stageMeta?.id ?? null}
             isInterviewStage={isInterviewPipelineStage(stageMeta)}
+            isEvaluationStage={isEvaluationPipelineStage(stageMeta)}
+            assessmentCompleted={cardAssessmentCompleted}
+            assignmentsReady={assignmentsReady}
             statuses={statuses}
             currentStatusId={getCurrentStatusId(match, candidateId)}
             onStatusChange={onStatusChange}
@@ -1268,11 +1405,11 @@ const KanbanColumn = ({
 function VacanteDetallePage() {
   const t = useTranslations("RecruiterPortal.vacancies");
   const tDetail = useTranslations("RecruiterPortal.vacancies.detail");
+  const tExport = useTranslations("RecruiterPortal.export");
   const tForm = useTranslations("RecruiterPortal.vacancies.form");
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching");
   const locale = useLocale();
   const params = useParams();
-  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const focusedCandidateId = searchParams.get("candidato")?.trim() ?? "";
@@ -1320,6 +1457,7 @@ function VacanteDetallePage() {
     variant: "success",
     message: "",
   });
+  const [isCreateEvaluationOpen, setIsCreateEvaluationOpen] = useState(false);
 
   const handleCloseSnackbar = () => {
     setSnackbar((prev) => ({ ...prev, open: false }));
@@ -1377,6 +1515,11 @@ function VacanteDetallePage() {
   const [vacancyInterviewsLoadState, setVacancyInterviewsLoadState] =
     useState<VacancyInterviewsLoadState>("idle");
   const vacancyInterviewsRequestId = useRef(0);
+  const [assessmentCompletedByApplication, setAssessmentCompletedByApplication] =
+    useState<Map<string, boolean>>(() => new Map());
+  const [assessmentAssignmentsLoadState, setAssessmentAssignmentsLoadState] =
+    useState<VacancyInterviewsLoadState>("idle");
+  const assessmentAssignmentsRequestId = useRef(0);
   const [finishProcessModalOpen, setFinishProcessModalOpen] = useState(false);
   const [finishingProcess, setFinishingProcess] = useState(false);
   const [updatingPublication, setUpdatingPublication] = useState(false);
@@ -1681,15 +1824,57 @@ function VacanteDetallePage() {
     void fetchVacancyInterviews({ soft: false });
   }, [fetchVacancyInterviews]);
 
+  const fetchVacancyAssessmentAssignments = useCallback(
+    async (opts?: { soft?: boolean }) => {
+      if (!vacancyId) {
+        setAssessmentCompletedByApplication(new Map());
+        setAssessmentAssignmentsLoadState("idle");
+        return;
+      }
+      const soft = opts?.soft === true;
+      const requestId = ++assessmentAssignmentsRequestId.current;
+      if (soft) {
+        setAssessmentAssignmentsLoadState((prev) =>
+          prev === "ready" ? "ready" : "loading"
+        );
+      } else {
+        setAssessmentCompletedByApplication(new Map());
+        setAssessmentAssignmentsLoadState("loading");
+      }
+      try {
+        const rows = await listAllAssessmentAssignmentsForVacancy(vacancyId);
+        if (requestId !== assessmentAssignmentsRequestId.current) return;
+        setAssessmentCompletedByApplication(
+          buildAssessmentCompletedByApplication(rows)
+        );
+        setAssessmentAssignmentsLoadState("ready");
+      } catch {
+        if (requestId !== assessmentAssignmentsRequestId.current) return;
+        setAssessmentAssignmentsLoadState((prev) =>
+          soft && prev === "ready" ? "ready" : "error"
+        );
+      }
+    },
+    [vacancyId]
+  );
+
+  useEffect(() => {
+    void fetchVacancyAssessmentAssignments({ soft: false });
+  }, [fetchVacancyAssessmentAssignments]);
+
   const activeInterviewIdByCandidate = useMemo(
     () => buildActiveInterviewIdByCandidate(vacancyInterviews),
     [vacancyInterviews]
   );
 
+  const assessmentAssignmentsReady =
+    assessmentAssignmentsLoadState === "ready";
+
   const refreshVacancyInterviewBoard = useCallback(() => {
     void fetchVacancy(true);
     void fetchVacancyInterviews({ soft: true });
-  }, [fetchVacancy, fetchVacancyInterviews]);
+    void fetchVacancyAssessmentAssignments({ soft: true });
+  }, [fetchVacancy, fetchVacancyInterviews, fetchVacancyAssessmentAssignments]);
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -1709,10 +1894,6 @@ function VacanteDetallePage() {
     vacancyId != null && vacancyId !== ""
       ? `/portal-rrhh/entrevistas/${encodeURIComponent(vacancyId)}`
       : "/portal-rrhh/entrevistas";
-  const assignTestHref = SHOW_PRUEBAS_CROSS_PORTAL_UI
-    ? buildAssignTestHref(pathname || "/portal-rrhh/vacantes")
-    : null;
-
   useEffect(() => {
     let cancelled = false;
     const loadCompanies = async () => {
@@ -2301,7 +2482,6 @@ function VacanteDetallePage() {
     mergedTypeOptions,
     createCatalogSummary,
     companySelectOptions,
-    t,
     tDetail,
   ]);
 
@@ -2394,6 +2574,10 @@ function VacanteDetallePage() {
 
   const vacancyReadOnlyTitle = vacancyRecruiterReadOnlyTitle(vacancyReadOnlyReason);
 
+  const isClosedForAi = useMemo(() => isVacancyClosedForAi(vacancy), [vacancy]);
+  const aiClosedReason = isClosedForAi ? tDetail("aiClosed.disabledReason") : undefined;
+  const aiActionTitle = aiClosedReason ?? vacancyReadOnlyTitle;
+
   const isVacancyDone = useMemo(() => {
     if (!vacancy || typeof vacancy !== "object") return false
     const record = vacancy as Record<string, unknown>
@@ -2427,6 +2611,7 @@ function VacanteDetallePage() {
   const loadSmartCandidates = useCallback(
     async (options?: { silent?: boolean }) => {
       if (!vacancyId) return;
+      if (isClosedForAi) return;
       if (isVacancyReadOnly && !options?.silent) return;
 
       setLoadingSmart(true);
@@ -2459,17 +2644,19 @@ function VacanteDetallePage() {
         if (!options?.silent) {
           setSnackbar({ open: true, variant: "error", message: msg });
         }
+        if (isVacancyReadOnlyConflict(err)) void fetchVacancy(true);
       } finally {
         setLoadingSmart(false);
       }
     },
-    [vacancyId, isVacancyReadOnly, tMatching]
+    [vacancyId, isVacancyReadOnly, isClosedForAi, tMatching]
   );
 
   const handleSearchSmartRecommendations = useCallback(() => {
+    if (isClosedForAi) return;
     setSearchMode("ai");
     void loadSmartCandidates();
-  }, [loadSmartCandidates]);
+  }, [loadSmartCandidates, isClosedForAi]);
 
   const runManualSearch = useCallback(
     async (query: string) => {
@@ -2537,9 +2724,9 @@ function VacanteDetallePage() {
   }, [manualQuery, searchMode, isVacancyReadOnly, runManualSearch]);
 
   useEffect(() => {
-    if (!vacancyId || loading || !isVacancyReadOnly || smartCandidates !== null) return;
+    if (!vacancyId || loading || !isVacancyReadOnly || isClosedForAi || smartCandidates !== null) return;
     void loadSmartCandidates({ silent: true });
-  }, [vacancyId, loading, isVacancyReadOnly, smartCandidates, loadSmartCandidates]);
+  }, [vacancyId, loading, isVacancyReadOnly, isClosedForAi, smartCandidates, loadSmartCandidates]);
 
   useEffect(() => {
     if (!vacancyId) return;
@@ -2554,6 +2741,29 @@ function VacanteDetallePage() {
   const statusConfig = vacancy ? getStatusConfig(vacancy.status, t) : getStatusConfig("activa", t);
   const canSharePublicLink = isVacancyPublicLinkShareable(vacancy);
   const vacancyIsPublished = readVacancyIsPublished(vacancy);
+  /** Backend flag for drafts created with `Vacancies:CreateAsDraft`; legacy Draft rows stay `false`. */
+  const isVacancyDraft =
+    vacancy != null &&
+    typeof vacancy === "object" &&
+    (vacancy as Record<string, unknown>).isPendingActivation === true;
+
+  const handleVacancyActivated = useCallback(
+    (result: { status?: string }) => {
+      setVacancy((prev) =>
+        prev && typeof prev === "object"
+          ? { ...prev, status: result.status || "Open", isPendingActivation: false }
+          : prev
+      );
+      void fetchVacancy(true);
+    },
+    [fetchVacancy]
+  );
+
+  const handleActivateSnackbar = useCallback(
+    (message: string, variant: "success" | "error" = "success") =>
+      setSnackbar({ open: true, message, variant }),
+    []
+  );
   const isPublicationLocked =
     isVacancyReadOnly || savingVacancy || finishingProcess;
 
@@ -2604,17 +2814,30 @@ function VacanteDetallePage() {
   );
 
   const renderPublicationSwitch = () => (
+    <>
+    {isVacancyDraft && vacancyId ? (
+      <ActivateVacancyButton
+        vacancyId={vacancyId}
+        onActivated={handleVacancyActivated}
+        onSnackbar={handleActivateSnackbar}
+        disabled={savingVacancy || finishingProcess}
+      />
+    ) : null}
     <VacancyPublicationSwitch
       checked={vacancyIsPublished}
       onCheckedChange={handleTogglePublication}
       label={
         vacancyIsPublished
-          ? tDetail("publication.published")
+          ? isVacancyDraft
+            ? tDetail("publication.publishOnActivation")
+            : tDetail("publication.published")
           : tDetail("publication.archived")
       }
       description={
         vacancyIsPublished
-          ? tDetail("publication.helperPublished")
+          ? isVacancyDraft
+            ? tDetail("publication.helperPublishOnActivation")
+            : tDetail("publication.helperPublished")
           : tDetail("publication.helperArchived")
       }
       disabled={isPublicationLocked}
@@ -2624,16 +2847,29 @@ function VacanteDetallePage() {
       isBusy={updatingPublication}
       variant="compact"
     />
+    {isVacancyDraft ? (
+      <p className="basis-full font-sans text-xs text-muted-foreground">
+        {tDetail("activation.draftHint")}
+      </p>
+    ) : null}
+    </>
   );
   /** AI match suggestions from vacancy (for "Posibles candidatos" container). */
-  const vacancyCandidates = Array.isArray(vacancy?.aiMatchSuggestions)
-    ? vacancy.aiMatchSuggestions
-    : Array.isArray(vacancy?.matches)
-      ? vacancy.matches
-      : [];
+  const vacancyCandidates = useMemo(
+    () =>
+      Array.isArray(vacancy?.aiMatchSuggestions)
+        ? vacancy.aiMatchSuggestions
+        : Array.isArray(vacancy?.matches)
+          ? vacancy.matches
+          : [],
+    [vacancy?.aiMatchSuggestions, vacancy?.matches]
+  );
 
   /** Applicants for Kanban board. */
-  const applicants = Array.isArray(vacancy?.applicants) ? vacancy.applicants : [];
+  const applicants = useMemo(
+    () => (Array.isArray(vacancy?.applicants) ? vacancy.applicants : []),
+    [vacancy?.applicants]
+  );
 
   /** Calculate if process can be finished based on the current kanban state. */
   const canFinishProcess = useMemo(() => {
@@ -2945,6 +3181,10 @@ function VacanteDetallePage() {
         return next;
       });
       setPendingStageMove(null);
+      if (normalized.withdrawn) {
+        /* El candidato se retiró mientras se veía el tablero: recargar para bloquear la tarjeta. */
+        void fetchVacancy(true).catch(() => {});
+      }
     } finally {
       setLoadingMoveStage(false);
     }
@@ -3110,6 +3350,10 @@ function VacanteDetallePage() {
           delete next[candidateId];
           return next;
         });
+        if (normalized.withdrawn) {
+          /* El candidato se retiró mientras se veía el tablero: recargar para bloquear la tarjeta. */
+          void fetchVacancy(true).catch(() => {});
+        }
       } finally {
         setUpdatingStatusCandidateId(null);
       }
@@ -3231,7 +3475,7 @@ function VacanteDetallePage() {
     .filter((docId) => docId != null && String(docId).trim() !== "");
 
   const handleMatch = useCallback(async () => {
-    if (!vacancyId || isVacancyReadOnly) return;
+    if (!vacancyId || isVacancyReadOnly || isClosedForAi) return;
     const items = displayCandidates
       .map((match, index) => {
         if (!activeSelectedCandidateIds.has(getCandidateId(match, index))) {
@@ -3315,6 +3559,7 @@ function VacanteDetallePage() {
         getApiErrorMessage(err) || tMatching("toasts.matchFailed");
       setMatchError(msg);
       setSnackbar({ open: true, variant: "error", message: msg });
+      if (isVacancyReadOnlyConflict(err)) void fetchVacancy(true);
     } finally {
       setLoadingMatch(false);
       setMatchProgress({
@@ -3332,6 +3577,7 @@ function VacanteDetallePage() {
     fetchVacancy,
     scrollToPossibleCandidates,
     isVacancyReadOnly,
+    isClosedForAi,
     tMatching,
   ]);
 
@@ -3722,10 +3968,11 @@ function VacanteDetallePage() {
                       <div className="flex max-w-full shrink-0 flex-wrap items-center gap-3">
                         {!isEditing ? (
                           <>
-                            {!isVacancyReadOnly ? (
+                            {!isVacancyReadOnly || isClosedForAi ? (
                               <RematchButton
                                 vacancyId={vacancyId}
                                 needsRematch={vacancy.needsRematch}
+                                closedReason={aiClosedReason}
                                 onSuccess={() => fetchVacancy(true)}
                                 onSnackbar={(message, variant = "success") =>
                                   setSnackbar({ open: true, message, variant })
@@ -3752,6 +3999,13 @@ function VacanteDetallePage() {
                                 {tDetail("actions.editVacancy")}
                               </button>
                             ) : null}
+                            {vacancyId ? (
+                              <ExportXlsxButton
+                                endpoint={`/api/recruiter/vacancies/${encodeURIComponent(vacancyId)}/applications/export`}
+                                params={{}}
+                                notFoundMessage={tExport("vacancyNotFound")}
+                              />
+                            ) : null}
                             <Link
                               href={entrevistasHref}
                               className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
@@ -3759,14 +4013,15 @@ function VacanteDetallePage() {
                             >
                               {tDetail("actions.interviews")}
                             </Link>
-                            {assignTestHref ? (
-                              <Link
-                                href={assignTestHref}
+                            {!isVacancyReadOnly && vacancyId ? (
+                              <button
+                                type="button"
+                                onClick={() => setIsCreateEvaluationOpen(true)}
                                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-                                aria-label={tDetail("actions.assignTestAria")}
+                                aria-label={tDetail("actions.createEvaluationAria")}
                               >
-                                {tDetail("actions.assignTest")}
-                              </Link>
+                                {tDetail("actions.createEvaluation")}
+                              </button>
                             ) : null}
                             <Link
                               href={resultadosHref}
@@ -4068,16 +4323,19 @@ function VacanteDetallePage() {
                       />
                     ))}
                   </div>
+                    {isClosedForAi ? <VacancyAiClosedNotice /> : null}
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         type="button"
                         onClick={handleSearchSmartRecommendations}
-                        disabled={loadingSmart || isVacancyReadOnly}
-                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        disabled={loadingSmart || (isVacancyReadOnly && !isClosedForAi)}
+                        aria-disabled={isClosedForAi || undefined}
+                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         aria-label={tMatching("aria.preliminarySearch")}
+                        aria-description={aiClosedReason}
                         aria-busy={loadingSmart}
                         aria-pressed={!isManualSearchMode}
-                        title={vacancyReadOnlyTitle}
+                        title={aiActionTitle}
                       >
                         {loadingSmart ? (
                           <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
@@ -4108,10 +4366,12 @@ function VacanteDetallePage() {
                         <button
                           type="button"
                           onClick={handleMatch}
-                          disabled={loadingMatch || selectedDocumentIds.length === 0 || isVacancyReadOnly}
-                          className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          disabled={loadingMatch || selectedDocumentIds.length === 0 || (isVacancyReadOnly && !isClosedForAi)}
+                          aria-disabled={isClosedForAi || undefined}
+                          className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                           aria-label={tMatching("aria.preliminaryAnalysis")}
-                          title={vacancyReadOnlyTitle}
+                          aria-description={aiClosedReason}
+                          title={aiActionTitle}
                         >
                           {loadingMatch ? (
                             <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
@@ -4498,6 +4758,10 @@ function VacanteDetallePage() {
                                 interviewsLoadState={vacancyInterviewsLoadState}
                                 activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                                 onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                                assessmentCompletedByApplication={
+                                  assessmentCompletedByApplication
+                                }
+                                assignmentsReady={assessmentAssignmentsReady}
                               />
                               );
                             })}
@@ -4864,14 +5128,15 @@ function VacanteDetallePage() {
                           >
                             {tDetail("actions.interviews")}
                           </Link>
-                          {assignTestHref ? (
-                            <Link
-                              href={assignTestHref}
+                          {!isVacancyReadOnly && vacancyId ? (
+                            <button
+                              type="button"
+                              onClick={() => setIsCreateEvaluationOpen(true)}
                               className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-                              aria-label={tDetail("actions.assignTestAria")}
+                              aria-label={tDetail("actions.createEvaluationAria")}
                             >
-                              {tDetail("actions.assignTest")}
-                            </Link>
+                              {tDetail("actions.createEvaluation")}
+                            </button>
                           ) : null}
                           <Link
                             href={resultadosHref}
@@ -5176,16 +5441,19 @@ function VacanteDetallePage() {
                       />
                     ))}
                   </div>
+                  {isClosedForAi ? <VacancyAiClosedNotice /> : null}
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={handleSearchSmartRecommendations}
-                      disabled={loadingSmart || isVacancyReadOnly}
-                      className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                      disabled={loadingSmart || (isVacancyReadOnly && !isClosedForAi)}
+                        aria-disabled={isClosedForAi || undefined}
+                      className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple/50 bg-vo-purple/10 px-4 py-2.5 font-sans text-sm font-medium text-vo-purple transition-colors hover:bg-vo-purple/15 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                       aria-label={tMatching("aria.preliminarySearch")}
+                        aria-description={aiClosedReason}
                       aria-busy={loadingSmart}
                       aria-pressed={!isManualSearchMode}
-                      title={vacancyReadOnlyTitle}
+                      title={aiActionTitle}
                     >
                       {loadingSmart ? (
                         <Loader2 className="h-4 w-4 shrink-0 motion-safe:animate-spin" aria-hidden />
@@ -5217,13 +5485,15 @@ function VacanteDetallePage() {
                         type="button"
                         onClick={handleMatch}
                         disabled={
-                          isVacancyReadOnly ||
+                          (isVacancyReadOnly && !isClosedForAi) ||
                           loadingMatch ||
                           selectedDocumentIds.length === 0
                         }
-                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        aria-disabled={isClosedForAi || undefined}
+                        className="inline-flex w-fit items-center gap-2 rounded-md border border-vo-purple bg-vo-purple px-4 py-2.5 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple-hover focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         aria-label={tMatching("aria.preliminaryAnalysis")}
-                        title={vacancyReadOnlyTitle}
+                          aria-description={aiClosedReason}
+                        title={aiActionTitle}
                       >
                         {loadingMatch ? (
                           <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden />
@@ -5610,6 +5880,10 @@ function VacanteDetallePage() {
                               interviewsLoadState={vacancyInterviewsLoadState}
                               activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                               onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                              assessmentCompletedByApplication={
+                                assessmentCompletedByApplication
+                              }
+                              assignmentsReady={assessmentAssignmentsReady}
                             />
                             );
                           })}
@@ -5629,6 +5903,25 @@ function VacanteDetallePage() {
         variant={snackbar.variant}
         message={snackbar.message}
       />
+
+      {isCreateEvaluationOpen && vacancyId ? (
+        <PruebasEvaluationEditor
+          mode="create"
+          presentation="modal"
+          vacancyId={vacancyId}
+          onRequestClose={() => setIsCreateEvaluationOpen(false)}
+          onPersisted={(notice) => {
+            setIsCreateEvaluationOpen(false);
+            setSnackbar({
+              open: true,
+              variant: "success",
+              message: notice.linkId
+                ? tDetail("toasts.evaluationLinked")
+                : tDetail("toasts.evaluationCreated"),
+            });
+          }}
+        />
+      ) : null}
 
       <FinishVacancyProcessModal
         isOpen={finishProcessModalOpen}

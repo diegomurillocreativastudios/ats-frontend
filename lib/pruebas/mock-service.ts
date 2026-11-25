@@ -5,11 +5,6 @@ import {
 } from "@/lib/pruebas/dashboard"
 import { expiresAtIsoFromYmd, isExpiresAtValid } from "@/lib/pruebas/assignments"
 import {
-  resolveCandidateDemo,
-  type CandidateDemoView,
-} from "@/lib/pruebas/candidate-session"
-import {
-  canStartSession,
   evaluateEligibility,
   isVacancyClosed,
 } from "@/lib/pruebas/eligibility"
@@ -263,6 +258,11 @@ export async function listTrackingEvents(
 export async function listApplications() {
   const store = await gate()
   return [...store.applications]
+}
+
+export async function listStages() {
+  const store = await gate()
+  return [...store.stages]
 }
 
 export async function listVacancies() {
@@ -846,86 +846,6 @@ function requireOpenApplicationForAssignment(
   if (closed.closed) {
     throw new MockServiceError("application_closed")
   }
-}
-
-export async function getCandidateDemo(
-  demoToken: string,
-  wallClockMs: number = Date.now(),
-): Promise<CandidateDemoView> {
-  const store = await gate()
-  if (getMockRuntime().scenario === "empty") {
-    return { screen: "invalid" }
-  }
-  return resolveCandidateDemo({
-    store,
-    demoToken,
-    nowIso: MOCK_NOW,
-    wallClockMs,
-  })
-}
-
-export async function createSession(input: {
-  assignmentId: string
-  startedAt: string
-  deadlineAt: string
-}): Promise<MockSession> {
-  await gate()
-  const store = requirePopulatedStore()
-  const assignment = store.assignments.find(
-    (item) => item.id === input.assignmentId,
-  )
-  if (!assignment) {
-    throw new MockServiceError("not_found")
-  }
-  requireOpenApplicationForAssignment(store, assignment)
-  const sessionsForAssignment = store.sessions.filter(
-    (session) => session.assignmentId === assignment.id,
-  )
-  const start = canStartSession({
-    assignment,
-    sessionsForAssignment,
-    now: MOCK_NOW,
-  })
-  if (start.ok === false) {
-    throw new MockServiceError(start.reason)
-  }
-  const attemptNumber = sessionsForAssignment.length + 1
-  const session: MockSession = {
-    id: `ses-${store.sessions.length + 1}`,
-    assignmentId: assignment.id,
-    attemptNumber,
-    startedAt: input.startedAt,
-    deadlineAt: input.deadlineAt,
-    status: "in_progress",
-    answers: [],
-  }
-  store.sessions.push(session)
-  assignment.status = "in_progress"
-  return { ...session, answers: [...session.answers] }
-}
-
-export async function saveSessionAnswers(
-  sessionId: string,
-  answers: MockSession["answers"],
-): Promise<MockSession> {
-  await gate()
-  const store = requirePopulatedStore()
-  const session = store.sessions.find((item) => item.id === sessionId)
-  if (!session) {
-    throw new MockServiceError("not_found")
-  }
-  if (session.status !== "in_progress") {
-    throw new MockServiceError("action_not_allowed")
-  }
-  const assignment = store.assignments.find(
-    (item) => item.id === session.assignmentId,
-  )
-  if (!assignment) {
-    throw new MockServiceError("not_found")
-  }
-  requireOpenApplicationForAssignment(store, assignment)
-  session.answers = answers.map((answer) => ({ ...answer }))
-  return { ...session, answers: [...session.answers] }
 }
 
 export async function submitSession(sessionId: string): Promise<MockSession> {

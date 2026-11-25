@@ -26,6 +26,7 @@ const OPORTUNIDADES = "Portal Oportunidades"
 const PRUEBAS_PATH_LABEL = {
   evaluaciones: "Evaluaciones",
   preguntas: "Banco de preguntas",
+  "catalogo-ipip": "Catálogo IPIP",
   vinculaciones: "Vinculaciones",
   asignaciones: "Asignaciones",
   seguimiento: "Seguimiento",
@@ -33,6 +34,7 @@ const PRUEBAS_PATH_LABEL = {
   resultados: "Resultados",
   reportes: "Reportes",
   "vista-previa": "Vista previa",
+  versiones: "Versiones",
 }
 
 /** Une partes con " | " (siempre incluye el prefijo ApplicanTree). */
