@@ -34,6 +34,7 @@ import {
   type OpportunityListResponse,
   type OpportunityVacancySummary,
 } from "@/lib/api/public-vacancies"
+import { VacancyAllowedCountriesTag } from "@/components/shared/VacancyAllowedCountriesTag"
 import { VacancyLocationLabel } from "@/components/shared/VacancyLocationLabel"
 import { buildPublicVacancyPath } from "@/lib/vacancies/vacancy-public-path"
 import {
@@ -335,6 +336,11 @@ function OpportunityCard({
               emptyLabel={t("fallbackLocation")}
             />
           </p>
+          <VacancyAllowedCountriesTag
+            className="mt-1"
+            isOpenToAllCountries={vacancy.isOpenToAllCountries}
+            allowedCountryCodes={vacancy.allowedCountryCodes}
+          />
         </div>
 
         <div className="flex items-center justify-start lg:justify-end">

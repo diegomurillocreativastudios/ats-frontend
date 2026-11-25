@@ -68,6 +68,13 @@ import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary
 import { FinishVacancyProcessModal } from "@/components/rrhh/FinishVacancyProcessModal"
 import { VacancyPasteConfirmModal } from "@/components/rrhh/vacancy-paste-confirm-modal"
 import { VacancyLocationFields } from "@/components/rrhh/VacancyLocationFields"
+import { VacancyAllowedCountriesFields } from "@/components/rrhh/VacancyAllowedCountriesFields"
+import {
+  appendAllowedCountriesToPayload,
+  isAllowedCountriesSelectionValid,
+  readVacancyAllowedCountries,
+  sameAllowedCountries,
+} from "@/lib/vacancies/allowed-countries"
 import { VacancyDataProtectionLawsField } from "@/components/rrhh/VacancyDataProtectionLawsField"
 import { RequirementsDisplay } from "@/components/rrhh/requirements-display"
 import { toRequirementStorageKey } from "@/lib/vacancies/format-requirement-key"
@@ -1286,6 +1293,10 @@ function VacanteDetallePage() {
   const [editAdvantages, setEditAdvantages] = useState("");
   const [editCountryCode, setEditCountryCode] = useState("");
   const [editStateCode, setEditStateCode] = useState("");
+  const [editAllowedCountries, setEditAllowedCountries] = useState({
+    isOpenToAllCountries: true,
+    allowedCountryCodes: [],
+  });
   const [editVacancyDepartmentId, setEditVacancyDepartmentId] = useState("");
   const [editVacancyModalityId, setEditVacancyModalityId] = useState("");
   const [editVacancyTypeId, setEditVacancyTypeId] = useState("");
@@ -1730,6 +1741,7 @@ function VacanteDetallePage() {
         : ""
     );
     setEditStateCode(readVacancyStateCode(v) ?? "");
+    setEditAllowedCountries(readVacancyAllowedCountries(v));
     setEditTitle(String(v.title ?? "").trim());
     setEditDescription(String(v.description ?? "").trim());
     setEditDetails(v.details == null ? "" : String(v.details));
@@ -1821,6 +1833,9 @@ function VacanteDetallePage() {
     if (normalizeDataProtectionLawIds(editDataProtectionLawIds).length === 0) {
       nextErrors.laws = t("form.validation.lawsRequired");
     }
+    if (!isAllowedCountriesSelectionValid(editAllowedCountries)) {
+      nextErrors.allowedCountries = t("form.validation.allowedCountriesRequired");
+    }
 
     setEditErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -1831,6 +1846,7 @@ function VacanteDetallePage() {
     editPresentationDueDate,
     editRequirements,
     editDataProtectionLawIds,
+    editAllowedCountries,
     t,
   ]);
 
@@ -2079,6 +2095,10 @@ function VacanteDetallePage() {
           .trim()
           .toUpperCase() ||
       nextStateCode !== currentStateCode ||
+      !sameAllowedCountries(
+        editAllowedCountries,
+        readVacancyAllowedCountries(vacancy)
+      ) ||
       nextDepartmentId !== (getVacancyDepartmentId(vacancy) || null) ||
       nextModalityId !== (getVacancyModalityId(vacancy) || null) ||
       nextTypeId !== (getVacancyTypeId(vacancy) || null) ||
@@ -2123,6 +2143,7 @@ function VacanteDetallePage() {
           countryCode: editCountryCode,
           stateCode: editStateCode,
         });
+        appendAllowedCountriesToPayload(payload, editAllowedCountries);
         payload.dataProtectionLawIds = normalizeDataProtectionLawIds(editDataProtectionLawIds);
         if (companyChanged) {
           payload.companyId = editCompanyId;
@@ -2182,6 +2203,8 @@ function VacanteDetallePage() {
           countryCode: payload.countryCode,
           stateCode: payload.stateCode,
           state_code: payload.stateCode,
+          isOpenToAllCountries: payload.isOpenToAllCountries,
+          allowedCountryCodes: payload.allowedCountryCodes,
           companyId: companyChanged ? editCompanyId : prev?.companyId,
           company: companyChanged ? nextCompanyName : prev?.company,
           vacancyDepartmentId: editVacancyDepartmentId || null,
@@ -2263,6 +2286,7 @@ function VacanteDetallePage() {
     editAdvantages,
     editCountryCode,
     editStateCode,
+    editAllowedCountries,
     editVacancyDepartmentId,
     editVacancyModalityId,
     editVacancyTypeId,
@@ -3505,6 +3529,20 @@ function VacanteDetallePage() {
                                 stateLabel={t("form.fields.state.label")}
                                 disabled={savingVacancy}
                               />
+                              <VacancyAllowedCountriesFields
+                                idPrefix="edit-vacancy-allowed-countries-desktop"
+                                value={editAllowedCountries}
+                                onChange={(next) => {
+                                  setEditAllowedCountries(next)
+                                  setEditErrors((prev) => {
+                                    const rest = { ...prev }
+                                    delete rest.allowedCountries
+                                    return rest
+                                  })
+                                }}
+                                error={editErrors.allowedCountries}
+                                disabled={savingVacancy}
+                              />
                               <div className="grid gap-4 md:grid-cols-2">
                                 <div className="flex flex-col gap-2">
                                   <label className="font-sans text-sm font-medium text-foreground" htmlFor="edit-vacancy-type-desktop">
@@ -4614,6 +4652,20 @@ function VacanteDetallePage() {
                                 stateSelectId="edit-vacancy-state-mobile"
                                 countryLabel={t("form.fields.country.label")}
                                 stateLabel={t("form.fields.state.label")}
+                                disabled={savingVacancy}
+                              />
+                              <VacancyAllowedCountriesFields
+                                idPrefix="edit-vacancy-allowed-countries-mobile"
+                                value={editAllowedCountries}
+                                onChange={(next) => {
+                                  setEditAllowedCountries(next)
+                                  setEditErrors((prev) => {
+                                    const rest = { ...prev }
+                                    delete rest.allowedCountries
+                                    return rest
+                                  })
+                                }}
+                                error={editErrors.allowedCountries}
                                 disabled={savingVacancy}
                               />
                               <div className="grid gap-4 md:grid-cols-2">

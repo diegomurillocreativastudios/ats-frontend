@@ -12,6 +12,12 @@ import {
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies";
 import { VacancyLocationFields } from "@/components/rrhh/VacancyLocationFields";
+import { VacancyAllowedCountriesFields } from "@/components/rrhh/VacancyAllowedCountriesFields";
+import {
+  appendAllowedCountriesToPayload,
+  isAllowedCountriesSelectionValid,
+  type VacancyAllowedCountriesSelection,
+} from "@/lib/vacancies/allowed-countries";
 import { VacancyDataProtectionLawsField } from "@/components/rrhh/VacancyDataProtectionLawsField";
 import { VacancyPasteConfirmModal } from "@/components/rrhh/vacancy-paste-confirm-modal";
 import { VacancyPublicationSwitch } from "@/components/rrhh/vacancy-publication-switch";
@@ -61,6 +67,11 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
   const [ventajas, setVentajas] = useState("");
   const [countryCode, setCountryCode] = useState("");
   const [stateCode, setStateCode] = useState("");
+  const [allowedCountries, setAllowedCountries] =
+    useState<VacancyAllowedCountriesSelection>({
+      isOpenToAllCountries: false,
+      allowedCountryCodes: [],
+    });
   const [vacancyDepartmentId, setVacancyDepartmentId] = useState("");
   const [vacancyModalityId, setVacancyModalityId] = useState("");
   const [vacancyTypeId, setVacancyTypeId] = useState("");
@@ -262,6 +273,9 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
     if (!selectedCompanyId.trim()) {
       nextErrors.empresa = t("validation.companyRequired");
     }
+    if (!isAllowedCountriesSelectionValid(allowedCountries)) {
+      nextErrors.allowedCountries = t("validation.allowedCountriesRequired");
+    }
     if (normalizeDataProtectionLawIds(dataProtectionLawIds).length === 0) {
       nextErrors.laws = t("validation.lawsRequired");
     }
@@ -325,6 +339,7 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
       },
     };
     appendVacancyLocationToPayload(payload, { countryCode, stateCode });
+    appendAllowedCountriesToPayload(payload, allowedCountries);
     payload.vacancyTypeId = vacancyTypeId.trim()
     const presentationDueAtUtc =
       dateInputValueToPresentationDueAtUtc(presentationDueDate)
@@ -375,6 +390,7 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
     lawSelectionTouchedRef.current = false;
     presentationDueTouchedRef.current = false;
     setSelectedCompanyId("");
+    setAllowedCountries({ isOpenToAllCountries: false, allowedCountryCodes: [] });
     setRequerimientos([createEmptyRequirement()]);
     setIsPublished(true);
     setErrors({});
@@ -393,6 +409,8 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
     if (ventajas.trim() !== "") return true
     if (countryCode.trim() !== "") return true
     if (stateCode.trim() !== "") return true
+    if (allowedCountries.isOpenToAllCountries) return true
+    if (allowedCountries.allowedCountryCodes.length > 0) return true
     if (vacancyDepartmentId !== "") return true
     if (vacancyModalityId !== "") return true
     if (vacancyTypeId !== "") return true
@@ -693,6 +711,18 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
           onChange={({ countryCode: nextCountryCode, stateCode: nextStateCode }) => {
             setCountryCode(nextCountryCode)
             setStateCode(nextStateCode)
+            // Suggest the location country as an allowed country; the user can remove it.
+            if (nextCountryCode && nextCountryCode !== countryCode) {
+              setAllowedCountries((prev) =>
+                prev.isOpenToAllCountries ||
+                prev.allowedCountryCodes.includes(nextCountryCode)
+                  ? prev
+                  : {
+                      ...prev,
+                      allowedCountryCodes: [...prev.allowedCountryCodes, nextCountryCode],
+                    }
+              )
+            }
           }}
           countrySelectId="vacante-pais"
           stateSelectId="vacante-estado"
@@ -702,6 +732,21 @@ export default function NuevaVacanteModal({ isOpen, onClose, onSubmit, onSnackba
           unspecifiedLabel={tLocation("unspecified")}
           loadCountriesErrorLabel={tLocation("loadCountriesError")}
           loadStatesErrorLabel={tLocation("loadStatesError")}
+          disabled={loading}
+        />
+
+        <VacancyAllowedCountriesFields
+          idPrefix="vacante-allowed-countries"
+          value={allowedCountries}
+          onChange={(next) => {
+            setAllowedCountries(next)
+            setErrors((prev) => {
+              const rest = { ...prev }
+              delete rest.allowedCountries
+              return rest
+            })
+          }}
+          error={errors.allowedCountries}
           disabled={loading}
         />
 
