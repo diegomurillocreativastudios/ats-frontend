@@ -8,6 +8,7 @@ admon
 aeiouun
 Ajustá
 Almeria
+alvaro
 america
 american
 analisis
@@ -180,6 +181,7 @@ navbars
 necesitás
 noasist
 nora
+Normalised
 noshow
 nosniff
 officedocument
@@ -199,6 +201,8 @@ parseo
 paus
 Pedile
 pendient
+pendingmanualreview
+pendingreview
 Pensilvania
 phonecode
 pqji
@@ -282,6 +286,7 @@ Sofía
 Solicitá
 spanish
 sparticuz
+spreadsheetml
 subpuntajes
 subrutas
 Sumá
