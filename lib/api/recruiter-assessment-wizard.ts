@@ -1,0 +1,332 @@
+import { apiClient, type ApiClientError } from "@/lib/api"
+import {
+  normalizeAssessmentTestDetail,
+  type AssessmentTestDetailView,
+} from "@/lib/api/recruiter-assessments-tests"
+
+/**
+ * Wizard de evaluaciones con IA desde la vacante (ATS-PR-003).
+ * Spec: docs/ats-pr-003-wizard-frontend.md · backend: docs/ats-pr-003-wizard-evaluaciones.md (ats-backend).
+ */
+const RECRUITER_PATH = "/api/recruiter"
+const DRAFTS_PATH = `${RECRUITER_PATH}/assessment-wizard/drafts`
+
+export type WizardSeniority = "Junior" | "Mid" | "Senior"
+export type WizardDifficulty = "Easy" | "Medium" | "Hard"
+export type WizardQuestionType = "SingleChoice" | "MultipleChoice" | "TrueFalse" | "ShortText" | "OpenText"
+export type WizardDraftStatus = "InProgress" | "Confirmed" | "Published" | "Discarded"
+export type AssessmentOriginName = "Manual" | "AiGenerated" | "Template" | "Catalog"
+
+export interface WizardCompetency {
+  key: string
+  name: string
+  weight: number
+}
+
+export interface WizardContext {
+  name: string | null
+  roleTitle: string | null
+  area: string | null
+  seniority: WizardSeniority | null
+  language: string | null
+  requirements: string | null
+  technicalSheet: string | null
+}
+
+export interface WizardConfiguration {
+  competencies: WizardCompetency[]
+  allowedQuestionTypes: WizardQuestionType[]
+  questionCount: number | null
+  difficulty: WizardDifficulty | null
+  theoryPercent: number | null
+  durationMinutes: number | null
+  maxAttempts: number | null
+  validityDays: number | null
+  passingScorePercent: number | null
+  shuffleQuestions: boolean | null
+  instructions: string | null
+}
+
+export interface WizardConfig {
+  context: WizardContext
+  configuration: WizardConfiguration
+  application: { sendNow: boolean; autoAssign: boolean }
+}
+
+export interface WizardFieldError {
+  field: string
+  message: string
+}
+
+export interface WizardDraft {
+  id: string
+  vacancyId: string
+  status: WizardDraftStatus
+  currentStep: number
+  config: WizardConfig
+  /** Errores por número de paso (1 contexto, 2 configuración). */
+  stepErrors: Record<number, WizardFieldError[]>
+  assessmentTestId: string | null
+  generationRunId: string | null
+  updatedAtUtc: string | null
+}
+
+export interface WizardConfirmResult {
+  draft: WizardDraft
+  testId: string
+}
+
+export interface WizardPublishResult {
+  draft: WizardDraft
+  testId: string
+  vacancyLinkId: string
+  templateTestId: string | null
+}
+
+export interface VacancyAssessmentTabTest {
+  testId: string
+  title: string
+  type: "Technical" | "Psychometric"
+  origin: AssessmentOriginName
+  status: "Draft" | "Published" | "Archived"
+  versionNumber: number
+  linkId: string | null
+  linkActive: boolean
+}
+
+export interface VacancyAssessmentTabDraft {
+  draftId: string
+  name: string | null
+  currentStep: number
+  status: WizardDraftStatus
+  updatedAtUtc: string | null
+}
+
+export interface VacancyAssessmentTab {
+  tests: VacancyAssessmentTabTest[]
+  drafts: VacancyAssessmentTabDraft[]
+}
+
+export type WizardErrorCode =
+  | "wizard_step_invalid"
+  | "wizard_step_out_of_order"
+  | "wizard_already_confirmed"
+  | "wizard_not_confirmed"
+  | "wizard_not_in_progress"
+  | "generation_failed"
+  | "generation_unavailable"
+  | "ipip_unavailable"
+  | "ipip_already_linked"
+  | "not_found"
+
+// ------------------------------------------------------------------ normalization
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {}
+}
+
+function str(value: unknown): string | null {
+  return typeof value === "string" ? value : null
+}
+
+function num(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null
+}
+
+function list<T>(value: unknown, map: (item: unknown) => T | null): T[] {
+  return Array.isArray(value) ? value.map(map).filter((item): item is T => item !== null) : []
+}
+
+function normalizeFieldErrors(value: unknown): WizardFieldError[] {
+  return list(value, (item) => {
+    const row = asRecord(item)
+    const message = str(row.message)
+    return message ? { field: str(row.field) ?? "", message } : null
+  })
+}
+
+export function normalizeWizardConfig(raw: unknown): WizardConfig {
+  const record = asRecord(raw)
+  const context = asRecord(record.context)
+  const configuration = asRecord(record.configuration)
+  const application = asRecord(record.application)
+  return {
+    context: {
+      name: str(context.name),
+      roleTitle: str(context.roleTitle),
+      area: str(context.area),
+      seniority: (str(context.seniority) as WizardSeniority | null) ?? null,
+      language: str(context.language),
+      requirements: str(context.requirements),
+      technicalSheet: str(context.technicalSheet),
+    },
+    configuration: {
+      competencies: list(configuration.competencies, (item) => {
+        const row = asRecord(item)
+        return { key: str(row.key) ?? "", name: str(row.name) ?? "", weight: num(row.weight) ?? 0 }
+      }),
+      allowedQuestionTypes: list(configuration.allowedQuestionTypes, (item) => str(item) as WizardQuestionType | null),
+      questionCount: num(configuration.questionCount),
+      difficulty: (str(configuration.difficulty) as WizardDifficulty | null) ?? null,
+      theoryPercent: num(configuration.theoryPercent),
+      durationMinutes: num(configuration.durationMinutes),
+      maxAttempts: num(configuration.maxAttempts),
+      validityDays: num(configuration.validityDays),
+      passingScorePercent: num(configuration.passingScorePercent),
+      shuffleQuestions: typeof configuration.shuffleQuestions === "boolean" ? configuration.shuffleQuestions : null,
+      instructions: str(configuration.instructions),
+    },
+    application: {
+      sendNow: application.sendNow === true,
+      autoAssign: application.autoAssign === true,
+    },
+  }
+}
+
+export function normalizeWizardDraft(raw: unknown): WizardDraft {
+  const record = asRecord(raw)
+  const stepErrors: Record<number, WizardFieldError[]> = {}
+  for (const [step, errors] of Object.entries(asRecord(record.stepErrors))) {
+    const parsed = Number(step)
+    if (Number.isInteger(parsed)) stepErrors[parsed] = normalizeFieldErrors(errors)
+  }
+  return {
+    id: str(record.id) ?? "",
+    vacancyId: str(record.vacancyId) ?? "",
+    status: (str(record.status) as WizardDraftStatus | null) ?? "InProgress",
+    currentStep: num(record.currentStep) ?? 1,
+    config: normalizeWizardConfig(record.config),
+    stepErrors,
+    assessmentTestId: str(record.assessmentTestId),
+    generationRunId: str(record.generationRunId),
+    updatedAtUtc: str(record.updatedAtUtc),
+  }
+}
+
+export function normalizeVacancyAssessmentTab(raw: unknown): VacancyAssessmentTab {
+  const record = asRecord(raw)
+  return {
+    tests: list(record.tests, (item) => {
+      const row = asRecord(item)
+      const testId = str(row.testId)
+      if (!testId) return null
+      return {
+        testId,
+        title: str(row.title) ?? "",
+        type: str(row.type) === "Psychometric" ? "Psychometric" : "Technical",
+        origin: (str(row.origin) as AssessmentOriginName | null) ?? "Manual",
+        status: (str(row.status) as VacancyAssessmentTabTest["status"] | null) ?? "Draft",
+        versionNumber: num(row.versionNumber) ?? 0,
+        linkId: str(row.linkId),
+        linkActive: row.linkActive === true,
+      }
+    }),
+    drafts: list(record.drafts, (item) => {
+      const row = asRecord(item)
+      const draftId = str(row.draftId)
+      if (!draftId) return null
+      return {
+        draftId,
+        name: str(row.name),
+        currentStep: num(row.currentStep) ?? 1,
+        status: (str(row.status) as WizardDraftStatus | null) ?? "InProgress",
+        updatedAtUtc: str(row.updatedAtUtc),
+      }
+    }),
+  }
+}
+
+function testIdOf(raw: unknown): string {
+  return str(asRecord(asRecord(raw).test).id) ?? ""
+}
+
+// ------------------------------------------------------------------ errors
+
+export function getWizardErrorCode(error: unknown): WizardErrorCode | string | null {
+  if (typeof error !== "object" || error === null) return null
+  const body = asRecord((error as ApiClientError).body)
+  const code = str(body.code)?.trim()
+  if (code) return code
+  return (error as ApiClientError).status === 404 ? "not_found" : null
+}
+
+export function getWizardFieldErrors(error: unknown): WizardFieldError[] {
+  if (typeof error !== "object" || error === null) return []
+  return normalizeFieldErrors(asRecord((error as ApiClientError).body).errors)
+}
+
+// ------------------------------------------------------------------ endpoints
+
+const vacancyPath = (vacancyId: string) => `${RECRUITER_PATH}/vacancies/${encodeURIComponent(vacancyId)}`
+const draftPath = (draftId: string) => `${DRAFTS_PATH}/${encodeURIComponent(draftId)}`
+
+export async function getWizardPrefill(vacancyId: string): Promise<WizardConfig> {
+  return normalizeWizardConfig(await apiClient.get(`${vacancyPath(vacancyId)}/assessment-wizard/prefill`))
+}
+
+export async function createWizardDraft(vacancyId: string): Promise<WizardDraft> {
+  return normalizeWizardDraft(await apiClient.post(`${vacancyPath(vacancyId)}/assessment-wizard/drafts`, {}))
+}
+
+export async function getWizardDraft(draftId: string): Promise<WizardDraft> {
+  return normalizeWizardDraft(await apiClient.get(draftPath(draftId)))
+}
+
+export async function saveWizardDraft(draftId: string, config: WizardConfig): Promise<WizardDraft> {
+  return normalizeWizardDraft(await apiClient.put(draftPath(draftId), config))
+}
+
+export async function completeWizardStep(draftId: string, step: 1 | 2): Promise<WizardDraft> {
+  return normalizeWizardDraft(await apiClient.post(`${draftPath(draftId)}/steps/${step}/complete`, {}))
+}
+
+export async function confirmWizardDraft(draftId: string): Promise<WizardConfirmResult> {
+  const raw = await apiClient.post(`${draftPath(draftId)}/confirm`, {})
+  return { draft: normalizeWizardDraft(asRecord(raw).draft), testId: testIdOf(raw) }
+}
+
+export async function publishWizardDraft(
+  draftId: string,
+  input: { saveAsTemplate: boolean; templateTitle?: string },
+): Promise<WizardPublishResult> {
+  const raw = asRecord(await apiClient.post(`${draftPath(draftId)}/publish`, input))
+  return {
+    draft: normalizeWizardDraft(raw.draft),
+    testId: testIdOf(raw),
+    vacancyLinkId: str(raw.vacancyLinkId) ?? "",
+    templateTestId: str(raw.templateTestId),
+  }
+}
+
+export async function discardWizardDraft(draftId: string): Promise<void> {
+  await apiClient.delete(draftPath(draftId))
+}
+
+export async function linkIpipAssessment(
+  vacancyId: string,
+  ipipInstrumentVersionId: string,
+): Promise<{ testId: string; vacancyLinkId: string }> {
+  const raw = await apiClient.post(`${vacancyPath(vacancyId)}/assessments/ipip`, { ipipInstrumentVersionId })
+  return { testId: testIdOf(raw), vacancyLinkId: str(asRecord(raw).vacancyLinkId) ?? "" }
+}
+
+export async function getVacancyAssessmentTab(vacancyId: string): Promise<VacancyAssessmentTab> {
+  return normalizeVacancyAssessmentTab(await apiClient.get(`${vacancyPath(vacancyId)}/assessment-tab`))
+}
+
+export async function regenerateWizardQuestion(
+  draftId: string,
+  questionId: string,
+): Promise<AssessmentTestDetailView> {
+  const raw = await apiClient.post(
+    `${draftPath(draftId)}/questions/${encodeURIComponent(questionId)}/regenerate`,
+    {},
+  )
+  const detail = normalizeAssessmentTestDetail(raw)
+  if (!detail) {
+    throw new Error("Invalid assessment detail returned after question regeneration.")
+  }
+  return detail
+}

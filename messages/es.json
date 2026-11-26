@@ -748,6 +748,28 @@
       "title": "Evaluaciones",
       "description": "Inventario de pruebas técnicas. Estados de definición: borrador, publicada y archivada.",
       "create": "Nueva evaluación",
+      "createWithAi": "Nueva con IA",
+      "aiPicker": {
+        "title": "Nueva evaluación con IA",
+        "description": "Elige la vacante para precargar el puesto, área y requisitos en el asistente.",
+        "vacancyLabel": "Vacante",
+        "vacancyPlaceholder": "Selecciona una vacante",
+        "continue": "Continuar al asistente",
+        "cancel": "Cancelar",
+        "loadError": "No pudimos cargar las vacantes.",
+        "emptyTitle": "No hay vacantes disponibles",
+        "emptyDescription": "Crea o publica una vacante primero para generar su evaluación con IA.",
+        "goToVacancies": "Ir a vacantes",
+        "backToEvaluations": "Volver a evaluaciones",
+        "searchPlaceholder": "Buscar por puesto, empresa, área o código…",
+        "companyFilter": "Filtrar por empresa",
+        "allCompanies": "Todas las empresas",
+        "resultsCount": "{count} vacantes",
+        "noMatches": "No hay vacantes que coincidan con tu búsqueda.",
+        "clearFilters": "Limpiar filtros",
+        "closedBadge": "Cerrada",
+        "loadingVacancies": "Cargando vacantes…"
+      },
       "search": "Buscar por título",
       "searchPlaceholder": "Nombre de la evaluación",
       "filters": {
@@ -799,7 +821,8 @@
         "true_false": "Verdadero o falso",
         "likert": "Likert",
         "numeric": "Numérica",
-        "open": "Abierta"
+        "open": "Abierta",
+        "short_text": "Respuesta corta"
       },
       "duplicateTitle": "Copia de {title}",
       "confirmPublish": {
@@ -1085,7 +1108,8 @@
         "true_false": "Verdadero o falso",
         "likert": "Likert",
         "numeric": "Numérica",
-        "open": "Abierta"
+        "open": "Abierta",
+        "short_text": "Respuesta corta"
       },
       "table": {
         "prompt": "Enunciado",
@@ -1125,13 +1149,18 @@
         "rubric": "Rúbrica",
         "moveUp": "Subir opción {index}",
         "moveDown": "Bajar opción {index}",
-        "removeOption": "Eliminar opción {index}"
+        "removeOption": "Eliminar opción {index}",
+        "acceptedAnswers": "Respuestas aceptadas",
+        "acceptedAnswer": "Respuesta aceptada {index}",
+        "addAcceptedAnswer": "Agregar respuesta aceptada",
+        "removeAcceptedAnswer": "Quitar la respuesta aceptada {index}"
       },
       "hints": {
         "multipleChoiceScoring": "La puntuación es todo o nada: se otorgan los puntos solo si se marcan todas las opciones correctas y ninguna incorrecta.",
         "likertScale": "La escala Likert es fija de 1 a 5. No hay respuesta correcta ni puntos.",
         "numericDemo": "La tolerancia define el margen aceptado respecto al valor esperado.",
-        "openReview": "Las respuestas abiertas requieren revisión manual en la cola de revisión."
+        "openReview": "Las respuestas abiertas requieren revisión manual en la cola de revisión.",
+        "shortTextScoring": "Se califica sola: es correcta si coincide con alguna respuesta aceptada, sin distinguir mayúsculas, acentos ni espacios."
       },
       "validation": {
         "promptRequired": "Escribe un enunciado.",
@@ -1144,7 +1173,8 @@
         "dimensionRequired": "Indica la dimensión del ítem.",
         "expectedRequired": "Indica la respuesta numérica esperada.",
         "toleranceRange": "La tolerancia debe ser cero o un número positivo.",
-        "rubricRequired": "Escribe la rúbrica de evaluación."
+        "rubricRequired": "Escribe la rúbrica de evaluación.",
+        "acceptedAnswersRequired": "Agrega al menos una respuesta aceptada."
       },
       "preview": {
         "title": "Vista previa del candidato",
@@ -1935,7 +1965,8 @@
         "trueLabel": "Verdadero",
         "falseLabel": "Falso",
         "numericLabel": "Tu respuesta numérica",
-        "openLabel": "Tu respuesta"
+        "openLabel": "Tu respuesta",
+        "shortTextCounter": "{count} / {max}"
       },
       "actions": {
         "back": "Volver"
@@ -2070,6 +2101,214 @@
         "reviewed": "Calificada",
         "notReviewed": "Sin calificar"
       }
+    },
+    "wizard": {
+      "title": "Nueva evaluación con IA",
+      "steps": {
+        "navLabel": "Pasos del asistente",
+        "progress": "Paso {step} de {total}: {label}",
+        "context": "Contexto",
+        "configuration": "Configuración",
+        "summary": "Resumen",
+        "review": "Revisión",
+        "application": "Aplicación"
+      },
+      "source": {
+        "title": "Desde la vacante",
+        "hint": "Estos datos vienen de la vacante. Puedes cambiarlos en la evaluación sin modificar la vacante.",
+        "role": "Puesto",
+        "area": "Área",
+        "requirements": "Requisitos",
+        "language": "Idioma",
+        "empty": "Sin dato",
+        "toggle": "Ver datos de la vacante"
+      },
+      "context": {
+        "heading": "¿Para qué puesto es la evaluación?",
+        "lead": "Revisa lo que tomamos de la vacante y completa lo que falte.",
+        "name": "Nombre de la evaluación",
+        "nameHint": "Así aparecerá en la lista de pruebas.",
+        "roleTitle": "Puesto",
+        "area": "Área",
+        "seniority": "Seniority",
+        "seniorityPlaceholder": "Elige un nivel",
+        "language": "Idioma de las preguntas",
+        "requirements": "Requisitos que debe cubrir",
+        "technicalSheet": "Ficha técnica (opcional)"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Intermedio",
+        "Senior": "Senior"
+      },
+      "languages": {
+        "es": "Español",
+        "en": "Inglés"
+      },
+      "configuration": {
+        "heading": "¿Qué debe medir la evaluación?",
+        "lead": "Elige las competencias y cuánto pesa cada una. El resto ya tiene valores recomendados.",
+        "competencies": "Competencias y peso",
+        "competencyName": "Competencia {index}",
+        "weightOf": "Peso de {name}",
+        "fromRequirements": "de los requisitos",
+        "removeCompetency": "Quitar {name}",
+        "addCompetency": "Agregar competencia",
+        "totalOk": "Suman 100 %",
+        "totalBad": "Suman {total} %. Deben sumar 100 %.",
+        "questionTypes": "Tipos de pregunta",
+        "questionCount": "Cantidad de preguntas",
+        "difficulty": "Dificultad",
+        "theoryPercent": "Teoría y práctica",
+        "theoryValue": "{theory} % teoría · {practice} % práctica",
+        "durationMinutes": "Duración (minutos)",
+        "moreOptions": "Más opciones",
+        "moreOptionsHint": "Intentos, vigencia, nota mínima, orden e instrucciones",
+        "maxAttempts": "Intentos permitidos",
+        "validityDays": "Vigencia (días)",
+        "passingScorePercent": "Nota mínima (%)",
+        "shuffleQuestions": "Mostrar las preguntas en orden aleatorio",
+        "instructions": "Instrucciones para el candidato (opcional)",
+        "instructionsHint": "Se muestran al candidato antes de empezar."
+      },
+      "questionTypes": {
+        "SingleChoice": "Selección única",
+        "MultipleChoice": "Selección múltiple",
+        "TrueFalse": "Verdadero / falso",
+        "ShortText": "Respuesta corta",
+        "OpenText": "Abierta"
+      },
+      "difficulty": {
+        "Easy": "Básica",
+        "Medium": "Media",
+        "Hard": "Avanzada"
+      },
+      "summary": {
+        "heading": "Revisa antes de generar",
+        "lead": "La IA creará las preguntas con esta configuración. Después podrás revisarlas y editarlas.",
+        "edit": "Editar",
+        "generate": "Generar evaluación",
+        "generating": "Generando la evaluación… puede tardar un minuto.",
+        "questions": "{count} preguntas · {difficulty} · {minutes} min"
+      },
+      "review": {
+        "heading": "Revisa y publica",
+        "lead": "Revisa cada pregunta generada. Puedes editarla manualmente o regenerar solo la que no te convenza.",
+        "editQuestions": "Revisar y editar preguntas",
+        "editManually": "Editar manualmente",
+        "regenerateAi": "Regenerar con IA",
+        "regenerating": "Regenerando…",
+        "previewLoading": "Cargando vista previa de preguntas…",
+        "previewError": "No pudimos cargar la vista previa de preguntas.",
+        "previewEmpty": "Esta evaluación aún no tiene preguntas.",
+        "questionCount": "{count} preguntas",
+        "points": "{points} pts",
+        "acceptedAnswers": "Respuestas aceptadas:",
+        "rubric": "Rúbrica:",
+        "saveAsTemplate": "Guardar también como plantilla",
+        "templateTitle": "Nombre de la plantilla",
+        "publish": "Aprobar y publicar"
+      },
+      "application": {
+        "heading": "Enviar a candidatos",
+        "lead": "La evaluación está publicada y vinculada a la vacante.",
+        "sendNow": "Enviar ahora a los candidatos",
+        "autoAssign": "Activar asignación automática",
+        "autoAssignSoon": "Disponible próximamente: guardaremos tu preferencia.",
+        "backToTests": "Volver a Pruebas"
+      },
+      "actions": {
+        "back": "Atrás",
+        "next": "Siguiente",
+        "nextTo": "Siguiente: {label}"
+      },
+      "save": {
+        "saving": "Guardando…",
+        "saved": "Guardado",
+        "offline": "Sin conexión. Reintentando…"
+      },
+      "errors": {
+        "generation_unavailable": "La generación con IA aún no está disponible. Tu borrador está guardado; vuelve a intentarlo más tarde.",
+        "generation_failed": "No se pudo generar la evaluación. Tu borrador está guardado; inténtalo de nuevo.",
+        "wizard_not_confirmed": "Primero genera la evaluación.",
+        "not_found": "Este borrador no existe o ya no está disponible.",
+        "publish": "No se pudo publicar la evaluación.",
+        "fixInEditor": "Corregir en el editor",
+        "load": "No pudimos cargar el asistente.",
+        "retry": "Reintentar"
+      },
+      "fieldErrors": {
+        "name": "Escribe un nombre de hasta 120 caracteres.",
+        "roleTitle": "Escribe el puesto (máximo 200 caracteres).",
+        "area": "El área no puede superar 100 caracteres.",
+        "seniority": "Elige un nivel de seniority (Junior, Intermedio o Senior).",
+        "language": "Elige un idioma válido.",
+        "competencies": "Agrega al menos una competencia con nombre y pesos que sumen 100 %.",
+        "allowedQuestionTypes": "Selecciona al menos un tipo de pregunta permitido.",
+        "questionCount": "Elige entre 1 y 100 preguntas.",
+        "difficulty": "Elige una dificultad válida.",
+        "theoryPercent": "El porcentaje de teoría debe estar entre 0 y 100.",
+        "durationMinutes": "La duración debe estar entre 1 y 240 minutos.",
+        "maxAttempts": "Los intentos deben estar entre 1 y 5.",
+        "validityDays": "La vigencia debe estar entre 1 y 365 días.",
+        "passingScorePercent": "La nota mínima debe estar entre 0 y 100 %.",
+        "instructions": "Las instrucciones no pueden superar 2000 caracteres."
+      }
+    },
+    "vacancyTab": {
+      "title": "Pruebas de la vacante",
+      "lead": "Todas las evaluaciones de esta vacante, sin importar cómo se crearon.",
+      "newAi": "Nueva evaluación con IA",
+      "createManual": "Crear manualmente",
+      "addIpip": "Agregar psicométrica (IPIP)",
+      "testsHeading": "Evaluaciones",
+      "draftsHeading": "Borradores sin terminar",
+      "emptyTitle": "Esta vacante aún no tiene pruebas",
+      "emptyDescription": "Crea una evaluación técnica con IA, hazla a mano o agrega una prueba psicométrica.",
+      "readOnly": "La vacante está cerrada: las pruebas se muestran en solo lectura.",
+      "draftStep": "Paso {step} de {total}",
+      "continue": "Continuar",
+      "discard": "Descartar",
+      "discardTitle": "¿Descartar este borrador?",
+      "discardDescription": "Se perderá lo capturado en el asistente. Esta acción no se puede deshacer.",
+      "discardConfirm": "Sí, descartar",
+      "cancel": "Cancelar",
+      "linked": "Vinculada",
+      "notLinked": "Sin vincular",
+      "view": "Ver",
+      "origin": {
+        "AiGenerated": "Generada con IA",
+        "Template": "Desde plantilla",
+        "Catalog": "Catálogo IPIP",
+        "Manual": "Manual"
+      },
+      "type": {
+        "Technical": "Técnica",
+        "Psychometric": "Psicométrica"
+      },
+      "status": {
+        "Draft": "Borrador",
+        "Published": "Publicada",
+        "Archived": "Archivada"
+      },
+      "loadError": "No pudimos cargar las pruebas de la vacante.",
+      "retry": "Reintentar",
+      "ipip": {
+        "title": "Agregar prueba psicométrica",
+        "description": "Elige un instrumento IPIP publicado. Se vincula a la vacante como una prueba aparte.",
+        "version": "{name} · versión {version}",
+        "items": "{count} ítems",
+        "empty": "No hay instrumentos IPIP publicados.",
+        "link": "Vincular a la vacante",
+        "cancel": "Cancelar",
+        "linked": "Prueba psicométrica vinculada a la vacante.",
+        "unavailable": "Las pruebas psicométricas aún no se pueden vincular desde la vacante.",
+        "alreadyLinked": "Ese instrumento ya está vinculado a esta vacante.",
+        "error": "No se pudo vincular el instrumento."
+      },
+      "manualCreated": "Evaluación creada y vinculada a la vacante.",
+      "manualDraft": "Evaluación creada.",
+      "detail": "Vacante"
     },
     "library": {
       "title": "Biblioteca de evaluaciones",
@@ -4086,7 +4325,9 @@
           "copyLinkAria": "Copiar enlace público de esta vacante",
           "addRequirement": "Agregar",
           "addRequirementAria": "Agregar requerimiento",
-          "companyChangeHint": "Cambiar el cliente no modifica el estado de la vacante ni las postulaciones existentes."
+          "companyChangeHint": "Cambiar el cliente no modifica el estado de la vacante ni las postulaciones existentes.",
+          "tests": "Pruebas",
+          "testsAria": "Ver y crear las pruebas de esta vacante"
         },
         "loadingStates": {
           "loading": "Cargando vacante..."
@@ -4602,6 +4843,13 @@
         "toastSuccess": "Emparejamiento reajustado correctamente.",
         "toastError": "Error al reajustar emparejamiento"
       },
+      "activate": {
+        "label": "Activar",
+        "loading": "Activando…",
+        "aria": "Activar vacante",
+        "toastSuccess": "Vacante activada.",
+        "toastError": "No se pudo activar la vacante."
+      },
       "allowedCountries": {
         "openToAll": "Abierta a todo el mundo",
         "label": "Países que pueden aplicar",
@@ -4609,13 +4857,6 @@
         "selectedLabel": "Países permitidos",
         "remove": "Quitar {country}",
         "helper": "Solo los candidatos de estos países podrán aplicar. La ubicación de la vacante es solo informativa."
-      },
-      "activate": {
-        "label": "Activar",
-        "loading": "Activando…",
-        "aria": "Activar vacante",
-        "toastSuccess": "Vacante activada.",
-        "toastError": "No se pudo activar la vacante."
       }
     },
     "interviews": {

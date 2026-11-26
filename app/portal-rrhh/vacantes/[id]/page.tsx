@@ -30,7 +30,6 @@ import {
 } from "lucide-react";
 import { GiBrain } from "react-icons/gi";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
-import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor";
 import Snackbar from "@/components/ui/Snackbar";
 import { CopyPublicVacancyLinkButton } from "@/components/shared/copy-public-vacancy-link-button";
 import { apiClient } from "@/lib/api"
@@ -1457,7 +1456,6 @@ function VacanteDetallePage() {
     variant: "success",
     message: "",
   });
-  const [isCreateEvaluationOpen, setIsCreateEvaluationOpen] = useState(false);
 
   const handleCloseSnackbar = () => {
     setSnackbar((prev) => ({ ...prev, open: false }));
@@ -1890,6 +1888,7 @@ function VacanteDetallePage() {
     vacancyPathSource,
     "resultados"
   );
+  const pruebasHref = buildRecruiterVacancyPath(vacancyPathSource, "pruebas");
   const entrevistasHref =
     vacancyId != null && vacancyId !== ""
       ? `/portal-rrhh/entrevistas/${encodeURIComponent(vacancyId)}`
@@ -4013,15 +4012,14 @@ function VacanteDetallePage() {
                             >
                               {tDetail("actions.interviews")}
                             </Link>
-                            {!isVacancyReadOnly && vacancyId ? (
-                              <button
-                                type="button"
-                                onClick={() => setIsCreateEvaluationOpen(true)}
+                            {vacancyId ? (
+                              <Link
+                                href={pruebasHref}
                                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-                                aria-label={tDetail("actions.createEvaluationAria")}
+                                aria-label={tDetail("actions.testsAria")}
                               >
-                                {tDetail("actions.createEvaluation")}
-                              </button>
+                                {tDetail("actions.tests")}
+                              </Link>
                             ) : null}
                             <Link
                               href={resultadosHref}
@@ -5128,15 +5126,14 @@ function VacanteDetallePage() {
                           >
                             {tDetail("actions.interviews")}
                           </Link>
-                          {!isVacancyReadOnly && vacancyId ? (
-                            <button
-                              type="button"
-                              onClick={() => setIsCreateEvaluationOpen(true)}
+                          {vacancyId ? (
+                            <Link
+                              href={pruebasHref}
                               className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
-                              aria-label={tDetail("actions.createEvaluationAria")}
+                              aria-label={tDetail("actions.testsAria")}
                             >
-                              {tDetail("actions.createEvaluation")}
-                            </button>
+                              {tDetail("actions.tests")}
+                            </Link>
                           ) : null}
                           <Link
                             href={resultadosHref}
@@ -5903,25 +5900,6 @@ function VacanteDetallePage() {
         variant={snackbar.variant}
         message={snackbar.message}
       />
-
-      {isCreateEvaluationOpen && vacancyId ? (
-        <PruebasEvaluationEditor
-          mode="create"
-          presentation="modal"
-          vacancyId={vacancyId}
-          onRequestClose={() => setIsCreateEvaluationOpen(false)}
-          onPersisted={(notice) => {
-            setIsCreateEvaluationOpen(false);
-            setSnackbar({
-              open: true,
-              variant: "success",
-              message: notice.linkId
-                ? tDetail("toasts.evaluationLinked")
-                : tDetail("toasts.evaluationCreated"),
-            });
-          }}
-        />
-      ) : null}
 
       <FinishVacancyProcessModal
         isOpen={finishProcessModalOpen}

@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { StepIndicator } from "@/components/pruebas/shared/step-indicator"
 import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -29,6 +30,7 @@ import {
   getAssessmentTestDetail,
   getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
+  regenerateAssessmentQuestion,
   resolveAssessmentErrorMessage,
   updateAssessmentQuestion,
   updateAssessmentTest,
@@ -47,6 +49,7 @@ import {
   resolveVacancyAssessmentErrorMessage,
 } from "@/lib/api/recruiter-vacancy-assessments"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
 import {
   ATTEMPTS_MAX,
   ATTEMPTS_MIN,
@@ -114,7 +117,7 @@ function catalogQuestionMeta(
       pointsLabel(question.points),
     ].join(" · ")
   }
-  if (question.kind === "true_false") return pointsLabel(question.points)
+  if (question.kind === "true_false" || question.kind === "short_text") return pointsLabel(question.points)
   if (question.kind === "open") return pointsLabel(question.maxPoints)
   return null
 }
@@ -212,6 +215,8 @@ export function PruebasEvaluationEditor({
 }: PruebasEvaluationEditorProps) {
   const t = useTranslations("PruebasPortal.evaluations.editor")
   const tEval = useTranslations("PruebasPortal.evaluations")
+  const tWizard = useTranslations("PruebasPortal.wizard")
+  const [regeneratingQuestionId, setRegeneratingQuestionId] = useState<string | null>(null)
   const tBank = useTranslations("PruebasPortal.questionsBank")
   const router = useRouter()
 
@@ -868,6 +873,27 @@ export function PruebasEvaluationEditor({
     [form.questionIds, patchForm],
   )
 
+  const handleRegenerateQuestion = useCallback(
+    async (questionId: string) => {
+      if (!testId) return
+      setRegeneratingQuestionId(questionId)
+      try {
+        const updated = await regenerateAssessmentQuestion(testId, questionId)
+        setQuestions(updated.currentQuestions)
+      } catch (error) {
+        const code = getAssessmentApiErrorCode(error)
+        const message =
+          code === "generation_unavailable"
+            ? tWizard("errors.generation_unavailable")
+            : tWizard("errors.generation_failed")
+        showToast("error", message)
+      } finally {
+        setRegeneratingQuestionId(null)
+      }
+    },
+    [showToast, tWizard, testId],
+  )
+
   const requestClose = useCallback(() => {
     if (isSaving) return
     if (isDirty) {
@@ -1104,6 +1130,18 @@ export function PruebasEvaluationEditor({
             onPreview={(id) => {
               const question = questions.find((item) => item.id === id)
               if (question) setPreviewQuestion(question)
+            }}
+            canRegenerate={
+              mode === "edit" &&
+              Boolean(testId) &&
+              form.kind === "technical" &&
+              SHOW_VACANCY_ASSESSMENT_WIZARD
+            }
+            regeneratingQuestionId={regeneratingQuestionId}
+            regenerateLabel={tWizard("review.regenerateAi")}
+            regeneratingLabel={tWizard("review.regenerating")}
+            onRegenerate={(id) => {
+              void handleRegenerateQuestion(id)
             }}
           />
         ) : null}
@@ -1478,50 +1516,11 @@ function ModalStepTrack({
           label,
         })}
       </p>
-      <nav aria-label={t("steps.navLabel")} className="hidden md:flex">
-        <ol className="flex w-full items-center">
-          {EDITOR_STEPS.map((id, index) => {
-            const isCurrent = id === step
-            const isPast = index < stepIndex
-            const isLast = index === EDITOR_STEPS.length - 1
-            return (
-              <li
-                key={id}
-                className={`flex min-w-0 items-center ${isLast ? "" : "flex-1"}`}
-              >
-                <span
-                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-xs font-semibold ${
-                    isCurrent
-                      ? "bg-vo-purple text-white"
-                      : isPast
-                        ? "bg-emerald-100 text-emerald-900"
-                        : "border border-border bg-background text-muted-foreground"
-                  }`}
-                  aria-current={isCurrent ? "step" : undefined}
-                >
-                  {isPast ? <Check className="size-4" aria-hidden /> : index + 1}
-                  <span className="sr-only">{t(`steps.${id}`)}</span>
-                </span>
-                <span
-                  className={`ml-2 hidden truncate font-sans text-xs font-medium lg:inline ${
-                    isCurrent ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {t(`steps.${id}`)}
-                </span>
-                {isLast ? null : (
-                  <span
-                    aria-hidden
-                    className={`mx-3 h-px min-w-4 flex-1 ${
-                      isPast ? "bg-vo-purple" : "bg-border"
-                    }`}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+      <StepIndicator
+        navLabel={t("steps.navLabel")}
+        steps={EDITOR_STEPS.map((id) => ({ id, label: t(`steps.${id}`) }))}
+        currentIndex={stepIndex}
+      />
       <div>
         <h3 className="font-sans text-base font-semibold text-foreground">
           {label}
@@ -1659,6 +1658,11 @@ function QuestionsStep({
   canEdit,
   onEdit,
   onPreview,
+  canRegenerate,
+  regeneratingQuestionId,
+  regenerateLabel,
+  regeneratingLabel,
+  onRegenerate,
 }: {
   form: EvaluationEditorForm
   attachedQuestions: MockQuestion[]
@@ -1672,6 +1676,11 @@ function QuestionsStep({
   canEdit: (id: string) => boolean
   onEdit: (id: string) => void
   onPreview: (id: string) => void
+  canRegenerate: boolean
+  regeneratingQuestionId: string | null
+  regenerateLabel: string
+  regeneratingLabel: string
+  onRegenerate: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -1733,7 +1742,18 @@ function QuestionsStep({
                         : ""}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {canRegenerate && question ? (
+                      <Button
+                        variant="outline"
+                        className="h-9 whitespace-nowrap px-3 text-xs"
+                        loading={regeneratingQuestionId === id}
+                        disabled={disabled || regeneratingQuestionId !== null}
+                        onClick={() => onRegenerate(id)}
+                      >
+                        {regeneratingQuestionId === id ? regeneratingLabel : regenerateLabel}
+                      </Button>
+                    ) : null}
                     <IconAction
                       label={t("questions.edit")}
                       disabled={disabled || !question || !canEdit(id)}

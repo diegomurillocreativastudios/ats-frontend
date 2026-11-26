@@ -114,6 +114,7 @@ const QUESTION_KIND_TO_API: Record<QuestionKind, string> = {
   likert: "Likert",
   numeric: "Numeric",
   open: "OpenText",
+  short_text: "ShortText",
 }
 
 const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
@@ -124,6 +125,8 @@ const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
   Numeric: "numeric",
   OpenText: "open",
   Open: "open",
+  ShortText: "short_text",
+  short_text: "short_text",
   single_choice: "single_choice",
   multiple_choice: "multiple_choice",
   true_false: "true_false",
@@ -291,6 +294,7 @@ const QUESTION_KIND_FROM_NUMBER: Record<number, QuestionKind> = {
   2: "true_false",
   3: "likert",
   4: "open",
+  6: "short_text",
 }
 
 function mapQuestionKind(raw: string | number | null): QuestionKind | null {
@@ -321,6 +325,7 @@ export function normalizeAssessmentTest(
     description: pickString(record, ["description"]) ?? "",
     kind: mapKind(pickString(record, ["type", "category", "kind"])),
     lifecycleStatus: mapStatus(pickString(record, ["status", "lifecycleStatus"])),
+    origin: (pickString(record, ["origin", "Origin"]) as AssessmentTestView["origin"]) ?? undefined,
     draftVersion: Math.max(
       0,
       Math.floor(
@@ -578,6 +583,21 @@ export function normalizeAssessmentQuestion(
           0,
         ),
         tolerance: pickNumber(record, ["tolerance", "Tolerance"], 0),
+        points: Math.max(
+          0,
+          pickNumber(record, ["points", "score", "Points", "Score"], 1),
+        ),
+        ...linkMeta,
+      }
+    }
+    case "short_text": {
+      return {
+        id,
+        kind,
+        prompt,
+        acceptedAnswers: mapOptions(optionsRaw)
+          .map((option) => option.label)
+          .filter((label) => label.trim() !== ""),
         points: Math.max(
           0,
           pickNumber(record, ["points", "score", "Points", "Score"], 1),
@@ -857,6 +877,16 @@ export function questionToApiBody(
         ...base,
         rubric: question.rubric,
         maxPoints: question.maxPoints,
+      }
+    case "short_text":
+      // Las opciones son las respuestas aceptadas, todas correctas (backend CA-15).
+      return {
+        ...base,
+        points: question.points,
+        options: question.acceptedAnswers
+          .map((answer) => answer.trim())
+          .filter((answer) => answer !== "")
+          .map((answer) => ({ label: answer, value: answer, isCorrect: true, weight: 1 })),
       }
   }
 }
@@ -1180,4 +1210,19 @@ export function resolveVersionQuestionOrderIds(
     const question = byId.get(id)
     return question?.versionQuestionId ?? id
   })
+}
+
+export async function regenerateAssessmentQuestion(
+  testId: string,
+  questionId: string,
+): Promise<AssessmentTestDetailView> {
+  const raw = await apiClient.post(
+    testPath(testId, `/questions/${encodeURIComponent(questionId)}/regenerate`),
+    {},
+  )
+  const detail = normalizeAssessmentTestDetail(raw)
+  if (!detail) {
+    return getAssessmentTestDetail(testId)
+  }
+  return detail
 }

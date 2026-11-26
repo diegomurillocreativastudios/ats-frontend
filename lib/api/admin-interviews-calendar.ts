@@ -376,6 +376,10 @@ export interface RecruiterVacancyOption {
   id: string
   title: string
   companyId: string | null
+  companyName?: string | null
+  departmentName?: string | null
+  publicCode?: string | null
+  status?: string | null
 }
 
 export async function fetchRecruiterVacancyOptions(): Promise<RecruiterVacancyOption[]> {
@@ -387,7 +391,11 @@ export async function fetchRecruiterVacancyOptions(): Promise<RecruiterVacancyOp
     const id = pickString(o, ["id", "uuid"]) ?? String(i)
     const title = pickString(o, ["title", "name", "jobTitle"]) ?? "—"
     const companyId = pickString(o, ["companyId", "company_id"]) ?? null
-    out.push({ id, title, companyId })
+    const companyName = pickString(o, ["companyName", "company_name", "clientName"]) ?? null
+    const departmentName = pickString(o, ["departmentName", "department_name", "department", "area"]) ?? null
+    const publicCode = pickString(o, ["publicCode", "public_code", "code"]) ?? null
+    const status = pickString(o, ["status", "vacancyStatus", "lifecycleStatus"]) ?? null
+    out.push({ id, title, companyId, companyName, departmentName, publicCode, status })
   })
   return out
 }

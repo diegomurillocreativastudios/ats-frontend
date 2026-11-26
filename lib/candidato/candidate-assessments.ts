@@ -38,7 +38,7 @@ export type CandidateSafeQuestion =
     }
   | {
       id: string
-      kind: "numeric" | "open"
+      kind: "numeric" | "open" | "short_text"
       prompt: string
     }
 
@@ -142,6 +142,7 @@ export function isCandidateSafeAnswerComplete(
     case "numeric":
       return typeof value === "number" && Number.isFinite(value)
     case "open":
+    case "short_text":
       return typeof value === "string" && value.trim().length > 0
     default:
       return false

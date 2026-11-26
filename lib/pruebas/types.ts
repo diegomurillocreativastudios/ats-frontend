@@ -30,6 +30,7 @@ export type QuestionKind =
   | "likert"
   | "numeric"
   | "open"
+  | "short_text"
 
 export type SessionStatus = "in_progress" | "submitted" | "expired"
 
@@ -189,6 +190,13 @@ export interface MockOpenQuestion extends MockQuestionBase {
   maxPoints: number
 }
 
+/** Respuesta corta calificada automáticamente contra las respuestas aceptadas (ATS-PR-003 CA-15). */
+export interface MockShortTextQuestion extends MockQuestionBase {
+  kind: "short_text"
+  acceptedAnswers: string[]
+  points: number
+}
+
 export type MockQuestion =
   | MockSingleChoiceQuestion
   | MockMultipleChoiceQuestion
@@ -196,6 +204,7 @@ export type MockQuestion =
   | MockLikertQuestion
   | MockNumericQuestion
   | MockOpenQuestion
+  | MockShortTextQuestion
 
 export interface MockAssessmentLink {
   id: string

@@ -134,7 +134,12 @@ const MIN_VACANCY = {
   status: "activa",
 }
 
-describe("VacanteDetallePage create evaluation", () => {
+/**
+ * ATS-PR-003 R-1: "Crear evaluación" se sustituye por "Pruebas", que lleva a la pantalla Pruebas
+ * de la vacante. Crear manualmente (mismo editor, mismos avisos) vive ahí ahora:
+ * tests/unit/vacancy-pruebas-screen.test.tsx (R1_*).
+ */
+describe("VacanteDetallePage entrada a Pruebas", () => {
   beforeEach(() => {
     fetchRecruiterVacancyByPathSegmentMock.mockReset()
     fetchRecruiterVacancyByPathSegmentMock.mockResolvedValue({
@@ -144,97 +149,33 @@ describe("VacanteDetallePage create evaluation", () => {
     })
   })
 
-  it("abre el modal Nueva evaluación al hacer click en Crear evaluación", async () => {
+  it("CAF1_ShowsPruebasLinkToTheVacancyTestsScreen", async () => {
     render(
       <NextIntlClientProvider locale="es" messages={esMessages}>
         <VacanteDetallePage />
       </NextIntlClientProvider>,
     )
 
-    const createButtons = await waitFor(() => {
-      const buttons = screen.getAllByRole("button", {
-        name: "Crear una evaluación técnica para esta vacante",
-      })
-      expect(buttons.length).toBeGreaterThan(0)
-      return buttons
+    const links = await waitFor(() => {
+      const found = screen.getAllByRole("link", { name: "Ver y crear las pruebas de esta vacante" })
+      expect(found.length).toBeGreaterThan(0)
+      return found
     })
-
-    fireEvent.click(createButtons[0]!)
-
-    expect(
-      await screen.findByRole("dialog", { name: "Nueva evaluación" }),
-    ).toBeInTheDocument()
+    expect(links[0]).toHaveAttribute("href", "/portal-rrhh/vacantes/vac-99/pruebas")
   })
 
-  it("pasa el id de la vacante al editor para crear y vincular", async () => {
+  it("R1_CreateEvaluationButtonIsReplacedByPruebas", async () => {
     render(
       <NextIntlClientProvider locale="es" messages={esMessages}>
         <VacanteDetallePage />
       </NextIntlClientProvider>,
     )
 
-    const createButtons = await waitFor(() => {
-      const buttons = screen.getAllByRole("button", {
-        name: "Crear una evaluación técnica para esta vacante",
-      })
-      expect(buttons.length).toBeGreaterThan(0)
-      return buttons
-    })
-
-    fireEvent.click(createButtons[0]!)
-
-    expect(await screen.findByTestId("editor-vacancy-id")).toHaveTextContent(
-      "vac-99",
+    await waitFor(() =>
+      expect(screen.getAllByRole("link", { name: "Ver y crear las pruebas de esta vacante" }).length).toBeGreaterThan(0),
     )
-  })
-
-  it("avisa que la evaluación quedó vinculada cuando vuelve un linkId", async () => {
-    render(
-      <NextIntlClientProvider locale="es" messages={esMessages}>
-        <VacanteDetallePage />
-      </NextIntlClientProvider>,
-    )
-
-    const createButtons = await waitFor(() => {
-      const buttons = screen.getAllByRole("button", {
-        name: "Crear una evaluación técnica para esta vacante",
-      })
-      expect(buttons.length).toBeGreaterThan(0)
-      return buttons
-    })
-
-    fireEvent.click(createButtons[0]!)
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Crear y vincular" }),
-    )
-
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Evaluación creada y vinculada a la vacante.",
-    )
-  })
-
-  it("mantiene el aviso de borrador cuando no hubo vínculo", async () => {
-    render(
-      <NextIntlClientProvider locale="es" messages={esMessages}>
-        <VacanteDetallePage />
-      </NextIntlClientProvider>,
-    )
-
-    const createButtons = await waitFor(() => {
-      const buttons = screen.getAllByRole("button", {
-        name: "Crear una evaluación técnica para esta vacante",
-      })
-      expect(buttons.length).toBeGreaterThan(0)
-      return buttons
-    })
-
-    fireEvent.click(createButtons[0]!)
-    fireEvent.click(
-      await screen.findByRole("button", { name: "Persistir borrador" }),
-    )
-
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Evaluación creada.",
-    )
+    expect(screen.queryByRole("button", { name: "Crear una evaluación técnica para esta vacante" })).not.toBeInTheDocument()
+    fireEvent.click(screen.getAllByRole("link", { name: "Ver y crear las pruebas de esta vacante" })[0]!)
+    expect(screen.queryByRole("dialog", { name: "Nueva evaluación" })).not.toBeInTheDocument()
   })
 })

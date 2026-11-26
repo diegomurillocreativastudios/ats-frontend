@@ -748,6 +748,28 @@
       "title": "Évaluations",
       "description": "Catalogue de tests techniques. Statuts de définition : brouillon, publié et archivé.",
       "create": "Nouvelle évaluation",
+      "createWithAi": "New with AI",
+      "aiPicker": {
+        "title": "New AI assessment",
+        "description": "Choose the vacancy to preload role, area, and requirements in the wizard.",
+        "vacancyLabel": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "continue": "Continue to wizard",
+        "cancel": "Cancel",
+        "loadError": "We could not load vacancies.",
+        "emptyTitle": "No vacancies available",
+        "emptyDescription": "Create or publish a vacancy first to generate its AI assessment.",
+        "goToVacancies": "Go to vacancies",
+        "backToEvaluations": "Back to assessments",
+        "searchPlaceholder": "Search by role, company, area, or code…",
+        "companyFilter": "Filter by company",
+        "allCompanies": "All companies",
+        "resultsCount": "{count} vacancies",
+        "noMatches": "No vacancies match your search.",
+        "clearFilters": "Clear filters",
+        "closedBadge": "Closed",
+        "loadingVacancies": "Loading vacancies…"
+      },
       "search": "Rechercher par titre",
       "searchPlaceholder": "Nom de l'évaluation",
       "filters": {
@@ -799,7 +821,8 @@
         "true_false": "Vrai ou faux",
         "likert": "Likert",
         "numeric": "Numérique",
-        "open": "Ouverte"
+        "open": "Ouverte",
+        "short_text": "Short answer"
       },
       "duplicateTitle": "Copie de {title}",
       "confirmPublish": {
@@ -1085,7 +1108,8 @@
         "true_false": "Vrai ou faux",
         "likert": "Likert",
         "numeric": "Numérique",
-        "open": "Ouverte"
+        "open": "Ouverte",
+        "short_text": "Short answer"
       },
       "table": {
         "prompt": "Énoncé",
@@ -1125,13 +1149,18 @@
         "rubric": "Grille",
         "moveUp": "Monter l’option {index}",
         "moveDown": "Descendre l’option {index}",
-        "removeOption": "Supprimer l’option {index}"
+        "removeOption": "Supprimer l’option {index}",
+        "acceptedAnswers": "Accepted answers",
+        "acceptedAnswer": "Accepted answer {index}",
+        "addAcceptedAnswer": "Add accepted answer",
+        "removeAcceptedAnswer": "Remove accepted answer {index}"
       },
       "hints": {
         "multipleChoiceScoring": "Le score est tout ou rien : les points sont accordés seulement si toutes les options correctes et aucune incorrecte sont cochées.",
         "likertScale": "L’échelle Likert est fixe de 1 à 5. Pas de bonne réponse ni de points.",
         "numericDemo": "La tolérance définit la marge acceptée autour de la valeur attendue.",
-        "openReview": "Les réponses ouvertes nécessitent une révision manuelle dans la file de révision."
+        "openReview": "Les réponses ouvertes nécessitent une révision manuelle dans la file de révision.",
+        "shortTextScoring": "Graded automatically: it is correct when it matches an accepted answer, ignoring case, accents and spaces."
       },
       "validation": {
         "promptRequired": "Saisissez un énoncé.",
@@ -1144,7 +1173,8 @@
         "dimensionRequired": "Indiquez la dimension de l’item.",
         "expectedRequired": "Indiquez la réponse numérique attendue.",
         "toleranceRange": "La tolérance doit être zéro ou un nombre positif.",
-        "rubricRequired": "Saisissez la grille d’évaluation."
+        "rubricRequired": "Saisissez la grille d’évaluation.",
+        "acceptedAnswersRequired": "Add at least one accepted answer."
       },
       "preview": {
         "title": "Aperçu candidat",
@@ -1935,7 +1965,8 @@
         "trueLabel": "Vrai",
         "falseLabel": "Faux",
         "numericLabel": "Votre réponse numérique",
-        "openLabel": "Votre réponse"
+        "openLabel": "Votre réponse",
+        "shortTextCounter": "{count} / {max}"
       },
       "actions": {
         "back": "Retour"
@@ -2070,6 +2101,214 @@
         "reviewed": "Notée",
         "notReviewed": "Non notée"
       }
+    },
+    "wizard": {
+      "title": "New AI assessment",
+      "steps": {
+        "navLabel": "Wizard steps",
+        "progress": "Step {step} of {total}: {label}",
+        "context": "Context",
+        "configuration": "Settings",
+        "summary": "Summary",
+        "review": "Review",
+        "application": "Send"
+      },
+      "source": {
+        "title": "From the vacancy",
+        "hint": "This data comes from the vacancy. You can change it in the assessment without editing the vacancy.",
+        "role": "Role",
+        "area": "Area",
+        "requirements": "Requirements",
+        "language": "Language",
+        "empty": "Not set",
+        "toggle": "Show vacancy data"
+      },
+      "context": {
+        "heading": "Which role is the assessment for?",
+        "lead": "Check what we took from the vacancy and fill in anything missing.",
+        "name": "Assessment name",
+        "nameHint": "This is how it appears in the assessments list.",
+        "roleTitle": "Role",
+        "area": "Area",
+        "seniority": "Seniority",
+        "seniorityPlaceholder": "Choose a level",
+        "language": "Question language",
+        "requirements": "Requirements to cover",
+        "technicalSheet": "Technical sheet (optional)"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid-level",
+        "Senior": "Senior"
+      },
+      "languages": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "configuration": {
+        "heading": "What should the assessment measure?",
+        "lead": "Choose the competencies and how much each one weighs. Everything else has recommended values.",
+        "competencies": "Competencies and weight",
+        "competencyName": "Competency {index}",
+        "weightOf": "Weight of {name}",
+        "fromRequirements": "from the requirements",
+        "removeCompetency": "Remove {name}",
+        "addCompetency": "Add competency",
+        "totalOk": "Total 100 %",
+        "totalBad": "Total {total} %. Must add up to 100 %.",
+        "questionTypes": "Question types",
+        "questionCount": "Number of questions",
+        "difficulty": "Difficulty",
+        "theoryPercent": "Theory and practice",
+        "theoryValue": "{theory} % theory · {practice} % practice",
+        "durationMinutes": "Duration (minutes)",
+        "moreOptions": "More options",
+        "moreOptionsHint": "Attempts, validity, passing score, order and instructions",
+        "maxAttempts": "Allowed attempts",
+        "validityDays": "Validity (days)",
+        "passingScorePercent": "Passing score (%)",
+        "shuffleQuestions": "Show questions in random order",
+        "instructions": "Instructions for the candidate (optional)",
+        "instructionsHint": "Shown to the candidate before starting."
+      },
+      "questionTypes": {
+        "SingleChoice": "Single choice",
+        "MultipleChoice": "Multiple choice",
+        "TrueFalse": "True / false",
+        "ShortText": "Short answer",
+        "OpenText": "Open answer"
+      },
+      "difficulty": {
+        "Easy": "Basic",
+        "Medium": "Medium",
+        "Hard": "Advanced"
+      },
+      "summary": {
+        "heading": "Check before generating",
+        "lead": "AI will create the questions with these settings. You can review and edit them afterwards.",
+        "edit": "Edit",
+        "generate": "Generate assessment",
+        "generating": "Generating the assessment… this can take a minute.",
+        "questions": "{count} questions · {difficulty} · {minutes} min"
+      },
+      "review": {
+        "heading": "Review and publish",
+        "lead": "Review each generated question. You can edit it manually or regenerate only the one that needs work.",
+        "editQuestions": "Review and edit questions",
+        "editManually": "Edit manually",
+        "regenerateAi": "Regenerate with AI",
+        "regenerating": "Regenerating…",
+        "previewLoading": "Loading question preview…",
+        "previewError": "We could not load the question preview.",
+        "previewEmpty": "This assessment has no questions yet.",
+        "questionCount": "{count} questions",
+        "points": "{points} pts",
+        "acceptedAnswers": "Accepted answers:",
+        "rubric": "Rubric:",
+        "saveAsTemplate": "Also save as a template",
+        "templateTitle": "Template name",
+        "publish": "Approve and publish"
+      },
+      "application": {
+        "heading": "Send to candidates",
+        "lead": "The assessment is published and linked to the vacancy.",
+        "sendNow": "Send to candidates now",
+        "autoAssign": "Turn on automatic assignment",
+        "autoAssignSoon": "Coming soon: we will keep your preference.",
+        "backToTests": "Back to Assessments"
+      },
+      "actions": {
+        "back": "Back",
+        "next": "Next",
+        "nextTo": "Next: {label}"
+      },
+      "save": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "offline": "Offline. Retrying…"
+      },
+      "errors": {
+        "generation_unavailable": "AI generation is not available yet. Your draft is saved; try again later.",
+        "generation_failed": "The assessment could not be generated. Your draft is saved; try again.",
+        "wizard_not_confirmed": "Generate the assessment first.",
+        "not_found": "This draft does not exist or is no longer available.",
+        "publish": "The assessment could not be published.",
+        "fixInEditor": "Fix in the editor",
+        "load": "We could not load the wizard.",
+        "retry": "Retry"
+      },
+      "fieldErrors": {
+        "name": "Enter a name up to 120 characters.",
+        "roleTitle": "Enter the role title (maximum 200 characters).",
+        "area": "Area must be at most 100 characters.",
+        "seniority": "Choose a seniority level (Junior, Mid or Senior).",
+        "language": "Choose a valid language.",
+        "competencies": "Add at least one competency with a name and weights adding up to 100%.",
+        "allowedQuestionTypes": "Select at least one allowed question type.",
+        "questionCount": "Choose between 1 and 100 questions.",
+        "difficulty": "Choose a valid difficulty.",
+        "theoryPercent": "Theory percentage must be between 0 and 100.",
+        "durationMinutes": "Duration must be between 1 and 240 minutes.",
+        "maxAttempts": "Attempts must be between 1 and 5.",
+        "validityDays": "Validity must be between 1 and 365 days.",
+        "passingScorePercent": "Passing score must be between 0 and 100%.",
+        "instructions": "Instructions must be at most 2000 characters."
+      }
+    },
+    "vacancyTab": {
+      "title": "Vacancy assessments",
+      "lead": "Every assessment for this vacancy, however it was created.",
+      "newAi": "New AI assessment",
+      "createManual": "Create manually",
+      "addIpip": "Add psychometric (IPIP)",
+      "testsHeading": "Assessments",
+      "draftsHeading": "Unfinished drafts",
+      "emptyTitle": "This vacancy has no assessments yet",
+      "emptyDescription": "Create a technical assessment with AI, build one by hand, or add a psychometric test.",
+      "readOnly": "The vacancy is closed: assessments are read-only.",
+      "draftStep": "Step {step} of {total}",
+      "continue": "Continue",
+      "discard": "Discard",
+      "discardTitle": "Discard this draft?",
+      "discardDescription": "What you entered in the wizard will be lost. This cannot be undone.",
+      "discardConfirm": "Yes, discard",
+      "cancel": "Cancel",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "view": "View",
+      "origin": {
+        "AiGenerated": "AI generated",
+        "Template": "From template",
+        "Catalog": "IPIP catalog",
+        "Manual": "Manual"
+      },
+      "type": {
+        "Technical": "Technical",
+        "Psychometric": "Psychometric"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Archived": "Archived"
+      },
+      "loadError": "We could not load the vacancy assessments.",
+      "retry": "Retry",
+      "ipip": {
+        "title": "Add psychometric test",
+        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
+        "version": "{name} · version {version}",
+        "items": "{count} items",
+        "empty": "There are no published IPIP instruments.",
+        "link": "Link to vacancy",
+        "cancel": "Cancel",
+        "linked": "Psychometric test linked to the vacancy.",
+        "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
+        "alreadyLinked": "That instrument is already linked to this vacancy.",
+        "error": "The instrument could not be linked."
+      },
+      "manualCreated": "Assessment created and linked to the vacancy.",
+      "manualDraft": "Assessment created.",
+      "detail": "Vacancy"
     },
     "library": {
       "title": "Bibliothèque d'évaluations",
@@ -4086,7 +4325,9 @@
           "copyLinkAria": "Copier le lien public de ce poste",
           "addRequirement": "Ajouter",
           "addRequirementAria": "Ajouter une exigence",
-          "companyChangeHint": "Changer le client ne modifie pas le statut du poste ni les candidatures existantes."
+          "companyChangeHint": "Changer le client ne modifie pas le statut du poste ni les candidatures existantes.",
+          "tests": "Assessments",
+          "testsAria": "View and create the assessments for this vacancy"
         },
         "loadingStates": {
           "loading": "Chargement du poste..."
@@ -4602,6 +4843,13 @@
         "toastSuccess": "Correspondance réajustée avec succès.",
         "toastError": "Erreur lors du réajustement de la correspondance"
       },
+      "activate": {
+        "label": "Activer",
+        "loading": "Activation…",
+        "aria": "Activer l'offre",
+        "toastSuccess": "Offre activée.",
+        "toastError": "Impossible d'activer l'offre."
+      },
       "allowedCountries": {
         "openToAll": "Ouverte au monde entier",
         "label": "Pays pouvant postuler",
@@ -4609,13 +4857,6 @@
         "selectedLabel": "Pays autorisés",
         "remove": "Retirer {country}",
         "helper": "Seuls les candidats de ces pays peuvent postuler. La localisation du poste est purement informative."
-      },
-      "activate": {
-        "label": "Activer",
-        "loading": "Activation…",
-        "aria": "Activer l'offre",
-        "toastSuccess": "Offre activée.",
-        "toastError": "Impossible d'activer l'offre."
       }
     },
     "interviews": {
