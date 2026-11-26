@@ -4,6 +4,7 @@ export type PruebasNavKey =
   | "home"
   | "evaluations"
   | "questions"
+  | "library"
   | "ipipCatalog"
   | "links"
   | "assignments"
@@ -40,6 +41,7 @@ export const PRUEBAS_NAV_GROUPS: readonly PruebasNavGroup[] = [
     items: [
       { href: `${PRUEBAS_HOME_HREF}/evaluaciones`, navKey: "evaluations" },
       { href: `${PRUEBAS_HOME_HREF}/preguntas`, navKey: "questions" },
+      { href: `${PRUEBAS_HOME_HREF}/biblioteca`, navKey: "library" },
       { href: `${PRUEBAS_HOME_HREF}/catalogo-ipip`, navKey: "ipipCatalog" },
     ],
   },

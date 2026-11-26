@@ -665,7 +665,8 @@
       "review": "Révision",
       "results": "Résultats",
       "reports": "Rapports",
-      "ipipCatalog": "Catalogue IPIP"
+      "ipipCatalog": "Catalogue IPIP",
+      "library": "Bibliothèque"
     },
     "dashboard": {
       "title": "Tableau de bord des évaluations",
@@ -2069,6 +2070,162 @@
         "reviewed": "Notée",
         "notReviewed": "Non notée"
       }
+    },
+    "library": {
+      "title": "Bibliothèque d'évaluations",
+      "description": "Modèles de tests enregistrés. Utilisez-en un pour créer une copie modifiable sans toucher à l'original.",
+      "filters": {
+        "toggle": "Filtres",
+        "title": "Filtrer les modèles",
+        "regionLabel": "Filtres de la bibliothèque",
+        "search": "Recherche",
+        "searchPlaceholder": "Titre ou description",
+        "area": "Domaine",
+        "roleTitle": "Poste",
+        "seniority": "Niveau",
+        "type": "Type",
+        "language": "Langue",
+        "scope": "Portée",
+        "all": "Tous",
+        "clear": "Effacer les filtres"
+      },
+      "scope": {
+        "all": "Toutes",
+        "company": "Mon entreprise",
+        "catalog": "Catalogue"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Technique",
+        "psychometric": "Psychométrique"
+      },
+      "language": {
+        "es": "Espagnol",
+        "en": "Anglais"
+      },
+      "table": {
+        "title": "Titre",
+        "area": "Domaine",
+        "roleTitle": "Poste",
+        "seniority": "Niveau",
+        "language": "Langue",
+        "type": "Type",
+        "updatedAt": "Mise à jour",
+        "actions": "Actions",
+        "catalogBadge": "Catalogue"
+      },
+      "actions": {
+        "view": "Voir",
+        "use": "Utiliser",
+        "edit": "Modifier les données",
+        "delete": "Supprimer",
+        "useTemplate": "Utiliser le modèle",
+        "back": "Retour à la bibliothèque",
+        "openActions": "Actions pour {title}"
+      },
+      "states": {
+        "loading": "Chargement des modèles…",
+        "emptyTitle": "Aucun modèle pour l'instant",
+        "emptyDescription": "Publiez un test et enregistrez-le comme modèle depuis son détail.",
+        "filterEmptyTitle": "Aucun résultat",
+        "filterEmptyDescription": "Aucun modèle ne correspond aux filtres. Ajustez-les ou effacez-les.",
+        "errorTitle": "Impossible de charger la bibliothèque",
+        "errorDescription": "Réessayez.",
+        "retry": "Réessayer",
+        "notFoundTitle": "Modèle introuvable",
+        "notFoundDescription": "Le modèle n'existe pas ou vous n'y avez pas accès."
+      },
+      "pagination": {
+        "perPage": "Par page",
+        "pageSizeAria": "Résultats par page",
+        "regionAria": "Pagination des modèles",
+        "summary": "Page {page} sur {totalPages}",
+        "prev": "Précédent",
+        "next": "Suivant",
+        "count": "{count} modèles"
+      },
+      "preview": {
+        "readOnly": "Les questions d'un modèle ne sont pas modifiables. Pour changer le contenu, utilisez le modèle, modifiez la copie et enregistrez-la comme nouveau modèle.",
+        "questions": "Questions",
+        "questionCount": "{count} questions",
+        "noQuestions": "Ce modèle n'a pas de questions.",
+        "correct": "Correcte",
+        "points": "{points} pts",
+        "dimension": "Dimension : {dimension}"
+      },
+      "use": {
+        "title": "Utiliser le modèle",
+        "description": "Une copie modifiable en brouillon est créée. Le modèle d'origine ne change pas.",
+        "company": "Entreprise",
+        "companyPlaceholder": "Sélectionnez une entreprise",
+        "vacancy": "Poste à pourvoir (facultatif)",
+        "vacancyNone": "Aucun poste",
+        "titleLabel": "Titre (facultatif)",
+        "titleHint": "Si vide, le titre du modèle est utilisé.",
+        "submit": "Créer la copie",
+        "cancel": "Annuler",
+        "vacancyNeedsCompany": "Choisissez d'abord une entreprise pour voir ses postes.",
+        "vacancyEmpty": "Cette entreprise n'a aucun poste disponible.",
+        "loadError": "Impossible de charger les entreprises ou les postes. Vérifiez la connexion et réessayez.",
+        "vacanciesLoading": "Chargement des postes…",
+        "vacancyNoResults": "Aucun résultat",
+        "openOptions": "Ouvrir les options de postes",
+        "clearVacancy": "Retirer le poste"
+      },
+      "edit": {
+        "title": "Modifier les données du modèle",
+        "fieldTitle": "Titre",
+        "fieldDescription": "Description",
+        "area": "Domaine",
+        "roleTitle": "Poste",
+        "seniority": "Niveau",
+        "language": "Langue",
+        "none": "Non précisé",
+        "submit": "Enregistrer",
+        "cancel": "Annuler"
+      },
+      "saveAs": {
+        "button": "Enregistrer comme modèle",
+        "title": "Enregistrer comme modèle",
+        "description": "Enregistre la dernière version publiée dans la bibliothèque pour la réutiliser.",
+        "fieldTitle": "Titre",
+        "company": "Entreprise",
+        "area": "Domaine",
+        "roleTitle": "Poste",
+        "seniority": "Niveau",
+        "language": "Langue",
+        "catalog": "Enregistrer dans le catalogue",
+        "submit": "Enregistrer le modèle",
+        "cancel": "Annuler"
+      },
+      "confirmDelete": {
+        "title": "Supprimer le modèle",
+        "description": "Le modèle ne sera plus disponible. Les copies déjà créées ne sont pas affectées.",
+        "confirm": "Supprimer",
+        "cancel": "Annuler"
+      },
+      "toasts": {
+        "used": "Copie créée depuis le modèle.",
+        "updated": "Modèle mis à jour.",
+        "deleted": "Modèle supprimé.",
+        "saved": "Modèle enregistré dans la bibliothèque.",
+        "publishedAndSaved": "Évaluation publiée et enregistrée dans la bibliothèque."
+      },
+      "errors": {
+        "forbidden": "Vous n'avez pas l'autorisation.",
+        "not_found": "Le modèle n'existe pas.",
+        "conflict": "L'opération est en conflit avec l'état actuel.",
+        "owner_required": "Sélectionnez l'entreprise propriétaire.",
+        "template_source_not_published": "Publiez le test avant de l'enregistrer comme modèle.",
+        "assessment_is_template": "Cette action n'est pas disponible pour les modèles."
+      },
+      "originTemplate": "Depuis un modèle",
+      "publishAlso": "Enregistrer aussi dans la bibliothèque",
+      "publishAlsoHint": "Crée un modèle à partir de la version publiée. Vous pourrez compléter domaine, poste et niveau plus tard avec Modifier les données."
     }
   },
   "CandidatePortal": {
