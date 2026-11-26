@@ -174,6 +174,7 @@ export function questionPointsOrDimension(question: MockQuestion): string | numb
     case "multiple_choice":
     case "true_false":
     case "numeric":
+    case "short_text":
       return question.points
   }
 }

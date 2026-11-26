@@ -66,6 +66,7 @@ const QUESTION_KINDS = new Set<QuestionKind>([
   "likert",
   "numeric",
   "open",
+  "short_text",
 ])
 
 function asRecord(value: unknown): Record<string, unknown> | null {

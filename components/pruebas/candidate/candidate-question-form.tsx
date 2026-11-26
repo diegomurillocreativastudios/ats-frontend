@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 
 import type { CandidateSafeQuestion } from "@/lib/candidato/candidate-assessments"
 import type { MockQuestion } from "@/lib/pruebas/types"
-import { LIKERT_SCALE_MAX, LIKERT_SCALE_MIN } from "@/lib/pruebas/question-editor"
+import { LIKERT_SCALE_MAX, LIKERT_SCALE_MIN, SHORT_TEXT_MAX } from "@/lib/pruebas/question-editor"
 
 type CandidateQuestionFormProps = {
   /** Safe take payload or demo MockQuestion (keys never rendered). */
@@ -207,6 +207,37 @@ export function CandidateQuestionForm({
               onChange(Number.isFinite(parsed) ? parsed : undefined)
             }}
           />
+        </div>
+      ) : null}
+
+      {question.kind === "short_text" ? (
+        <div className="flex flex-col gap-1.5">
+          <label
+            htmlFor={`short-${question.id}`}
+            className="font-sans text-sm font-medium text-foreground"
+          >
+            {t("openLabel")}
+          </label>
+          <input
+            id={`short-${question.id}`}
+            type="text"
+            maxLength={SHORT_TEXT_MAX}
+            autoComplete="off"
+            disabled={disabled}
+            aria-describedby={`short-${question.id}-count`}
+            className={`${CONTROL} w-full`}
+            value={typeof value === "string" ? value : ""}
+            onChange={(event) => onChange(event.target.value)}
+          />
+          <p
+            id={`short-${question.id}-count`}
+            className="self-end font-sans text-xs tabular-nums text-muted-foreground"
+          >
+            {t("shortTextCounter", {
+              count: typeof value === "string" ? value.length : 0,
+              max: SHORT_TEXT_MAX,
+            })}
+          </p>
         </div>
       ) : null}
 

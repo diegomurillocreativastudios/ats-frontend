@@ -193,6 +193,8 @@ function withBankId(input: MockQuestion, id: string): MockQuestion {
       return { ...input, id }
     case "open":
       return { ...input, id }
+    case "short_text":
+      return { ...input, id, acceptedAnswers: [...input.acceptedAnswers] }
   }
 }
 

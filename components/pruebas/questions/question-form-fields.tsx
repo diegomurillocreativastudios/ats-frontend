@@ -308,6 +308,67 @@ export function QuestionFormFields({
           </>
         ) : null}
 
+        {form.kind === "short_text" ? (
+          <>
+            <fieldset className="flex flex-col gap-2" aria-describedby="short-text-hint">
+              <legend className="mb-1 font-sans text-sm font-medium text-foreground">
+                {t("fields.acceptedAnswers")}
+              </legend>
+              {form.acceptedAnswers.map((answer, index) => (
+                <div key={index} className="flex items-center gap-2">
+                  <input
+                    className={CONTROL_CLASS}
+                    value={answer}
+                    maxLength={200}
+                    aria-label={t("fields.acceptedAnswer", { index: index + 1 })}
+                    aria-invalid={Boolean(fieldErrors.acceptedAnswersRequired)}
+                    onChange={(event) =>
+                      onChange({
+                        ...form,
+                        acceptedAnswers: form.acceptedAnswers.map((item, i) => (i === index ? event.target.value : item)),
+                      })
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="inline-flex size-10 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                    aria-label={t("fields.removeAcceptedAnswer", { index: index + 1 })}
+                    onClick={() =>
+                      onChange({ ...form, acceptedAnswers: form.acceptedAnswers.filter((_, i) => i !== index) })
+                    }
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </button>
+                </div>
+              ))}
+              <button
+                type="button"
+                className="inline-flex w-fit items-center gap-1.5 rounded-md font-sans text-sm font-medium text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                onClick={() => onChange({ ...form, acceptedAnswers: [...form.acceptedAnswers, ""] })}
+              >
+                <Plus className="size-4" aria-hidden />
+                {t("fields.addAcceptedAnswer")}
+              </button>
+              {fieldErrors.acceptedAnswersRequired ? (
+                <p className="font-sans text-sm text-destructive" role="alert">
+                  {errorMessage("acceptedAnswersRequired")}
+                </p>
+              ) : null}
+              <p id="short-text-hint" className="font-sans text-sm text-muted-foreground">
+                {t("hints.shortTextScoring")}
+              </p>
+            </fieldset>
+            <PointsField
+              id="short-text-points"
+              value={form.points}
+              hasError={Boolean(fieldErrors.pointsRange)}
+              label={t("fields.points")}
+              error={errorMessage("pointsRange")}
+              onChange={(points) => onChange({ ...form, points })}
+            />
+          </>
+        ) : null}
+
         {form.kind === "single_choice" || form.kind === "multiple_choice" ? (
           <>
             {form.kind === "multiple_choice" ? (

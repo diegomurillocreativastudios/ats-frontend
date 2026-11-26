@@ -1,0 +1,295 @@
+import { act, fireEvent, screen, waitFor } from "@testing-library/react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { AssessmentWizardScreen } from "@/components/pruebas/wizard/assessment-wizard-screen"
+import * as api from "@/lib/api/recruiter-assessment-wizard"
+import * as testsApi from "@/lib/api/recruiter-assessments-tests"
+import { renderWithIntl } from "../helpers/render-with-intl"
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+}))
+
+vi.mock("@/lib/api/recruiter-assessment-wizard", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/recruiter-assessment-wizard")>()
+  return {
+    ...actual,
+    getWizardPrefill: vi.fn(),
+    createWizardDraft: vi.fn(),
+    getWizardDraft: vi.fn(),
+    saveWizardDraft: vi.fn(),
+    completeWizardStep: vi.fn(),
+    confirmWizardDraft: vi.fn(),
+    publishWizardDraft: vi.fn(),
+    regenerateWizardQuestion: vi.fn(),
+  }
+})
+
+vi.mock("@/lib/api/recruiter-assessments-tests", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/recruiter-assessments-tests")>()
+  return {
+    ...actual,
+    getAssessmentTestDetail: vi.fn(),
+  }
+})
+
+const mocked = vi.mocked(api)
+const testsMocked = vi.mocked(testsApi)
+
+const PREFILL = {
+  context: {
+    name: "Ingeniero de Datos — Noviembre 2026",
+    roleTitle: "Ingeniero de Datos",
+    area: "Tecnología",
+    seniority: null,
+    language: "es",
+    requirements: "SQL, Python, Airflow",
+    technicalSheet: null,
+  },
+  configuration: {
+    competencies: [],
+    allowedQuestionTypes: ["SingleChoice", "MultipleChoice", "TrueFalse"],
+    questionCount: 10,
+    difficulty: "Medium",
+    theoryPercent: 50,
+    durationMinutes: 30,
+    maxAttempts: 1,
+    validityDays: 7,
+    passingScorePercent: 60,
+    shuffleQuestions: true,
+    instructions: null,
+  },
+  application: { sendNow: false, autoAssign: false },
+} satisfies api.WizardConfig
+
+function draft(overrides: Partial<api.WizardDraft> = {}): api.WizardDraft {
+  return {
+    id: "d-1",
+    vacancyId: "v-1",
+    status: "InProgress",
+    currentStep: 1,
+    config: structuredClone(PREFILL),
+    stepErrors: {},
+    assessmentTestId: null,
+    generationRunId: null,
+    updatedAtUtc: "2026-11-26T10:00:00Z",
+    ...overrides,
+  }
+}
+
+function apiError(status: number, body: unknown) {
+  return Object.assign(new Error("api"), { status, body })
+}
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocked.getWizardPrefill.mockResolvedValue(structuredClone(PREFILL))
+  mocked.createWizardDraft.mockResolvedValue(draft())
+  mocked.saveWizardDraft.mockImplementation(async (_id, config) => draft({ config }))
+})
+
+afterEach(() => vi.useRealTimers())
+
+describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
+  it("CAF3_NewWizardCreatesDraftAndShowsVacancyDataEditable", async () => {
+    const onDraftCreated = vi.fn()
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" onDraftCreated={onDraftCreated} />)
+
+    await waitFor(() => expect(mocked.createWizardDraft).toHaveBeenCalledWith("v-1"))
+    expect(onDraftCreated).toHaveBeenCalledWith("d-1")
+    expect(await screen.findByRole("heading", { name: /desde la vacante/i })).toBeInTheDocument()
+    const name = screen.getByLabelText(/nombre de la evaluación/i) as HTMLInputElement
+    expect(name.value).toBe("Ingeniero de Datos — Noviembre 2026")
+    fireEvent.change(name, { target: { value: "Datos Senior" } })
+    expect(name.value).toBe("Datos Senior")
+  })
+
+  it("CAF4_HasNoPromptFieldAndInstructionsAreForTheCandidate", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 2 }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByLabelText(/instrucciones para el candidato/i)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/prompt/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/prompt/i)).not.toBeInTheDocument()
+  })
+
+  it("CAF5_NextIsBlocked_WhenStepIsInvalid", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft())
+    mocked.completeWizardStep.mockRejectedValue(
+      apiError(400, {
+        code: "wizard_step_invalid",
+        errors: [{ field: "context.seniority", message: "Seniority must be Junior, Mid or Senior." }],
+      }),
+    )
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente/i }))
+
+    const seniority = await screen.findByLabelText(/seniority/i)
+    await waitFor(() => expect(seniority).toHaveAttribute("aria-invalid", "true"))
+    expect(seniority).toHaveFocus()
+    expect(screen.getByRole("heading", { name: /para qué puesto/i })).toBeInTheDocument()
+  })
+
+  it("CAF5_ShowsLocalizedFieldErrorInSpanish", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft())
+    mocked.completeWizardStep.mockRejectedValue(
+      apiError(400, {
+        code: "wizard_step_invalid",
+        errors: [{ field: "context.seniority", message: "Seniority must be Junior, Mid or Senior." }],
+      }),
+    )
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente/i }))
+
+    expect(await screen.findByText(/elige un nivel de seniority/i)).toBeInTheDocument()
+    expect(screen.queryByText("Seniority must be Junior, Mid or Senior.")).not.toBeInTheDocument()
+  })
+
+  it("CAF5_WeightTotalIsShownLiveAndFlaggedWhenNot100", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 2 }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText(/suman 100 %/i)).toBeInTheDocument()
+    expect(screen.getAllByText(/de los requisitos/i).length).toBe(3)
+    const weights = screen.getAllByLabelText(/peso de/i) as HTMLInputElement[]
+    fireEvent.change(weights[0], { target: { value: "10" } })
+    expect(await screen.findByText(/suman \d+ %.*deben sumar 100/i)).toBeInTheDocument()
+  })
+
+  it("CAF6_ChangesAreSavedToServerAfter800ms", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    mocked.getWizardDraft.mockResolvedValue(draft())
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const name = (await screen.findByLabelText(/nombre de la evaluación/i)) as HTMLInputElement
+    fireEvent.change(name, { target: { value: "Datos Senior" } })
+    expect(mocked.saveWizardDraft).not.toHaveBeenCalled()
+
+    await act(async () => {
+      vi.advanceTimersByTime(800)
+    })
+    await waitFor(() => expect(mocked.saveWizardDraft).toHaveBeenCalledTimes(1))
+    expect(mocked.saveWizardDraft.mock.calls[0][1].context.name).toBe("Datos Senior")
+    expect(await screen.findByText(/guardado/i)).toBeInTheDocument()
+  })
+
+  it("CAF6_ResumesDraftOnTheStepItWasLeftAt", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 2 }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByRole("heading", { name: /qué debe medir/i })).toBeInTheDocument()
+    expect(mocked.createWizardDraft).not.toHaveBeenCalled()
+  })
+
+  it("CAF7_GenerationUnavailableKeepsDraftAndExplainsIt", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.confirmWizardDraft.mockRejectedValue(apiError(502, { code: "generation_unavailable" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /generar evaluación/i }))
+
+    expect(await screen.findByText(/la generación con ia aún no está disponible/i)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /generar evaluación/i })).toBeEnabled()
+  })
+
+  it("CAF8_PublishWithTemplateMovesToApplication", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ status: "Confirmed", currentStep: 3, assessmentTestId: "t-1" }))
+    mocked.publishWizardDraft.mockResolvedValue({
+      draft: draft({ status: "Published", currentStep: 3, assessmentTestId: "t-1" }),
+      testId: "t-1",
+      vacancyLinkId: "l-1",
+      templateTestId: "tpl-1",
+    })
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByLabelText(/guardar también como plantilla/i))
+    fireEvent.click(screen.getByRole("button", { name: /aprobar y publicar/i }))
+
+    await waitFor(() =>
+      expect(mocked.publishWizardDraft).toHaveBeenCalledWith("d-1", expect.objectContaining({ saveAsTemplate: true })),
+    )
+    expect(await screen.findByRole("heading", { name: /enviar a candidatos/i })).toBeInTheDocument()
+  })
+
+  it("CAF8_ReviewStepShowsInlinePreviewAndRegeneratesSingleQuestion", async () => {
+    const baseDetail: testsApi.AssessmentTestDetailView = {
+      test: {
+        id: "t-1",
+        title: "SQL Senior",
+        description: "Desc",
+        kind: "technical",
+        lifecycleStatus: "draft",
+        draftVersion: 1,
+        createdAt: "2026-11-26T10:00:00Z",
+      },
+      openDraft: {
+        id: "v-1",
+        testId: "t-1",
+        versionNumber: 1,
+        instructions: "Responde con calma.",
+        durationMinutes: 30,
+        maxAttempts: 1,
+        questionIds: ["q-1", "q-2"],
+      },
+      versions: [],
+      currentQuestions: [
+        {
+          id: "q-1",
+          kind: "single_choice",
+          prompt: "¿Qué cláusula filtra filas?",
+          points: 2,
+          options: [
+            { id: "o-1", label: "WHERE" },
+            { id: "o-2", label: "ORDER BY" },
+          ],
+          correctOptionId: "o-1",
+        },
+        {
+          id: "q-2",
+          kind: "true_false",
+          prompt: "Un índice acelera lecturas.",
+          points: 1,
+          correct: true,
+        },
+      ],
+    }
+
+    mocked.getWizardDraft.mockResolvedValue(draft({ status: "Confirmed", currentStep: 3, assessmentTestId: "t-1" }))
+    testsMocked.getAssessmentTestDetail.mockResolvedValue(baseDetail)
+    mocked.regenerateWizardQuestion.mockResolvedValue({
+      ...baseDetail,
+      currentQuestions: [
+        { ...baseDetail.currentQuestions[0], prompt: "¿Cuál comando ordena filas?" },
+        baseDetail.currentQuestions[1],
+      ],
+    })
+
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText("¿Qué cláusula filtra filas?")).toBeInTheDocument()
+    expect(screen.getByText("Un índice acelera lecturas.")).toBeInTheDocument()
+
+    const regenButtons = screen.getAllByRole("button", { name: /regenerar con ia/i })
+    expect(regenButtons).toHaveLength(2)
+    expect(screen.getAllByRole("button", { name: /editar manualmente/i })).toHaveLength(2)
+
+    fireEvent.click(regenButtons[0])
+
+    await waitFor(() => expect(mocked.regenerateWizardQuestion).toHaveBeenCalledWith("d-1", "q-1"))
+    expect(await screen.findByText("¿Cuál comando ordena filas?")).toBeInTheDocument()
+    expect(screen.getByText("Un índice acelera lecturas.")).toBeInTheDocument()
+  })
+
+  it("CAF12_ErrorsAreAnnouncedPolitely", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.confirmWizardDraft.mockRejectedValue(apiError(502, { code: "generation_failed" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /generar evaluación/i }))
+
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent(/no se pudo generar/i)
+  })
+})

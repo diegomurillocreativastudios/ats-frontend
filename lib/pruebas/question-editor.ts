@@ -7,6 +7,7 @@ import type {
   MockOpenQuestion,
   MockQuestion,
   MockQuestionOption,
+  MockShortTextQuestion,
   MockSingleChoiceQuestion,
   MockTrueFalseQuestion,
   QuestionKind,
@@ -19,6 +20,7 @@ export const QUESTION_KINDS: readonly QuestionKind[] = [
   "likert",
   "numeric",
   "open",
+  "short_text",
 ] as const
 
 /** Bank MVP kinds (excludes numeric — not supported by BE yet). */
@@ -28,7 +30,11 @@ export const BANK_QUESTION_KINDS: readonly QuestionKind[] = [
   "true_false",
   "likert",
   "open",
+  "short_text",
 ] as const
+
+/** Longitud máxima de la respuesta del candidato en una pregunta ShortText (backend CA-15). */
+export const SHORT_TEXT_MAX = 200
 
 export const PROMPT_MAX = 500
 export const POINTS_MIN = 1
@@ -49,6 +55,7 @@ export type QuestionFieldErrorKey =
   | "expectedRequired"
   | "toleranceRange"
   | "rubricRequired"
+  | "acceptedAnswersRequired"
 
 export type QuestionFieldErrors = Partial<Record<QuestionFieldErrorKey, true>>
 
@@ -90,6 +97,11 @@ export function blankQuestion(
   prompt?: string,
   idPrefix?: string,
 ): MockOpenQuestion
+export function blankQuestion(
+  kind: "short_text",
+  prompt?: string,
+  idPrefix?: string,
+): MockShortTextQuestion
 export function blankQuestion(
   kind: QuestionKind,
   prompt?: string,
@@ -154,6 +166,14 @@ export function blankQuestion(
         prompt: trimmedPrompt,
         rubric: "",
         maxPoints: 5,
+      }
+    case "short_text":
+      return {
+        id: idPrefix,
+        kind: "short_text",
+        prompt: trimmedPrompt,
+        acceptedAnswers: [],
+        points: 1,
       }
   }
 }
@@ -334,6 +354,15 @@ export function validateQuestion(question: MockQuestion): QuestionFieldErrors {
       }
       break
     }
+    case "short_text": {
+      if (!question.acceptedAnswers.some((answer) => answer.trim() !== "")) {
+        errors.acceptedAnswersRequired = true
+      }
+      if (!isPointsInRange(question.points)) {
+        errors.pointsRange = true
+      }
+      break
+    }
   }
 
   return errors
@@ -385,6 +414,12 @@ export function normalizeQuestionForSave(question: MockQuestion): MockQuestion {
         ...question,
         prompt,
         rubric: question.rubric.trim(),
+      }
+    case "short_text":
+      return {
+        ...question,
+        prompt,
+        acceptedAnswers: question.acceptedAnswers.map((answer) => answer.trim()).filter((answer) => answer !== ""),
       }
   }
 }

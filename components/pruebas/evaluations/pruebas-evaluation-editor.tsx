@@ -19,6 +19,7 @@ import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { StepIndicator } from "@/components/pruebas/shared/step-indicator"
 import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -114,7 +115,7 @@ function catalogQuestionMeta(
       pointsLabel(question.points),
     ].join(" · ")
   }
-  if (question.kind === "true_false") return pointsLabel(question.points)
+  if (question.kind === "true_false" || question.kind === "short_text") return pointsLabel(question.points)
   if (question.kind === "open") return pointsLabel(question.maxPoints)
   return null
 }
@@ -1478,50 +1479,11 @@ function ModalStepTrack({
           label,
         })}
       </p>
-      <nav aria-label={t("steps.navLabel")} className="hidden md:flex">
-        <ol className="flex w-full items-center">
-          {EDITOR_STEPS.map((id, index) => {
-            const isCurrent = id === step
-            const isPast = index < stepIndex
-            const isLast = index === EDITOR_STEPS.length - 1
-            return (
-              <li
-                key={id}
-                className={`flex min-w-0 items-center ${isLast ? "" : "flex-1"}`}
-              >
-                <span
-                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-xs font-semibold ${
-                    isCurrent
-                      ? "bg-vo-purple text-white"
-                      : isPast
-                        ? "bg-emerald-100 text-emerald-900"
-                        : "border border-border bg-background text-muted-foreground"
-                  }`}
-                  aria-current={isCurrent ? "step" : undefined}
-                >
-                  {isPast ? <Check className="size-4" aria-hidden /> : index + 1}
-                  <span className="sr-only">{t(`steps.${id}`)}</span>
-                </span>
-                <span
-                  className={`ml-2 hidden truncate font-sans text-xs font-medium lg:inline ${
-                    isCurrent ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {t(`steps.${id}`)}
-                </span>
-                {isLast ? null : (
-                  <span
-                    aria-hidden
-                    className={`mx-3 h-px min-w-4 flex-1 ${
-                      isPast ? "bg-vo-purple" : "bg-border"
-                    }`}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+      <StepIndicator
+        navLabel={t("steps.navLabel")}
+        steps={EDITOR_STEPS.map((id) => ({ id, label: t(`steps.${id}`) }))}
+        currentIndex={stepIndex}
+      />
       <div>
         <h3 className="font-sans text-base font-semibold text-foreground">
           {label}
