@@ -2163,13 +2163,16 @@
         "theoryValue": "{theory} % theory · {practice} % practice",
         "durationMinutes": "Duration (minutes)",
         "moreOptions": "More options",
-        "moreOptionsHint": "Attempts, validity, passing score, order and instructions",
+        "moreOptionsHint": "Versuche, Gültigkeit, Mindestnote, Reihenfolge und Hinweise für Kandidaten",
         "maxAttempts": "Allowed attempts",
         "validityDays": "Validity (days)",
         "passingScorePercent": "Passing score (%)",
         "shuffleQuestions": "Show questions in random order",
         "instructions": "Instructions for the candidate (optional)",
-        "instructionsHint": "Shown to the candidate before starting."
+        "instructionsHint": "Shown to the candidate before starting.",
+        "generationNotes": "Vorgaben für die Fragen (optional)",
+        "generationNotesHint": "Welche Themen oder Schwerpunkte Vorrang haben. Nur für die Erstellung der Fragen; Kandidaten sehen sie nicht.",
+        "minimumQuestions": "Mindestens {count}: eine pro Kompetenz."
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2207,7 +2210,9 @@
         "rubric": "Rubric:",
         "saveAsTemplate": "Also save as a template",
         "templateTitle": "Template name",
-        "publish": "Approve and publish"
+        "publish": "Approve and publish",
+        "partialTitle": "{generated} von {requested} Fragen wurden erstellt.",
+        "partialBody": "{missing, plural, one {Eine hat die Qualitätsprüfung nicht bestanden und wurde nicht gespeichert.} other {# haben die Qualitätsprüfung nicht bestanden und wurden nicht gespeichert.}} Sie können sie unter „Fragen prüfen und bearbeiten“ hinzufügen."
       },
       "application": {
         "heading": "Send to candidates",
@@ -2252,7 +2257,8 @@
         "maxAttempts": "Attempts must be between 1 and 5.",
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
-        "instructions": "Instructions must be at most 2000 characters."
+        "instructions": "Instructions must be at most 2000 characters.",
+        "generationNotes": "Die Vorgaben dürfen höchstens 1000 Zeichen lang sein."
       }
     },
     "vacancyTab": {

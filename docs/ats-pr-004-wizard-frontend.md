@@ -62,9 +62,9 @@ Sin endpoints nuevos. `WizardConfig.configuration` gana `generationNotes: string
 
 | CA | Tests | Resultado |
 |---|---|---|
-| CA-F1 | `CAF1_GenerationNotesRoundTripThroughTheApi`, `CAF1_StepTwoShowsNotesWithCounter` | |
-| CA-F2 | `CAF2_NotesAreVisibleAndCandidateInstructionsStayInMoreOptions` | |
-| CA-F3 | `CAF3_ShowsBackendErrorUnderNotes` | |
-| CA-F4 | `CAF4_MinQuestionsPerCompetency` (lógica), `CAF4_StepTwoShowsMinimumError` | |
-| CA-F5 | `CAF5_PartialGenerationNotice` (lógica), `CAF5_ReviewShowsGeneratedOfRequested` | |
-| CA-F6 | Revisión impeccable al cerrar | |
+| CA-F1 | `CAF1_GenerationNotesRoundTripThroughTheApi`, `CAF1_StepTwoShowsNotesWithCounter` | ✅ verde |
+| CA-F2 | `CAF2_NotesAreVisibleAndCandidateInstructionsStayInMoreOptions` | ✅ verde |
+| CA-F3 | `CAF3_ShowsBackendErrorUnderNotes` | ✅ verde |
+| CA-F4 | `CAF4_MinQuestionsPerCompetency` (lógica), `CAF4_StepTwoShowsMinimumError` | ✅ verde |
+| CA-F5 | `CAF5_PartialGenerationNotice` (lógica), `CAF5_ReviewShowsGeneratedOfRequested` | ✅ verde (+ `CAF5_NoNotice_WhenEveryQuestionWasGenerated`) |
+| CA-F6 | Revisión impeccable al cerrar | ✅ detector impeccable sin hallazgos; revisado en navegador (escritorio y móvil) |

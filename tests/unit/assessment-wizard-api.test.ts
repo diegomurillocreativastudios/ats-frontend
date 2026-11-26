@@ -130,3 +130,22 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     expect(tab.drafts[0]).toMatchObject({ draftId: "d-1", currentStep: 2 })
   })
 })
+
+describe("recruiter-assessment-wizard API (ATS-PR-004 FE)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("CAF1_GenerationNotesRoundTripThroughTheApi", async () => {
+    const withNotes = structuredClone(DRAFT)
+    ;(withNotes.config.configuration as Record<string, unknown>).generationNotes = "Enfócate en SQL avanzado."
+    get.mockResolvedValueOnce(withNotes)
+    const draft = await getWizardDraft("d-1")
+    expect(draft.config.configuration.generationNotes).toBe("Enfócate en SQL avanzado.")
+
+    put.mockResolvedValueOnce(withNotes)
+    await saveWizardDraft("d-1", draft.config)
+    expect(put.mock.calls[0][1].configuration.generationNotes).toBe("Enfócate en SQL avanzado.")
+
+    get.mockResolvedValueOnce(DRAFT)
+    expect((await getWizardDraft("d-1")).config.configuration.generationNotes).toBeNull()
+  })
+})
