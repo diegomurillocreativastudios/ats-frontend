@@ -4,11 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
+import { SaveAsTemplateModal } from "@/components/pruebas/library/save-as-template-modal"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
+import Snackbar from "@/components/ui/Snackbar"
+import { useCurrentUser } from "@/hooks/useCurrentUser"
+import { isAdminRole } from "@/lib/roles"
 import {
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
@@ -49,7 +53,12 @@ export function PruebasEvaluationDetail({
   testId,
 }: PruebasEvaluationDetailProps) {
   const t = useTranslations("PruebasPortal.evaluations")
+  const tLibrary = useTranslations("PruebasPortal.library")
   const locale = useLocale()
+  const { user } = useCurrentUser()
+  const isAdmin = isAdminRole(user?.role)
+  const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false)
+  const [savedTemplateToast, setSavedTemplateToast] = useState(false)
 
   const [test, setTest] = useState<AssessmentTestView | null>(null)
   const [versions, setVersions] = useState<AssessmentVersionView[]>([])
@@ -192,6 +201,9 @@ export function PruebasEvaluationDetail({
   }
 
   const canLink = test.lifecycleStatus === "published"
+  // Backend answers 409 when the test was never published: hide the button.
+  const canSaveAsTemplate =
+    !test.isTemplate && versions.some((version) => Boolean(version.publishedAt))
   const canEditDraft = test.lifecycleStatus === "draft"
   const versionsHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`
   const previewHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`
@@ -233,9 +245,14 @@ export function PruebasEvaluationDetail({
               lifecycleStatus={test.lifecycleStatus}
               label={t(`status.${test.lifecycleStatus}`)}
             />
+            {test.origin === "Template" ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                {tLibrary("originTemplate")}
+              </span>
+            ) : null}
           </div>
         </div>
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link href={versionsHref} className={outlineActionClass}>
             {t("detail.openVersions")}
           </Link>
@@ -247,6 +264,15 @@ export function PruebasEvaluationDetail({
           >
             {t("actions.preview")}
           </Link>
+          {canSaveAsTemplate ? (
+            <button
+              type="button"
+              className={outlineActionClass}
+              onClick={() => setIsSaveTemplateOpen(true)}
+            >
+              {tLibrary("saveAs.button")}
+            </button>
+          ) : null}
           {canEditDraft ? (
             <Link href={editHref} className={filledActionClass}>
               {t("actions.edit")}
@@ -479,6 +505,24 @@ export function PruebasEvaluationDetail({
           </Link>
         ) : null}
       </section>
+      {canSaveAsTemplate ? (
+        <SaveAsTemplateModal
+          isOpen={isSaveTemplateOpen}
+          test={test}
+          isAdmin={isAdmin}
+          onClose={() => setIsSaveTemplateOpen(false)}
+          onSaved={() => {
+            setIsSaveTemplateOpen(false)
+            setSavedTemplateToast(true)
+          }}
+        />
+      ) : null}
+      <Snackbar
+        open={savedTemplateToast}
+        variant="success"
+        message={tLibrary("toasts.saved")}
+        onClose={() => setSavedTemplateToast(false)}
+      />
     </div>
   )
 }

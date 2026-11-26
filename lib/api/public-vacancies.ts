@@ -2,6 +2,7 @@ import { apiClient } from "@/lib/api"
 import { buildSafeLogoDataUri } from "@/lib/safe-logo-data-uri"
 import { formatCountryCodeLabel } from "@/lib/profile-form-options"
 import { formatRequirementKey } from "@/lib/vacancies/format-requirement-key"
+import { readVacancyAllowedCountries } from "@/lib/vacancies/allowed-countries"
 import { normalizeCountryCode, readVacancyStateCode } from "@/lib/vacancies/vacancy-location"
 import {
   isVacancyGuid,
@@ -67,6 +68,9 @@ export interface OpportunityVacancySummary {
   countryCode?: string
   stateCode?: string | null
   countryLabel?: string
+  /** Informational location only; applying is restricted by the fields below. */
+  isOpenToAllCountries: boolean
+  allowedCountryCodes: string[]
   department?: VacancyCatalogSummary
   modality?: VacancyCatalogSummary
   locationLabel?: string
@@ -319,6 +323,7 @@ function normalizeOpportunitySummary(raw: unknown): OpportunityVacancySummary | 
 
   const countryCode = normalizeCountryCodeField(record)
   const stateCode = normalizeStateCodeField(record)
+  const allowedCountries = readVacancyAllowedCountries(record)
 
   return {
     id,
@@ -328,6 +333,8 @@ function normalizeOpportunitySummary(raw: unknown): OpportunityVacancySummary | 
     countryCode,
     stateCode,
     countryLabel: countryCode ? formatCountryCodeLabel(countryCode) : undefined,
+    isOpenToAllCountries: allowedCountries.isOpenToAllCountries,
+    allowedCountryCodes: allowedCountries.allowedCountryCodes,
     department: getVacancyDepartmentSummary(record) ?? undefined,
     modality: getVacancyModalitySummary(record) ?? undefined,
     locationLabel: normalizeLocationLabel(record, countryCode),

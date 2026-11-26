@@ -665,7 +665,8 @@
       "review": "Überprüfung",
       "results": "Ergebnisse",
       "reports": "Berichte",
-      "ipipCatalog": "IPIP-Katalog"
+      "ipipCatalog": "IPIP-Katalog",
+      "library": "Bibliothek"
     },
     "dashboard": {
       "title": "Prüfungs-Dashboard",
@@ -2308,6 +2309,162 @@
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
       "detail": "Vacancy"
+    },
+    "library": {
+      "title": "Bewertungsbibliothek",
+      "description": "Gespeicherte Testvorlagen. Nutze eine Vorlage, um eine bearbeitbare Kopie zu erstellen, ohne das Original zu ändern.",
+      "filters": {
+        "toggle": "Filter",
+        "title": "Vorlagen filtern",
+        "regionLabel": "Bibliotheksfilter",
+        "search": "Suche",
+        "searchPlaceholder": "Titel oder Beschreibung",
+        "area": "Bereich",
+        "roleTitle": "Position",
+        "seniority": "Stufe",
+        "type": "Typ",
+        "language": "Sprache",
+        "scope": "Umfang",
+        "all": "Alle",
+        "clear": "Filter zurücksetzen"
+      },
+      "scope": {
+        "all": "Alle",
+        "company": "Mein Unternehmen",
+        "catalog": "Katalog"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Technisch",
+        "psychometric": "Psychometrisch"
+      },
+      "language": {
+        "es": "Spanisch",
+        "en": "Englisch"
+      },
+      "table": {
+        "title": "Titel",
+        "area": "Bereich",
+        "roleTitle": "Position",
+        "seniority": "Stufe",
+        "language": "Sprache",
+        "type": "Typ",
+        "updatedAt": "Aktualisiert",
+        "actions": "Aktionen",
+        "catalogBadge": "Katalog"
+      },
+      "actions": {
+        "view": "Ansehen",
+        "use": "Verwenden",
+        "edit": "Daten bearbeiten",
+        "delete": "Löschen",
+        "useTemplate": "Vorlage verwenden",
+        "back": "Zurück zur Bibliothek",
+        "openActions": "Aktionen für {title}"
+      },
+      "states": {
+        "loading": "Vorlagen werden geladen…",
+        "emptyTitle": "Noch keine Vorlagen",
+        "emptyDescription": "Veröffentliche einen Test und speichere ihn auf der Detailseite als Vorlage.",
+        "filterEmptyTitle": "Keine Treffer",
+        "filterEmptyDescription": "Keine Vorlage entspricht den Filtern. Passe sie an oder setze sie zurück.",
+        "errorTitle": "Die Bibliothek konnte nicht geladen werden",
+        "errorDescription": "Versuche es erneut.",
+        "retry": "Erneut versuchen",
+        "notFoundTitle": "Vorlage nicht gefunden",
+        "notFoundDescription": "Die Vorlage existiert nicht oder du hast keinen Zugriff."
+      },
+      "pagination": {
+        "perPage": "Pro Seite",
+        "pageSizeAria": "Ergebnisse pro Seite",
+        "regionAria": "Vorlagen-Seitennavigation",
+        "summary": "Seite {page} von {totalPages}",
+        "prev": "Zurück",
+        "next": "Weiter",
+        "count": "{count} Vorlagen"
+      },
+      "preview": {
+        "readOnly": "Die Fragen einer Vorlage können nicht bearbeitet werden. Verwende die Vorlage, bearbeite die Kopie und speichere sie als neue Vorlage.",
+        "questions": "Fragen",
+        "questionCount": "{count} Fragen",
+        "noQuestions": "Diese Vorlage hat keine Fragen.",
+        "correct": "Richtig",
+        "points": "{points} Pkt.",
+        "dimension": "Dimension: {dimension}"
+      },
+      "use": {
+        "title": "Vorlage verwenden",
+        "description": "Es wird eine bearbeitbare Entwurfskopie erstellt. Die Originalvorlage bleibt unverändert.",
+        "company": "Unternehmen",
+        "companyPlaceholder": "Unternehmen auswählen",
+        "vacancy": "Stelle (optional)",
+        "vacancyNone": "Keine Stelle",
+        "titleLabel": "Titel (optional)",
+        "titleHint": "Wenn leer, wird der Titel der Vorlage verwendet.",
+        "submit": "Kopie erstellen",
+        "cancel": "Abbrechen",
+        "vacancyNeedsCompany": "Wähle zuerst ein Unternehmen, um dessen Stellen zu sehen.",
+        "vacancyEmpty": "Dieses Unternehmen hat keine verfügbaren Stellen.",
+        "loadError": "Unternehmen oder Stellen konnten nicht geladen werden. Prüfe die Verbindung und versuche es erneut.",
+        "vacanciesLoading": "Stellen werden geladen…",
+        "vacancyNoResults": "Keine Ergebnisse",
+        "openOptions": "Stellenoptionen öffnen",
+        "clearVacancy": "Stelle entfernen"
+      },
+      "edit": {
+        "title": "Vorlagendaten bearbeiten",
+        "fieldTitle": "Titel",
+        "fieldDescription": "Beschreibung",
+        "area": "Bereich",
+        "roleTitle": "Position",
+        "seniority": "Stufe",
+        "language": "Sprache",
+        "none": "Nicht angegeben",
+        "submit": "Änderungen speichern",
+        "cancel": "Abbrechen"
+      },
+      "saveAs": {
+        "button": "Als Vorlage speichern",
+        "title": "Als Vorlage speichern",
+        "description": "Speichert die zuletzt veröffentlichte Version zur Wiederverwendung in der Bibliothek.",
+        "fieldTitle": "Titel",
+        "company": "Unternehmen",
+        "area": "Bereich",
+        "roleTitle": "Position",
+        "seniority": "Stufe",
+        "language": "Sprache",
+        "catalog": "Im Katalog speichern",
+        "submit": "Vorlage speichern",
+        "cancel": "Abbrechen"
+      },
+      "confirmDelete": {
+        "title": "Vorlage löschen",
+        "description": "Die Vorlage steht nicht mehr zur Verfügung. Bereits erstellte Kopien bleiben unberührt.",
+        "confirm": "Löschen",
+        "cancel": "Abbrechen"
+      },
+      "toasts": {
+        "used": "Kopie aus der Vorlage erstellt.",
+        "updated": "Vorlage aktualisiert.",
+        "deleted": "Vorlage gelöscht.",
+        "saved": "Vorlage in der Bibliothek gespeichert.",
+        "publishedAndSaved": "Bewertung veröffentlicht und in der Bibliothek gespeichert."
+      },
+      "errors": {
+        "forbidden": "Du hast keine Berechtigung.",
+        "not_found": "Die Vorlage existiert nicht.",
+        "conflict": "Der Vorgang steht im Konflikt mit dem aktuellen Status.",
+        "owner_required": "Wähle das besitzende Unternehmen aus.",
+        "template_source_not_published": "Veröffentliche den Test, bevor du ihn als Vorlage speicherst.",
+        "assessment_is_template": "Diese Aktion ist für Vorlagen nicht verfügbar."
+      },
+      "originTemplate": "Aus Vorlage",
+      "publishAlso": "Auch in der Bibliothek speichern",
+      "publishAlsoHint": "Erstellt eine Vorlage aus der veröffentlichten Version. Bereich, Position und Stufe kannst du später mit Daten bearbeiten ergänzen."
     }
   },
   "CandidatePortal": {
@@ -4090,7 +4247,8 @@
           "lawsRequired": "Wähle mindestens ein Datenschutzgesetz.",
           "vacancyTypeRequired": "Wähle einen Vakanztyp",
           "presentationDueAtRequired": "Präsentationsfrist ist erforderlich",
-          "presentationDueAtInvalid": "Gib ein gültiges Datum ein"
+          "presentationDueAtInvalid": "Gib ein gültiges Datum ein",
+          "allowedCountriesRequired": "Wähle mindestens ein erlaubtes Land oder markiere die Stelle als weltweit offen."
         },
         "errors": {
           "createFailed": "Die Stelle konnte nicht erstellt werden. Bitte versuche es erneut.",
@@ -4691,6 +4849,14 @@
         "aria": "Stelle aktivieren",
         "toastSuccess": "Stelle aktiviert.",
         "toastError": "Die Stelle konnte nicht aktiviert werden."
+      },
+      "allowedCountries": {
+        "openToAll": "Weltweit offen",
+        "label": "Länder, aus denen man sich bewerben kann",
+        "placeholder": "Land hinzufügen…",
+        "selectedLabel": "Erlaubte Länder",
+        "remove": "{country} entfernen",
+        "helper": "Nur Kandidaten aus diesen Ländern können sich bewerben. Der Standort der Stelle dient nur zur Information."
       }
     },
     "interviews": {
@@ -6638,6 +6804,11 @@
       "title": "Diese Stelle ist nicht mehr verfügbar",
       "body": "Die Stelle wurde möglicherweise bereits besetzt. Entdecke andere Stellen, die zu dir passen könnten.",
       "cta": "Verfügbare Stellen ansehen"
+    },
+    "allowedCountries": {
+      "worldwide": "Weltweit verfügbar",
+      "availableIn": "Verfügbar in: {countries}",
+      "availableInMore": "Verfügbar in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {

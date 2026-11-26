@@ -1,8 +1,9 @@
 "use client"
 
 import type { LucideIcon } from "lucide-react"
-import { Briefcase, Building, Building2, MapPin, Scale } from "lucide-react"
+import { Briefcase, Building, Building2, Globe2, MapPin, Scale } from "lucide-react"
 
+import { VacancyAllowedCountriesTag } from "@/components/shared/VacancyAllowedCountriesTag"
 import { VacancyLocationLabel } from "@/components/shared/VacancyLocationLabel"
 
 export interface VacancyIdentityLawFact {
@@ -16,6 +17,8 @@ interface VacancyIdentityFactsProps {
   companyName?: string
   countryCode?: string | null
   stateCode?: string | null
+  isOpenToAllCountries?: boolean
+  allowedCountryCodes?: string[]
   emptyLocationLabel: string
   showLocation: boolean
   departmentLabel?: string | null
@@ -68,6 +71,8 @@ export function VacancyIdentityFacts({
   companyName,
   countryCode,
   stateCode,
+  isOpenToAllCountries,
+  allowedCountryCodes = [],
   emptyLocationLabel,
   showLocation,
   departmentLabel,
@@ -80,8 +85,9 @@ export function VacancyIdentityFacts({
   const hasModality = Boolean(modalityLabel)
   const visibleLaws = laws.filter((law) => Boolean(formatLawLabel(law)))
   const hasLaws = visibleLaws.length > 0
+  const hasAllowedCountries = isOpenToAllCountries === true || allowedCountryCodes.length > 0
 
-  if (!hasCompany && !showLocation && !hasDepartment && !hasModality && !hasLaws) {
+  if (!hasCompany && !showLocation && !hasAllowedCountries && !hasDepartment && !hasModality && !hasLaws) {
     return null
   }
 
@@ -103,6 +109,16 @@ export function VacancyIdentityFacts({
               emptyLabel={emptyLocationLabel}
             />
           </p>
+        </>
+      ) : null}
+      {hasAllowedCountries ? (
+        <>
+          <FactIcon icon={Globe2} tone="terracotta" />
+          <VacancyAllowedCountriesTag
+            hideIcon
+            isOpenToAllCountries={isOpenToAllCountries}
+            allowedCountryCodes={allowedCountryCodes}
+          />
         </>
       ) : null}
       {hasDepartment ? (

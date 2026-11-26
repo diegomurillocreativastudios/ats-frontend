@@ -115,7 +115,17 @@ export interface MockAssessmentTest {
   lifecycleStatus: AssessmentLifecycleStatus
   draftVersion: number
   createdAt: string
-  origin?: "AiGenerated" | "Template" | "Catalog" | "Manual"
+  /** Biblioteca: true when the record is a saved template. */
+  isTemplate?: boolean
+  /** Manual / AiGenerated / Template / Catalog. */
+  origin?: string
+  area?: string
+  roleTitle?: string
+  seniority?: string
+  language?: string
+  /** `null` = catalog template (set only when the API sent the key). */
+  ownerCompanyId?: string | null
+  updatedAt?: string
 }
 
 export interface MockAssessmentVersion {

@@ -665,7 +665,8 @@
       "review": "Review",
       "results": "Results",
       "reports": "Reports",
-      "ipipCatalog": "IPIP catalog"
+      "ipipCatalog": "IPIP catalog",
+      "library": "Library"
     },
     "dashboard": {
       "title": "Assessments dashboard",
@@ -2308,6 +2309,162 @@
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
       "detail": "Vacancy"
+    },
+    "library": {
+      "title": "Assessment library",
+      "description": "Saved test templates. Use one to create an editable copy without changing the original.",
+      "filters": {
+        "toggle": "Filters",
+        "title": "Filter templates",
+        "regionLabel": "Library filters",
+        "search": "Search",
+        "searchPlaceholder": "Title or description",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "type": "Type",
+        "language": "Language",
+        "scope": "Scope",
+        "all": "All",
+        "clear": "Clear filters"
+      },
+      "scope": {
+        "all": "All",
+        "company": "My company",
+        "catalog": "Catalog"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Technical",
+        "psychometric": "Psychometric"
+      },
+      "language": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "table": {
+        "title": "Title",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "type": "Type",
+        "updatedAt": "Updated",
+        "actions": "Actions",
+        "catalogBadge": "Catalog"
+      },
+      "actions": {
+        "view": "View",
+        "use": "Use",
+        "edit": "Edit details",
+        "delete": "Delete",
+        "useTemplate": "Use template",
+        "back": "Back to library",
+        "openActions": "Actions for {title}"
+      },
+      "states": {
+        "loading": "Loading templates…",
+        "emptyTitle": "No templates yet",
+        "emptyDescription": "Publish a test and save it as a template from its detail page.",
+        "filterEmptyTitle": "No matches",
+        "filterEmptyDescription": "No template matches the filters. Adjust or clear them.",
+        "errorTitle": "The library could not be loaded",
+        "errorDescription": "Try again.",
+        "retry": "Retry",
+        "notFoundTitle": "Template not found",
+        "notFoundDescription": "The template does not exist or you do not have access."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Results per page",
+        "regionAria": "Template pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{count} templates"
+      },
+      "preview": {
+        "readOnly": "Template questions are read-only. To change the content, use the template, edit the copy and save it as a new template.",
+        "questions": "Questions",
+        "questionCount": "{count} questions",
+        "noQuestions": "This template has no questions.",
+        "correct": "Correct",
+        "points": "{points} pts",
+        "dimension": "Dimension: {dimension}"
+      },
+      "use": {
+        "title": "Use template",
+        "description": "An editable draft copy is created. The original template does not change.",
+        "company": "Company",
+        "companyPlaceholder": "Select a company",
+        "vacancy": "Vacancy (optional)",
+        "vacancyNone": "No vacancy",
+        "titleLabel": "Title (optional)",
+        "titleHint": "If left empty, the template title is used.",
+        "submit": "Create copy",
+        "cancel": "Cancel",
+        "vacancyNeedsCompany": "Choose a company first to see its vacancies.",
+        "vacancyEmpty": "This company has no vacancies available.",
+        "loadError": "Companies or vacancies could not be loaded. Check your connection and try again.",
+        "vacanciesLoading": "Loading vacancies…",
+        "vacancyNoResults": "No results",
+        "openOptions": "Open vacancy options",
+        "clearVacancy": "Remove vacancy"
+      },
+      "edit": {
+        "title": "Edit template details",
+        "fieldTitle": "Title",
+        "fieldDescription": "Description",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "none": "Not specified",
+        "submit": "Save changes",
+        "cancel": "Cancel"
+      },
+      "saveAs": {
+        "button": "Save as template",
+        "title": "Save as template",
+        "description": "Saves the latest published version to the library for reuse.",
+        "fieldTitle": "Title",
+        "company": "Company",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "catalog": "Save to the catalog",
+        "submit": "Save template",
+        "cancel": "Cancel"
+      },
+      "confirmDelete": {
+        "title": "Delete template",
+        "description": "The template will no longer be available. Copies already created are not affected.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      },
+      "toasts": {
+        "used": "Copy created from the template.",
+        "updated": "Template updated.",
+        "deleted": "Template deleted.",
+        "saved": "Template saved to the library.",
+        "publishedAndSaved": "Assessment published and saved to the library."
+      },
+      "errors": {
+        "forbidden": "You do not have permission.",
+        "not_found": "The template does not exist.",
+        "conflict": "The operation conflicts with the current state.",
+        "owner_required": "Select the owner company.",
+        "template_source_not_published": "Publish the test before saving it as a template.",
+        "assessment_is_template": "This action is not available for templates."
+      },
+      "originTemplate": "From template",
+      "publishAlso": "Also save to the library",
+      "publishAlsoHint": "Creates a template from the version being published. You can fill in area, role and level later with Edit details."
     }
   },
   "CandidatePortal": {
@@ -4090,7 +4247,8 @@
           "lawsRequired": "Select at least one data protection law.",
           "vacancyTypeRequired": "Select a vacancy type",
           "presentationDueAtRequired": "Presentation deadline is required",
-          "presentationDueAtInvalid": "Enter a valid date"
+          "presentationDueAtInvalid": "Enter a valid date",
+          "allowedCountriesRequired": "Select at least one allowed country or mark the vacancy as open to the whole world."
         },
         "errors": {
           "createFailed": "The vacancy could not be created. Please try again.",
@@ -4691,6 +4849,14 @@
         "aria": "Activate vacancy",
         "toastSuccess": "Vacancy activated.",
         "toastError": "Could not activate the vacancy."
+      },
+      "allowedCountries": {
+        "openToAll": "Open to the whole world",
+        "label": "Countries that can apply",
+        "placeholder": "Add country…",
+        "selectedLabel": "Allowed countries",
+        "remove": "Remove {country}",
+        "helper": "Only candidates from these countries can apply. The vacancy location is informational only."
       }
     },
     "interviews": {
@@ -6638,6 +6804,11 @@
       "title": "This job opening is no longer available",
       "body": "The position may have already been filled. Take a look at other opportunities that could be a good fit for you.",
       "cta": "See available jobs"
+    },
+    "allowedCountries": {
+      "worldwide": "Available worldwide",
+      "availableIn": "Available in: {countries}",
+      "availableInMore": "Available in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {

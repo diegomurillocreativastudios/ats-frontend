@@ -242,6 +242,8 @@ export function PublicVacancyDetailPage({
                   companyName={companyName}
                   countryCode={vacancy.countryCode}
                   stateCode={vacancy.stateCode}
+                  isOpenToAllCountries={vacancy.isOpenToAllCountries}
+                  allowedCountryCodes={vacancy.allowedCountryCodes}
                   emptyLocationLabel={tPage("fallbackLocation")}
                   showLocation={hasLocation}
                   departmentLabel={hasDepartment ? departmentLabel : null}

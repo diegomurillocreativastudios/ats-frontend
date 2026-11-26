@@ -136,6 +136,8 @@ const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
 }
 
 const KNOWN_ERROR_CODES = new Set([
+  "template_source_not_published",
+  "assessment_is_template",
   "not_found",
   "not_draft",
   "not_published",
@@ -339,7 +341,32 @@ export function normalizeAssessmentTest(
         "created_at_utc",
         "created_at",
       ]) ?? "",
+    ...readTemplateFields(record),
   }
+}
+
+function readTemplateFields(
+  record: Record<string, unknown>,
+): Partial<AssessmentTestView> {
+  const out: Partial<AssessmentTestView> = {}
+  const isTemplate = pickBoolean(record, ["isTemplate", "IsTemplate"])
+  if (isTemplate != null) out.isTemplate = isTemplate
+  const origin = pickString(record, ["origin", "Origin"])
+  if (origin) out.origin = origin
+  const area = pickString(record, ["area", "Area"])
+  if (area) out.area = area
+  const roleTitle = pickString(record, ["roleTitle", "RoleTitle"])
+  if (roleTitle) out.roleTitle = roleTitle
+  const seniority = pickString(record, ["seniority", "Seniority"])
+  if (seniority) out.seniority = seniority
+  const language = pickString(record, ["language", "Language"])
+  if (language) out.language = language
+  const updatedAt = pickString(record, ["updatedAtUtc", "updatedAt"])
+  if (updatedAt) out.updatedAt = updatedAt
+  if ("ownerCompanyId" in record) {
+    out.ownerCompanyId = pickString(record, ["ownerCompanyId"])
+  }
+  return out
 }
 
 function mapOptions(raw: unknown): MockQuestionOption[] {

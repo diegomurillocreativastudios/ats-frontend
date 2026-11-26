@@ -29,6 +29,10 @@ import {
 } from "@/lib/api/admin-interviews-calendar"
 import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
 import {
+  resolveTemplateErrorMessage,
+  saveAssessmentAsTemplate,
+} from "@/lib/api/recruiter-assessments-templates"
+import {
   archiveAssessmentTest,
   deleteAssessmentTest,
   duplicateAssessmentTest,
@@ -159,6 +163,7 @@ export function PruebasEvaluationsList({
 }: PruebasEvaluationsListProps) {
   const t = useTranslations("PruebasPortal.evaluations")
   const tTab = useTranslations("PruebasPortal.vacancyTab")
+  const tLibrary = useTranslations("PruebasPortal.library")
   const locale = useLocale()
   const router = useRouter()
 
@@ -177,6 +182,7 @@ export function PruebasEvaluationsList({
     null,
   )
   const [isConfirmLoading, setIsConfirmLoading] = useState(false)
+  const [saveToLibraryOnPublish, setSaveToLibraryOnPublish] = useState(false)
   const [snackbar, setSnackbar] = useState<SnackbarState>({
     open: false,
     variant: "success",
@@ -301,7 +307,22 @@ export function PruebasEvaluationsList({
     try {
       if (confirmKind === "publish") {
         await publishAssessmentTest(confirmTest.id)
-        showToast("success", t("toasts.published"))
+        if (saveToLibraryOnPublish) {
+          try {
+            await saveAssessmentAsTemplate(confirmTest.id, {
+              title: confirmTest.title,
+            })
+            showToast("success", tLibrary("toasts.publishedAndSaved"))
+          } catch (templateError) {
+            // The test is already published; only the library step failed.
+            showToast(
+              "error",
+              `${t("toasts.published")} ${resolveTemplateErrorMessage(templateError, tLibrary)}`,
+            )
+          }
+        } else {
+          showToast("success", t("toasts.published"))
+        }
       } else if (confirmKind === "archive") {
         await archiveAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.archived"))
@@ -311,6 +332,7 @@ export function PruebasEvaluationsList({
       }
       setConfirmKind(null)
       setConfirmTest(null)
+      setSaveToLibraryOnPublish(false)
       await load()
     } catch (error) {
       showToast(
@@ -659,6 +681,11 @@ export function PruebasEvaluationsList({
                         >
                           {test.title}
                         </Link>
+                        {test.origin === "Template" ? (
+                          <span className="ml-2 inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">
+                            {tLibrary("originTemplate")}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -725,6 +752,11 @@ export function PruebasEvaluationsList({
                       >
                         {test.title}
                       </Link>
+                      {test.origin === "Template" ? (
+                        <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">
+                          {tLibrary("originTemplate")}
+                        </span>
+                      ) : null}
                       <AssessmentStatusBadge
                         lifecycleStatus={test.lifecycleStatus}
                         label={t(`status.${test.lifecycleStatus}`)}
@@ -805,10 +837,30 @@ export function PruebasEvaluationsList({
           if (!isConfirmLoading) {
             setConfirmKind(null)
             setConfirmTest(null)
+            setSaveToLibraryOnPublish(false)
           }
         }}
         isConfirmLoading={isConfirmLoading}
-      />
+      >
+        {confirmKind === "publish" ? (
+          <label className="mt-4 flex min-h-11 items-start gap-3 font-sans text-sm text-foreground">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-emerald-700"
+              checked={saveToLibraryOnPublish}
+              onChange={(event) =>
+                setSaveToLibraryOnPublish(event.target.checked)
+              }
+            />
+            <span>
+              {tLibrary("publishAlso")}
+              <span className="block text-xs text-muted-foreground">
+                {tLibrary("publishAlsoHint")}
+              </span>
+            </span>
+          </label>
+        ) : null}
+      </ConfirmDialog>
 
       {aiVacancyModal}
 
