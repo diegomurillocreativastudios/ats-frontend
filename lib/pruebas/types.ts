@@ -115,6 +115,7 @@ export interface MockAssessmentTest {
   lifecycleStatus: AssessmentLifecycleStatus
   draftVersion: number
   createdAt: string
+  origin?: "AiGenerated" | "Template" | "Catalog" | "Manual"
 }
 
 export interface MockAssessmentVersion {

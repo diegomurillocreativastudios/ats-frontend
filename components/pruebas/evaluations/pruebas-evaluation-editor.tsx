@@ -30,6 +30,7 @@ import {
   getAssessmentTestDetail,
   getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
+  regenerateAssessmentQuestion,
   resolveAssessmentErrorMessage,
   updateAssessmentQuestion,
   updateAssessmentTest,
@@ -48,6 +49,7 @@ import {
   resolveVacancyAssessmentErrorMessage,
 } from "@/lib/api/recruiter-vacancy-assessments"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
 import {
   ATTEMPTS_MAX,
   ATTEMPTS_MIN,
@@ -213,6 +215,8 @@ export function PruebasEvaluationEditor({
 }: PruebasEvaluationEditorProps) {
   const t = useTranslations("PruebasPortal.evaluations.editor")
   const tEval = useTranslations("PruebasPortal.evaluations")
+  const tWizard = useTranslations("PruebasPortal.wizard")
+  const [regeneratingQuestionId, setRegeneratingQuestionId] = useState<string | null>(null)
   const tBank = useTranslations("PruebasPortal.questionsBank")
   const router = useRouter()
 
@@ -869,6 +873,27 @@ export function PruebasEvaluationEditor({
     [form.questionIds, patchForm],
   )
 
+  const handleRegenerateQuestion = useCallback(
+    async (questionId: string) => {
+      if (!testId) return
+      setRegeneratingQuestionId(questionId)
+      try {
+        const updated = await regenerateAssessmentQuestion(testId, questionId)
+        setQuestions(updated.currentQuestions)
+      } catch (error) {
+        const code = getAssessmentApiErrorCode(error)
+        const message =
+          code === "generation_unavailable"
+            ? tWizard("errors.generation_unavailable")
+            : tWizard("errors.generation_failed")
+        showToast("error", message)
+      } finally {
+        setRegeneratingQuestionId(null)
+      }
+    },
+    [showToast, tWizard, testId],
+  )
+
   const requestClose = useCallback(() => {
     if (isSaving) return
     if (isDirty) {
@@ -1105,6 +1130,18 @@ export function PruebasEvaluationEditor({
             onPreview={(id) => {
               const question = questions.find((item) => item.id === id)
               if (question) setPreviewQuestion(question)
+            }}
+            canRegenerate={
+              mode === "edit" &&
+              Boolean(testId) &&
+              form.kind === "technical" &&
+              SHOW_VACANCY_ASSESSMENT_WIZARD
+            }
+            regeneratingQuestionId={regeneratingQuestionId}
+            regenerateLabel={tWizard("review.regenerateAi")}
+            regeneratingLabel={tWizard("review.regenerating")}
+            onRegenerate={(id) => {
+              void handleRegenerateQuestion(id)
             }}
           />
         ) : null}
@@ -1621,6 +1658,11 @@ function QuestionsStep({
   canEdit,
   onEdit,
   onPreview,
+  canRegenerate,
+  regeneratingQuestionId,
+  regenerateLabel,
+  regeneratingLabel,
+  onRegenerate,
 }: {
   form: EvaluationEditorForm
   attachedQuestions: MockQuestion[]
@@ -1634,6 +1676,11 @@ function QuestionsStep({
   canEdit: (id: string) => boolean
   onEdit: (id: string) => void
   onPreview: (id: string) => void
+  canRegenerate: boolean
+  regeneratingQuestionId: string | null
+  regenerateLabel: string
+  regeneratingLabel: string
+  onRegenerate: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -1695,7 +1742,18 @@ function QuestionsStep({
                         : ""}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {canRegenerate && question ? (
+                      <Button
+                        variant="outline"
+                        className="h-9 whitespace-nowrap px-3 text-xs"
+                        loading={regeneratingQuestionId === id}
+                        disabled={disabled || regeneratingQuestionId !== null}
+                        onClick={() => onRegenerate(id)}
+                      >
+                        {regeneratingQuestionId === id ? regeneratingLabel : regenerateLabel}
+                      </Button>
+                    ) : null}
                     <IconAction
                       label={t("questions.edit")}
                       disabled={disabled || !question || !canEdit(id)}

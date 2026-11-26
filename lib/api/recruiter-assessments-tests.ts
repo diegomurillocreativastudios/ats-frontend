@@ -323,6 +323,7 @@ export function normalizeAssessmentTest(
     description: pickString(record, ["description"]) ?? "",
     kind: mapKind(pickString(record, ["type", "category", "kind"])),
     lifecycleStatus: mapStatus(pickString(record, ["status", "lifecycleStatus"])),
+    origin: (pickString(record, ["origin", "Origin"]) as AssessmentTestView["origin"]) ?? undefined,
     draftVersion: Math.max(
       0,
       Math.floor(
@@ -1182,4 +1183,19 @@ export function resolveVersionQuestionOrderIds(
     const question = byId.get(id)
     return question?.versionQuestionId ?? id
   })
+}
+
+export async function regenerateAssessmentQuestion(
+  testId: string,
+  questionId: string,
+): Promise<AssessmentTestDetailView> {
+  const raw = await apiClient.post(
+    testPath(testId, `/questions/${encodeURIComponent(questionId)}/regenerate`),
+    {},
+  )
+  const detail = normalizeAssessmentTestDetail(raw)
+  if (!detail) {
+    return getAssessmentTestDetail(testId)
+  }
+  return detail
 }

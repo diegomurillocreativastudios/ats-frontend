@@ -62,9 +62,19 @@ export interface AssessmentWizardScreenProps {
   draftId?: string
   /** Avisa del id del borrador recién creado para fijarlo en la URL (CA-F6). */
   onDraftCreated?: (draftId: string) => void
+  /** Destino de retorno tras publicar (por defecto la pestaña Pruebas de la vacante). */
+  testsHref?: string
+  /** Destino para "Enviar ahora" tras publicar. */
+  assignHref?: string
 }
 
-export function AssessmentWizardScreen({ vacancyId, draftId, onDraftCreated }: AssessmentWizardScreenProps) {
+export function AssessmentWizardScreen({
+  vacancyId,
+  draftId,
+  onDraftCreated,
+  testsHref: customTestsHref,
+  assignHref: customAssignHref,
+}: AssessmentWizardScreenProps) {
   const t = useTranslations("PruebasPortal.wizard")
 
   const [source, setSource] = useState<WizardConfig | null>(null)
@@ -324,7 +334,8 @@ export function AssessmentWizardScreen({ vacancyId, draftId, onDraftCreated }: A
   if (!config || !draft || !source) return <LoadingSkeleton variant="card" rows={6} />
 
   const vacancyTitle = source.context.roleTitle ?? ""
-  const testsHref = `/portal-rrhh/vacantes/${vacancyId}/pruebas`
+  const testsHref = customTestsHref ?? `/portal-rrhh/vacantes/${vacancyId}/pruebas`
+  const assignHref = customAssignHref ?? buildAssignTestHref(testsHref)
   const nextLabel = stepIndex < WIZARD_STEPS.length - 1 ? stepLabels[stepIndex + 1].label : ""
 
   return (
@@ -385,7 +396,7 @@ export function AssessmentWizardScreen({ vacancyId, draftId, onDraftCreated }: A
               onAutoAssign={(value) =>
                 updateConfig((previous) => ({ ...previous, application: { ...previous.application, autoAssign: value } }))
               }
-              sendNowHref={buildAssignTestHref(`/portal-rrhh/vacantes/${vacancyId}/pruebas`)}
+              sendNowHref={assignHref}
               testsHref={testsHref}
             />
           )}

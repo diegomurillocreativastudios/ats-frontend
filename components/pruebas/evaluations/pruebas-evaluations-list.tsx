@@ -17,9 +17,17 @@ import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { ListPaginationBar } from "@/components/ui/list-pagination-bar"
+import { Button } from "@/components/ui/Button"
+import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import Snackbar from "@/components/ui/Snackbar"
+import { VacancyPickerField } from "@/components/pruebas/wizard/vacancy-picker-field"
+import {
+  fetchRecruiterVacancyOptions,
+  type RecruiterVacancyOption,
+} from "@/lib/api/admin-interviews-calendar"
+import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
 import {
   archiveAssessmentTest,
   deleteAssessmentTest,
@@ -150,6 +158,7 @@ export function PruebasEvaluationsList({
   initialCreateOpen = false,
 }: PruebasEvaluationsListProps) {
   const t = useTranslations("PruebasPortal.evaluations")
+  const tTab = useTranslations("PruebasPortal.vacancyTab")
   const locale = useLocale()
   const router = useRouter()
 
@@ -334,15 +343,107 @@ export function PruebasEvaluationsList({
     setIsCreateOpen(true)
   }
 
+  const [isAiPickerOpen, setIsAiPickerOpen] = useState(false)
+  const [isContinuingAi, setIsContinuingAi] = useState(false)
+  const [aiVacancies, setAiVacancies] = useState<RecruiterVacancyOption[] | null>(null)
+  const [aiVacancyError, setAiVacancyError] = useState(false)
+  const [selectedAiVacancyId, setSelectedAiVacancyId] = useState("")
+
+  useEffect(() => {
+    if (!isAiPickerOpen) return
+    let cancelled = false
+    setAiVacancyError(false)
+    fetchRecruiterVacancyOptions()
+      .then((list) => {
+        if (!cancelled) setAiVacancies(list)
+      })
+      .catch(() => {
+        if (!cancelled) setAiVacancyError(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAiPickerOpen])
+
   const createButton = (
-    <button
-      type="button"
-      onClick={openCreate}
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+    <div className="flex flex-wrap items-center gap-2">
+      {SHOW_VACANCY_ASSESSMENT_WIZARD ? (
+          <Button
+            variant="outline"
+            className="h-11 whitespace-nowrap px-5"
+            onClick={() => {
+              setSelectedAiVacancyId("")
+              setIsContinuingAi(false)
+              setIsAiPickerOpen(true)
+            }}
+          >
+          <Plus className="size-4 shrink-0" aria-hidden />
+          {t("createWithAi")}
+        </Button>
+      ) : null}
+      <button
+        type="button"
+        onClick={openCreate}
+        className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+      >
+        <Plus className="size-4 shrink-0" aria-hidden />
+        {t("create")}
+      </button>
+    </div>
+  )
+
+  const aiVacancyModal = (
+    <Modal
+      isOpen={isAiPickerOpen}
+      onClose={() => setIsAiPickerOpen(false)}
+      title={t("aiPicker.title")}
     >
-      <Plus className="size-4" aria-hidden />
-      {t("create")}
-    </button>
+      <div className="flex flex-col gap-4">
+        <p className="font-sans text-sm text-muted-foreground">{t("aiPicker.description")}</p>
+        {aiVacancyError ? (
+          <p role="alert" className="font-sans text-sm text-destructive">
+            {t("aiPicker.loadError")}
+          </p>
+        ) : aiVacancies === null ? (
+          <VacancyPickerField
+            id="evaluations-ai-vacancy"
+            vacancies={[]}
+            value=""
+            onChange={() => {}}
+            isLoading
+          />
+        ) : aiVacancies.length === 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="font-sans text-sm text-foreground">{t("aiPicker.emptyTitle")}</p>
+            <Link href="/portal-rrhh/vacantes" className="font-sans text-sm font-medium text-vo-purple underline">
+              {t("aiPicker.goToVacancies")}
+            </Link>
+          </div>
+        ) : (
+          <VacancyPickerField
+            id="evaluations-ai-vacancy"
+            vacancies={aiVacancies}
+            value={selectedAiVacancyId}
+            onChange={setSelectedAiVacancyId}
+          />
+        )}
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" disabled={isContinuingAi} onClick={() => setIsAiPickerOpen(false)}>
+            {t("aiPicker.cancel")}
+          </Button>
+          <Button
+            disabled={!selectedAiVacancyId || isContinuingAi}
+            loading={isContinuingAi}
+            onClick={() => {
+              setIsContinuingAi(true)
+              router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/nueva-ia?vacancyId=${encodeURIComponent(selectedAiVacancyId)}`)
+            }}
+          >
+            {t("aiPicker.continue")}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   )
 
   const editorModal = isCreateOpen ? (
@@ -421,6 +522,7 @@ export function PruebasEvaluationsList({
           description={t("states.emptyDescription")}
         />
         {editorModal}
+        {aiVacancyModal}
       </div>
     )
   }
@@ -559,10 +661,17 @@ export function PruebasEvaluationsList({
                         </Link>
                       </td>
                       <td className="px-4 py-3">
-                        <AssessmentTypeBadge
-                          kind={test.kind}
-                          label={t(`kind.${test.kind}`)}
-                        />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <AssessmentTypeBadge
+                            kind={test.kind}
+                            label={t(`kind.${test.kind}`)}
+                          />
+                          {test.origin ? (
+                            <span className="rounded-full bg-ats-arena px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-900">
+                              {tTab(`origin.${test.origin}`)}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <AssessmentStatusBadge
@@ -626,6 +735,11 @@ export function PruebasEvaluationsList({
                         kind={test.kind}
                         label={t(`kind.${test.kind}`)}
                       />
+                      {test.origin ? (
+                        <span className="rounded-full bg-ats-arena px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-900">
+                          {tTab(`origin.${test.origin}`)}
+                        </span>
+                      ) : null}
                       <span className="font-sans text-xs text-muted-foreground">
                         {formatMockDate(test.createdAt, locale)}
                       </span>
@@ -695,6 +809,8 @@ export function PruebasEvaluationsList({
         }}
         isConfirmLoading={isConfirmLoading}
       />
+
+      {aiVacancyModal}
 
       <Snackbar
         open={snackbar.open}
