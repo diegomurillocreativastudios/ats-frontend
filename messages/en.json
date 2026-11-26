@@ -3851,7 +3851,8 @@
           "lawsRequired": "Select at least one data protection law.",
           "vacancyTypeRequired": "Select a vacancy type",
           "presentationDueAtRequired": "Presentation deadline is required",
-          "presentationDueAtInvalid": "Enter a valid date"
+          "presentationDueAtInvalid": "Enter a valid date",
+          "allowedCountriesRequired": "Select at least one allowed country or mark the vacancy as open to the whole world."
         },
         "errors": {
           "createFailed": "The vacancy could not be created. Please try again.",
@@ -4443,6 +4444,14 @@
         "processError": "Processing error",
         "toastSuccess": "Matching re-adjusted successfully.",
         "toastError": "Error re-adjusting matching"
+      },
+      "allowedCountries": {
+        "openToAll": "Open to the whole world",
+        "label": "Countries that can apply",
+        "placeholder": "Add country…",
+        "selectedLabel": "Allowed countries",
+        "remove": "Remove {country}",
+        "helper": "Only candidates from these countries can apply. The vacancy location is informational only."
       },
       "activate": {
         "label": "Activate",
@@ -6397,6 +6406,11 @@
       "title": "This job opening is no longer available",
       "body": "The position may have already been filled. Take a look at other opportunities that could be a good fit for you.",
       "cta": "See available jobs"
+    },
+    "allowedCountries": {
+      "worldwide": "Available worldwide",
+      "availableIn": "Available in: {countries}",
+      "availableInMore": "Available in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {

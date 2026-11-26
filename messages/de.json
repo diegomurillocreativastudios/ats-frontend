@@ -3851,7 +3851,8 @@
           "lawsRequired": "Wähle mindestens ein Datenschutzgesetz.",
           "vacancyTypeRequired": "Wähle einen Vakanztyp",
           "presentationDueAtRequired": "Präsentationsfrist ist erforderlich",
-          "presentationDueAtInvalid": "Gib ein gültiges Datum ein"
+          "presentationDueAtInvalid": "Gib ein gültiges Datum ein",
+          "allowedCountriesRequired": "Wähle mindestens ein erlaubtes Land oder markiere die Stelle als weltweit offen."
         },
         "errors": {
           "createFailed": "Die Stelle konnte nicht erstellt werden. Bitte versuche es erneut.",
@@ -4443,6 +4444,14 @@
         "processError": "Verarbeitungsfehler",
         "toastSuccess": "Matching erfolgreich neu angepasst.",
         "toastError": "Fehler beim Neu-Anpassen des Matchings"
+      },
+      "allowedCountries": {
+        "openToAll": "Weltweit offen",
+        "label": "Länder, aus denen man sich bewerben kann",
+        "placeholder": "Land hinzufügen…",
+        "selectedLabel": "Erlaubte Länder",
+        "remove": "{country} entfernen",
+        "helper": "Nur Kandidaten aus diesen Ländern können sich bewerben. Der Standort der Stelle dient nur zur Information."
       },
       "activate": {
         "label": "Aktivieren",
@@ -6397,6 +6406,11 @@
       "title": "Diese Stelle ist nicht mehr verfügbar",
       "body": "Die Stelle wurde möglicherweise bereits besetzt. Entdecke andere Stellen, die zu dir passen könnten.",
       "cta": "Verfügbare Stellen ansehen"
+    },
+    "allowedCountries": {
+      "worldwide": "Weltweit verfügbar",
+      "availableIn": "Verfügbar in: {countries}",
+      "availableInMore": "Verfügbar in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {

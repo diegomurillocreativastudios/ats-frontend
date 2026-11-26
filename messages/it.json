@@ -3851,7 +3851,8 @@
           "lawsRequired": "Seleziona almeno una legge sulla protezione dei dati.",
           "vacancyTypeRequired": "Seleziona un tipo di vacante",
           "presentationDueAtRequired": "La scadenza di presentazione è obbligatoria",
-          "presentationDueAtInvalid": "Inserisci una data valida"
+          "presentationDueAtInvalid": "Inserisci una data valida",
+          "allowedCountriesRequired": "Seleziona almeno un paese consentito o contrassegna la posizione come aperta a tutto il mondo."
         },
         "errors": {
           "createFailed": "Impossibile creare la posizione. Riprova.",
@@ -4443,6 +4444,14 @@
         "processError": "Errore di elaborazione",
         "toastSuccess": "Corrispondenza ricalibrata correttamente.",
         "toastError": "Errore durante la ricalibrazione della corrispondenza"
+      },
+      "allowedCountries": {
+        "openToAll": "Aperta a tutto il mondo",
+        "label": "Paesi che possono candidarsi",
+        "placeholder": "Aggiungi paese…",
+        "selectedLabel": "Paesi consentiti",
+        "remove": "Rimuovi {country}",
+        "helper": "Solo i candidati di questi paesi possono candidarsi. La sede della posizione è solo informativa."
       },
       "activate": {
         "label": "Attiva",
@@ -6397,6 +6406,11 @@
       "title": "Questa offerta non è più disponibile",
       "body": "La posizione potrebbe essere già stata coperta. Scopri altre opportunità che potrebbero fare al caso tuo.",
       "cta": "Vedi le offerte disponibili"
+    },
+    "allowedCountries": {
+      "worldwide": "Disponibile in tutto il mondo",
+      "availableIn": "Disponibile in: {countries}",
+      "availableInMore": "Disponibile in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {
