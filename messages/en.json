@@ -2248,11 +2248,21 @@
         "questionCount": "Choose between 1 and 100 questions.",
         "difficulty": "Choose a valid difficulty.",
         "theoryPercent": "Theory percentage must be between 0 and 100.",
-        "durationMinutes": "Duration must be between 1 and 240 minutes.",
+        "durationMinutes": "Duration must be between 1 and the configured maximum (120 minutes by default).",
         "maxAttempts": "Attempts must be between 1 and 5.",
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Estimated duration:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Configured limit: {configured} min · max {max} min",
+      "maxOnly": "Maximum allowed: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Estimated time (~{estimated} min) exceeds the configured duration ({configured} min). You can still continue, adjust questions, or increase the limit.",
+        "exceeds_max_duration": "Estimated time (~{estimated} min) exceeds the maximum allowed ({max} min)."
       }
     },
     "vacancyTab": {

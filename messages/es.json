@@ -2248,11 +2248,21 @@
         "questionCount": "Elige entre 1 y 100 preguntas.",
         "difficulty": "Elige una dificultad válida.",
         "theoryPercent": "El porcentaje de teoría debe estar entre 0 y 100.",
-        "durationMinutes": "La duración debe estar entre 1 y 240 minutos.",
+        "durationMinutes": "La duración debe estar entre 1 y el máximo permitido (120 minutos por defecto).",
         "maxAttempts": "Los intentos deben estar entre 1 y 5.",
         "validityDays": "La vigencia debe estar entre 1 y 365 días.",
         "passingScorePercent": "La nota mínima debe estar entre 0 y 100 %.",
         "instructions": "Las instrucciones no pueden superar 2000 caracteres."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Duración estimada:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Límite configurado: {configured} min · máx. {max} min",
+      "maxOnly": "Máximo permitido: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "El tiempo estimado (~{estimated} min) supera la duración configurada ({configured} min). Puedes continuar, ajustar las preguntas o ampliar el límite.",
+        "exceeds_max_duration": "El tiempo estimado (~{estimated} min) supera el máximo permitido ({max} min)."
       }
     },
     "vacancyTab": {

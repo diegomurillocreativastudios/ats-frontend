@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl"
 import { Check, ChevronDown, Plus, X } from "lucide-react"
 
 import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
+import { DurationEstimateBanner } from "@/components/pruebas/shared/duration-estimate-banner"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { StepIndicator } from "@/components/pruebas/shared/step-indicator"
@@ -29,6 +30,7 @@ import {
   getAssessmentTestDetail,
   type AssessmentTestDetailView,
 } from "@/lib/api/recruiter-assessments-tests"
+import type { AssessmentDurationEstimate } from "@/lib/pruebas/duration-estimate"
 import {
   AUTOSAVE_DELAY_MS,
   fieldErrorsForStep,
@@ -366,12 +368,19 @@ export function AssessmentWizardScreen({
           ) : step === "configuration" ? (
             <ConfigurationStep
               config={config}
+              durationEstimate={draft.durationEstimate}
               errors={fieldErrors}
               suggestedKeys={suggestedKeys}
               onChange={setConfiguration}
             />
           ) : step === "summary" ? (
-            <SummaryStep config={config} busy={busy} onEdit={(target) => setStep(target)} onGenerate={generate} />
+            <SummaryStep
+              config={config}
+              durationEstimate={draft.durationEstimate}
+              busy={busy}
+              onEdit={(target) => setStep(target)}
+              onGenerate={generate}
+            />
           ) : step === "review" ? (
             <ReviewStep
               busy={busy}
@@ -572,11 +581,13 @@ function ContextStep({
 
 function ConfigurationStep({
   config,
+  durationEstimate,
   errors,
   suggestedKeys,
   onChange,
 }: {
   config: WizardConfig
+  durationEstimate?: AssessmentDurationEstimate | null
   errors: Record<string, string>
   suggestedKeys: ReadonlySet<string>
   onChange: <K extends keyof WizardConfig["configuration"]>(field: K, value: WizardConfig["configuration"][K]) => void
@@ -704,8 +715,14 @@ function ConfigurationStep({
           options={(["Easy", "Medium", "Hard"] as const).map((value) => ({ value, label: t(`difficulty.${value}`) }))}
           onChange={(v) => onChange("difficulty", v as WizardConfig["configuration"]["difficulty"])}
         />
-        <NumberField id="wizard-durationMinutes" label={t("configuration.durationMinutes")} value={c.durationMinutes} min={1} max={240} error={errors.durationMinutes} onChange={(v) => onChange("durationMinutes", v)} />
+        <NumberField id="wizard-durationMinutes" label={t("configuration.durationMinutes")} value={c.durationMinutes} min={1} max={durationEstimate?.maxMinutes ?? 120} error={errors.durationMinutes} onChange={(v) => onChange("durationMinutes", v)} />
       </div>
+
+      {durationEstimate ? (
+        <div className="mb-6">
+          <DurationEstimateBanner estimate={durationEstimate} />
+        </div>
+      ) : null}
 
       <div className="mb-6">
         <label htmlFor="wizard-theoryPercent" className="font-sans text-sm font-medium text-foreground">
@@ -774,11 +791,13 @@ function keyFor(name: string, index: number) {
 
 function SummaryStep({
   config,
+  durationEstimate,
   busy,
   onEdit,
   onGenerate,
 }: {
   config: WizardConfig
+  durationEstimate?: AssessmentDurationEstimate | null
   busy: boolean
   onEdit: (step: WizardStepId) => void
   onGenerate: () => void
@@ -814,6 +833,11 @@ function SummaryStep({
             ))}
           </ul>
           <p className="mt-2">{c.allowedQuestionTypes.map((type) => t(`questionTypes.${type}`)).join(" · ")}</p>
+          {durationEstimate ? (
+            <div className="mt-3">
+              <DurationEstimateBanner estimate={durationEstimate} compact />
+            </div>
+          ) : null}
         </SummaryBlock>
       </div>
       <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -909,6 +933,9 @@ function ReviewStep({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          {version?.durationEstimate ? (
+            <DurationEstimateBanner estimate={version.durationEstimate} />
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="font-sans font-medium text-foreground">
               {t("review.questionCount", { count: questions.length })}

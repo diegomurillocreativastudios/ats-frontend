@@ -1,5 +1,9 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import {
+  normalizeDurationEstimate,
+  type AssessmentDurationEstimate,
+} from "@/lib/pruebas/duration-estimate"
+import {
   normalizeAssessmentTestDetail,
   type AssessmentTestDetailView,
 } from "@/lib/api/recruiter-assessments-tests"
@@ -69,6 +73,7 @@ export interface WizardDraft {
   assessmentTestId: string | null
   generationRunId: string | null
   updatedAtUtc: string | null
+  durationEstimate?: AssessmentDurationEstimate | null
 }
 
 export interface WizardConfirmResult {
@@ -202,6 +207,7 @@ export function normalizeWizardDraft(raw: unknown): WizardDraft {
     assessmentTestId: str(record.assessmentTestId),
     generationRunId: str(record.generationRunId),
     updatedAtUtc: str(record.updatedAtUtc),
+    durationEstimate: normalizeDurationEstimate(record.durationEstimate),
   }
 }
 
