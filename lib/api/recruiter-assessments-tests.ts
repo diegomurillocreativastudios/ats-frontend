@@ -1082,6 +1082,21 @@ export async function publishAssessmentTest(
   return normalizeAssessmentVersion(raw, testId)
 }
 
+/** Publica y vincula la prueba a su vacante (`?linkToVacancy=true`). 400 `vacancy_missing` si no tiene vacante. */
+export async function publishAssessmentTestLinked(
+  testId: string,
+): Promise<{ vacancyLinkId: string | null }> {
+  const raw = await apiClient.post(
+    `${testPath(testId, "/publish")}?linkToVacancy=true`,
+    {},
+  )
+  const link =
+    typeof raw === "object" && raw !== null
+      ? (raw as Record<string, unknown>).vacancyLinkId
+      : null
+  return { vacancyLinkId: typeof link === "string" && link ? link : null }
+}
+
 export async function openAssessmentTestDraft(
   testId: string,
 ): Promise<AssessmentTestDetailView> {

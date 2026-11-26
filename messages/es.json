@@ -2214,7 +2214,6 @@
         "lead": "La evaluación está publicada y vinculada a la vacante.",
         "sendNow": "Enviar ahora a los candidatos",
         "autoAssign": "Activar asignación automática",
-        "autoAssignSoon": "Disponible próximamente: guardaremos tu preferencia.",
         "backToTests": "Volver a Pruebas"
       },
       "actions": {
@@ -5483,6 +5482,87 @@
       "processingStepsAria": "Estados del procesamiento",
       "percentComplete": "{percent} por ciento",
       "assistedByAi": "Asistido por IA"
+    },
+    "assessmentStageSend": {
+      "title": "Evaluaciones para {name}",
+      "description": "Esta etapa permite enviar pruebas. Elige cuáles enviar ahora; también puedes hacerlo después.",
+      "notNow": "Ahora no",
+      "autoAssigned": "Enviada automáticamente",
+      "newExpiry": "Nueva fecha de vencimiento",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "expiresAt": "Vence: {date}",
+      "states": {
+        "not_sent": "No enviada",
+        "pending": "Enviada, sin iniciar",
+        "in_progress": "En curso",
+        "expired": "Vencida",
+        "timed_out": "Tiempo agotado, quedó cerrada",
+        "completed": "Ya la terminó"
+      },
+      "actions": {
+        "send": "Enviar",
+        "resend": "Reenviar",
+        "resendLink": "Reenviar enlace",
+        "resendWithExpiry": "Reenviar con nueva fecha"
+      },
+      "warnings": {
+        "pending": "El enlace anterior dejará de funcionar.",
+        "inProgress": "Conserva lo respondido; el tiempo no se reinicia."
+      },
+      "errors": {
+        "generic": "No se pudo enviar la prueba. Inténtalo de nuevo.",
+        "copyFailed": "No se pudo copiar el enlace.",
+        "expires_at_required": "Elige una nueva fecha de vencimiento.",
+        "invalid_expires_at": "La fecha no es válida: debe ser futura y no superar el máximo permitido.",
+        "already_completed": "El candidato ya completó esta prueba.",
+        "timed_out": "El tiempo de la prueba se agotó y quedó cerrada.",
+        "stage_not_evaluation": "La postulación no está en la etapa de pruebas.",
+        "link_inactive": "La vinculación de esta prueba está inactiva.",
+        "test_not_published": "La prueba no está publicada.",
+        "vacancy_closed": "La vacante está cerrada.",
+        "application_closed": "El proceso de esta postulación está cerrado.",
+        "duplicate_assignment": "El candidato ya tiene esta prueba asignada.",
+        "action_not_allowed": "No se puede realizar esta acción con el estado actual de la prueba.",
+        "not_found": "No se encontró la postulación.",
+        "link_missing": "La prueba vinculada ya no existe en esta vacante.",
+        "forbidden": "No tienes permiso para enviar pruebas."
+      },
+      "autoAssignToggle": "Enviar automáticamente al entrar a la etapa de pruebas",
+      "autoAssignFailed": "No se pudo cambiar el envío automático.",
+      "regenerateLink": "Copiar enlace nuevo",
+      "regenerateWarning": "Genera un enlace nuevo; el anterior dejará de funcionar.",
+      "bulk": {
+        "open": "Enviar a toda la etapa",
+        "title": "Enviar «{test}» a la etapa de pruebas",
+        "loading": "Cargando candidatos…",
+        "loadFailed": "No se pudieron cargar los candidatos.",
+        "empty": "No hay candidatos en la etapa de pruebas.",
+        "summary": "{eligible} elegibles · {skipped} omitidos",
+        "expiry": "Fecha de vencimiento (opcional; por defecto 14 días)",
+        "send": "Enviar a {count} candidatos",
+        "close": "Cerrar",
+        "result": "Enviadas: {sent}. Omitidas: {skipped}.",
+        "notEligible": "Omitido: {reason}"
+      },
+      "reasons": {
+        "duplicate_assignment": "ya la tenía",
+        "application_final": "proceso cerrado",
+        "vacancy_closed": "vacante cerrada",
+        "link_inactive": "vinculación inactiva",
+        "test_not_published": "prueba sin publicar",
+        "action_not_allowed": "acción no permitida"
+      },
+      "open": {
+        "button": "Evaluaciones",
+        "aria": "Evaluaciones de {name}: enviar o reenviar",
+        "noTests": "Esta vacante no tiene pruebas vinculadas y publicadas.",
+        "loadFailed": "No se pudieron cargar las evaluaciones. Inténtalo de nuevo."
+      },
+      "notices": {
+        "sent": "Prueba enviada a {name}.",
+        "resent": "Prueba reenviada a {name}. El enlace anterior ya no funciona."
+      }
     }
   },
   "AdminPortal": {
@@ -6981,6 +7061,78 @@
       "contact": {
         "title": "Contacto",
         "p1": "Si tenés preguntas sobre estas Condiciones de servicio, contactanos en:"
+      }
+    }
+  },
+  "PublicAssessmentTake": {
+    "metaTitle": "Prueba | ApplicanTree",
+    "loading": "Cargando la prueba…",
+    "welcome": {
+      "questions": "{count, plural, one {# pregunta} other {# preguntas}}",
+      "duration": "Tiempo: {minutes} min",
+      "expires": "Disponible hasta el {date}",
+      "instructions": "Instrucciones",
+      "timerNotice": "El tiempo empieza a correr al comenzar y no se detiene si cierras la página.",
+      "start": "Comenzar la prueba",
+      "resume": "Continuar la prueba"
+    },
+    "taking": {
+      "progress": "Pregunta {current} de {total}",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "finish": "Finalizar",
+      "required": "Responde esta pregunta para continuar.",
+      "timeLeftAria": "Tiempo restante: {time}"
+    },
+    "confirm": {
+      "title": "¿Enviar tus respuestas?",
+      "description": "Ya respondiste todas las preguntas. Después de enviar no podrás cambiarlas.",
+      "review": "Revisar respuestas",
+      "submit": "Enviar respuestas"
+    },
+    "done": {
+      "title": "¡Listo! Recibimos tus respuestas",
+      "description": "Gracias por completar la prueba. El equipo de selección te contactará con los siguientes pasos."
+    },
+    "errors": {
+      "generic": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "gate": {
+      "link_invalid": {
+        "title": "Este enlace no es válido",
+        "description": "Puede que el enlace esté incompleto o que te hayan enviado uno nuevo. Usa el enlace del correo más reciente."
+      },
+      "assessment_expired": {
+        "title": "La prueba venció",
+        "description": "El plazo para responder terminó. Si necesitas más tiempo, contacta al equipo de selección."
+      },
+      "assessment_completed": {
+        "title": "Ya completaste esta prueba",
+        "description": "Tus respuestas ya fueron enviadas. No necesitas hacer nada más."
+      },
+      "assessment_cancelled": {
+        "title": "La prueba fue cancelada",
+        "description": "Esta prueba ya no está disponible. Si tienes dudas, contacta al equipo de selección."
+      },
+      "time_up": {
+        "title": "Se acabó el tiempo",
+        "description": "El tiempo de la prueba terminó y se guardó lo que alcanzaste a responder."
+      },
+      "no_attempts_left": {
+        "title": "No quedan intentos",
+        "description": "Ya usaste todos los intentos permitidos para esta prueba."
+      },
+      "rate_limited": {
+        "title": "Demasiados intentos",
+        "description": "Espera unos minutos y vuelve a abrir el enlace."
+      },
+      "process_closed": {
+        "title": "El proceso está cerrado",
+        "description": "La vacante o tu postulación ya no están activas, así que la prueba no está disponible."
+      },
+      "unavailable": {
+        "title": "La prueba no está disponible",
+        "description": "No pudimos abrir la prueba en este momento. Inténtalo más tarde o contacta al equipo de selección."
       }
     }
   }

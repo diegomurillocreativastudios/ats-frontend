@@ -14,6 +14,7 @@ import {
   resolveTemplateErrorMessage,
   applyAssessmentTemplate,
 } from "@/lib/api/recruiter-assessments-templates"
+import { publishAssessmentTestLinked } from "@/lib/api/recruiter-assessments-tests"
 import type { AssessmentTestView } from "@/lib/api/recruiter-assessments-tests"
 import {
   listRecruiterCompanies,
@@ -130,6 +131,13 @@ export function UseTemplateModal({
         vacancyId,
         title,
       })
+      if (vacancyId) {
+        try {
+          await publishAssessmentTestLinked(detail.test.id)
+        } catch {
+          /* La copia ya existe como borrador: se abre en el editor para publicarla/vincularla ahí. */
+        }
+      }
       onUsed(detail.test.id)
     } catch (caught) {
       setError(resolveTemplateErrorMessage(caught, t))

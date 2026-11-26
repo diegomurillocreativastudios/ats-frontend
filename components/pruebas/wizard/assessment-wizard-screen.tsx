@@ -1079,7 +1079,6 @@ function ApplicationStep({
           <input type="checkbox" checked={autoAssign} onChange={(event) => onAutoAssign(event.target.checked)} className="mt-0.5 size-4 accent-vo-purple" />
           <span>
             {t("application.autoAssign")}
-            <span className="block text-xs text-muted-foreground">{t("application.autoAssignSoon")}</span>
           </span>
         </label>
         <Link href={testsHref} className="w-fit font-sans text-sm font-medium text-emerald-800 underline underline-offset-4">
