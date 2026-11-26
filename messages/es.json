@@ -665,7 +665,8 @@
       "review": "Revisión",
       "results": "Resultados",
       "reports": "Reportes",
-      "ipipCatalog": "Catálogo IPIP"
+      "ipipCatalog": "Catálogo IPIP",
+      "library": "Biblioteca"
     },
     "dashboard": {
       "title": "Dashboard de pruebas",
@@ -2069,6 +2070,162 @@
         "reviewed": "Calificada",
         "notReviewed": "Sin calificar"
       }
+    },
+    "library": {
+      "title": "Biblioteca de evaluaciones",
+      "description": "Plantillas de pruebas guardadas. Úsalas para crear una copia editable sin tocar la original.",
+      "filters": {
+        "toggle": "Filtros",
+        "title": "Filtrar plantillas",
+        "regionLabel": "Filtros de la biblioteca",
+        "search": "Búsqueda",
+        "searchPlaceholder": "Título o descripción",
+        "area": "Área",
+        "roleTitle": "Puesto",
+        "seniority": "Nivel",
+        "type": "Tipo",
+        "language": "Idioma",
+        "scope": "Alcance",
+        "all": "Todos",
+        "clear": "Limpiar filtros"
+      },
+      "scope": {
+        "all": "Todas",
+        "company": "Mi empresa",
+        "catalog": "Catálogo"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Técnica",
+        "psychometric": "Psicométrica"
+      },
+      "language": {
+        "es": "Español",
+        "en": "Inglés"
+      },
+      "table": {
+        "title": "Título",
+        "area": "Área",
+        "roleTitle": "Puesto",
+        "seniority": "Nivel",
+        "language": "Idioma",
+        "type": "Tipo",
+        "updatedAt": "Actualizada",
+        "actions": "Acciones",
+        "catalogBadge": "Catálogo"
+      },
+      "actions": {
+        "view": "Ver",
+        "use": "Usar",
+        "edit": "Editar datos",
+        "delete": "Borrar",
+        "useTemplate": "Usar plantilla",
+        "back": "Volver a la biblioteca",
+        "openActions": "Acciones de {title}"
+      },
+      "states": {
+        "loading": "Cargando plantillas…",
+        "emptyTitle": "Aún no hay plantillas",
+        "emptyDescription": "Publica una prueba y guárdala como plantilla desde su detalle.",
+        "filterEmptyTitle": "Sin coincidencias",
+        "filterEmptyDescription": "Ninguna plantilla cumple los filtros. Ajusta o limpia los filtros.",
+        "errorTitle": "No se pudo cargar la biblioteca",
+        "errorDescription": "Intenta de nuevo.",
+        "retry": "Reintentar",
+        "notFoundTitle": "Plantilla no encontrada",
+        "notFoundDescription": "La plantilla no existe o no tienes acceso."
+      },
+      "pagination": {
+        "perPage": "Por página",
+        "pageSizeAria": "Resultados por página",
+        "regionAria": "Paginación de plantillas",
+        "summary": "Página {page} de {totalPages}",
+        "prev": "Anterior",
+        "next": "Siguiente",
+        "count": "{count} plantillas"
+      },
+      "preview": {
+        "readOnly": "Las preguntas de una plantilla no se editan. Para cambiar el contenido, usa la plantilla, edita la copia y guárdala como plantilla nueva.",
+        "questions": "Preguntas",
+        "questionCount": "{count} preguntas",
+        "noQuestions": "Esta plantilla no tiene preguntas.",
+        "correct": "Correcta",
+        "points": "{points} pts",
+        "dimension": "Dimensión: {dimension}"
+      },
+      "use": {
+        "title": "Usar plantilla",
+        "description": "Se crea una copia editable en borrador. La plantilla original no cambia.",
+        "company": "Empresa",
+        "companyPlaceholder": "Selecciona una empresa",
+        "vacancy": "Vacante (opcional)",
+        "vacancyNone": "Sin vacante",
+        "titleLabel": "Título (opcional)",
+        "titleHint": "Si lo dejas vacío, se usa el título de la plantilla.",
+        "submit": "Crear copia",
+        "cancel": "Cancelar",
+        "vacancyNeedsCompany": "Elige primero una empresa para ver sus vacantes.",
+        "vacancyEmpty": "Esta empresa no tiene vacantes disponibles.",
+        "loadError": "No se pudieron cargar las empresas o vacantes. Revisa la conexión e intenta de nuevo.",
+        "vacanciesLoading": "Cargando vacantes…",
+        "vacancyNoResults": "Sin resultados",
+        "openOptions": "Abrir opciones de vacantes",
+        "clearVacancy": "Quitar vacante"
+      },
+      "edit": {
+        "title": "Editar datos de la plantilla",
+        "fieldTitle": "Título",
+        "fieldDescription": "Descripción",
+        "area": "Área",
+        "roleTitle": "Puesto",
+        "seniority": "Nivel",
+        "language": "Idioma",
+        "none": "Sin especificar",
+        "submit": "Guardar cambios",
+        "cancel": "Cancelar"
+      },
+      "saveAs": {
+        "button": "Guardar como plantilla",
+        "title": "Guardar como plantilla",
+        "description": "Guarda la última versión publicada en la biblioteca para reutilizarla.",
+        "fieldTitle": "Título",
+        "company": "Empresa",
+        "area": "Área",
+        "roleTitle": "Puesto",
+        "seniority": "Nivel",
+        "language": "Idioma",
+        "catalog": "Guardar en el catálogo",
+        "submit": "Guardar plantilla",
+        "cancel": "Cancelar"
+      },
+      "confirmDelete": {
+        "title": "Borrar plantilla",
+        "description": "La plantilla dejará de estar disponible. Las copias ya creadas no se ven afectadas.",
+        "confirm": "Borrar",
+        "cancel": "Cancelar"
+      },
+      "toasts": {
+        "used": "Copia creada desde la plantilla.",
+        "updated": "Plantilla actualizada.",
+        "deleted": "Plantilla borrada.",
+        "saved": "Plantilla guardada en la biblioteca.",
+        "publishedAndSaved": "Evaluación publicada y guardada en la biblioteca."
+      },
+      "errors": {
+        "forbidden": "No tienes permiso.",
+        "not_found": "La plantilla no existe.",
+        "conflict": "La operación entra en conflicto con el estado actual.",
+        "owner_required": "Selecciona la empresa propietaria.",
+        "template_source_not_published": "Publica la prueba antes de guardarla como plantilla.",
+        "assessment_is_template": "Esta acción no está disponible para plantillas."
+      },
+      "originTemplate": "Desde plantilla",
+      "publishAlso": "Guardar también en la biblioteca",
+      "publishAlsoHint": "Crea una plantilla con la versión que se publica. Puedes completar área, puesto y nivel después con Editar datos."
     }
   },
   "CandidatePortal": {

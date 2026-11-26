@@ -665,7 +665,8 @@
       "review": "Revisione",
       "results": "Risultati",
       "reports": "Report",
-      "ipipCatalog": "Catalogo IPIP"
+      "ipipCatalog": "Catalogo IPIP",
+      "library": "Libreria"
     },
     "dashboard": {
       "title": "Dashboard valutazioni",
@@ -2069,6 +2070,162 @@
         "reviewed": "Valutata",
         "notReviewed": "Non valutata"
       }
+    },
+    "library": {
+      "title": "Libreria di valutazioni",
+      "description": "Modelli di test salvati. Usane uno per creare una copia modificabile senza toccare l'originale.",
+      "filters": {
+        "toggle": "Filtri",
+        "title": "Filtra modelli",
+        "regionLabel": "Filtri della libreria",
+        "search": "Ricerca",
+        "searchPlaceholder": "Titolo o descrizione",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "type": "Tipo",
+        "language": "Lingua",
+        "scope": "Ambito",
+        "all": "Tutti",
+        "clear": "Cancella filtri"
+      },
+      "scope": {
+        "all": "Tutte",
+        "company": "La mia azienda",
+        "catalog": "Catalogo"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Tecnica",
+        "psychometric": "Psicometrica"
+      },
+      "language": {
+        "es": "Spagnolo",
+        "en": "Inglese"
+      },
+      "table": {
+        "title": "Titolo",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "type": "Tipo",
+        "updatedAt": "Aggiornata",
+        "actions": "Azioni",
+        "catalogBadge": "Catalogo"
+      },
+      "actions": {
+        "view": "Vedi",
+        "use": "Usa",
+        "edit": "Modifica dati",
+        "delete": "Elimina",
+        "useTemplate": "Usa modello",
+        "back": "Torna alla libreria",
+        "openActions": "Azioni per {title}"
+      },
+      "states": {
+        "loading": "Caricamento modelli…",
+        "emptyTitle": "Ancora nessun modello",
+        "emptyDescription": "Pubblica un test e salvalo come modello dal suo dettaglio.",
+        "filterEmptyTitle": "Nessuna corrispondenza",
+        "filterEmptyDescription": "Nessun modello corrisponde ai filtri. Modificali o cancellali.",
+        "errorTitle": "Impossibile caricare la libreria",
+        "errorDescription": "Riprova.",
+        "retry": "Riprova",
+        "notFoundTitle": "Modello non trovato",
+        "notFoundDescription": "Il modello non esiste o non hai accesso."
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Risultati per pagina",
+        "regionAria": "Paginazione dei modelli",
+        "summary": "Pagina {page} di {totalPages}",
+        "prev": "Precedente",
+        "next": "Successivo",
+        "count": "{count} modelli"
+      },
+      "preview": {
+        "readOnly": "Le domande di un modello non si modificano. Per cambiare il contenuto, usa il modello, modifica la copia e salvala come nuovo modello.",
+        "questions": "Domande",
+        "questionCount": "{count} domande",
+        "noQuestions": "Questo modello non ha domande.",
+        "correct": "Corretta",
+        "points": "{points} pt",
+        "dimension": "Dimensione: {dimension}"
+      },
+      "use": {
+        "title": "Usa modello",
+        "description": "Viene creata una copia modificabile in bozza. Il modello originale non cambia.",
+        "company": "Azienda",
+        "companyPlaceholder": "Seleziona un'azienda",
+        "vacancy": "Posizione aperta (facoltativo)",
+        "vacancyNone": "Nessuna posizione",
+        "titleLabel": "Titolo (facoltativo)",
+        "titleHint": "Se vuoto, viene usato il titolo del modello.",
+        "submit": "Crea copia",
+        "cancel": "Annulla",
+        "vacancyNeedsCompany": "Scegli prima un'azienda per vedere le sue posizioni.",
+        "vacancyEmpty": "Questa azienda non ha posizioni disponibili.",
+        "loadError": "Impossibile caricare aziende o posizioni. Controlla la connessione e riprova.",
+        "vacanciesLoading": "Caricamento posizioni…",
+        "vacancyNoResults": "Nessun risultato",
+        "openOptions": "Apri opzioni posizioni",
+        "clearVacancy": "Rimuovi posizione"
+      },
+      "edit": {
+        "title": "Modifica dati del modello",
+        "fieldTitle": "Titolo",
+        "fieldDescription": "Descrizione",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "none": "Non specificato",
+        "submit": "Salva modifiche",
+        "cancel": "Annulla"
+      },
+      "saveAs": {
+        "button": "Salva come modello",
+        "title": "Salva come modello",
+        "description": "Salva l'ultima versione pubblicata nella libreria per riutilizzarla.",
+        "fieldTitle": "Titolo",
+        "company": "Azienda",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "catalog": "Salva nel catalogo",
+        "submit": "Salva modello",
+        "cancel": "Annulla"
+      },
+      "confirmDelete": {
+        "title": "Elimina modello",
+        "description": "Il modello non sarà più disponibile. Le copie già create non sono interessate.",
+        "confirm": "Elimina",
+        "cancel": "Annulla"
+      },
+      "toasts": {
+        "used": "Copia creata dal modello.",
+        "updated": "Modello aggiornato.",
+        "deleted": "Modello eliminato.",
+        "saved": "Modello salvato nella libreria.",
+        "publishedAndSaved": "Valutazione pubblicata e salvata nella libreria."
+      },
+      "errors": {
+        "forbidden": "Non hai il permesso.",
+        "not_found": "Il modello non esiste.",
+        "conflict": "L'operazione è in conflitto con lo stato attuale.",
+        "owner_required": "Seleziona l'azienda proprietaria.",
+        "template_source_not_published": "Pubblica il test prima di salvarlo come modello.",
+        "assessment_is_template": "Questa azione non è disponibile per i modelli."
+      },
+      "originTemplate": "Da modello",
+      "publishAlso": "Salva anche nella libreria",
+      "publishAlsoHint": "Crea un modello dalla versione pubblicata. Puoi completare area, posizione e livello più tardi con Modifica dati."
     }
   },
   "CandidatePortal": {

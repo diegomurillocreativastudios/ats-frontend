@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import {
   Activity,
   BarChart3,
+  BookCopy,
   ClipboardList,
   FileBarChart,
   FileCheck2,
@@ -31,6 +32,7 @@ const NAV_ICONS: Record<PruebasNavKey, LucideIcon> = {
   home: LayoutDashboard,
   evaluations: ClipboardList,
   questions: HelpCircle,
+  library: BookCopy,
   ipipCatalog: Library,
   links: Link2,
   assignments: UserPlus,
