@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  defaultDifficultyMixFor,
+  difficultyMixTotal,
   fieldErrorsForStep,
+  findInvalidDifficultyMixFields,
   initialStepForDraft,
   isBelowMinimumQuestions,
+  isDifficultyMixValid,
+  localizeFieldErrors,
   minimumQuestionCount,
   partialGeneration,
   isWeightTotalValid,
@@ -76,5 +81,38 @@ describe("assessment wizard logic (ATS-PR-004 FE)", () => {
     expect(partialGeneration(9, 10)).toEqual({ generated: 9, requested: 10 })
     expect(partialGeneration(10, 10)).toBeNull()
     expect(partialGeneration(3, null)).toBeNull()
+  })
+})
+
+describe("assessment wizard logic (ATS-PR-006 FE)", () => {
+  it("validates per-competency difficulty mix sum and bounds", () => {
+    expect(isDifficultyMixValid(null)).toBe(true)
+    expect(isDifficultyMixValid(undefined)).toBe(true)
+    expect(isDifficultyMixValid({ easyPercent: 0, mediumPercent: 30, hardPercent: 70 })).toBe(true)
+    expect(difficultyMixTotal({ easyPercent: 20, mediumPercent: 30, hardPercent: 50 })).toBe(100)
+    expect(isDifficultyMixValid({ easyPercent: 20, mediumPercent: 30, hardPercent: 40 })).toBe(false)
+    expect(isDifficultyMixValid({ easyPercent: -10, mediumPercent: 60, hardPercent: 50 })).toBe(false)
+    expect(isDifficultyMixValid({ easyPercent: 110, mediumPercent: 0, hardPercent: -10 })).toBe(false)
+  })
+
+  it("derives default difficulty mix from global difficulty", () => {
+    expect(defaultDifficultyMixFor("Easy")).toEqual({ easyPercent: 100, mediumPercent: 0, hardPercent: 0 })
+    expect(defaultDifficultyMixFor("Medium")).toEqual({ easyPercent: 0, mediumPercent: 100, hardPercent: 0 })
+    expect(defaultDifficultyMixFor("Hard")).toEqual({ easyPercent: 0, mediumPercent: 0, hardPercent: 100 })
+    expect(defaultDifficultyMixFor(null)).toEqual({ easyPercent: 0, mediumPercent: 100, hardPercent: 0 })
+  })
+
+  it("finds invalid competency difficulty mix fields and localizes backend errors", () => {
+    const fields = findInvalidDifficultyMixFields([
+      { key: "sql", name: "SQL", weight: 60, difficultyMix: { easyPercent: 20, mediumPercent: 30, hardPercent: 50 } },
+      { key: "etl", name: "ETL", weight: 40, difficultyMix: { easyPercent: 20, mediumPercent: 20, hardPercent: 20 } },
+    ])
+    expect(fields).toEqual(["competencies[1].difficultyMix"])
+
+    const localized = localizeFieldErrors(
+      { "competencies[1].difficultyMix": "raw" },
+      (key) => `localized:${key}`,
+    )
+    expect(localized).toEqual({ "competencies[1].difficultyMix": "localized:competencyDifficultyMix" })
   })
 })

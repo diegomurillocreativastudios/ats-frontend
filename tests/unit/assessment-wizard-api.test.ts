@@ -149,3 +149,31 @@ describe("recruiter-assessment-wizard API (ATS-PR-004 FE)", () => {
     expect((await getWizardDraft("d-1")).config.configuration.generationNotes).toBeNull()
   })
 })
+
+describe("recruiter-assessment-wizard API (ATS-PR-006 FE)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("normalizes and round-trips competency difficultyMix", async () => {
+    const withMix = structuredClone(DRAFT)
+    ;(withMix.config.configuration.competencies[0] as Record<string, unknown>).difficultyMix = {
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    }
+    get.mockResolvedValueOnce(withMix)
+    const draft = await getWizardDraft("d-1")
+    expect(draft.config.configuration.competencies[0].difficultyMix).toEqual({
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    })
+
+    put.mockResolvedValueOnce(withMix)
+    await saveWizardDraft("d-1", draft.config)
+    expect(put.mock.calls[0][1].configuration.competencies[0].difficultyMix).toEqual({
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    })
+  })
+})

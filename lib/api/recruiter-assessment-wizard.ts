@@ -17,10 +17,17 @@ export type WizardQuestionType = "SingleChoice" | "MultipleChoice" | "TrueFalse"
 export type WizardDraftStatus = "InProgress" | "Confirmed" | "Published" | "Discarded"
 export type AssessmentOriginName = "Manual" | "AiGenerated" | "Template" | "Catalog"
 
+export interface CompetencyDifficultyMix {
+  easyPercent: number
+  mediumPercent: number
+  hardPercent: number
+}
+
 export interface WizardCompetency {
   key: string
   name: string
   weight: number
+  difficultyMix?: CompetencyDifficultyMix | null
 }
 
 export interface WizardContext {
@@ -150,6 +157,17 @@ function normalizeFieldErrors(value: unknown): WizardFieldError[] {
   })
 }
 
+function normalizeDifficultyMix(value: unknown): CompetencyDifficultyMix | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  const row = asRecord(value)
+  const easy = num(row.easyPercent)
+  const medium = num(row.mediumPercent)
+  const hard = num(row.hardPercent)
+  if (easy === null || medium === null || hard === null) return null
+  return { easyPercent: easy, mediumPercent: medium, hardPercent: hard }
+}
+
 export function normalizeWizardConfig(raw: unknown): WizardConfig {
   const record = asRecord(raw)
   const context = asRecord(record.context)
@@ -168,7 +186,13 @@ export function normalizeWizardConfig(raw: unknown): WizardConfig {
     configuration: {
       competencies: list(configuration.competencies, (item) => {
         const row = asRecord(item)
-        return { key: str(row.key) ?? "", name: str(row.name) ?? "", weight: num(row.weight) ?? 0 }
+        const difficultyMix = normalizeDifficultyMix(row.difficultyMix)
+        return {
+          key: str(row.key) ?? "",
+          name: str(row.name) ?? "",
+          weight: num(row.weight) ?? 0,
+          ...(difficultyMix !== undefined ? { difficultyMix } : {}),
+        }
       }),
       allowedQuestionTypes: list(configuration.allowedQuestionTypes, (item) => str(item) as WizardQuestionType | null),
       questionCount: num(configuration.questionCount),

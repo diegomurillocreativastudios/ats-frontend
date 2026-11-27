@@ -399,4 +399,30 @@ describe("AssessmentWizardScreen (ATS-PR-004 FE)", () => {
     expect(await screen.findByText("Afirmación 2")).toBeInTheDocument()
     expect(screen.queryByText(/se generaron \d+ de/i)).not.toBeInTheDocument()
   })
+
+  it("PR006_CustomizesCompetencyDifficultyMix_AndBlocksInvalidSum", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo())
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const customizeBtn = await screen.findByRole("button", { name: /personalizar dificultad de sql/i })
+    fireEvent.click(customizeBtn)
+
+    const easyInput = screen.getByLabelText(/porcentaje básica de sql/i)
+    const mediumInput = screen.getByLabelText(/porcentaje media de sql/i)
+    const hardInput = screen.getByLabelText(/porcentaje avanzada de sql/i)
+    expect(mediumInput).toHaveValue(100)
+
+    fireEvent.change(mediumInput, { target: { value: "30" } })
+    expect(screen.getByText(/suma 30 %\. debe sumar 100 %\./i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
+    expect(mocked.completeWizardStep).not.toHaveBeenCalled()
+
+    fireEvent.change(easyInput, { target: { value: "0" } })
+    fireEvent.change(hardInput, { target: { value: "70" } })
+    await waitFor(() => expect(screen.queryByText(/suma 30 %/i)).not.toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole("button", { name: /usar global/i }))
+    expect(screen.getByRole("button", { name: /personalizar dificultad de sql/i })).toBeInTheDocument()
+  })
 })

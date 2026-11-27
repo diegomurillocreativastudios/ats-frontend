@@ -32,6 +32,7 @@ import {
 import {
   AUTOSAVE_DELAY_MS,
   fieldErrorsForStep,
+  findInvalidDifficultyMixFields,
   GENERATION_NOTES_MAX_LENGTH,
   isBelowMinimumQuestions,
   minimumQuestionCount,
@@ -45,6 +46,7 @@ import {
   type WizardStepId,
 } from "@/lib/pruebas/assessment-wizard"
 import { buildAssignTestHref } from "@/lib/pruebas/reports"
+import { CompetencyDifficultyMixControl } from "./competency-difficulty-mix-control"
 import { NumberField, SelectField, TextAreaField, TextField } from "./wizard-fields"
 
 const QUESTION_TYPES: WizardQuestionType[] = ["SingleChoice", "MultipleChoice", "TrueFalse", "ShortText", "OpenText"]
@@ -224,11 +226,19 @@ export function AssessmentWizardScreen({
     if (!draft || (step !== "context" && step !== "configuration")) return
     setAlert(null)
     const competencies = config?.configuration.competencies ?? []
-    if (step === "configuration" && isBelowMinimumQuestions(config?.configuration.questionCount, competencies)) {
-      const errors = { questionCount: t("configuration.minimumQuestions", { count: minimumQuestionCount(competencies) }) }
-      setFieldErrors(errors)
-      focusFirstInvalid(errors)
-      return
+    if (step === "configuration") {
+      const clientErrors: Record<string, string> = {}
+      if (isBelowMinimumQuestions(config?.configuration.questionCount, competencies)) {
+        clientErrors.questionCount = t("configuration.minimumQuestions", { count: minimumQuestionCount(competencies) })
+      }
+      for (const field of findInvalidDifficultyMixFields(competencies)) {
+        clientErrors[field] = t("fieldErrors.competencyDifficultyMix")
+      }
+      if (Object.keys(clientErrors).length > 0) {
+        setFieldErrors(clientErrors)
+        focusFirstInvalid(clientErrors)
+        return
+      }
     }
     setBusy(true)
     try {
@@ -622,43 +632,53 @@ function ConfigurationStep({
         <ul className="flex flex-col gap-2.5" id="wizard-competencies" tabIndex={-1}>
           {c.competencies.map((competency, index) => {
             const name = competency.name || t("configuration.competencyName", { index: index + 1 })
+            const mixError = errors[`competencies[${index}].difficultyMix`]
             return (
-              <li key={competency.key || index} className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-2.5">
-                <div className="relative min-w-0">
-                  <input
-                    aria-label={t("configuration.competencyName", { index: index + 1 })}
-                    value={competency.name}
-                    onChange={(event) => updateCompetency(index, { name: event.target.value, key: competency.key || keyFor(event.target.value, index) })}
-                    className={`glass-input h-10 w-full rounded-md border border-border px-3 font-sans text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple ${
-                      suggestedKeys.has(competency.key) ? "sm:pr-36" : ""
-                    }`}
-                  />
-                  {suggestedKeys.has(competency.key) ? (
-                    <span className="mt-1 block font-sans text-xs text-emerald-800 sm:pointer-events-none sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
-                      · {t("configuration.fromRequirements")}
-                    </span>
-                  ) : null}
+              <li key={competency.key || index} className="flex flex-col gap-2">
+                <div className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-2.5">
+                  <div className="relative min-w-0">
+                    <input
+                      aria-label={t("configuration.competencyName", { index: index + 1 })}
+                      value={competency.name}
+                      onChange={(event) => updateCompetency(index, { name: event.target.value, key: competency.key || keyFor(event.target.value, index) })}
+                      className={`glass-input h-10 w-full rounded-md border border-border px-3 font-sans text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple ${
+                        suggestedKeys.has(competency.key) ? "sm:pr-36" : ""
+                      }`}
+                    />
+                    {suggestedKeys.has(competency.key) ? (
+                      <span className="mt-1 block font-sans text-xs text-emerald-800 sm:pointer-events-none sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
+                        · {t("configuration.fromRequirements")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      aria-label={t("configuration.weightOf", { name })}
+                      value={competency.weight}
+                      onChange={(event) => updateCompetency(index, { weight: Number(event.target.value) || 0 })}
+                      className="glass-input h-10 w-full rounded-md border border-border py-2 pl-3 pr-7 font-sans text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                    />
+                    <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-sm text-muted-foreground">%</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t("configuration.removeCompetency", { name })}
+                    onClick={() => onChange("competencies", c.competencies.filter((_, i) => i !== index))}
+                    className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
                 </div>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    aria-label={t("configuration.weightOf", { name })}
-                    value={competency.weight}
-                    onChange={(event) => updateCompetency(index, { weight: Number(event.target.value) || 0 })}
-                    className="glass-input h-10 w-full rounded-md border border-border py-2 pl-3 pr-7 font-sans text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
-                  />
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-sm text-muted-foreground">%</span>
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("configuration.removeCompetency", { name })}
-                  onClick={() => onChange("competencies", c.competencies.filter((_, i) => i !== index))}
-                  className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
-                >
-                  <X className="size-4" aria-hidden />
-                </button>
+                <CompetencyDifficultyMixControl
+                  competencyName={name}
+                  mix={competency.difficultyMix}
+                  globalDifficulty={c.difficulty}
+                  error={mixError}
+                  onChange={(difficultyMix) => updateCompetency(index, { difficultyMix })}
+                />
               </li>
             )
           })}
@@ -835,7 +855,14 @@ function SummaryStep({
           <ul className="mt-2 flex flex-col gap-1">
             {c.competencies.map((item) => (
               <li key={item.key} className="flex justify-between gap-4 tabular-nums">
-                <span>{item.name}</span>
+                <span>
+                  {item.name}
+                  {item.difficultyMix ? (
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      ({item.difficultyMix.easyPercent}/{item.difficultyMix.mediumPercent}/{item.difficultyMix.hardPercent}%)
+                    </span>
+                  ) : null}
+                </span>
                 <span className="shrink-0 whitespace-nowrap text-foreground">{item.weight} %</span>
               </li>
             ))}
