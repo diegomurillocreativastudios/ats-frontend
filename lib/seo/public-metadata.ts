@@ -40,6 +40,8 @@ export function shouldLeaveDocumentTitleToServer(pathname: string): boolean {
   if (normalized === "/terms-of-service") return true
   if (normalized === "/mantenimiento") return true
   // Standalone assessment take uses absolute server metadata (no portal chrome).
+  // Anonymous take link carries a personal token: never derive the title from the URL.
+  if (normalized.startsWith("/assessments/take/")) return true
   if (normalized === "/evaluacion" || normalized.startsWith("/evaluacion/")) {
     return true
   }

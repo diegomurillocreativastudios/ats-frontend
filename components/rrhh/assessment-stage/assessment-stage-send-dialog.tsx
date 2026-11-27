@@ -1,0 +1,259 @@
+"use client"
+
+import { useCallback, useState } from "react"
+import { CheckCircle2 } from "lucide-react"
+import { useLocale, useTranslations } from "next-intl"
+import Modal from "@/components/ui/Modal"
+import { Button } from "@/components/ui/Button"
+import {
+  fetchAssessmentOptions,
+  getSendErrorCode,
+  regenerateAssignmentAccessLink,
+  sendStageAssessment,
+  type AssessmentOption,
+  type AssessmentPrompt,
+} from "@/lib/api/recruiter-assessment-stage-send"
+
+function canRegenerate(o: AssessmentOption): boolean {
+  return (o.state === "pending" || o.state === "in_progress") && o.assignmentId !== null
+}
+
+/** `datetime-local` (hora del usuario) → ISO UTC. */
+function localInputToUtcIso(value: string): string | undefined {
+  if (!value) return undefined
+  const d = new Date(value)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
+
+export function AssessmentStageSendDialog({
+  prompt: initial,
+  onClose,
+}: {
+  prompt: AssessmentPrompt
+  onClose: () => void
+}) {
+  const t = useTranslations("RecruiterPortal.assessmentStageSend")
+  const locale = useLocale()
+  const [prompt, setPrompt] = useState(initial)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [dates, setDates] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [links, setLinks] = useState<
+    Record<string, { url: string; expires: string | null }>
+  >({})
+  const [copied, setCopied] = useState<string | null>(null)
+  const [notices, setNotices] = useState<Record<string, "sent" | "resent">>({})
+
+  const setError = useCallback((id: string, msg: string | null) => {
+    setErrors((p) => {
+      const n = { ...p }
+      if (msg) n[id] = msg
+      else delete n[id]
+      return n
+    })
+  }, [])
+
+  const act = useCallback(
+    async (opt: AssessmentOption) => {
+      let expiresAtUtc: string | undefined
+      if (opt.action === "resend_with_expiry") {
+        expiresAtUtc = localInputToUtcIso(dates[opt.linkId] ?? "")
+        if (!expiresAtUtc) {
+          setError(opt.linkId, t("errors.expires_at_required"))
+          return
+        }
+      }
+      setBusyId(opt.linkId)
+      setError(opt.linkId, null)
+      setNotices((p) => {
+        const n = { ...p }
+        delete n[opt.linkId]
+        return n
+      })
+      try {
+        const res = await sendStageAssessment(
+          prompt.applicationId,
+          opt.linkId,
+          expiresAtUtc,
+        )
+        if (res.takeUrl) {
+          const url = res.takeUrl
+          setLinks((p) => ({
+            ...p,
+            [opt.linkId]: { url, expires: res.expiresAtUtc },
+          }))
+          setCopied(null)
+        }
+        setNotices((p) => ({
+          ...p,
+          [opt.linkId]: opt.action === "send" ? "sent" : "resent",
+        }))
+        const fresh = await fetchAssessmentOptions(prompt.applicationId)
+        if (fresh) setPrompt(fresh)
+      } catch (err) {
+        const code = getSendErrorCode(err)
+        setError(opt.linkId, code ? t(`errors.${code}`) : t("errors.generic"))
+      } finally {
+        setBusyId(null)
+      }
+    },
+    [dates, prompt.applicationId, setError, t],
+  )
+
+  const copy = async (linkId: string) => {
+    const url = links[linkId]?.url
+    if (!url) return
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(linkId)
+    } catch {
+      setError(linkId, t("errors.copyFailed"))
+    }
+  }
+
+  const regenerate = async (opt: AssessmentOption) => {
+    if (!opt.assignmentId) return
+    setBusyId(opt.linkId)
+    setError(opt.linkId, null)
+    try {
+      const res = await regenerateAssignmentAccessLink(opt.assignmentId)
+      if (!res.takeUrl) throw new Error("no url")
+      const url = res.takeUrl
+      setLinks((p) => ({ ...p, [opt.linkId]: { url, expires: opt.expiresAtUtc } }))
+      setCopied(null)
+    } catch (err) {
+      const code = getSendErrorCode(err)
+      setError(opt.linkId, code ? t(`errors.${code}`) : t("errors.generic"))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(iso))
+
+  const actionLabel = (o: AssessmentOption) =>
+    o.action === "send"
+      ? t("actions.send")
+      : o.action === "resend_with_expiry"
+        ? t("actions.resendWithExpiry")
+        : o.state === "in_progress"
+          ? t("actions.resendLink")
+          : t("actions.resend")
+
+  const warning = (o: AssessmentOption) =>
+    o.action === "resend" && o.state === "pending"
+      ? t("warnings.pending")
+      : o.action === "resend" && o.state === "in_progress"
+        ? t("warnings.inProgress")
+        : null
+
+  return (
+    <Modal
+      isOpen
+      onClose={onClose}
+      title={t("title", { name: prompt.candidateName })}
+      size="lg"
+      footer={
+        <Button type="button" variant="outline" onClick={onClose}>
+          {t("notNow")}
+        </Button>
+      }
+    >
+      <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
+      <ul className="space-y-3">
+        {prompt.options.map((o) => {
+          const link = links[o.linkId]
+          const warn = warning(o)
+          const busy = busyId === o.linkId
+          return (
+            <li key={o.linkId} className="rounded-xl border border-border p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="font-medium">{o.testTitle}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {t(`states.${o.state}`)}
+                    {o.autoAssigned ? ` · ${t("autoAssigned")}` : ""}
+                  </p>
+                </div>
+                {o.action !== "none" ? (
+                  <Button
+                    type="button"
+                    onClick={() => void act(o)}
+                    disabled={busy}
+                    loading={busy}
+                  >
+                    {actionLabel(o)}
+                  </Button>
+                ) : null}
+              </div>
+              {warn ? (
+                <p className="mt-2 text-xs text-muted-foreground">{warn}</p>
+              ) : null}
+              {o.action === "resend_with_expiry" ? (
+                <label className="mt-2 block text-sm">
+                  {t("newExpiry")}
+                  <input
+                    type="datetime-local"
+                    required
+                    className="mt-1 block rounded-md border border-border bg-background px-2 py-1"
+                    value={dates[o.linkId] ?? ""}
+                    onChange={(e) =>
+                      setDates((p) => ({ ...p, [o.linkId]: e.target.value }))
+                    }
+                  />
+                </label>
+              ) : null}
+              {notices[o.linkId] ? (
+                <p
+                  role="status"
+                  className="mt-2 flex items-start gap-1.5 text-sm font-medium text-emerald-800"
+                >
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  {t(`notices.${notices[o.linkId]}`, { name: prompt.candidateName })}
+                </p>
+              ) : null}
+              {errors[o.linkId] ? (
+                <p role="alert" className="mt-2 text-sm text-destructive">
+                  {errors[o.linkId]}
+                </p>
+              ) : null}
+              {!link && canRegenerate(o) ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void regenerate(o)}
+                    disabled={busy}
+                  >
+                    {t("regenerateLink")}
+                  </Button>
+                  <span className="text-xs text-muted-foreground">{t("regenerateWarning")}</span>
+                </div>
+              ) : null}
+              {link ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => void copy(o.linkId)}
+                  >
+                    {copied === o.linkId ? t("copied") : t("copyLink")}
+                  </Button>
+                  {link.expires ? (
+                    <span className="text-muted-foreground">
+                      {t("expiresAt", { date: fmt(link.expires) })}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </li>
+          )
+        })}
+      </ul>
+    </Modal>
+  )
+}

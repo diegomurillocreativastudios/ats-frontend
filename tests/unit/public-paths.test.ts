@@ -39,4 +39,12 @@ describe("isPublicPath", () => {
     expect(isPublicPath("/robots.txt")).toBe(true)
     expect(isPublicPath("/sitemap.xml")).toBe(true)
   })
+  it("allows the anonymous assessment take link without auth", () => {
+    expect(isPublicPath("/assessments/take/abc123")).toBe(true)
+  })
+
+  it("keeps the authenticated candidate assessment routes protected", () => {
+    expect(isPublicPath("/evaluacion/some-id")).toBe(false)
+    expect(isPublicPath("/portal-candidato/evaluaciones/some-id")).toBe(false)
+  })
 })

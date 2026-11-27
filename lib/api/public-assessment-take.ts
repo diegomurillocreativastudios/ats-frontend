@@ -1,0 +1,260 @@
+import { apiClient } from "@/lib/api"
+import type { CandidateQuestionOption } from "@/lib/candidato/candidate-assessments"
+
+/**
+ * T2785: toma anónima de una prueba por el token del enlace del correo.
+ * Backend: `AssessmentsTakeController` (`/api/assessments/take/{token}`), sin sesión.
+ * Las respuestas se guardan pregunta por pregunta con `answerJson`:
+ * - opción única, verdadero/falso y Likert: `{ "optionId": "<guid>" }`
+ * - opción múltiple: `{ "optionIds": ["<guid>", ...] }`
+ * - texto abierto y corto: `{ "text": "..." }`
+ */
+
+/** Subconjunto de `CandidateSafeQuestion` que usa la toma por token. */
+export type PublicTakeQuestion =
+  | {
+      id: string
+      kind: "single_choice" | "multiple_choice"
+      prompt: string
+      options: CandidateQuestionOption[]
+    }
+  | { id: string; kind: "open" | "short_text"; prompt: string }
+
+export type PublicTakeQuestionKind = PublicTakeQuestion["kind"]
+
+export type PublicTakeAssignmentStatus =
+  | "pending"
+  | "in_progress"
+  | "completed"
+  | "expired"
+  | "cancelled"
+
+export interface PublicTake {
+  assignmentId: string
+  title: string
+  instructions: string | null
+  durationMinutes: number | null
+  expiresAtUtc: string | null
+  assignmentStatus: PublicTakeAssignmentStatus
+  sessionStatus: "in_progress" | "submitted" | null
+  deadlineAtUtc: string | null
+  canAnswer: boolean
+  questions: PublicTakeQuestion[]
+  /** Respuestas guardadas, en el formato de valor del formulario. */
+  answers: Record<string, unknown>
+}
+
+export interface PublicTakeSession {
+  sessionId: string
+  deadlineAtUtc: string | null
+  status: string
+}
+
+export type PublicTakeErrorCode =
+  | "link_invalid"
+  | "assessment_expired"
+  | "assessment_completed"
+  | "assessment_cancelled"
+  | "application_closed"
+  | "vacancy_closed"
+  | "assessment_unavailable"
+  | "candidate_inactive"
+  | "time_up"
+  | "no_attempts_left"
+  | "retry_requires_authorization"
+  | "not_writable"
+  | "answer_invalid"
+  | "rate_limited"
+  | "unknown"
+
+const KNOWN_CODES = new Set<string>([
+  "link_invalid",
+  "assessment_expired",
+  "assessment_completed",
+  "assessment_cancelled",
+  "application_closed",
+  "vacancy_closed",
+  "assessment_unavailable",
+  "candidate_inactive",
+  "time_up",
+  "no_attempts_left",
+  "retry_requires_authorization",
+  "not_writable",
+  "answer_invalid",
+])
+
+/** Nombres del enum del backend (PascalCase); se comparan sin distinguir mayúsculas. */
+const KIND_BY_TYPE: Record<string, PublicTakeQuestionKind> = {
+  SingleChoice: "single_choice",
+  TrueFalse: "single_choice",
+  Likert: "single_choice",
+  MultipleChoice: "multiple_choice",
+  OpenText: "open",
+  ShortText: "short_text",
+}
+
+const STATUS_MAP: Record<string, PublicTakeAssignmentStatus> = {
+  Pending: "pending",
+  InProgress: "in_progress",
+  Completed: "completed",
+  Expired: "expired",
+  Cancelled: "cancelled",
+}
+
+function lookup<T>(map: Record<string, T>, key: string | null): T | undefined {
+  if (!key) return undefined
+  const wanted = key.toLowerCase()
+  const hit = Object.keys(map).find((k) => k.toLowerCase() === wanted)
+  return hit ? map[hit] : undefined
+}
+
+function rec(v: unknown): Record<string, unknown> | null {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : null
+}
+
+function str(r: Record<string, unknown>, key: string): string | null {
+  const v = r[key]
+  return typeof v === "string" && v.trim() !== "" ? v.trim() : null
+}
+
+function num(r: Record<string, unknown>, key: string): number | null {
+  const v = r[key]
+  return typeof v === "number" && Number.isFinite(v) ? v : null
+}
+
+function sortOrder(r: Record<string, unknown>): number {
+  return num(r, "sortOrder") ?? 0
+}
+
+function normalizeQuestion(raw: unknown): PublicTakeQuestion | null {
+  const r = rec(raw)
+  if (!r) return null
+  const id = str(r, "versionQuestionId")
+  const kind = lookup(KIND_BY_TYPE, str(r, "type"))
+  if (!id || !kind) return null
+  const prompt = str(r, "prompt") ?? ""
+  if (kind === "open" || kind === "short_text") return { id, kind, prompt }
+  const options = (Array.isArray(r.options) ? r.options : [])
+    .map(rec)
+    .filter((o): o is Record<string, unknown> => o !== null && str(o, "optionId") !== null)
+    .sort((a, b) => sortOrder(a) - sortOrder(b))
+    .map((o) => ({ id: str(o, "optionId")!, label: str(o, "label") ?? str(o, "value") ?? "" }))
+  return { id, kind, prompt, options }
+}
+
+function answerValueFromJson(kind: PublicTakeQuestionKind, json: string): unknown {
+  try {
+    const parsed = rec(JSON.parse(json))
+    if (!parsed) return undefined
+    if (kind === "single_choice") return str(parsed, "optionId") ?? undefined
+    if (kind === "multiple_choice") {
+      return Array.isArray(parsed.optionIds)
+        ? parsed.optionIds.filter((x): x is string => typeof x === "string")
+        : undefined
+    }
+    return typeof parsed.text === "string" ? parsed.text : undefined
+  } catch {
+    return undefined
+  }
+}
+
+export function normalizePublicTake(raw: unknown): PublicTake | null {
+  const r = rec(raw)
+  if (!r) return null
+  const assignmentId = str(r, "assignmentId")
+  if (!assignmentId) return null
+
+  const rawQuestions = (Array.isArray(r.questions) ? r.questions : [])
+    .map(rec)
+    .filter((q): q is Record<string, unknown> => q !== null)
+    .sort((a, b) => sortOrder(a) - sortOrder(b))
+  const questions = rawQuestions
+    .map(normalizeQuestion)
+    .filter((q): q is PublicTakeQuestion => q !== null)
+  const kindById = new Map(questions.map((q) => [q.id, q.kind]))
+
+  const answers: Record<string, unknown> = {}
+  for (const item of Array.isArray(r.answers) ? r.answers : []) {
+    const a = rec(item)
+    const qid = a ? str(a, "versionQuestionId") : null
+    const kind = qid ? kindById.get(qid) : undefined
+    const json = a ? str(a, "answerJson") : null
+    if (!qid || !kind || !json) continue
+    const value = answerValueFromJson(kind, json)
+    if (value !== undefined) answers[qid] = value
+  }
+
+  const sessionStatus = lookup(
+    { InProgress: "in_progress", Submitted: "submitted" } as const,
+    str(r, "sessionStatus"),
+  )
+  return {
+    assignmentId,
+    title: str(r, "title") ?? "",
+    instructions: str(r, "instructions"),
+    durationMinutes: num(r, "durationMinutes"),
+    expiresAtUtc: str(r, "expiresAtUtc"),
+    assignmentStatus: lookup(STATUS_MAP, str(r, "assignmentStatus")) ?? "pending",
+    sessionStatus: sessionStatus ?? null,
+    deadlineAtUtc: str(r, "deadlineAtUtc"),
+    canAnswer: r.canAnswer === true,
+    questions,
+    answers,
+  }
+}
+
+/** Valor del formulario → `answerJson` que valida el backend. */
+export function toAnswerJson(kind: PublicTakeQuestionKind, value: unknown): string {
+  if (kind === "single_choice") return JSON.stringify({ optionId: value })
+  if (kind === "multiple_choice") return JSON.stringify({ optionIds: value })
+  return JSON.stringify({ text: typeof value === "string" ? value.trim() : "" })
+}
+
+const takePath = (token: string, suffix = "") =>
+  `/api/assessments/take/${encodeURIComponent(token)}${suffix}`
+
+export async function getPublicTake(token: string): Promise<PublicTake> {
+  const take = normalizePublicTake(await apiClient.get(takePath(token)))
+  if (!take) throw new Error("invalid_take_payload")
+  return take
+}
+
+export async function startPublicTake(token: string): Promise<PublicTakeSession> {
+  const r = rec(await apiClient.post(takePath(token, "/start"), {})) ?? {}
+  return {
+    sessionId: str(r, "sessionId") ?? "",
+    deadlineAtUtc: str(r, "deadlineAtUtc"),
+    status: str(r, "status") ?? "",
+  }
+}
+
+export async function savePublicTakeAnswer(
+  token: string,
+  questionId: string,
+  kind: PublicTakeQuestionKind,
+  value: unknown,
+): Promise<void> {
+  await apiClient.put(
+    takePath(token, `/answers/${encodeURIComponent(questionId)}`),
+    { answerJson: toAnswerJson(kind, value) },
+  )
+}
+
+export async function submitPublicTake(token: string): Promise<void> {
+  await apiClient.post(takePath(token, "/submit"), {})
+}
+
+/** `code` del error del backend (nunca el `message`). */
+export function getPublicTakeErrorCode(error: unknown): PublicTakeErrorCode {
+  const e = rec(error)
+  const status = typeof e?.status === "number" ? e.status : undefined
+  const body = rec(e?.body)
+  const code = body ? str(body, "code") : null
+  if (code && KNOWN_CODES.has(code)) return code as PublicTakeErrorCode
+  if (status === 429) return "rate_limited"
+  if (status === 404) return "link_invalid"
+  if (status === 410) return "assessment_expired"
+  return "unknown"
+}

@@ -95,6 +95,7 @@ export interface VacancyAssessmentTabTest {
   versionNumber: number
   linkId: string | null
   linkActive: boolean
+  autoAssign: boolean
 }
 
 export interface VacancyAssessmentTabDraft {
@@ -225,6 +226,7 @@ export function normalizeVacancyAssessmentTab(raw: unknown): VacancyAssessmentTa
         versionNumber: num(row.versionNumber) ?? 0,
         linkId: str(row.linkId),
         linkActive: row.linkActive === true,
+        autoAssign: row.autoAssign === true,
       }
     }),
     drafts: list(record.drafts, (item) => {
