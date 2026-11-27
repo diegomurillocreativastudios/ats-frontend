@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest"
 import {
   fieldErrorsForStep,
   initialStepForDraft,
+  isBelowMinimumQuestions,
+  minimumQuestionCount,
+  partialGeneration,
   isWeightTotalValid,
   suggestCompetencies,
   weightTotal,
@@ -56,5 +59,22 @@ describe("assessment wizard logic (ATS-PR-003 FE)", () => {
     const suggested = suggestCompetencies("Cloud: AWS / Azure (Intermedio), Administración de bases de datos (Avanzado)")
     expect(suggested.map((c) => c.name)).toEqual(["Cloud: AWS / Azure", "Administración de bases de datos"])
     expect(suggested[1].key).toBe("administracion-de-bases-de-datos")
+  })
+})
+
+describe("assessment wizard logic (ATS-PR-004 FE)", () => {
+  it("CAF4_MinQuestionsPerCompetency", () => {
+    const two = [{ key: "sql" }, { key: "python" }]
+    expect(minimumQuestionCount(two)).toBe(2)
+    expect(isBelowMinimumQuestions(1, two)).toBe(true)
+    expect(isBelowMinimumQuestions(2, two)).toBe(false)
+    expect(isBelowMinimumQuestions(null, two)).toBe(false)
+    expect(isBelowMinimumQuestions(1, [])).toBe(false)
+  })
+
+  it("CAF5_PartialGenerationNotice", () => {
+    expect(partialGeneration(9, 10)).toEqual({ generated: 9, requested: 10 })
+    expect(partialGeneration(10, 10)).toBeNull()
+    expect(partialGeneration(3, null)).toBeNull()
   })
 })

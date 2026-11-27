@@ -2163,13 +2163,16 @@
         "theoryValue": "{theory} % theory · {practice} % practice",
         "durationMinutes": "Duration (minutes)",
         "moreOptions": "More options",
-        "moreOptionsHint": "Attempts, validity, passing score, order and instructions",
+        "moreOptionsHint": "Tentatives, validité, note minimale, ordre et instructions pour le candidat",
         "maxAttempts": "Allowed attempts",
         "validityDays": "Validity (days)",
         "passingScorePercent": "Passing score (%)",
         "shuffleQuestions": "Show questions in random order",
         "instructions": "Instructions for the candidate (optional)",
-        "instructionsHint": "Shown to the candidate before starting."
+        "instructionsHint": "Shown to the candidate before starting.",
+        "generationNotes": "Indications pour rédiger les questions (facultatif)",
+        "generationNotesHint": "Les thèmes ou angles à privilégier. Utilisées uniquement pour générer les questions ; le candidat ne les voit pas.",
+        "minimumQuestions": "Mettez au moins {count} : une par compétence."
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2207,7 +2210,9 @@
         "rubric": "Rubric:",
         "saveAsTemplate": "Also save as a template",
         "templateTitle": "Template name",
-        "publish": "Approve and publish"
+        "publish": "Approve and publish",
+        "partialTitle": "{generated} questions générées sur {requested}.",
+        "partialBody": "{missing, plural, one {Une n'a pas passé les contrôles de qualité et n'a pas été enregistrée.} other {# n'ont pas passé les contrôles de qualité et n'ont pas été enregistrées.}} Vous pouvez les ajouter dans « Revoir et modifier les questions »."
       },
       "application": {
         "heading": "Send to candidates",
@@ -2252,7 +2257,8 @@
         "maxAttempts": "Attempts must be between 1 and 5.",
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
-        "instructions": "Instructions must be at most 2000 characters."
+        "instructions": "Instructions must be at most 2000 characters.",
+        "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères."
       }
     },
     "vacancyTab": {

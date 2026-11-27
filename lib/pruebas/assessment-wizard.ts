@@ -7,6 +7,9 @@ export type WizardStepId = (typeof WIZARD_STEPS)[number]
 /** Espera tras la última tecla antes de guardar en servidor (CA-F6). */
 export const AUTOSAVE_DELAY_MS = 800
 
+/** Máximo de `generationNotes`; el backend lo valida con `AssessmentGeneration:GenerationNotesMaxLength` (ATS-PR-004 CA-15). */
+export const GENERATION_NOTES_MAX_LENGTH = 1000
+
 const MAX_SUGGESTED_COMPETENCIES = 4
 const WEIGHT_TOLERANCE = 0.01
 
@@ -46,6 +49,7 @@ export const WIZARD_FIELD_ERROR_KEYS = [
   "validityDays",
   "passingScorePercent",
   "instructions",
+  "generationNotes",
 ] as const
 
 export type WizardFieldErrorKey = (typeof WIZARD_FIELD_ERROR_KEYS)[number]
@@ -112,4 +116,22 @@ export function suggestCompetencies(requirements: string | null | undefined): Su
     used.add(key)
     return { key, name, weight: base + (index < remainder ? 1 : 0), fromRequirements: true }
   })
+}
+
+/** ATS-PR-004 CA-F4: la cantidad mínima de preguntas es una por competencia. */
+export function minimumQuestionCount(competencies: readonly unknown[]): number {
+  return competencies.length
+}
+
+/** ATS-PR-004 CA-F4: true cuando hay una cantidad escrita menor que el número de competencias. */
+export function isBelowMinimumQuestions(questionCount: number | null | undefined, competencies: readonly unknown[]): boolean {
+  return typeof questionCount === "number" && competencies.length > 0 && questionCount < minimumQuestionCount(competencies)
+}
+
+/** ATS-PR-004 CA-F5: generación parcial (menos preguntas que las pedidas), o null si no aplica. */
+export function partialGeneration(
+  generated: number,
+  requested: number | null | undefined,
+): { generated: number; requested: number } | null {
+  return typeof requested === "number" && generated < requested ? { generated, requested } : null
 }

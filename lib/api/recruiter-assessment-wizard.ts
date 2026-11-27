@@ -44,7 +44,10 @@ export interface WizardConfiguration {
   validityDays: number | null
   passingScorePercent: number | null
   shuffleQuestions: boolean | null
+  /** Shown to the candidate before starting. Never sent to the AI. */
   instructions: string | null
+  /** ATS-PR-004: hints for the AI generator. Never shown to the candidate. */
+  generationNotes: string | null
 }
 
 export interface WizardConfig {
@@ -177,6 +180,7 @@ export function normalizeWizardConfig(raw: unknown): WizardConfig {
       passingScorePercent: num(configuration.passingScorePercent),
       shuffleQuestions: typeof configuration.shuffleQuestions === "boolean" ? configuration.shuffleQuestions : null,
       instructions: str(configuration.instructions),
+      generationNotes: str(configuration.generationNotes),
     },
     application: {
       sendNow: application.sendNow === true,

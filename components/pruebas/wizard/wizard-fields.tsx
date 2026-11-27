@@ -18,24 +18,34 @@ interface FieldShellProps {
   error?: string
   children: ReactNode
   className?: string
+  /** Shown at the end of the hint/error line, e.g. a character counter. */
+  aside?: ReactNode
 }
 
-export function FieldShell({ id, label, hint, error, children, className = "" }: FieldShellProps) {
+export function FieldShell({ id, label, hint, error, children, className = "", aside }: FieldShellProps) {
+  const message = error ? (
+    <p id={`${id}-error`} className="font-sans text-xs text-destructive">
+      {error}
+    </p>
+  ) : hint ? (
+    <p id={`${id}-hint`} className="font-sans text-xs text-muted-foreground">
+      {hint}
+    </p>
+  ) : null
   return (
     <div className={`flex min-w-0 flex-col gap-1.5 ${className}`}>
       <label htmlFor={id} className="font-sans text-sm font-medium text-foreground">
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={`${id}-error`} className="font-sans text-xs text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="font-sans text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
+      {aside ? (
+        <div className="flex items-start justify-between gap-4">
+          {message ?? <span />}
+          {aside}
+        </div>
+      ) : (
+        message
+      )}
     </div>
   )
 }
@@ -76,11 +86,26 @@ export function TextField({ id, label, value, onChange, hint, error, maxLength, 
 interface TextAreaFieldProps extends Omit<TextFieldProps, "maxLength"> {
   rows?: number
   maxLength?: number
+  /** Shows "n / maxLength" under the field. */
+  showCount?: boolean
 }
 
-export function TextAreaField({ id, label, value, onChange, hint, error, rows = 3, maxLength, className }: TextAreaFieldProps) {
+export function TextAreaField({ id, label, value, onChange, hint, error, rows = 3, maxLength, showCount, className }: TextAreaFieldProps) {
   return (
-    <FieldShell id={id} label={label} hint={hint} error={error} className={className}>
+    <FieldShell
+      id={id}
+      label={label}
+      hint={hint}
+      error={error}
+      className={className}
+      aside={
+        showCount && maxLength ? (
+          <p aria-hidden className="shrink-0 font-sans text-xs tabular-nums text-muted-foreground">
+            {value.length} / {maxLength}
+          </p>
+        ) : undefined
+      }
+    >
       <textarea
         id={id}
         rows={rows}

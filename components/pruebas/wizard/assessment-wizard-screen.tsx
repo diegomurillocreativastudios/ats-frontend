@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import { Check, ChevronDown, Plus, X } from "lucide-react"
+import { Check, ChevronDown, Info, Plus, X } from "lucide-react"
 
 import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
@@ -32,6 +32,10 @@ import {
 import {
   AUTOSAVE_DELAY_MS,
   fieldErrorsForStep,
+  GENERATION_NOTES_MAX_LENGTH,
+  isBelowMinimumQuestions,
+  minimumQuestionCount,
+  partialGeneration,
   initialStepForDraft,
   localizeFieldErrors,
   isWeightTotalValid,
@@ -219,6 +223,13 @@ export function AssessmentWizardScreen({
   const goNext = async () => {
     if (!draft || (step !== "context" && step !== "configuration")) return
     setAlert(null)
+    const competencies = config?.configuration.competencies ?? []
+    if (step === "configuration" && isBelowMinimumQuestions(config?.configuration.questionCount, competencies)) {
+      const errors = { questionCount: t("configuration.minimumQuestions", { count: minimumQuestionCount(competencies) }) }
+      setFieldErrors(errors)
+      focusFirstInvalid(errors)
+      return
+    }
     setBusy(true)
     try {
       await flushSave()
@@ -375,6 +386,7 @@ export function AssessmentWizardScreen({
           ) : step === "review" ? (
             <ReviewStep
               busy={busy}
+              requestedCount={config?.configuration.questionCount ?? null}
               detail={reviewDetail}
               loadingPreview={reviewLoading}
               previewError={reviewError}
@@ -586,6 +598,9 @@ function ConfigurationStep({
   const total = weightTotal(c.competencies)
   const totalOk = isWeightTotalValid(c.competencies)
   const theory = c.theoryPercent ?? 50
+  const questionCountError = isBelowMinimumQuestions(c.questionCount, c.competencies)
+    ? t("configuration.minimumQuestions", { count: minimumQuestionCount(c.competencies) })
+    : errors.questionCount
 
   const updateCompetency = (index: number, patch: Partial<WizardConfig["configuration"]["competencies"][number]>) =>
     onChange("competencies", c.competencies.map((item, i) => (i === index ? { ...item, ...patch } : item)))
@@ -695,7 +710,7 @@ function ConfigurationStep({
       </fieldset>
 
       <div className="mb-6 grid gap-5 sm:grid-cols-3">
-        <NumberField id="wizard-questionCount" label={t("configuration.questionCount")} value={c.questionCount} min={1} max={100} error={errors.questionCount} onChange={(v) => onChange("questionCount", v)} />
+        <NumberField id="wizard-questionCount" label={t("configuration.questionCount")} value={c.questionCount} min={1} max={100} error={questionCountError} onChange={(v) => onChange("questionCount", v)} />
         <SelectField
           id="wizard-difficulty"
           label={t("configuration.difficulty")}
@@ -729,6 +744,18 @@ function ConfigurationStep({
         </div>
         {errors.theoryPercent ? <p className="mt-1 font-sans text-xs text-destructive">{errors.theoryPercent}</p> : null}
       </div>
+
+      <TextAreaField
+        id="wizard-generationNotes"
+        label={t("configuration.generationNotes")}
+        hint={t("configuration.generationNotesHint")}
+        value={c.generationNotes ?? ""}
+        maxLength={GENERATION_NOTES_MAX_LENGTH}
+        showCount
+        error={errors.generationNotes}
+        onChange={(v) => onChange("generationNotes", v || null)}
+        className="mb-6"
+      />
 
       <details className="group rounded-lg border border-border" open={Boolean(errors.maxAttempts || errors.validityDays || errors.passingScorePercent || errors.instructions)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
@@ -844,6 +871,7 @@ function SummaryBlock({ title, editLabel, onEdit, children }: { title: string; e
 function ReviewStep({
   busy,
   detail,
+  requestedCount,
   loadingPreview,
   previewError,
   regeneratingQuestionId,
@@ -858,6 +886,7 @@ function ReviewStep({
 }: {
   busy: boolean
   detail: AssessmentTestDetailView | null
+  requestedCount: number | null
   loadingPreview: boolean
   previewError: boolean
   regeneratingQuestionId: string | null
@@ -873,6 +902,7 @@ function ReviewStep({
   const t = useTranslations("PruebasPortal.wizard")
   const version = detail?.openDraft ?? detail?.versions[0] ?? null
   const questions = detail?.currentQuestions ?? []
+  const partial = partialGeneration(questions.length, requestedCount)
   const versionCompetencies =
     version && "competencies" in version && Array.isArray(version.competencies)
       ? (version.competencies as { key: string; name: string }[])
@@ -909,6 +939,14 @@ function ReviewStep({
         </div>
       ) : (
         <div className="flex flex-col gap-3">
+          {partial ? (
+            <div role="status" className="flex items-start gap-2.5 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-sm text-amber-900">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <p>
+                <span className="font-semibold">{t("review.partialTitle", partial)}</span> {t("review.partialBody", { missing: partial.requested - partial.generated })}
+              </p>
+            </div>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="font-sans font-medium text-foreground">
               {t("review.questionCount", { count: questions.length })}
