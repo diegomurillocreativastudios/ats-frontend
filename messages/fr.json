@@ -112,7 +112,8 @@
     "tailorProfile": "Adapter mon profil",
     "softSkills": "Compétences transversales",
     "dataProtectionLaws": "Lois de protection des données",
-    "vacancyTypes": "Types de poste"
+    "vacancyTypes": "Types de poste",
+    "aiCostAudit": "Coûts IA"
   },
   "Topbar": {
     "portalCandidate": "Portail candidat",
@@ -530,6 +531,10 @@
       "vacancyTypes": {
         "title": "Types de poste",
         "description": "Gestion des types de poste et des délais de présentation"
+      },
+      "aiCost": {
+        "title": "Audit des coûts IA",
+        "description": "Dépenses IA estimées par module et détail par unité"
       }
     },
     "root": {
@@ -6599,6 +6604,82 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "aiCost": {
+      "page": {
+        "title": "Audit des coûts IA",
+        "description": "Dépenses IA estimées par module. Ouvrez un module pour voir chaque unité ayant généré une dépense."
+      },
+      "estimateNote": "Coût estimé à partir du tarif configuré ; il ne s'agit pas de la facture réelle du fournisseur.",
+      "filters": {
+        "from": "Du",
+        "to": "Au",
+        "company": "Entreprise",
+        "allCompanies": "Toutes les entreprises",
+        "apply": "Appliquer",
+        "clear": "Effacer"
+      },
+      "errors": {
+        "overview": "Impossible de charger le résumé des coûts.",
+        "detail": "Impossible de charger le détail du module.",
+        "monthly": "Impossible de charger la consommation mensuelle.",
+        "invalidRange": "La date « Du » ne peut pas être postérieure à « Au ».",
+        "retry": "Réessayer",
+        "forbidden": "Seuls les administrateurs peuvent consulter ces informations."
+      },
+      "summary": {
+        "totalCost": "Coût total estimé",
+        "totalCalls": "Appels totaux",
+        "totalTokens": "Jetons totaux",
+        "period": "Période"
+      },
+      "modules": {
+        "title": "Dépenses par module",
+        "empty": "Aucune dépense IA sur la période sélectionnée.",
+        "calls": "{count} appels",
+        "failed": "{count} en échec",
+        "details": "Détails",
+        "hide": "Masquer",
+        "ariaList": "Modules IA"
+      },
+      "detail": {
+        "title": "Détail de {module}",
+        "colTitle": "Titre",
+        "colCompany": "Entreprise",
+        "colActor": "Généré par",
+        "colDate": "Date",
+        "colTokens": "Jetons",
+        "colCost": "Coût",
+        "system": "Système",
+        "platform": "Plateforme",
+        "moduleTotal": "Total du module",
+        "empty": "Aucun détail pour ce module.",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "pageOf": "Page {page} sur {pages}",
+        "units": "{count} unités"
+      },
+      "monthly": {
+        "title": "Consommation par entreprise et par mois",
+        "colMonth": "Mois",
+        "colCompany": "Entreprise",
+        "colCalls": "Appels",
+        "colTokens": "Jetons",
+        "colCost": "Coût",
+        "platform": "Plateforme",
+        "empty": "Aucune consommation mensuelle sur la période sélectionnée."
+      },
+      "report": {
+        "generate": "Générer le rapport",
+        "generating": "Génération…",
+        "checking": "Vérification du modèle…",
+        "missingTemplate": "Le modèle du rapport (ai-cost-audit) n'est pas configuré. Un administrateur doit le créer et le lier depuis l'écran des liens de rapports.",
+        "success": "Rapport généré et enregistré dans l'historique.",
+        "historyWarning": "Rapport téléchargé, mais impossible de l'enregistrer dans l'historique.",
+        "error": "Impossible de générer le rapport.",
+        "templateInvalid": "Le modèle lié n'est pas valide.",
+        "forbidden": "Seuls les administrateurs peuvent générer ce rapport."
+      }
     }
   },
   "CvOutputLanguage": {

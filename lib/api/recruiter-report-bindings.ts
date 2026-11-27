@@ -153,6 +153,20 @@ export async function fetchReportBindingForTemplate(
 }
 
 /**
+ * GET /api/recruiter/report-bindings
+ * Returns the binding for a report key (e.g. `ai-cost-audit`) when one exists.
+ */
+export async function fetchReportBindingByKey(
+  reportKey: string
+): Promise<ReportBindingItem | null> {
+  const key = reportKey.trim()
+  if (!key) return null
+  const raw = await apiClient.get(REPORT_BINDINGS_ENDPOINT)
+  const list = coerceBindingList(raw)
+  return list.find((item) => item.reportKey === key) ?? null
+}
+
+/**
  * POST /api/recruiter/report-bindings
  *
  * Low-level helper for explicit "create" semantics. Prefer

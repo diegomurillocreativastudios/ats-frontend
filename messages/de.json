@@ -112,7 +112,8 @@
     "tailorProfile": "Profil anpassen",
     "softSkills": "Soft Skills",
     "dataProtectionLaws": "Datenschutzgesetze",
-    "vacancyTypes": "Vakanztypen"
+    "vacancyTypes": "Vakanztypen",
+    "aiCostAudit": "KI-Kosten"
   },
   "Topbar": {
     "portalCandidate": "Kandidatenportal",
@@ -530,6 +531,10 @@
       "vacancyTypes": {
         "title": "Vakanztypen",
         "description": "Verwaltung der Vakanztypen und Präsentationsfristen"
+      },
+      "aiCost": {
+        "title": "KI-Kostenprüfung",
+        "description": "Geschätzte KI-Ausgaben pro Modul und Detail je Einheit"
       }
     },
     "root": {
@@ -6599,6 +6604,82 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "aiCost": {
+      "page": {
+        "title": "KI-Kostenprüfung",
+        "description": "Geschätzte KI-Ausgaben nach Modul. Öffnen Sie ein Modul, um jede kostenverursachende Einheit zu sehen."
+      },
+      "estimateNote": "Geschätzte Kosten auf Basis des konfigurierten Tarifs; nicht die tatsächliche Rechnung des Anbieters.",
+      "filters": {
+        "from": "Von",
+        "to": "Bis",
+        "company": "Unternehmen",
+        "allCompanies": "Alle Unternehmen",
+        "apply": "Anwenden",
+        "clear": "Zurücksetzen"
+      },
+      "errors": {
+        "overview": "Die Kostenübersicht konnte nicht geladen werden.",
+        "detail": "Das Moduldetail konnte nicht geladen werden.",
+        "monthly": "Die monatliche Nutzung konnte nicht geladen werden.",
+        "invalidRange": "„Von“ darf nicht nach „Bis“ liegen.",
+        "retry": "Erneut versuchen",
+        "forbidden": "Nur Administratoren können diese Informationen sehen."
+      },
+      "summary": {
+        "totalCost": "Geschätzte Gesamtkosten",
+        "totalCalls": "Aufrufe gesamt",
+        "totalTokens": "Tokens gesamt",
+        "period": "Zeitraum"
+      },
+      "modules": {
+        "title": "Ausgaben nach Modul",
+        "empty": "Im gewählten Zeitraum gibt es keine KI-Ausgaben.",
+        "calls": "{count} Aufrufe",
+        "failed": "{count} fehlgeschlagen",
+        "details": "Details",
+        "hide": "Ausblenden",
+        "ariaList": "KI-Module"
+      },
+      "detail": {
+        "title": "Detail: {module}",
+        "colTitle": "Titel",
+        "colCompany": "Unternehmen",
+        "colActor": "Erstellt von",
+        "colDate": "Datum",
+        "colTokens": "Tokens",
+        "colCost": "Kosten",
+        "system": "System",
+        "platform": "Plattform",
+        "moduleTotal": "Modulsumme",
+        "empty": "Keine Details für dieses Modul.",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "pageOf": "Seite {page} von {pages}",
+        "units": "{count} Einheiten"
+      },
+      "monthly": {
+        "title": "Nutzung nach Unternehmen und Monat",
+        "colMonth": "Monat",
+        "colCompany": "Unternehmen",
+        "colCalls": "Aufrufe",
+        "colTokens": "Tokens",
+        "colCost": "Kosten",
+        "platform": "Plattform",
+        "empty": "Im gewählten Zeitraum gibt es keine monatliche Nutzung."
+      },
+      "report": {
+        "generate": "Bericht erstellen",
+        "generating": "Wird erstellt…",
+        "checking": "Vorlage wird geprüft…",
+        "missingTemplate": "Die Berichtsvorlage (ai-cost-audit) ist nicht konfiguriert. Ein Administrator muss sie erstellen und in der Berichtsverknüpfung zuordnen.",
+        "success": "Bericht erstellt und im Verlauf gespeichert.",
+        "historyWarning": "Bericht heruntergeladen, konnte aber nicht im Verlauf gespeichert werden.",
+        "error": "Der Bericht konnte nicht erstellt werden.",
+        "templateInvalid": "Die verknüpfte Vorlage ist ungültig.",
+        "forbidden": "Nur Administratoren können diesen Bericht erstellen."
+      }
     }
   },
   "CvOutputLanguage": {

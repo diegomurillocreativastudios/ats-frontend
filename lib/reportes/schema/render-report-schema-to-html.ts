@@ -1,5 +1,6 @@
 import type {
   FindingsSection,
+  GroupedTableSection,
   HeroHeaderSection,
   KpiGridSection,
   ReportSchema,
@@ -60,6 +61,13 @@ export function getReportPreviewBaseCss(): string {
       gap: 36px;
       padding-bottom: 28px;
       border-bottom: 2px solid #E8F5E0;
+    }
+
+    .report-logo {
+      display: block;
+      height: 44px;
+      width: auto;
+      margin: 0 0 18px 0;
     }
 
     .eyebrow {
@@ -329,6 +337,42 @@ export function getReportPreviewBaseCss(): string {
       overflow: hidden;
     }
 
+    .muted {
+      color: #57585B;
+    }
+
+    .report-group {
+      margin-top: 16px;
+      break-inside: avoid-page;
+    }
+
+    .report-group-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #E8F5E0;
+    }
+
+    .report-group-header h3 {
+      margin: 0;
+      font-size: 14px;
+      color: #256D35;
+    }
+
+    .report-group-header .group-total {
+      font-size: 14px;
+      color: #256D35;
+    }
+
+    .group-subtitle,
+    .group-footer {
+      margin: 6px 0;
+      font-size: 11px;
+    }
+
     .progress-bar {
       height: 100%;
       border-radius: 999px;
@@ -438,7 +482,14 @@ function renderHeroHeader(
   const metaHtml =
     metaRows.length > 0 ? `<aside class="report-meta-card">${metaRows.join("")}</aside>` : ""
 
-  return `<section class="report-hero report-section"><div>${eyebrow}<h1>${title}</h1>${description}</div>${metaHtml}</section>`
+  const logoUrl = section.logoBinding
+    ? normalizeTemplateValue(resolvePath(ctx, section.logoBinding), "")
+    : ""
+  const logoHtml = /^(https?:\/\/|\/|data:image\/)/i.test(logoUrl)
+    ? `<img class="report-logo" src="${escapeHtml(logoUrl)}" alt="ApplicanTree" />`
+    : ""
+
+  return `<section class="report-hero report-section"><div>${logoHtml}${eyebrow}<h1>${title}</h1>${description}</div>${metaHtml}</section>`
 }
 
 function renderKpiGrid(section: KpiGridSection, ctx: Record<string, unknown>): string {
@@ -501,6 +552,73 @@ function renderTable(section: TableSection, ctx: Record<string, unknown>): strin
           section.emptyText ? escapeHtml(section.emptyText) : "Sin datos."
         }</td></tr>`
   return `<section class="report-section"><h2>${title}</h2><table class="report-table"><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table></section>`
+}
+
+function renderGroupedTable(
+  section: GroupedTableSection,
+  ctx: Record<string, unknown>
+): string {
+  const title = escapeHtml(resolveTemplateString(section.title, ctx))
+  const groups = resolvePath(ctx, section.groupsBinding)
+  const normalizedGroups = Array.isArray(groups) ? groups : []
+  const headers = section.columns
+    .map((col) => {
+      const widthStyle = col.width ? ` style="width:${escapeHtml(col.width)}"` : ""
+      return `<th${widthStyle}>${escapeHtml(resolveTemplateString(col.header, ctx))}</th>`
+    })
+    .join("")
+
+  const blocks = normalizedGroups
+    .map((group) => {
+      const groupCtx = (group ?? {}) as Record<string, unknown>
+      const groupTitle = escapeHtml(resolveTemplateString(section.groupTitle, groupCtx))
+      const groupTotal = section.groupTotal
+        ? `<strong class="group-total">${escapeHtml(
+            resolveTemplateString(section.groupTotal, groupCtx)
+          )}</strong>`
+        : ""
+      const subtitle = section.groupSubtitle
+        ? `<p class="muted group-subtitle">${escapeHtml(
+            resolveTemplateString(section.groupSubtitle, groupCtx, "")
+          )}</p>`
+        : ""
+      const rows = resolvePath(groupCtx, section.rowsBinding)
+      const normalizedRows = Array.isArray(rows) ? rows : []
+      const bodyRows =
+        normalizedRows.length > 0
+          ? normalizedRows
+              .map((row) => {
+                const cells = section.columns
+                  .map((col) => {
+                    const value = resolveBindingText(col.binding, row as Record<string, unknown>)
+                    const alignClass =
+                      col.align && col.align !== "left" ? ` class="align-${col.align}"` : ""
+                    return `<td${alignClass}>${escapeHtml(value)}</td>`
+                  })
+                  .join("")
+                return `<tr>${cells}</tr>`
+              })
+              .join("")
+          : `<tr><td colspan="${section.columns.length}">${
+              section.emptyText ? escapeHtml(section.emptyText) : "Sin datos."
+            }</td></tr>`
+      const footerText = section.groupFooter
+        ? resolveTemplateString(section.groupFooter, groupCtx, "")
+        : ""
+      const footer = footerText
+        ? `<p class="muted group-footer">${escapeHtml(footerText)}</p>`
+        : ""
+      return `<div class="report-group"><div class="report-group-header"><h3>${groupTitle}</h3>${groupTotal}</div>${subtitle}<table class="report-table"><thead><tr>${headers}</tr></thead><tbody>${bodyRows}</tbody></table>${footer}</div>`
+    })
+    .join("")
+
+  const content =
+    normalizedGroups.length > 0
+      ? blocks
+      : `<p class="muted">${
+          section.emptyText ? escapeHtml(section.emptyText) : "Sin datos."
+        }</p>`
+  return `<section class="report-section"><h2>${title}</h2>${content}</section>`
 }
 
 function clampPercent(value: number): number {
@@ -629,6 +747,8 @@ function renderSection(section: ReportSection, ctx: Record<string, unknown>): st
       return renderFindings(section, ctx)
     case "table":
       return renderTable(section, ctx)
+    case "groupedTable":
+      return renderGroupedTable(section, ctx)
     case "vacancyCards":
       return renderVacancyCards(section, ctx)
     case "pageBreak":

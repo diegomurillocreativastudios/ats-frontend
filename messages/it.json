@@ -112,7 +112,8 @@
     "tailorProfile": "Adatta il mio profilo",
     "softSkills": "Competenze trasversali",
     "dataProtectionLaws": "Leggi sulla protezione dei dati",
-    "vacancyTypes": "Tipi di vacante"
+    "vacancyTypes": "Tipi di vacante",
+    "aiCostAudit": "Costi IA"
   },
   "Topbar": {
     "portalCandidate": "Portale candidato",
@@ -530,6 +531,10 @@
       "vacancyTypes": {
         "title": "Tipi di vacante",
         "description": "Gestione dei tipi di vacante e delle scadenze di presentazione"
+      },
+      "aiCost": {
+        "title": "Audit dei costi IA",
+        "description": "Spesa IA stimata per modulo e dettaglio per unità"
       }
     },
     "root": {
@@ -6599,6 +6604,82 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "aiCost": {
+      "page": {
+        "title": "Audit dei costi IA",
+        "description": "Spesa IA stimata per modulo. Apri un modulo per vedere ogni unità che ha generato spesa."
+      },
+      "estimateNote": "Costo stimato in base alla tariffa configurata; non è la fattura reale del fornitore.",
+      "filters": {
+        "from": "Dal",
+        "to": "Al",
+        "company": "Azienda",
+        "allCompanies": "Tutte le aziende",
+        "apply": "Applica",
+        "clear": "Cancella"
+      },
+      "errors": {
+        "overview": "Impossibile caricare il riepilogo dei costi.",
+        "detail": "Impossibile caricare il dettaglio del modulo.",
+        "monthly": "Impossibile caricare il consumo mensile.",
+        "invalidRange": "La data «Dal» non può essere successiva ad «Al».",
+        "retry": "Riprova",
+        "forbidden": "Solo gli amministratori possono vedere queste informazioni."
+      },
+      "summary": {
+        "totalCost": "Costo totale stimato",
+        "totalCalls": "Chiamate totali",
+        "totalTokens": "Token totali",
+        "period": "Periodo"
+      },
+      "modules": {
+        "title": "Spesa per modulo",
+        "empty": "Nessuna spesa IA nel periodo selezionato.",
+        "calls": "{count} chiamate",
+        "failed": "{count} non riuscite",
+        "details": "Dettagli",
+        "hide": "Nascondi",
+        "ariaList": "Moduli IA"
+      },
+      "detail": {
+        "title": "Dettaglio di {module}",
+        "colTitle": "Titolo",
+        "colCompany": "Azienda",
+        "colActor": "Generato da",
+        "colDate": "Data",
+        "colTokens": "Token",
+        "colCost": "Costo",
+        "system": "Sistema",
+        "platform": "Piattaforma",
+        "moduleTotal": "Totale del modulo",
+        "empty": "Nessun dettaglio per questo modulo.",
+        "previous": "Precedente",
+        "next": "Successivo",
+        "pageOf": "Pagina {page} di {pages}",
+        "units": "{count} unità"
+      },
+      "monthly": {
+        "title": "Consumo per azienda e mese",
+        "colMonth": "Mese",
+        "colCompany": "Azienda",
+        "colCalls": "Chiamate",
+        "colTokens": "Token",
+        "colCost": "Costo",
+        "platform": "Piattaforma",
+        "empty": "Nessun consumo mensile nel periodo selezionato."
+      },
+      "report": {
+        "generate": "Genera report",
+        "generating": "Generazione…",
+        "checking": "Verifica del modello…",
+        "missingTemplate": "Il modello del report (ai-cost-audit) non è configurato. Un amministratore deve crearlo e collegarlo dalla schermata dei collegamenti report.",
+        "success": "Report generato e salvato nella cronologia.",
+        "historyWarning": "Report scaricato, ma non è stato possibile salvarlo nella cronologia.",
+        "error": "Impossibile generare il report.",
+        "templateInvalid": "Il modello collegato non è valido.",
+        "forbidden": "Solo gli amministratori possono generare questo report."
+      }
     }
   },
   "CvOutputLanguage": {

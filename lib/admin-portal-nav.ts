@@ -60,6 +60,10 @@ export const ADMIN_PORTAL_NAV_ITEMS = [
         href: "/portal-admin/administracion/recordatorios-presentacion",
         labelKey: "presentationReminders",
       },
+      {
+        href: "/portal-admin/administracion/costos-ia",
+        labelKey: "aiCostAudit",
+      },
     ],
   },
 ] as const

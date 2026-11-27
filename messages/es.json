@@ -112,7 +112,8 @@
     "interviewModalities": "Modalidades",
     "interviewStatuses": "Estados",
     "softSkills": "Habilidades blandas",
-    "dataProtectionLaws": "Leyes de protección de datos"
+    "dataProtectionLaws": "Leyes de protección de datos",
+    "aiCostAudit": "Costos de IA"
   },
   "Topbar": {
     "portalCandidate": "Portal Candidato",
@@ -530,6 +531,10 @@
       "dataProtectionLaws": {
         "title": "Leyes de protección de datos",
         "description": "Gestión de las leyes de protección de datos que se vinculan a las vacantes"
+      },
+      "aiCost": {
+        "title": "Auditoría de costos de IA",
+        "description": "Gasto estimado de IA por módulo y detalle por unidad"
       }
     },
     "root": {
@@ -6599,6 +6604,82 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "aiCost": {
+      "page": {
+        "title": "Auditoría de costos de IA",
+        "description": "Gasto estimado de IA por módulo. Abre un módulo para ver cada unidad que generó gasto."
+      },
+      "estimateNote": "Costo estimado a partir de la tarifa configurada; no es la factura real del proveedor.",
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta",
+        "company": "Empresa",
+        "allCompanies": "Todas las empresas",
+        "apply": "Aplicar",
+        "clear": "Limpiar"
+      },
+      "errors": {
+        "overview": "No se pudo cargar el resumen de costos.",
+        "detail": "No se pudo cargar el detalle del módulo.",
+        "monthly": "No se pudo cargar el consumo mensual.",
+        "invalidRange": "La fecha \"Desde\" no puede ser posterior a \"Hasta\".",
+        "retry": "Reintentar",
+        "forbidden": "Solo los administradores pueden ver esta información."
+      },
+      "summary": {
+        "totalCost": "Costo total estimado",
+        "totalCalls": "Llamadas totales",
+        "totalTokens": "Tokens totales",
+        "period": "Periodo"
+      },
+      "modules": {
+        "title": "Gasto por módulo",
+        "empty": "No hay gasto de IA en el periodo seleccionado.",
+        "calls": "{count} llamadas",
+        "failed": "{count} fallidas",
+        "details": "Detalles",
+        "hide": "Ocultar",
+        "ariaList": "Módulos de IA"
+      },
+      "detail": {
+        "title": "Detalle de {module}",
+        "colTitle": "Título",
+        "colCompany": "Empresa",
+        "colActor": "Generado por",
+        "colDate": "Fecha",
+        "colTokens": "Tokens",
+        "colCost": "Costo",
+        "system": "Sistema",
+        "platform": "Plataforma",
+        "moduleTotal": "Total del módulo",
+        "empty": "Sin detalle para este módulo.",
+        "previous": "Anterior",
+        "next": "Siguiente",
+        "pageOf": "Página {page} de {pages}",
+        "units": "{count} unidades"
+      },
+      "monthly": {
+        "title": "Consumo por empresa y mes",
+        "colMonth": "Mes",
+        "colCompany": "Empresa",
+        "colCalls": "Llamadas",
+        "colTokens": "Tokens",
+        "colCost": "Costo",
+        "platform": "Plataforma",
+        "empty": "No hay consumo mensual en el periodo seleccionado."
+      },
+      "report": {
+        "generate": "Generar reporte",
+        "generating": "Generando…",
+        "checking": "Verificando plantilla…",
+        "missingTemplate": "Falta configurar la plantilla del reporte (ai-cost-audit). Un administrador debe crearla y vincularla desde la pantalla de vínculos de reportes.",
+        "success": "Reporte generado y guardado en el historial.",
+        "historyWarning": "Reporte descargado, pero no se pudo guardar en el historial.",
+        "error": "No se pudo generar el reporte.",
+        "templateInvalid": "La plantilla vinculada no es válida.",
+        "forbidden": "Solo los administradores pueden generar este reporte."
+      }
     }
   },
   "CvOutputLanguage": {
