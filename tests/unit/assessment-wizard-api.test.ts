@@ -10,6 +10,7 @@ import {
   getWizardDraft,
   getWizardErrorCode,
   getWizardFieldErrors,
+  getWizardSummary,
   linkIpipAssessment,
   publishWizardDraft,
   saveWizardDraft,
@@ -128,5 +129,66 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     expect(get).toHaveBeenCalledWith("/api/recruiter/vacancies/v-1/assessment-tab")
     expect(tab.tests[0]).toMatchObject({ testId: "t-1", origin: "AiGenerated", linkActive: true })
     expect(tab.drafts[0]).toMatchObject({ draftId: "d-1", currentStep: 2 })
+  })
+
+  it("T2780_FetchesAndNormalizesSummary_AndSendsConfigHashOnConfirm", async () => {
+    get.mockResolvedValueOnce({
+      draftId: "d-1",
+      isConfirmed: false,
+      configHash: "abc123",
+      name: "Backend .NET",
+      roleTitle: "Backend Engineer",
+      area: "Engineering",
+      seniority: "Senior",
+      language: "es",
+      allowedQuestionTypes: ["SingleChoice"],
+      questionCount: 10,
+      difficulty: "Medium",
+      theoryPercent: 40,
+      durationMinutes: 30,
+      maxAttempts: 1,
+      validityDays: 7,
+      passingScorePercent: 60,
+      shuffleQuestions: true,
+      hasGenerationNotes: true,
+      competencies: [
+        {
+          key: "sql",
+          name: "SQL",
+          weight: 100,
+          questionCount: 10,
+          theoryCount: 4,
+          difficultyMix: { easyPercent: 20, mediumPercent: 50, hardPercent: 30 },
+          difficultySource: "competency",
+        },
+      ],
+      durationEstimate: { estimatedMinutes: 15, configuredMinutes: 30, maxMinutes: 120, warnings: [] },
+      suggestions: [
+        {
+          code: "missing_competency",
+          message: "La vacante requiere Docker.",
+          field: "configuration.competencies",
+          value: "Docker",
+          source: "system",
+        },
+      ],
+    })
+
+    const summary = await getWizardSummary("d-1")
+    expect(get).toHaveBeenCalledWith("/api/recruiter/assessment-wizard/drafts/d-1/summary")
+    expect(summary.configHash).toBe("abc123")
+    expect(summary.hasGenerationNotes).toBe(true)
+    expect(summary.competencies[0]).toMatchObject({
+      key: "sql",
+      questionCount: 10,
+      theoryCount: 4,
+      difficultySource: "competency",
+    })
+    expect(summary.suggestions[0]).toMatchObject({ code: "missing_competency", source: "system", value: "Docker" })
+
+    post.mockResolvedValueOnce({ draft: { ...DRAFT, status: "Confirmed" }, generationRunId: "r-1" })
+    await confirmWizardDraft("d-1", "abc123")
+    expect(post).toHaveBeenCalledWith("/api/recruiter/assessment-wizard/drafts/d-1/confirm", { configHash: "abc123" })
+    expect(getWizardErrorCode(apiError(409, { code: "wizard_summary_stale" }))).toBe("wizard_summary_stale")
   })
 })

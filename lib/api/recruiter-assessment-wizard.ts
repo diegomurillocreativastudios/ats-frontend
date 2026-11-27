@@ -21,10 +21,17 @@ export type WizardQuestionType = "SingleChoice" | "MultipleChoice" | "TrueFalse"
 export type WizardDraftStatus = "InProgress" | "Confirmed" | "Published" | "Discarded"
 export type AssessmentOriginName = "Manual" | "AiGenerated" | "Template" | "Catalog"
 
+export interface CompetencyDifficultyMix {
+  easyPercent: number
+  mediumPercent: number
+  hardPercent: number
+}
+
 export interface WizardCompetency {
   key: string
   name: string
   weight: number
+  difficultyMix?: CompetencyDifficultyMix | null
 }
 
 export interface WizardContext {
@@ -118,11 +125,56 @@ export type WizardErrorCode =
   | "wizard_already_confirmed"
   | "wizard_not_confirmed"
   | "wizard_not_in_progress"
+  | "wizard_summary_stale"
   | "generation_failed"
   | "generation_unavailable"
   | "ipip_unavailable"
   | "ipip_already_linked"
   | "not_found"
+
+export type WizardDifficultySource = "competency" | "global"
+
+export interface WizardSummaryCompetency {
+  key: string
+  name: string
+  weight: number
+  questionCount: number
+  theoryCount: number
+  difficultyMix: CompetencyDifficultyMix | null
+  difficultySource: WizardDifficultySource
+}
+
+export interface WizardSuggestion {
+  code: string
+  message: string
+  field: string
+  value: string | null
+  source: string
+}
+
+export interface WizardSummary {
+  draftId: string
+  isConfirmed: boolean
+  configHash: string
+  name: string | null
+  roleTitle: string | null
+  area: string | null
+  seniority: WizardSeniority | null
+  language: string | null
+  allowedQuestionTypes: WizardQuestionType[]
+  questionCount: number | null
+  difficulty: WizardDifficulty | null
+  theoryPercent: number | null
+  durationMinutes: number | null
+  maxAttempts: number | null
+  validityDays: number | null
+  passingScorePercent: number | null
+  shuffleQuestions: boolean | null
+  hasGenerationNotes: boolean
+  competencies: WizardSummaryCompetency[]
+  durationEstimate: AssessmentDurationEstimate | null
+  suggestions: WizardSuggestion[]
+}
 
 // ------------------------------------------------------------------ normalization
 
@@ -150,6 +202,64 @@ function normalizeFieldErrors(value: unknown): WizardFieldError[] {
     const message = str(row.message)
     return message ? { field: str(row.field) ?? "", message } : null
   })
+}
+
+function normalizeDifficultyMix(raw: unknown): CompetencyDifficultyMix | null {
+  const row = asRecord(raw)
+  const easy = num(row.easyPercent)
+  const medium = num(row.mediumPercent)
+  const hard = num(row.hardPercent)
+  if (easy === null || medium === null || hard === null) return null
+  return { easyPercent: easy, mediumPercent: medium, hardPercent: hard }
+}
+
+export function normalizeWizardSummary(raw: unknown): WizardSummary {
+  const record = asRecord(raw)
+  return {
+    draftId: str(record.draftId) ?? "",
+    isConfirmed: record.isConfirmed === true,
+    configHash: str(record.configHash) ?? "",
+    name: str(record.name),
+    roleTitle: str(record.roleTitle),
+    area: str(record.area),
+    seniority: (str(record.seniority) as WizardSeniority | null) ?? null,
+    language: str(record.language),
+    allowedQuestionTypes: list(record.allowedQuestionTypes, (item) => str(item) as WizardQuestionType | null),
+    questionCount: num(record.questionCount),
+    difficulty: (str(record.difficulty) as WizardDifficulty | null) ?? null,
+    theoryPercent: num(record.theoryPercent),
+    durationMinutes: num(record.durationMinutes),
+    maxAttempts: num(record.maxAttempts),
+    validityDays: num(record.validityDays),
+    passingScorePercent: num(record.passingScorePercent),
+    shuffleQuestions: typeof record.shuffleQuestions === "boolean" ? record.shuffleQuestions : null,
+    hasGenerationNotes: record.hasGenerationNotes === true,
+    competencies: list(record.competencies, (item) => {
+      const row = asRecord(item)
+      return {
+        key: str(row.key) ?? "",
+        name: str(row.name) ?? "",
+        weight: num(row.weight) ?? 0,
+        questionCount: num(row.questionCount) ?? 0,
+        theoryCount: num(row.theoryCount) ?? 0,
+        difficultyMix: normalizeDifficultyMix(row.difficultyMix),
+        difficultySource: str(row.difficultySource) === "competency" ? "competency" : "global",
+      }
+    }),
+    durationEstimate: normalizeDurationEstimate(record.durationEstimate),
+    suggestions: list(record.suggestions, (item) => {
+      const row = asRecord(item)
+      const message = str(row.message)
+      if (!message) return null
+      return {
+        code: str(row.code) ?? "",
+        message,
+        field: str(row.field) ?? "",
+        value: str(row.value),
+        source: str(row.source) ?? "system",
+      }
+    }),
+  }
 }
 
 export function normalizeWizardConfig(raw: unknown): WizardConfig {
@@ -288,8 +398,13 @@ export async function completeWizardStep(draftId: string, step: 1 | 2): Promise<
   return normalizeWizardDraft(await apiClient.post(`${draftPath(draftId)}/steps/${step}/complete`, {}))
 }
 
-export async function confirmWizardDraft(draftId: string): Promise<WizardConfirmResult> {
-  const raw = await apiClient.post(`${draftPath(draftId)}/confirm`, {})
+export async function getWizardSummary(draftId: string): Promise<WizardSummary> {
+  return normalizeWizardSummary(await apiClient.get(`${draftPath(draftId)}/summary`))
+}
+
+export async function confirmWizardDraft(draftId: string, configHash?: string | null): Promise<WizardConfirmResult> {
+  const body = configHash ? { configHash } : {}
+  const raw = await apiClient.post(`${draftPath(draftId)}/confirm`, body)
   return { draft: normalizeWizardDraft(asRecord(raw).draft), testId: testIdOf(raw) }
 }
 

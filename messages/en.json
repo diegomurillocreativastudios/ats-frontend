@@ -2189,7 +2189,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "What you chose",
+        "suggestionsSection": "System suggestions",
+        "suggestionsSourceSystem": "System",
+        "editConfiguration": "Edit configuration",
+        "competenciesTitle": "Competencies & distribution",
+        "noCompetenciesChosen": "No competencies selected yet.",
+        "colCompetency": "Competency",
+        "colWeight": "Weight",
+        "colQuestions": "Questions",
+        "colSplit": "Theory / Practice",
+        "colDifficulty": "Difficulty",
+        "difficultyOwn": "Custom",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Shuffle order",
+        "yes": "Yes",
+        "no": "No",
+        "hasGenerationNotes": "Includes private notes for AI.",
+        "loadError": "We could not load the pre-generation summary."
       },
       "review": {
         "heading": "Review and publish",
@@ -2235,7 +2253,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "The draft configuration changed since the summary was loaded. We refreshed the summary; review it and generate again."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",

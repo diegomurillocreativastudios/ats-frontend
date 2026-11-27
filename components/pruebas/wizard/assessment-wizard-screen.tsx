@@ -19,12 +19,14 @@ import {
   getWizardErrorCode,
   getWizardFieldErrors,
   getWizardPrefill,
+  getWizardSummary,
   publishWizardDraft,
   regenerateWizardQuestion,
   saveWizardDraft,
   type WizardConfig,
   type WizardDraft,
   type WizardQuestionType,
+  type WizardSummary,
 } from "@/lib/api/recruiter-assessment-wizard"
 import {
   getAssessmentTestDetail,
@@ -44,6 +46,7 @@ import {
 } from "@/lib/pruebas/assessment-wizard"
 import { buildAssignTestHref } from "@/lib/pruebas/reports"
 import { NumberField, SelectField, TextAreaField, TextField } from "./wizard-fields"
+import { WizardSummaryStep } from "./wizard-summary-step"
 
 const QUESTION_TYPES: WizardQuestionType[] = ["SingleChoice", "MultipleChoice", "TrueFalse", "ShortText", "OpenText"]
 const QUESTION_KIND_TO_TYPE: Record<string, WizardQuestionType> = {
@@ -96,6 +99,9 @@ export function AssessmentWizardScreen({
   const [reviewLoading, setReviewLoading] = useState(false)
   const [reviewError, setReviewError] = useState(false)
   const [regeneratingQuestionId, setRegeneratingQuestionId] = useState<string | null>(null)
+  const [summary, setSummary] = useState<WizardSummary | null>(null)
+  const [summaryLoading, setSummaryLoading] = useState(false)
+  const [summaryError, setSummaryError] = useState(false)
 
   const dirty = useRef(false)
   const configRef = useRef<WizardConfig | null>(null)
@@ -247,18 +253,41 @@ export function AssessmentWizardScreen({
     setStep(WIZARD_STEPS[stepIndex - 1])
   }
 
+  const loadSummary = useCallback(async (id: string) => {
+    setSummaryLoading(true)
+    setSummaryError(false)
+    try {
+      setSummary(await getWizardSummary(id))
+    } catch {
+      setSummaryError(true)
+    } finally {
+      setSummaryLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (step === "summary" && draft?.id) {
+      void loadSummary(draft.id)
+    }
+  }, [step, draft?.id, loadSummary])
+
   const generate = async () => {
     if (!draft) return
     setAlert(null)
     setBusy(true)
     try {
       await flushSave()
-      const result = await confirmWizardDraft(draft.id)
+      const result = await confirmWizardDraft(draft.id, summary?.configHash)
       setDraft(result.draft)
       setStep("review")
     } catch (error) {
       const code = getWizardErrorCode(error)
-      setAlert(code === "generation_unavailable" ? t("errors.generation_unavailable") : t("errors.generation_failed"))
+      if (code === "wizard_summary_stale") {
+        setAlert(t("errors.wizard_summary_stale"))
+        await loadSummary(draft.id)
+      } else {
+        setAlert(code === "generation_unavailable" ? t("errors.generation_unavailable") : t("errors.generation_failed"))
+      }
     } finally {
       setBusy(false)
     }
@@ -374,11 +403,17 @@ export function AssessmentWizardScreen({
               onChange={setConfiguration}
             />
           ) : step === "summary" ? (
-            <SummaryStep
+            <WizardSummaryStep
               config={config}
+              summary={summary}
+              summaryLoading={summaryLoading}
+              summaryError={summaryError}
               durationEstimate={draft.durationEstimate}
               busy={busy}
               onEdit={(target) => setStep(target)}
+              onRetrySummary={() => {
+                if (draft?.id) void loadSummary(draft.id)
+              }}
               onGenerate={generate}
             />
           ) : step === "review" ? (
@@ -787,82 +822,6 @@ function keyFor(name: string, index: number) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
   return key || `competencia-${index + 1}`
-}
-
-function SummaryStep({
-  config,
-  durationEstimate,
-  busy,
-  onEdit,
-  onGenerate,
-}: {
-  config: WizardConfig
-  durationEstimate?: AssessmentDurationEstimate | null
-  busy: boolean
-  onEdit: (step: WizardStepId) => void
-  onGenerate: () => void
-}) {
-  const t = useTranslations("PruebasPortal.wizard")
-  const { context: ctx, configuration: c } = config
-  return (
-    <>
-      <StepHeading title={t("summary.heading")} lead={t("summary.lead")} />
-      <div className="grid gap-4 md:grid-cols-2">
-        <SummaryBlock title={t("steps.context")} onEdit={() => onEdit("context")} editLabel={t("summary.edit")}>
-          <p className="font-semibold text-foreground">{ctx.name}</p>
-          <p>
-            {ctx.roleTitle}
-            {ctx.seniority ? ` · ${t(`seniority.${ctx.seniority}`)}` : ""}
-            {ctx.area ? ` · ${ctx.area}` : ""}
-          </p>
-        </SummaryBlock>
-        <SummaryBlock title={t("steps.configuration")} onEdit={() => onEdit("configuration")} editLabel={t("summary.edit")}>
-          <p>
-            {t("summary.questions", {
-              count: c.questionCount ?? 0,
-              difficulty: c.difficulty ? t(`difficulty.${c.difficulty}`) : "",
-              minutes: c.durationMinutes ?? 0,
-            })}
-          </p>
-          <ul className="mt-2 flex flex-col gap-1">
-            {c.competencies.map((item) => (
-              <li key={item.key} className="flex justify-between gap-4 tabular-nums">
-                <span>{item.name}</span>
-                <span className="shrink-0 whitespace-nowrap text-foreground">{item.weight} %</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2">{c.allowedQuestionTypes.map((type) => t(`questionTypes.${type}`)).join(" · ")}</p>
-          {durationEstimate ? (
-            <div className="mt-3">
-              <DurationEstimateBanner estimate={durationEstimate} compact />
-            </div>
-          ) : null}
-        </SummaryBlock>
-      </div>
-      <div className="mt-7 flex flex-wrap items-center gap-4">
-        <Button onClick={onGenerate} loading={busy} disabled={busy}>
-          {t("summary.generate")}
-        </Button>
-        {busy ? <p className="font-sans text-sm text-muted-foreground" aria-live="polite">{t("summary.generating")}</p> : null}
-      </div>
-    </>
-  )
-}
-
-function SummaryBlock({ title, editLabel, onEdit, children }: { title: string; editLabel: string; onEdit: () => void; children: React.ReactNode }) {
-  return (
-    <section className="rounded-lg border border-border p-4 font-sans text-sm text-muted-foreground">
-      <div className="mb-2 flex items-center justify-between">
-        <h3 className="font-semibold text-foreground">{title}</h3>
-        <button type="button" onClick={onEdit} className="font-medium text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple">
-          {editLabel}
-          <span className="sr-only"> {title}</span>
-        </button>
-      </div>
-      {children}
-    </section>
-  )
 }
 
 function ReviewStep({
