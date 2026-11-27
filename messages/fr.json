@@ -2156,6 +2156,12 @@
         "addCompetency": "Add competency",
         "totalOk": "Total 100 %",
         "totalBad": "Total {total} %. Must add up to 100 %.",
+        "customizeDifficulty": "Personnaliser la difficulté pour {name}",
+        "inheritsGlobalDifficulty": "Hérite du global ({difficulty})",
+        "difficultyMixLabel": "Difficulté pour {name}",
+        "difficultyMixBad": "Total {total} %. Doit faire 100 %.",
+        "useGlobalDifficulty": "Utiliser global",
+        "difficultyLevelOf": "Pourcentage {level} pour {name}",
         "questionTypes": "Question types",
         "questionCount": "Number of questions",
         "difficulty": "Difficulty",
@@ -2257,7 +2263,8 @@
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
-        "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères."
+        "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères.",
+        "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %."
       }
     },
     "vacancyTab": {
