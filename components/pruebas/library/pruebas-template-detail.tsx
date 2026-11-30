@@ -13,6 +13,7 @@ import {
 import { UseTemplateModal } from "@/components/pruebas/library/use-template-modal"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
+import { IpipBadges } from "@/components/pruebas/shared/ipip-badges"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -31,6 +32,7 @@ import type {
 } from "@/lib/api/recruiter-assessments-tests"
 import { questionPointsOrDimension } from "@/lib/pruebas/evaluations"
 import { formatMockDate } from "@/lib/pruebas/formatters"
+import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import { isAdminRole } from "@/lib/roles"
 
@@ -187,7 +189,9 @@ export function PruebasTemplateDetail({
               kind={template.kind}
               label={t(`kind.${template.kind}`)}
             />
-            {isCatalogTemplate(template) ? (
+            {isIpipCatalogTemplate(template) ? (
+              <IpipBadges variant="template" />
+            ) : isCatalogTemplate(template) ? (
               <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
                 {t("table.catalogBadge")}
               </span>
@@ -275,9 +279,13 @@ export function PruebasTemplateDetail({
       <UseTemplateModal
         template={isUsing ? template : null}
         onClose={() => setIsUsing(false)}
-        onUsed={(testId) => {
+        onUsed={(testId, result) => {
           setIsUsing(false)
-          router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar`)
+          router.push(
+            result?.linked
+              ? `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}`
+              : `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar`,
+          )
         }}
       />
       <EditTemplateModal

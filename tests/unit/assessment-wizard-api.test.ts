@@ -113,8 +113,8 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
 
   it("CAF9_LinksIpipAndRecognizesItsErrors", async () => {
     post.mockResolvedValueOnce({ test: { id: "t-2" }, vacancyLinkId: "l-2" })
-    await linkIpipAssessment("v-1", "iv-1")
-    expect(post).toHaveBeenCalledWith("/api/recruiter/vacancies/v-1/assessments/ipip", { ipipInstrumentVersionId: "iv-1" })
+    await linkIpipAssessment("v-1", "tpl-1")
+    expect(post).toHaveBeenCalledWith("/api/recruiter/vacancies/v-1/assessments/ipip", { catalogTemplateId: "tpl-1" })
     expect(getWizardErrorCode(apiError(409, { code: "ipip_unavailable" }))).toBe("ipip_unavailable")
     expect(getWizardErrorCode(apiError(409, { code: "ipip_already_linked" }))).toBe("ipip_already_linked")
   })

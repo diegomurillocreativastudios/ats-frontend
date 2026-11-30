@@ -13,10 +13,7 @@ import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
 import Snackbar from "@/components/ui/Snackbar"
-import {
-  listIpipInstrumentVersions,
-  listIpipInstruments,
-} from "@/lib/api/admin-ipip-instruments"
+import { listAssessmentTemplates } from "@/lib/api/recruiter-assessments-templates"
 import {
   discardWizardDraft,
   getVacancyAssessmentTab,
@@ -30,6 +27,7 @@ import {
   SendToStageButton,
 } from "@/components/rrhh/assessment-stage/vacancy-assessment-stage-actions"
 import { WIZARD_STEPS } from "@/lib/pruebas/assessment-wizard"
+import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 
 export interface VacancyPruebasScreenProps {
   vacancyId: string
@@ -40,10 +38,13 @@ export interface VacancyPruebasScreenProps {
 }
 
 interface IpipChoice {
-  versionId: string
-  label: string
-  itemCount: number
+  templateId: string
+  title: string
+  description: string
 }
+
+/** The 8 official forms fit in one page; the cap only guards growth. */
+const IPIP_TEMPLATES_PAGE_SIZE = 50
 
 export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }: VacancyPruebasScreenProps) {
   const t = useTranslations("PruebasPortal.vacancyTab")
@@ -297,19 +298,19 @@ function IpipLinkModal({
     let cancelled = false
     void (async () => {
       try {
-        const instruments = await listIpipInstruments()
-        const perInstrument = await Promise.all(
-          instruments.map(async (instrument) =>
-            (await listIpipInstrumentVersions(instrument.id))
-              .filter((version) => version.status === "Published")
-              .map((version) => ({
-                versionId: version.id,
-                label: t("version", { name: instrument.name, version: version.versionLabel }),
-                itemCount: version.itemCount,
-              })),
-          ),
-        )
-        if (!cancelled) setChoices(perInstrument.flat())
+        const result = await listAssessmentTemplates({
+          ownerScope: "catalog",
+          type: "psychometric",
+          pageSize: IPIP_TEMPLATES_PAGE_SIZE,
+        })
+        const forms = result.items
+          .filter((template) => isIpipCatalogTemplate(template))
+          .map((template) => ({
+            templateId: template.id,
+            title: template.title,
+            description: template.description,
+          }))
+        if (!cancelled) setChoices(forms)
       } catch {
         if (!cancelled) {
           setChoices([])
@@ -378,23 +379,28 @@ function IpipLinkModal({
           <div className="flex flex-col gap-2">
             {choices.map((choice) => (
               <label
-                key={choice.versionId}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border px-4 py-3 font-sans text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vo-purple ${
-                  selected === choice.versionId ? "border-vo-purple bg-muted" : "border-border hover:bg-muted/60"
+                key={choice.templateId}
+                className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 font-sans text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vo-purple ${
+                  selected === choice.templateId ? "border-vo-purple bg-muted" : "border-border hover:bg-muted/60"
                 }`}
               >
-                <span className="flex items-center gap-3">
-                  <input
-                    type="radio"
-                    name="ipip-version"
-                    value={choice.versionId}
-                    checked={selected === choice.versionId}
-                    onChange={() => setSelected(choice.versionId)}
-                    className="size-4 accent-vo-purple"
-                  />
-                  <span className="font-medium text-foreground">{choice.label}</span>
+                <input
+                  type="radio"
+                  name="ipip-template"
+                  value={choice.templateId}
+                  checked={selected === choice.templateId}
+                  onChange={() => {
+                    setSelected(choice.templateId)
+                    setMessage(null)
+                  }}
+                  className="mt-0.5 size-4 shrink-0 accent-vo-purple"
+                />
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="font-medium text-foreground">{choice.title}</span>
+                  {choice.description ? (
+                    <span className="line-clamp-2 text-xs text-muted-foreground">{choice.description}</span>
+                  ) : null}
                 </span>
-                <span className="text-xs text-muted-foreground">{t("items", { count: choice.itemCount })}</span>
               </label>
             ))}
           </div>

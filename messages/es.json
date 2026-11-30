@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Evaluaciones",
-      "description": "Inventario de pruebas técnicas. Estados de definición: borrador, publicada y archivada.",
+      "description": "Inventario de pruebas técnicas y psicométricas. Estados de definición: borrador, publicada y archivada.",
       "create": "Nueva evaluación",
       "createWithAi": "Nueva con IA",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "Ocurrió un error al procesar la solicitud.",
         "vacancy_closed": "La vacante está cerrada y no se puede vincular.",
         "duplicate_link": "Ya existe un vínculo para esa versión y vacante.",
-        "forbidden": "No tienes permiso sobre la empresa de esta vacante."
+        "forbidden": "No tienes permiso sobre la empresa de esta vacante.",
+        "ipip_locked": "Las preguntas de una prueba IPIP no se pueden modificar.",
+        "ipip_required": "Esta acción solo está disponible para pruebas IPIP.",
+        "ipip_official_instructions_required": "Las instrucciones deben incluir el bloque oficial.",
+        "ipip_duration_below_minimum": "La duración es menor que el mínimo permitido.",
+        "ai_unavailable": "No pudimos generar la sugerencia. Intenta de nuevo.",
+        "ai_invalid_response": "No pudimos generar la sugerencia. Intenta de nuevo."
       },
       "pagination": {
         "perPage": "Por página",
@@ -929,7 +935,11 @@
         "linksLoading": "Cargando vínculos…",
         "linksErrorTitle": "No se pudieron cargar los vínculos",
         "linksErrorDescription": "La evaluación se muestra completa; solo falló la lista de vacantes vinculadas. Intenta de nuevo.",
-        "linkedOn": "Vinculada el {date}"
+        "linkedOn": "Vinculada el {date}",
+        "linkedTo": "Vinculada a {vacancy}",
+        "linkedToMany": "Vinculada a {count} vacantes",
+        "linkAnotherVacancy": "Vincular a otra vacante",
+        "linkedCtaDescription": "Esta evaluación ya está vinculada. Puedes sumarla a otra vacante si la necesitas."
       },
       "candidatePreview": {
         "notice": "Vista para el personal. Así verá el candidato la prueba. No se envía ningún intento.",
@@ -2312,16 +2322,14 @@
       "retry": "Reintentar",
       "ipip": {
         "title": "Agregar prueba psicométrica",
-        "description": "Elige un instrumento IPIP publicado. Se vincula a la vacante como una prueba aparte.",
-        "version": "{name} · versión {version}",
-        "items": "{count} ítems",
-        "empty": "No hay instrumentos IPIP publicados.",
+        "description": "Elige una prueba oficial IPIP. Se vincula a la vacante como una prueba aparte; puedes sumar varias distintas.",
+        "empty": "No hay pruebas IPIP disponibles en el catálogo.",
         "link": "Vincular a la vacante",
         "cancel": "Cancelar",
         "linked": "Prueba psicométrica vinculada a la vacante.",
         "unavailable": "Las pruebas psicométricas aún no se pueden vincular desde la vacante.",
-        "alreadyLinked": "Ese instrumento ya está vinculado a esta vacante.",
-        "error": "No se pudo vincular el instrumento."
+        "alreadyLinked": "Esa prueba ya está vinculada a esta vacante.",
+        "error": "No se pudo vincular la prueba."
       },
       "manualCreated": "Evaluación creada y vinculada a la vacante.",
       "manualDraft": "Evaluación creada.",
@@ -2477,11 +2485,96 @@
         "conflict": "La operación entra en conflicto con el estado actual.",
         "owner_required": "Selecciona la empresa propietaria.",
         "template_source_not_published": "Publica la prueba antes de guardarla como plantilla.",
-        "assessment_is_template": "Esta acción no está disponible para plantillas."
+        "assessment_is_template": "Esta acción no está disponible para plantillas.",
+        "ipip_locked": "Las pruebas oficiales IPIP no se pueden editar ni eliminar.",
+        "ipip_already_linked": "Esa prueba IPIP ya está vinculada a la vacante elegida."
       },
       "originTemplate": "Desde plantilla",
       "publishAlso": "Guardar también en la biblioteca",
       "publishAlsoHint": "Crea una plantilla con la versión que se publica. Puedes completar área, puesto y nivel después con Editar datos."
+    },
+    "ipipCopy": {
+      "title": "Editar prueba IPIP",
+      "description": "Personaliza los textos de tu copia. Las preguntas y las instrucciones oficiales no cambian.",
+      "badges": {
+        "officialSource": "Fuente oficial IPIP",
+        "notEditable": "No editable",
+        "questionsLocked": "Preguntas bloqueadas"
+      },
+      "sections": {
+        "info": "Información",
+        "instructions": "Instrucciones",
+        "config": "Configuración",
+        "questions": "Preguntas"
+      },
+      "fields": {
+        "title": "Nombre",
+        "description": "Descripción",
+        "intro": "Introducción",
+        "introHint": "El candidato la lee antes de las instrucciones oficiales. Es opcional.",
+        "official": "Instrucciones oficiales (no editables)",
+        "officialMissing": "Sin instrucciones oficiales.",
+        "duration": "Duración (minutos)",
+        "durationHint": "Mínimo {min} minutos según el número de preguntas.",
+        "noTimeLimit": "Sin límite de tiempo",
+        "maxAttempts": "Intentos máximos"
+      },
+      "questions": {
+        "lead": "Vienen del instrumento oficial: no se pueden editar, mover ni regenerar.",
+        "count": "{count, plural, =0 {Sin preguntas.} one {# pregunta.} other {# preguntas.}}",
+        "empty": "No se pudieron cargar las preguntas."
+      },
+      "ai": {
+        "suggesting": "Generando sugerencia…",
+        "lead": "Puedes pedir a la IA la descripción o la introducción por separado, a partir de la vacante. No se guarda nada hasta que aceptes.",
+        "suggestionFor": "Sugerencia de IA · {field}",
+        "accept": "Aceptar",
+        "discard": "Descartar",
+        "accepted": "Sugerencia guardada.",
+        "retry": "Reintentar",
+        "errors": {
+          "unavailable": "No pudimos generar la sugerencia. Intenta de nuevo.",
+          "vacancy_required": "Vincula la prueba a una vacante para recibir sugerencias.",
+          "locked": "Las plantillas del catálogo no admiten sugerencias. Usa la plantilla para crear tu copia.",
+          "not_ipip": "Las sugerencias solo están disponibles para pruebas IPIP.",
+          "not_found": "La prueba o la vacante ya no existe.",
+          "unknown": "No se pudo generar la sugerencia."
+        },
+        "suggestDescription": "Sugerir descripción con IA",
+        "suggestIntro": "Sugerir introducción con IA",
+        "regenerate": "Regenerar",
+        "regenerating": "Generando…",
+        "regenerateOptions": {
+          "longer": "Más largo",
+          "shorter": "Más corto",
+          "rephrase": "Reescribir",
+          "fresh": "Nueva versión"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Esta prueba está publicada. Abre un borrador para editar sus textos; la versión publicada no cambia.",
+        "open": "Abrir borrador"
+      },
+      "errors": {
+        "titleRequired": "Escribe un nombre.",
+        "titleTooLong": "El nombre admite hasta {max} caracteres.",
+        "descriptionTooLong": "La descripción admite hasta {max} caracteres.",
+        "durationBelowMinimum": "La duración mínima es {min} minutos.",
+        "durationTooLong": "La duración máxima es {max} minutos.",
+        "attemptsInvalid": "Los intentos deben estar entre {min} y {max}.",
+        "officialRequired": "Las instrucciones deben incluir el bloque oficial. Recarga la página e inténtalo de nuevo."
+      },
+      "actions": {
+        "cancel": "Cancelar",
+        "save": "Guardar cambios",
+        "saving": "Guardando…"
+      },
+      "discard": {
+        "title": "¿Descartar cambios?",
+        "description": "Los cambios sin guardar se perderán.",
+        "confirm": "Descartar",
+        "cancel": "Seguir editando"
+      }
     }
   },
   "CandidatePortal": {

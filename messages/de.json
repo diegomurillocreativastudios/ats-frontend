@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Bewertungen",
-      "description": "Katalog technischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
+      "description": "Katalog technischer und psychometrischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
       "create": "Neue Bewertung",
       "createWithAi": "New with AI",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "Die Aktion konnte nicht abgeschlossen werden.",
         "vacancy_closed": "Die Stelle ist geschlossen und kann nicht verknüpft werden.",
         "duplicate_link": "Für diese Version und Stelle existiert bereits eine Verknüpfung.",
-        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle."
+        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle.",
+        "ipip_locked": "Die Fragen eines IPIP-Tests können nicht geändert werden.",
+        "ipip_required": "Diese Aktion ist nur für IPIP-Tests verfügbar.",
+        "ipip_official_instructions_required": "Die Anweisungen müssen den offiziellen Block enthalten.",
+        "ipip_duration_below_minimum": "Die Dauer liegt unter dem zulässigen Minimum.",
+        "ai_unavailable": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut.",
+        "ai_invalid_response": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -929,7 +935,11 @@
         "linksLoading": "Verknüpfungen werden geladen…",
         "linksErrorTitle": "Verknüpfungen konnten nicht geladen werden",
         "linksErrorDescription": "Die Bewertung wird vollständig angezeigt; nur die Liste der verknüpften Stellen ist fehlgeschlagen. Versuchen Sie es erneut.",
-        "linkedOn": "Verknüpft am {date}"
+        "linkedOn": "Verknüpft am {date}",
+        "linkedTo": "Verknüpft mit {vacancy}",
+        "linkedToMany": "Mit {count} Stellen verknüpft",
+        "linkAnotherVacancy": "Mit weiterer Stelle verknüpfen",
+        "linkedCtaDescription": "Diese Bewertung ist bereits verknüpft. Du kannst sie bei Bedarf einer weiteren Stelle hinzufügen."
       },
       "candidatePreview": {
         "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",
@@ -2312,16 +2322,14 @@
       "retry": "Retry",
       "ipip": {
         "title": "Add psychometric test",
-        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
-        "version": "{name} · version {version}",
-        "items": "{count} items",
-        "empty": "There are no published IPIP instruments.",
+        "description": "Wähle einen offiziellen IPIP-Test. Er wird als eigener Test mit der Stelle verknüpft; du kannst mehrere verschiedene hinzufügen.",
+        "empty": "Im Katalog sind keine IPIP-Tests verfügbar.",
         "link": "Link to vacancy",
         "cancel": "Cancel",
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
-        "alreadyLinked": "That instrument is already linked to this vacancy.",
-        "error": "The instrument could not be linked."
+        "alreadyLinked": "Dieser Test ist bereits mit dieser Stelle verknüpft.",
+        "error": "Der Test konnte nicht verknüpft werden."
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -2477,11 +2485,96 @@
         "conflict": "Der Vorgang steht im Konflikt mit dem aktuellen Status.",
         "owner_required": "Wähle das besitzende Unternehmen aus.",
         "template_source_not_published": "Veröffentliche den Test, bevor du ihn als Vorlage speicherst.",
-        "assessment_is_template": "Diese Aktion ist für Vorlagen nicht verfügbar."
+        "assessment_is_template": "Diese Aktion ist für Vorlagen nicht verfügbar.",
+        "ipip_locked": "Offizielle IPIP-Tests können nicht bearbeitet oder gelöscht werden.",
+        "ipip_already_linked": "Dieser IPIP-Test ist bereits mit der gewählten Stelle verknüpft."
       },
       "originTemplate": "Aus Vorlage",
       "publishAlso": "Auch in der Bibliothek speichern",
       "publishAlsoHint": "Erstellt eine Vorlage aus der veröffentlichten Version. Bereich, Position und Stufe kannst du später mit Daten bearbeiten ergänzen."
+    },
+    "ipipCopy": {
+      "title": "IPIP-Test bearbeiten",
+      "description": "Passe die Texte deiner Kopie an. Fragen und offizielle Anweisungen ändern sich nicht.",
+      "badges": {
+        "officialSource": "Offizielle IPIP-Quelle",
+        "notEditable": "Nicht bearbeitbar",
+        "questionsLocked": "Gesperrte Fragen"
+      },
+      "sections": {
+        "info": "Angaben",
+        "instructions": "Anweisungen",
+        "config": "Einstellungen",
+        "questions": "Fragen"
+      },
+      "fields": {
+        "title": "Name",
+        "description": "Beschreibung",
+        "intro": "Einleitung",
+        "introHint": "Wird vor den offiziellen Anweisungen angezeigt. Optional.",
+        "official": "Offizielle Anweisungen (nicht bearbeitbar)",
+        "officialMissing": "Keine offiziellen Anweisungen.",
+        "duration": "Dauer (Minuten)",
+        "durationHint": "Mindestens {min} Minuten je nach Anzahl der Fragen.",
+        "noTimeLimit": "Ohne Zeitlimit",
+        "maxAttempts": "Maximale Versuche"
+      },
+      "questions": {
+        "lead": "Sie stammen aus dem offiziellen Instrument und können nicht bearbeitet, verschoben oder neu generiert werden.",
+        "count": "{count, plural, =0 {Keine Fragen.} one {# Frage.} other {# Fragen.}}",
+        "empty": "Die Fragen konnten nicht geladen werden."
+      },
+      "ai": {
+        "suggesting": "Vorschlag wird erstellt…",
+        "lead": "Du kannst die KI anhand der Stelle getrennt nach Beschreibung oder Einleitung fragen. Gespeichert wird erst, wenn du annimmst.",
+        "suggestionFor": "KI-Vorschlag · {field}",
+        "accept": "Annehmen",
+        "discard": "Verwerfen",
+        "accepted": "Vorschlag gespeichert.",
+        "retry": "Erneut versuchen",
+        "errors": {
+          "unavailable": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut.",
+          "vacancy_required": "Verknüpfe den Test mit einer Stelle, um Vorschläge zu erhalten.",
+          "locked": "Katalogvorlagen unterstützen keine Vorschläge. Nutze die Vorlage, um deine Kopie zu erstellen.",
+          "not_ipip": "Vorschläge gibt es nur für IPIP-Tests.",
+          "not_found": "Der Test oder die Stelle existiert nicht mehr.",
+          "unknown": "Der Vorschlag konnte nicht erstellt werden."
+        },
+        "suggestDescription": "Beschreibung mit KI vorschlagen",
+        "suggestIntro": "Einleitung mit KI vorschlagen",
+        "regenerate": "Neu generieren",
+        "regenerating": "Wird erstellt…",
+        "regenerateOptions": {
+          "longer": "Länger",
+          "shorter": "Kürzer",
+          "rephrase": "Umformulieren",
+          "fresh": "Neue Version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Dieser Test ist veröffentlicht. Öffne einen Entwurf, um die Texte zu bearbeiten; die veröffentlichte Version bleibt unverändert.",
+        "open": "Entwurf öffnen"
+      },
+      "errors": {
+        "titleRequired": "Gib einen Namen ein.",
+        "titleTooLong": "Der Name darf höchstens {max} Zeichen haben.",
+        "descriptionTooLong": "Die Beschreibung darf höchstens {max} Zeichen haben.",
+        "durationBelowMinimum": "Die Mindestdauer beträgt {min} Minuten.",
+        "durationTooLong": "Die Höchstdauer beträgt {max} Minuten.",
+        "attemptsInvalid": "Die Versuche müssen zwischen {min} und {max} liegen.",
+        "officialRequired": "Die Anweisungen müssen den offiziellen Block enthalten. Lade die Seite neu und versuche es erneut."
+      },
+      "actions": {
+        "cancel": "Abbrechen",
+        "save": "Änderungen speichern",
+        "saving": "Wird gespeichert…"
+      },
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "description": "Nicht gespeicherte Änderungen gehen verloren.",
+        "confirm": "Verwerfen",
+        "cancel": "Weiter bearbeiten"
+      }
     }
   },
   "CandidatePortal": {
