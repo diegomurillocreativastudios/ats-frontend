@@ -2,7 +2,7 @@
 
 # T2849 — Acceso seguro a la evaluación por enlace y portal del candidato
 
-Estado: **borrador, pendiente de OK de Erick**. Rama: `feature/t2849-candidate-access` (desde `origin/develop` @ `92cc770`).
+Estado: **aprobada e implementada** (2026-11-30). Todos los CA con test en verde (matriz). Rama: `feature/t2849-candidate-access` (desde `origin/develop` @ `92cc770`).
 
 ## 1. Contexto y objetivo
 
