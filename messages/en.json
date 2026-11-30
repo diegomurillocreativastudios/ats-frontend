@@ -2203,7 +2203,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "What you chose",
+        "suggestionsSection": "System suggestions",
+        "suggestionsSourceSystem": "System",
+        "editConfiguration": "Edit configuration",
+        "competenciesTitle": "Competencies & distribution",
+        "noCompetenciesChosen": "No competencies selected yet.",
+        "colCompetency": "Competency",
+        "colWeight": "Weight",
+        "colQuestions": "Questions",
+        "colSplit": "Theory / Practice",
+        "colDifficulty": "Difficulty",
+        "difficultyOwn": "Custom",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Shuffle order",
+        "yes": "Yes",
+        "no": "No",
+        "hasGenerationNotes": "Includes private notes for AI.",
+        "loadError": "We could not load the pre-generation summary."
       },
       "review": {
         "heading": "Review and publish",
@@ -2250,7 +2268,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "The draft configuration changed since the summary was loaded. We refreshed the summary; review it and generate again."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",
@@ -2263,13 +2282,23 @@
         "questionCount": "Choose between 1 and 100 questions.",
         "difficulty": "Choose a valid difficulty.",
         "theoryPercent": "Theory percentage must be between 0 and 100.",
-        "durationMinutes": "Duration must be between 1 and 240 minutes.",
+        "durationMinutes": "Duration must be between 1 and the configured maximum (120 minutes by default).",
         "maxAttempts": "Attempts must be between 1 and 5.",
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Guidance can't be longer than 1000 characters.",
         "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Estimated duration:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Configured limit: {configured} min · max {max} min",
+      "maxOnly": "Maximum allowed: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Estimated time (~{estimated} min) exceeds the configured duration ({configured} min). You can still continue, adjust questions, or increase the limit.",
+        "exceeds_max_duration": "Estimated time (~{estimated} min) exceeds the maximum allowed ({max} min)."
       }
     },
     "vacancyTab": {

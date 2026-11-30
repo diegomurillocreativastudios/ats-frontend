@@ -2203,7 +2203,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Vos choix",
+        "suggestionsSection": "Suggestions du système",
+        "suggestionsSourceSystem": "Système",
+        "editConfiguration": "Modifier la configuration",
+        "competenciesTitle": "Compétences et répartition",
+        "noCompetenciesChosen": "Aucune compétence sélectionnée.",
+        "colCompetency": "Compétence",
+        "colWeight": "Poids",
+        "colQuestions": "Questions",
+        "colSplit": "Théorie / Pratique",
+        "colDifficulty": "Difficulté",
+        "difficultyOwn": "Propre",
+        "difficultyGlobal": "Globale",
+        "shuffleLabel": "Ordre aléatoire",
+        "yes": "Oui",
+        "no": "Non",
+        "hasGenerationNotes": "Inclut des notes privées pour l'IA.",
+        "loadError": "Impossible de charger le récapitulatif avant la génération."
       },
       "review": {
         "heading": "Review and publish",
@@ -2250,7 +2268,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "La configuration du brouillon a changé depuis le chargement du récapitulatif. Les données ont été actualisées ; vérifiez et relancez la génération."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",

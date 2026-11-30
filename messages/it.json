@@ -2203,7 +2203,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Le tue scelte",
+        "suggestionsSection": "Suggerimenti di sistema",
+        "suggestionsSourceSystem": "Sistema",
+        "editConfiguration": "Modifica configurazione",
+        "competenciesTitle": "Competenze e distribuzione",
+        "noCompetenciesChosen": "Nessuna competenza selezionata.",
+        "colCompetency": "Competenza",
+        "colWeight": "Peso",
+        "colQuestions": "Domande",
+        "colSplit": "Teoria / Pratica",
+        "colDifficulty": "Difficoltà",
+        "difficultyOwn": "Propria",
+        "difficultyGlobal": "Globale",
+        "shuffleLabel": "Ordine casuale",
+        "yes": "Sì",
+        "no": "No",
+        "hasGenerationNotes": "Include note private per l'IA.",
+        "loadError": "Impossibile caricare il riepilogo prima della generazione."
       },
       "review": {
         "heading": "Review and publish",
@@ -2250,7 +2268,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "La configurazione della bozza è cambiata dopo il caricamento del riepilogo. Abbiamo aggiornato i dati; controlla e genera di nuovo."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",
