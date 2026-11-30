@@ -55,7 +55,10 @@ export interface WizardConfiguration {
   validityDays: number | null
   passingScorePercent: number | null
   shuffleQuestions: boolean | null
+  /** Shown to the candidate before starting. Never sent to the AI. */
   instructions: string | null
+  /** ATS-PR-004: hints for the AI generator. Never shown to the candidate. */
+  generationNotes: string | null
 }
 
 export interface WizardConfig {
@@ -104,6 +107,7 @@ export interface VacancyAssessmentTabTest {
   versionNumber: number
   linkId: string | null
   linkActive: boolean
+  autoAssign: boolean
 }
 
 export interface VacancyAssessmentTabDraft {
@@ -204,8 +208,10 @@ function normalizeFieldErrors(value: unknown): WizardFieldError[] {
   })
 }
 
-function normalizeDifficultyMix(raw: unknown): CompetencyDifficultyMix | null {
-  const row = asRecord(raw)
+function normalizeDifficultyMix(value: unknown): CompetencyDifficultyMix | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  const row = asRecord(value)
   const easy = num(row.easyPercent)
   const medium = num(row.mediumPercent)
   const hard = num(row.hardPercent)
@@ -242,7 +248,7 @@ export function normalizeWizardSummary(raw: unknown): WizardSummary {
         weight: num(row.weight) ?? 0,
         questionCount: num(row.questionCount) ?? 0,
         theoryCount: num(row.theoryCount) ?? 0,
-        difficultyMix: normalizeDifficultyMix(row.difficultyMix),
+        difficultyMix: normalizeDifficultyMix(row.difficultyMix) ?? null,
         difficultySource: str(row.difficultySource) === "competency" ? "competency" : "global",
       }
     }),
@@ -280,7 +286,13 @@ export function normalizeWizardConfig(raw: unknown): WizardConfig {
     configuration: {
       competencies: list(configuration.competencies, (item) => {
         const row = asRecord(item)
-        return { key: str(row.key) ?? "", name: str(row.name) ?? "", weight: num(row.weight) ?? 0 }
+        const difficultyMix = normalizeDifficultyMix(row.difficultyMix)
+        return {
+          key: str(row.key) ?? "",
+          name: str(row.name) ?? "",
+          weight: num(row.weight) ?? 0,
+          ...(difficultyMix !== undefined ? { difficultyMix } : {}),
+        }
       }),
       allowedQuestionTypes: list(configuration.allowedQuestionTypes, (item) => str(item) as WizardQuestionType | null),
       questionCount: num(configuration.questionCount),
@@ -292,6 +304,7 @@ export function normalizeWizardConfig(raw: unknown): WizardConfig {
       passingScorePercent: num(configuration.passingScorePercent),
       shuffleQuestions: typeof configuration.shuffleQuestions === "boolean" ? configuration.shuffleQuestions : null,
       instructions: str(configuration.instructions),
+      generationNotes: str(configuration.generationNotes),
     },
     application: {
       sendNow: application.sendNow === true,
@@ -337,6 +350,7 @@ export function normalizeVacancyAssessmentTab(raw: unknown): VacancyAssessmentTa
         versionNumber: num(row.versionNumber) ?? 0,
         linkId: str(row.linkId),
         linkActive: row.linkActive === true,
+        autoAssign: row.autoAssign === true,
       }
     }),
     drafts: list(record.drafts, (item) => {

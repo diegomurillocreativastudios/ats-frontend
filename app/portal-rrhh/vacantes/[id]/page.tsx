@@ -62,6 +62,12 @@ import {
   isPersonalApplicationSource,
 } from "@/lib/application-source"
 import DeleteConfirmModal from "@/components/rrhh/DeleteConfirmModal"
+import { AssessmentStageOpenButton } from "@/components/rrhh/assessment-stage/assessment-stage-open-button"
+import { AssessmentStageSendDialog } from "@/components/rrhh/assessment-stage/assessment-stage-send-dialog"
+import {
+  normalizeAssessmentPrompt,
+  type AssessmentPrompt,
+} from "@/lib/api/recruiter-assessment-stage-send"
 import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
 import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import RematchButton from "@/components/rrhh/RematchButton"
@@ -917,6 +923,13 @@ const KanbanCard = ({
           </button>
         ) : null}
 
+        {isEvaluationStage && applicationId && !readOnly ? (
+          <AssessmentStageOpenButton
+            applicationId={applicationId}
+            candidateName={displayName}
+          />
+        ) : null}
+
         {interviewControls.showScheduleInterview && vacancyId && sheetCandidateProfileId ? (
           <button
             type="button"
@@ -1507,6 +1520,7 @@ function VacanteDetallePage() {
   const [loadingCompanies, setLoadingCompanies] = useState(true);
   const [loadingMoveStage, setLoadingMoveStage] = useState(false);
   const [pendingStageMove, setPendingStageMove] = useState(null);
+  const [assessmentPrompt, setAssessmentPrompt] = useState<AssessmentPrompt | null>(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
   const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
@@ -3141,10 +3155,15 @@ function VacanteDetallePage() {
     setCandidateStageOverrides((prev) => ({ ...prev, [candidateId]: newStage }));
     setLoadingMoveStage(true);
     try {
-      await apiClient.patch(
+      const moveResponse = await apiClient.patch(
         `/api/recruiter/applications/${applicationId}/move-to-stage`,
         { stageId, notes: "" }
       );
+      const prompt = normalizeAssessmentPrompt(
+        (moveResponse as { assessmentPrompt?: unknown } | null)?.assessmentPrompt,
+        applicationId
+      );
+      if (prompt) setAssessmentPrompt(prompt);
       setSnackbar({
         open: true,
         variant: "success",
@@ -5913,6 +5932,13 @@ function VacanteDetallePage() {
         onClose={handleCancelPaste}
         onConfirm={handleConfirmPaste}
       />
+
+      {assessmentPrompt ? (
+        <AssessmentStageSendDialog
+          prompt={assessmentPrompt}
+          onClose={() => setAssessmentPrompt(null)}
+        />
+      ) : null}
 
       {pendingStageMove ? (
         <DeleteConfirmModal

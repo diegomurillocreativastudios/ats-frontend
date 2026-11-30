@@ -18,6 +18,7 @@ const heroHeaderSchema = z.object({
   title: z.string(),
   description: z.string().optional(),
   meta: z.array(reportMetaItemSchema).optional(),
+  logoBinding: z.string().optional(),
 })
 
 const kpiGridItemSchema = z.object({
@@ -54,6 +55,19 @@ const tableColumnSchema = z.object({
 const tableSchema = z.object({
   type: z.literal("table"),
   title: z.string(),
+  rowsBinding: z.string(),
+  columns: z.array(tableColumnSchema),
+  emptyText: z.string().optional(),
+})
+
+const groupedTableSchema = z.object({
+  type: z.literal("groupedTable"),
+  title: z.string(),
+  groupsBinding: z.string(),
+  groupTitle: z.string(),
+  groupTotal: z.string().optional(),
+  groupSubtitle: z.string().optional(),
+  groupFooter: z.string().optional(),
   rowsBinding: z.string(),
   columns: z.array(tableColumnSchema),
   emptyText: z.string().optional(),
@@ -115,6 +129,7 @@ const reportSectionSchema = z.discriminatedUnion("type", [
   kpiGridSchema,
   findingsSchema,
   tableSchema,
+  groupedTableSchema,
   vacancyCardsSchema,
   pageBreakSchema,
   sectionTitleSchema,

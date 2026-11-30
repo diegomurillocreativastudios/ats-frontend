@@ -1,0 +1,130 @@
+import { describe, it, expect, vi, beforeEach } from "vitest"
+import { render, screen, fireEvent, waitFor } from "@testing-library/react"
+import { NextIntlClientProvider } from "next-intl"
+import { AssessmentStageSendDialog } from "@/components/rrhh/assessment-stage/assessment-stage-send-dialog"
+import type { AssessmentPrompt } from "@/lib/api/recruiter-assessment-stage-send"
+import * as api from "@/lib/api/recruiter-assessment-stage-send"
+import esMessages from "@/messages/es.json"
+
+vi.mock("@/lib/api/recruiter-assessment-stage-send", async (orig) => {
+  const actual = await orig<typeof import("@/lib/api/recruiter-assessment-stage-send")>()
+  return { ...actual, sendStageAssessment: vi.fn(), fetchAssessmentOptions: vi.fn() }
+})
+
+const row = (over: Record<string, unknown>) => ({
+  linkId: "l1", testTitle: "Prueba A", state: "not_sent", action: "send", autoAssigned: false, ...over,
+})
+const prompt = (options: unknown[]): AssessmentPrompt =>
+  api.normalizeAssessmentPrompt({ applicationId: "app1", candidateName: "Ana", options })!
+
+function renderDialog(p: AssessmentPrompt, onClose = vi.fn()) {
+  render(
+    <NextIntlClientProvider locale="es" messages={esMessages}>
+      <AssessmentStageSendDialog prompt={p} onClose={onClose} />
+    </NextIntlClientProvider>,
+  )
+  return onClose
+}
+
+describe("AssessmentStageSendDialog", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(api.fetchAssessmentOptions).mockResolvedValue(prompt([row({})]))
+    vi.mocked(api.sendStageAssessment).mockResolvedValue({
+      action: "send", assignmentId: "a1", status: "pending", expiresAtUtc: null,
+      accessToken: "tok", takeUrl: "https://x.test/take/tok",
+    })
+  })
+
+  it.each([
+    ["not_sent", "send", /^enviar$/i],
+    ["pending", "resend", /^reenviar$/i],
+    ["in_progress", "resend", /reenviar enlace/i],
+    ["expired", "resend_with_expiry", /reenviar con nueva fecha/i],
+  ])("muestra el botón para %s/%s", (state, action, name) => {
+    renderDialog(prompt([row({ state, action })]))
+    expect(screen.getByRole("button", { name })).toBeTruthy()
+  })
+
+  it.each([
+    ["timed_out", /tiempo agotado, quedó cerrada/i],
+    ["completed", /ya la terminó/i],
+  ])("%s no tiene botón de envío", (state, text) => {
+    renderDialog(prompt([row({ state, action: "none" })]))
+    expect(screen.getByText(text)).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /enviar|reenviar/i })).toBeNull()
+  })
+
+  it("muestra la etiqueta de envío automático", () => {
+    renderDialog(prompt([row({ autoAssigned: true, state: "pending", action: "resend" })]))
+    expect(screen.getByText(/enviada automáticamente/i)).toBeTruthy()
+  })
+
+  it("'Ahora no' cierra sin llamar a send", () => {
+    const onClose = renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /ahora no/i }))
+    expect(onClose).toHaveBeenCalled()
+    expect(api.sendStageAssessment).not.toHaveBeenCalled()
+  })
+
+  it("enviar llama a send y refresca las opciones", async () => {
+    renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined))
+    await waitFor(() => expect(api.fetchAssessmentOptions).toHaveBeenCalledWith("app1"))
+  })
+
+  it("una prueba vencida exige fecha antes de enviar", async () => {
+    renderDialog(prompt([row({ state: "expired", action: "resend_with_expiry" })]))
+    fireEvent.click(screen.getByRole("button", { name: /reenviar con nueva fecha/i }))
+    expect(api.sendStageAssessment).not.toHaveBeenCalled()
+    expect(screen.getByText(/elige una nueva fecha/i)).toBeTruthy()
+  })
+
+  it("copiar enlace usa el takeUrl nuevo", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { clipboard: { writeText } })
+    renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    const copy = await screen.findByRole("button", { name: /copiar enlace/i })
+    fireEvent.click(copy)
+    expect(writeText).toHaveBeenCalledWith("https://x.test/take/tok")
+  })
+
+  it("mapea el code del error a un texto i18n", async () => {
+    const err = Object.assign(new Error("raw backend text"), { status: 422, body: { code: "link_inactive" } })
+    vi.mocked(api.sendStageAssessment).mockRejectedValueOnce(err)
+    renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    expect(await screen.findByText(/vinculación.*inactiva/i)).toBeTruthy()
+    expect(screen.queryByText(/raw backend text/)).toBeNull()
+  })
+  it("confirma en pantalla que la prueba se envió", async () => {
+    renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    const status = await screen.findByRole("status")
+    expect(status.textContent).toMatch(/prueba enviada a ana/i)
+  })
+
+  it("confirma el reenvío y avisa que el enlace anterior ya no sirve", async () => {
+    vi.mocked(api.sendStageAssessment).mockResolvedValueOnce({
+      action: "resend", assignmentId: "a1", status: "Pending", expiresAtUtc: null,
+      accessToken: "tok", takeUrl: "https://x.test/take/tok",
+    })
+    renderDialog(prompt([row({ state: "pending", action: "resend", assignmentId: "as1" })]))
+    fireEvent.click(screen.getByRole("button", { name: /^reenviar$/i }))
+    const status = await screen.findByRole("status")
+    expect(status.textContent).toMatch(/prueba reenviada a ana/i)
+    expect(status.textContent).toMatch(/enlace anterior/i)
+  })
+
+  it("no muestra confirmación si el envío falla", async () => {
+    vi.mocked(api.sendStageAssessment).mockRejectedValueOnce(
+      Object.assign(new Error("x"), { status: 422, body: { code: "link_inactive" } }),
+    )
+    renderDialog(prompt([row({})]))
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    await screen.findByRole("alert")
+    expect(screen.queryByRole("status")).toBeNull()
+  })
+})

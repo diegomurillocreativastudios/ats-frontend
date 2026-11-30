@@ -112,7 +112,8 @@
     "tailorProfile": "Profil anpassen",
     "softSkills": "Soft Skills",
     "dataProtectionLaws": "Datenschutzgesetze",
-    "vacancyTypes": "Vakanztypen"
+    "vacancyTypes": "Vakanztypen",
+    "aiCostAudit": "KI-Kosten"
   },
   "Topbar": {
     "portalCandidate": "Kandidatenportal",
@@ -530,6 +531,10 @@
       "vacancyTypes": {
         "title": "Vakanztypen",
         "description": "Verwaltung der Vakanztypen und Präsentationsfristen"
+      },
+      "aiCost": {
+        "title": "KI-Kostenprüfung",
+        "description": "Geschätzte KI-Ausgaben pro Modul und Detail je Einheit"
       }
     },
     "root": {
@@ -2156,6 +2161,12 @@
         "addCompetency": "Add competency",
         "totalOk": "Total 100 %",
         "totalBad": "Total {total} %. Must add up to 100 %.",
+        "customizeDifficulty": "Schwierigkeit für {name} anpassen",
+        "inheritsGlobalDifficulty": "Erbt global ({difficulty})",
+        "difficultyMixLabel": "Schwierigkeit für {name}",
+        "difficultyMixBad": "Summe {total} %. Muss 100 % ergeben.",
+        "useGlobalDifficulty": "Global verwenden",
+        "difficultyLevelOf": "{level} Anteil für {name}",
         "questionTypes": "Question types",
         "questionCount": "Number of questions",
         "difficulty": "Difficulty",
@@ -2163,13 +2174,16 @@
         "theoryValue": "{theory} % theory · {practice} % practice",
         "durationMinutes": "Duration (minutes)",
         "moreOptions": "More options",
-        "moreOptionsHint": "Attempts, validity, passing score, order and instructions",
+        "moreOptionsHint": "Versuche, Gültigkeit, Mindestnote, Reihenfolge und Hinweise für Kandidaten",
         "maxAttempts": "Allowed attempts",
         "validityDays": "Validity (days)",
         "passingScorePercent": "Passing score (%)",
         "shuffleQuestions": "Show questions in random order",
         "instructions": "Instructions for the candidate (optional)",
-        "instructionsHint": "Shown to the candidate before starting."
+        "instructionsHint": "Shown to the candidate before starting.",
+        "generationNotes": "Vorgaben für die Fragen (optional)",
+        "generationNotesHint": "Welche Themen oder Schwerpunkte Vorrang haben. Nur für die Erstellung der Fragen; Kandidaten sehen sie nicht.",
+        "minimumQuestions": "Mindestens {count}: eine pro Kompetenz."
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2225,14 +2239,15 @@
         "rubric": "Rubric:",
         "saveAsTemplate": "Also save as a template",
         "templateTitle": "Template name",
-        "publish": "Approve and publish"
+        "publish": "Approve and publish",
+        "partialTitle": "{generated} von {requested} Fragen wurden erstellt.",
+        "partialBody": "{missing, plural, one {Eine hat die Qualitätsprüfung nicht bestanden und wurde nicht gespeichert.} other {# haben die Qualitätsprüfung nicht bestanden und wurden nicht gespeichert.}} Sie können sie unter „Fragen prüfen und bearbeiten“ hinzufügen."
       },
       "application": {
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
         "autoAssign": "Turn on automatic assignment",
-        "autoAssignSoon": "Coming soon: we will keep your preference.",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2271,7 +2286,9 @@
         "maxAttempts": "Attempts must be between 1 and 5.",
         "validityDays": "Validity must be between 1 and 365 days.",
         "passingScorePercent": "Passing score must be between 0 and 100%.",
-        "instructions": "Instructions must be at most 2000 characters."
+        "instructions": "Instructions must be at most 2000 characters.",
+        "generationNotes": "Die Vorgaben dürfen höchstens 1000 Zeichen lang sein.",
+        "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben."
       }
     },
     "vacancyTab": {
@@ -5502,6 +5519,87 @@
       "percentComplete": "{percent} Prozent",
       "assistedByAi": "KI-gestützt",
       "tailoringStepsAria": "Schritte der Profilanpassung"
+    },
+    "assessmentStageSend": {
+      "title": "Assessments for {name}",
+      "description": "This stage allows sending tests. Choose which to send now; you can also do it later.",
+      "notNow": "Not now",
+      "autoAssigned": "Sent automatically",
+      "newExpiry": "New expiry date",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "expiresAt": "Expires: {date}",
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out, closed",
+        "completed": "Already completed"
+      },
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendLink": "Resend link",
+        "resendWithExpiry": "Resend with new date"
+      },
+      "warnings": {
+        "pending": "The previous link will stop working.",
+        "inProgress": "Keeps the answers so far; the timer does not restart."
+      },
+      "errors": {
+        "generic": "The test could not be sent. Please try again.",
+        "copyFailed": "The link could not be copied.",
+        "expires_at_required": "Choose a new expiry date.",
+        "invalid_expires_at": "The date is invalid: it must be in the future and within the allowed maximum.",
+        "already_completed": "The candidate already completed this test.",
+        "timed_out": "The test time ran out and it was closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This test link is inactive.",
+        "test_not_published": "The test is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "application_closed": "This application's process is closed.",
+        "duplicate_assignment": "The candidate already has this test assigned.",
+        "action_not_allowed": "This action is not allowed in the test's current state.",
+        "not_found": "The application was not found.",
+        "link_missing": "The linked test no longer exists on this vacancy.",
+        "forbidden": "You don't have permission to send tests."
+      },
+      "autoAssignToggle": "Send automatically when entering the assessment stage",
+      "autoAssignFailed": "Automatic sending could not be changed.",
+      "regenerateLink": "Copy new link",
+      "regenerateWarning": "Generates a new link; the previous one will stop working.",
+      "bulk": {
+        "open": "Send to whole stage",
+        "title": "Send “{test}” to the assessment stage",
+        "loading": "Loading candidates…",
+        "loadFailed": "Candidates could not be loaded.",
+        "empty": "There are no candidates in the assessment stage.",
+        "summary": "{eligible} eligible · {skipped} skipped",
+        "expiry": "Expiry date (optional; defaults to 14 days)",
+        "send": "Send to {count} candidates",
+        "close": "Close",
+        "result": "Sent: {sent}. Skipped: {skipped}.",
+        "notEligible": "Skipped: {reason}"
+      },
+      "reasons": {
+        "duplicate_assignment": "already had it",
+        "application_final": "process closed",
+        "vacancy_closed": "vacancy closed",
+        "link_inactive": "link inactive",
+        "test_not_published": "test not published",
+        "action_not_allowed": "action not allowed"
+      },
+      "open": {
+        "button": "Assessments",
+        "aria": "Assessments for {name}: send or resend",
+        "noTests": "This vacancy has no linked, published tests.",
+        "loadFailed": "The assessments could not be loaded. Please try again."
+      },
+      "notices": {
+        "sent": "Test sent to {name}.",
+        "resent": "Test resent to {name}. The previous link no longer works."
+      }
     }
   },
   "AdminPortal": {
@@ -6532,6 +6630,82 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "aiCost": {
+      "page": {
+        "title": "KI-Kostenprüfung",
+        "description": "Geschätzte KI-Ausgaben nach Modul. Öffnen Sie ein Modul, um jede kostenverursachende Einheit zu sehen."
+      },
+      "estimateNote": "Geschätzte Kosten auf Basis des konfigurierten Tarifs; nicht die tatsächliche Rechnung des Anbieters.",
+      "filters": {
+        "from": "Von",
+        "to": "Bis",
+        "company": "Unternehmen",
+        "allCompanies": "Alle Unternehmen",
+        "apply": "Anwenden",
+        "clear": "Zurücksetzen"
+      },
+      "errors": {
+        "overview": "Die Kostenübersicht konnte nicht geladen werden.",
+        "detail": "Das Moduldetail konnte nicht geladen werden.",
+        "monthly": "Die monatliche Nutzung konnte nicht geladen werden.",
+        "invalidRange": "„Von“ darf nicht nach „Bis“ liegen.",
+        "retry": "Erneut versuchen",
+        "forbidden": "Nur Administratoren können diese Informationen sehen."
+      },
+      "summary": {
+        "totalCost": "Geschätzte Gesamtkosten",
+        "totalCalls": "Aufrufe gesamt",
+        "totalTokens": "Tokens gesamt",
+        "period": "Zeitraum"
+      },
+      "modules": {
+        "title": "Ausgaben nach Modul",
+        "empty": "Im gewählten Zeitraum gibt es keine KI-Ausgaben.",
+        "calls": "{count} Aufrufe",
+        "failed": "{count} fehlgeschlagen",
+        "details": "Details",
+        "hide": "Ausblenden",
+        "ariaList": "KI-Module"
+      },
+      "detail": {
+        "title": "Detail: {module}",
+        "colTitle": "Titel",
+        "colCompany": "Unternehmen",
+        "colActor": "Erstellt von",
+        "colDate": "Datum",
+        "colTokens": "Tokens",
+        "colCost": "Kosten",
+        "system": "System",
+        "platform": "Plattform",
+        "moduleTotal": "Modulsumme",
+        "empty": "Keine Details für dieses Modul.",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "pageOf": "Seite {page} von {pages}",
+        "units": "{count} Einheiten"
+      },
+      "monthly": {
+        "title": "Nutzung nach Unternehmen und Monat",
+        "colMonth": "Monat",
+        "colCompany": "Unternehmen",
+        "colCalls": "Aufrufe",
+        "colTokens": "Tokens",
+        "colCost": "Kosten",
+        "platform": "Plattform",
+        "empty": "Im gewählten Zeitraum gibt es keine monatliche Nutzung."
+      },
+      "report": {
+        "generate": "Bericht erstellen",
+        "generating": "Wird erstellt…",
+        "checking": "Vorlage wird geprüft…",
+        "missingTemplate": "Die Berichtsvorlage (ai-cost-audit) ist nicht konfiguriert. Ein Administrator muss sie erstellen und in der Berichtsverknüpfung zuordnen.",
+        "success": "Bericht erstellt und im Verlauf gespeichert.",
+        "historyWarning": "Bericht heruntergeladen, konnte aber nicht im Verlauf gespeichert werden.",
+        "error": "Der Bericht konnte nicht erstellt werden.",
+        "templateInvalid": "Die verknüpfte Vorlage ist ungültig.",
+        "forbidden": "Nur Administratoren können diesen Bericht erstellen."
+      }
     }
   },
   "CvOutputLanguage": {
@@ -7000,6 +7174,78 @@
       "contact": {
         "title": "Kontakt",
         "p1": "Bei Fragen zu diesen Nutzungsbedingungen kontaktieren Sie uns unter:"
+      }
+    }
+  },
+  "PublicAssessmentTake": {
+    "metaTitle": "Assessment | ApplicanTree",
+    "loading": "Loading the assessment…",
+    "welcome": {
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "duration": "Time: {minutes} min",
+      "expires": "Available until {date}",
+      "instructions": "Instructions",
+      "timerNotice": "The timer starts when you begin and does not stop if you close the page.",
+      "start": "Start the assessment",
+      "resume": "Continue the assessment"
+    },
+    "taking": {
+      "progress": "Question {current} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "required": "Answer this question to continue.",
+      "timeLeftAria": "Time left: {time}"
+    },
+    "confirm": {
+      "title": "Submit your answers?",
+      "description": "You answered every question. You won't be able to change them after submitting.",
+      "review": "Review answers",
+      "submit": "Submit answers"
+    },
+    "done": {
+      "title": "Done! We received your answers",
+      "description": "Thanks for completing the assessment. The hiring team will contact you about next steps."
+    },
+    "errors": {
+      "generic": "Could not save. Check your connection and try again."
+    },
+    "gate": {
+      "link_invalid": {
+        "title": "This link is not valid",
+        "description": "The link may be incomplete, or you may have received a newer one. Use the link from the latest email."
+      },
+      "assessment_expired": {
+        "title": "The assessment expired",
+        "description": "The deadline has passed. If you need more time, contact the hiring team."
+      },
+      "assessment_completed": {
+        "title": "You already completed this assessment",
+        "description": "Your answers were already submitted. There is nothing else to do."
+      },
+      "assessment_cancelled": {
+        "title": "The assessment was cancelled",
+        "description": "This assessment is no longer available. If you have questions, contact the hiring team."
+      },
+      "time_up": {
+        "title": "Time is up",
+        "description": "The assessment time ended and what you answered was saved."
+      },
+      "no_attempts_left": {
+        "title": "No attempts left",
+        "description": "You have used all the allowed attempts for this assessment."
+      },
+      "rate_limited": {
+        "title": "Too many attempts",
+        "description": "Wait a few minutes and open the link again."
+      },
+      "process_closed": {
+        "title": "The process is closed",
+        "description": "The vacancy or your application is no longer active, so the assessment is unavailable."
+      },
+      "unavailable": {
+        "title": "The assessment is unavailable",
+        "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
     }
   }

@@ -59,6 +59,7 @@ const PREFILL = {
     passingScorePercent: 60,
     shuffleQuestions: true,
     instructions: null,
+    generationNotes: null,
   },
   application: { sendNow: false, autoAssign: false },
 } satisfies api.WizardConfig
@@ -377,5 +378,137 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
     await waitFor(() => expect(mocked.confirmWizardDraft).toHaveBeenCalledWith("d-1", "hash-stale"))
     expect(await screen.findByRole("alert")).toHaveTextContent(/configuración del borrador cambió/i)
     await waitFor(() => expect(mocked.getWizardSummary).toHaveBeenCalledTimes(2))
+  })
+})
+
+describe("AssessmentWizardScreen (ATS-PR-004 FE)", () => {
+  const twoCompetencies = [
+    { key: "sql", name: "SQL", weight: 60 },
+    { key: "python", name: "Python", weight: 40 },
+  ]
+
+  function stepTwo(configuration: Partial<api.WizardConfig["configuration"]> = {}) {
+    const d = draft({ currentStep: 2 })
+    d.config.configuration = { ...d.config.configuration, competencies: twoCompetencies, ...configuration }
+    return d
+  }
+
+  it("CAF1_StepTwoShowsNotesWithCounter", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo({ generationNotes: "Enfócate en SQL" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const notes = (await screen.findByLabelText(/indicaciones para generar las preguntas/i)) as HTMLTextAreaElement
+    expect(notes.value).toBe("Enfócate en SQL")
+    expect(notes).toHaveAttribute("maxLength", "1000")
+    expect(screen.getByText("15 / 1000")).toBeInTheDocument()
+
+    fireEvent.change(notes, { target: { value: "SQL" } })
+    expect(screen.getByText("3 / 1000")).toBeInTheDocument()
+  })
+
+  it("CAF2_NotesAreVisibleAndCandidateInstructionsStayInMoreOptions", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo({ instructions: "Lee con calma.", generationNotes: "SQL avanzado" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const notes = (await screen.findByLabelText(/indicaciones para generar las preguntas/i)) as HTMLTextAreaElement
+    expect(notes.closest("details")).toBeNull()
+    expect(screen.getByText(/el candidato no las ve/i)).toBeInTheDocument()
+    const instructions = screen.getByLabelText(/instrucciones para el candidato/i) as HTMLTextAreaElement
+    expect(instructions.closest("details")).not.toBeNull()
+    expect(instructions.value).toBe("Lee con calma.")
+    expect(notes.value).toBe("SQL avanzado")
+    expect(screen.getByText(/nota mínima, orden e instrucciones para el candidato/i)).toBeInTheDocument()
+  })
+
+  it("CAF3_ShowsBackendErrorUnderNotes", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo())
+    mocked.completeWizardStep.mockRejectedValue(
+      apiError(400, {
+        code: "wizard_step_invalid",
+        errors: [{ field: "configuration.generationNotes", message: "Generation notes must be at most 1000 characters." }],
+      }),
+    )
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente/i }))
+
+    const notes = await screen.findByLabelText(/indicaciones para generar las preguntas/i)
+    await waitFor(() => expect(notes).toHaveAttribute("aria-invalid", "true"))
+    expect(screen.getByText(/las indicaciones no pueden superar 1000 caracteres/i)).toBeInTheDocument()
+  })
+
+  it("CAF4_StepTwoShowsMinimumError", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo({ questionCount: 1 }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText("Pon al menos 2: una por competencia.")).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
+    expect(mocked.completeWizardStep).not.toHaveBeenCalled()
+
+    fireEvent.change(screen.getByLabelText(/cantidad de preguntas/i), { target: { value: "2" } })
+    await waitFor(() => expect(screen.queryByText("Pon al menos 2: una por competencia.")).not.toBeInTheDocument())
+  })
+
+  function reviewDetail(questionCount: number): testsApi.AssessmentTestDetailView {
+    return {
+      test: { id: "t-1", title: "SQL", description: "", kind: "technical", lifecycleStatus: "draft", draftVersion: 1, createdAt: "2026-11-26T10:00:00Z" },
+      openDraft: { id: "v-1", testId: "t-1", versionNumber: 1, instructions: "", durationMinutes: 30, maxAttempts: 1, questionIds: [] },
+      versions: [],
+      currentQuestions: Array.from({ length: questionCount }, (_, i) => ({
+        id: `q-${i + 1}`,
+        kind: "true_false" as const,
+        prompt: `Afirmación ${i + 1}`,
+        points: 1,
+        correct: true,
+      })),
+    }
+  }
+
+  it("CAF5_ReviewShowsGeneratedOfRequested", async () => {
+    const confirmed = draft({ status: "Confirmed", currentStep: 3, assessmentTestId: "t-1" })
+    confirmed.config.configuration.questionCount = 10
+    mocked.getWizardDraft.mockResolvedValue(confirmed)
+    testsMocked.getAssessmentTestDetail.mockResolvedValue(reviewDetail(9))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText(/se generaron 9 de 10 preguntas/i)).toBeInTheDocument()
+    expect(screen.getByText(/^9 preguntas/)).toBeInTheDocument()
+  })
+
+  it("CAF5_NoNotice_WhenEveryQuestionWasGenerated", async () => {
+    const confirmed = draft({ status: "Confirmed", currentStep: 3, assessmentTestId: "t-1" })
+    confirmed.config.configuration.questionCount = 2
+    mocked.getWizardDraft.mockResolvedValue(confirmed)
+    testsMocked.getAssessmentTestDetail.mockResolvedValue(reviewDetail(2))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText("Afirmación 2")).toBeInTheDocument()
+    expect(screen.queryByText(/se generaron \d+ de/i)).not.toBeInTheDocument()
+  })
+
+  it("PR006_CustomizesCompetencyDifficultyMix_AndBlocksInvalidSum", async () => {
+    mocked.getWizardDraft.mockResolvedValue(stepTwo())
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const customizeBtn = await screen.findByRole("button", { name: /personalizar dificultad de sql/i })
+    fireEvent.click(customizeBtn)
+
+    const easyInput = screen.getByLabelText(/porcentaje básica de sql/i)
+    const mediumInput = screen.getByLabelText(/porcentaje media de sql/i)
+    const hardInput = screen.getByLabelText(/porcentaje avanzada de sql/i)
+    expect(mediumInput).toHaveValue(100)
+
+    fireEvent.change(mediumInput, { target: { value: "30" } })
+    expect(screen.getByText(/suma 30 %\. debe sumar 100 %\./i)).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
+    expect(mocked.completeWizardStep).not.toHaveBeenCalled()
+
+    fireEvent.change(easyInput, { target: { value: "0" } })
+    fireEvent.change(hardInput, { target: { value: "70" } })
+    await waitFor(() => expect(screen.queryByText(/suma 30 %/i)).not.toBeInTheDocument())
+
+    fireEvent.click(screen.getByRole("button", { name: /usar global/i }))
+    expect(screen.getByRole("button", { name: /personalizar dificultad de sql/i })).toBeInTheDocument()
   })
 })

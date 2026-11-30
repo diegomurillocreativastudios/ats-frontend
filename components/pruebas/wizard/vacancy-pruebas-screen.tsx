@@ -25,6 +25,10 @@ import {
   type VacancyAssessmentTab,
   type VacancyAssessmentTabDraft,
 } from "@/lib/api/recruiter-assessment-wizard"
+import {
+  AutoAssignToggle,
+  SendToStageButton,
+} from "@/components/rrhh/assessment-stage/vacancy-assessment-stage-actions"
 import { WIZARD_STEPS } from "@/lib/pruebas/assessment-wizard"
 
 export interface VacancyPruebasScreenProps {
@@ -186,7 +190,21 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
                         {t(`type.${test.type}`)} · {t(`origin.${test.origin}`)} · {t(`status.${test.status}`)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      {test.linkId && test.linkActive && !readOnly ? (
+                        <>
+                          <AutoAssignToggle
+                            vacancyId={vacancyId}
+                            linkId={test.linkId}
+                            initial={test.autoAssign}
+                          />
+                          <SendToStageButton
+                            vacancyId={vacancyId}
+                            linkId={test.linkId}
+                            testTitle={test.title}
+                          />
+                        </>
+                      ) : null}
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-sans text-xs font-medium ${
                           test.linkActive ? "bg-emerald-100 text-emerald-900" : "bg-muted text-muted-foreground"

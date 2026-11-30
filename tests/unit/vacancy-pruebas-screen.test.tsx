@@ -50,9 +50,9 @@ const ipipMocked = vi.mocked(ipip)
 
 const TAB: api.VacancyAssessmentTab = {
   tests: [
-    { testId: "t-1", title: "SQL para Ingeniero de Datos", type: "Technical", origin: "AiGenerated", status: "Published", versionNumber: 1, linkId: "l-1", linkActive: true },
-    { testId: "t-2", title: "Mini-IPIP", type: "Psychometric", origin: "Catalog", status: "Published", versionNumber: 1, linkId: "l-2", linkActive: true },
-    { testId: "t-3", title: "Prueba manual", type: "Technical", origin: "Manual", status: "Draft", versionNumber: 1, linkId: null, linkActive: false },
+    { testId: "t-1", title: "SQL para Ingeniero de Datos", type: "Technical", origin: "AiGenerated", status: "Published", versionNumber: 1, linkId: "l-1", linkActive: true, autoAssign: false },
+    { testId: "t-2", title: "Mini-IPIP", type: "Psychometric", origin: "Catalog", status: "Published", versionNumber: 1, linkId: "l-2", linkActive: true, autoAssign: false },
+    { testId: "t-3", title: "Prueba manual", type: "Technical", origin: "Manual", status: "Draft", versionNumber: 1, linkId: null, linkActive: false, autoAssign: false },
   ],
   drafts: [{ draftId: "d-1", name: "Ingeniero de Datos — Noviembre 2026", currentStep: 2, status: "InProgress", updatedAtUtc: "2026-11-26T10:00:00Z" }],
 }

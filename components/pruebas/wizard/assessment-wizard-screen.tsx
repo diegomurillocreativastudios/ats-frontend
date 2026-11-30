@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import { Check, ChevronDown, Plus, X } from "lucide-react"
+import { Check, ChevronDown, Info, Plus, X } from "lucide-react"
 
 import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
 import { DurationEstimateBanner } from "@/components/pruebas/shared/duration-estimate-banner"
@@ -36,6 +36,11 @@ import type { AssessmentDurationEstimate } from "@/lib/pruebas/duration-estimate
 import {
   AUTOSAVE_DELAY_MS,
   fieldErrorsForStep,
+  findInvalidDifficultyMixFields,
+  GENERATION_NOTES_MAX_LENGTH,
+  isBelowMinimumQuestions,
+  minimumQuestionCount,
+  partialGeneration,
   initialStepForDraft,
   localizeFieldErrors,
   isWeightTotalValid,
@@ -45,6 +50,7 @@ import {
   type WizardStepId,
 } from "@/lib/pruebas/assessment-wizard"
 import { buildAssignTestHref } from "@/lib/pruebas/reports"
+import { CompetencyDifficultyMixControl } from "./competency-difficulty-mix-control"
 import { NumberField, SelectField, TextAreaField, TextField } from "./wizard-fields"
 import { WizardSummaryStep } from "./wizard-summary-step"
 
@@ -227,6 +233,21 @@ export function AssessmentWizardScreen({
   const goNext = async () => {
     if (!draft || (step !== "context" && step !== "configuration")) return
     setAlert(null)
+    const competencies = config?.configuration.competencies ?? []
+    if (step === "configuration") {
+      const clientErrors: Record<string, string> = {}
+      if (isBelowMinimumQuestions(config?.configuration.questionCount, competencies)) {
+        clientErrors.questionCount = t("configuration.minimumQuestions", { count: minimumQuestionCount(competencies) })
+      }
+      for (const field of findInvalidDifficultyMixFields(competencies)) {
+        clientErrors[field] = t("fieldErrors.competencyDifficultyMix")
+      }
+      if (Object.keys(clientErrors).length > 0) {
+        setFieldErrors(clientErrors)
+        focusFirstInvalid(clientErrors)
+        return
+      }
+    }
     setBusy(true)
     try {
       await flushSave()
@@ -419,6 +440,7 @@ export function AssessmentWizardScreen({
           ) : step === "review" ? (
             <ReviewStep
               busy={busy}
+              requestedCount={config?.configuration.questionCount ?? null}
               detail={reviewDetail}
               loadingPreview={reviewLoading}
               previewError={reviewError}
@@ -632,6 +654,9 @@ function ConfigurationStep({
   const total = weightTotal(c.competencies)
   const totalOk = isWeightTotalValid(c.competencies)
   const theory = c.theoryPercent ?? 50
+  const questionCountError = isBelowMinimumQuestions(c.questionCount, c.competencies)
+    ? t("configuration.minimumQuestions", { count: minimumQuestionCount(c.competencies) })
+    : errors.questionCount
 
   const updateCompetency = (index: number, patch: Partial<WizardConfig["configuration"]["competencies"][number]>) =>
     onChange("competencies", c.competencies.map((item, i) => (i === index ? { ...item, ...patch } : item)))
@@ -653,43 +678,53 @@ function ConfigurationStep({
         <ul className="flex flex-col gap-2.5" id="wizard-competencies" tabIndex={-1}>
           {c.competencies.map((competency, index) => {
             const name = competency.name || t("configuration.competencyName", { index: index + 1 })
+            const mixError = errors[`competencies[${index}].difficultyMix`]
             return (
-              <li key={competency.key || index} className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-2.5">
-                <div className="relative min-w-0">
-                  <input
-                    aria-label={t("configuration.competencyName", { index: index + 1 })}
-                    value={competency.name}
-                    onChange={(event) => updateCompetency(index, { name: event.target.value, key: competency.key || keyFor(event.target.value, index) })}
-                    className={`glass-input h-10 w-full rounded-md border border-border px-3 font-sans text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple ${
-                      suggestedKeys.has(competency.key) ? "sm:pr-36" : ""
-                    }`}
-                  />
-                  {suggestedKeys.has(competency.key) ? (
-                    <span className="mt-1 block font-sans text-xs text-emerald-800 sm:pointer-events-none sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
-                      · {t("configuration.fromRequirements")}
-                    </span>
-                  ) : null}
+              <li key={competency.key || index} className="flex flex-col gap-2">
+                <div className="grid grid-cols-[1fr_7rem_2.5rem] items-center gap-2.5">
+                  <div className="relative min-w-0">
+                    <input
+                      aria-label={t("configuration.competencyName", { index: index + 1 })}
+                      value={competency.name}
+                      onChange={(event) => updateCompetency(index, { name: event.target.value, key: competency.key || keyFor(event.target.value, index) })}
+                      className={`glass-input h-10 w-full rounded-md border border-border px-3 font-sans text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple ${
+                        suggestedKeys.has(competency.key) ? "sm:pr-36" : ""
+                      }`}
+                    />
+                    {suggestedKeys.has(competency.key) ? (
+                      <span className="mt-1 block font-sans text-xs text-emerald-800 sm:pointer-events-none sm:absolute sm:right-3 sm:top-1/2 sm:mt-0 sm:-translate-y-1/2">
+                        · {t("configuration.fromRequirements")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      aria-label={t("configuration.weightOf", { name })}
+                      value={competency.weight}
+                      onChange={(event) => updateCompetency(index, { weight: Number(event.target.value) || 0 })}
+                      className="glass-input h-10 w-full rounded-md border border-border py-2 pl-3 pr-7 font-sans text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                    />
+                    <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-sm text-muted-foreground">%</span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={t("configuration.removeCompetency", { name })}
+                    onClick={() => onChange("competencies", c.competencies.filter((_, i) => i !== index))}
+                    className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+                  >
+                    <X className="size-4" aria-hidden />
+                  </button>
                 </div>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min={0}
-                    max={100}
-                    aria-label={t("configuration.weightOf", { name })}
-                    value={competency.weight}
-                    onChange={(event) => updateCompetency(index, { weight: Number(event.target.value) || 0 })}
-                    className="glass-input h-10 w-full rounded-md border border-border py-2 pl-3 pr-7 font-sans text-sm tabular-nums text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
-                  />
-                  <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-sans text-sm text-muted-foreground">%</span>
-                </div>
-                <button
-                  type="button"
-                  aria-label={t("configuration.removeCompetency", { name })}
-                  onClick={() => onChange("competencies", c.competencies.filter((_, i) => i !== index))}
-                  className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
-                >
-                  <X className="size-4" aria-hidden />
-                </button>
+                <CompetencyDifficultyMixControl
+                  competencyName={name}
+                  mix={competency.difficultyMix}
+                  globalDifficulty={c.difficulty}
+                  error={mixError}
+                  onChange={(difficultyMix) => updateCompetency(index, { difficultyMix })}
+                />
               </li>
             )
           })}
@@ -741,7 +776,7 @@ function ConfigurationStep({
       </fieldset>
 
       <div className="mb-6 grid gap-5 sm:grid-cols-3">
-        <NumberField id="wizard-questionCount" label={t("configuration.questionCount")} value={c.questionCount} min={1} max={100} error={errors.questionCount} onChange={(v) => onChange("questionCount", v)} />
+        <NumberField id="wizard-questionCount" label={t("configuration.questionCount")} value={c.questionCount} min={1} max={100} error={questionCountError} onChange={(v) => onChange("questionCount", v)} />
         <SelectField
           id="wizard-difficulty"
           label={t("configuration.difficulty")}
@@ -781,6 +816,18 @@ function ConfigurationStep({
         </div>
         {errors.theoryPercent ? <p className="mt-1 font-sans text-xs text-destructive">{errors.theoryPercent}</p> : null}
       </div>
+
+      <TextAreaField
+        id="wizard-generationNotes"
+        label={t("configuration.generationNotes")}
+        hint={t("configuration.generationNotesHint")}
+        value={c.generationNotes ?? ""}
+        maxLength={GENERATION_NOTES_MAX_LENGTH}
+        showCount
+        error={errors.generationNotes}
+        onChange={(v) => onChange("generationNotes", v || null)}
+        className="mb-6"
+      />
 
       <details className="group rounded-lg border border-border" open={Boolean(errors.maxAttempts || errors.validityDays || errors.passingScorePercent || errors.instructions)}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
@@ -827,6 +874,7 @@ function keyFor(name: string, index: number) {
 function ReviewStep({
   busy,
   detail,
+  requestedCount,
   loadingPreview,
   previewError,
   regeneratingQuestionId,
@@ -841,6 +889,7 @@ function ReviewStep({
 }: {
   busy: boolean
   detail: AssessmentTestDetailView | null
+  requestedCount: number | null
   loadingPreview: boolean
   previewError: boolean
   regeneratingQuestionId: string | null
@@ -856,6 +905,7 @@ function ReviewStep({
   const t = useTranslations("PruebasPortal.wizard")
   const version = detail?.openDraft ?? detail?.versions[0] ?? null
   const questions = detail?.currentQuestions ?? []
+  const partial = partialGeneration(questions.length, requestedCount)
   const versionCompetencies =
     version && "competencies" in version && Array.isArray(version.competencies)
       ? (version.competencies as { key: string; name: string }[])
@@ -894,6 +944,14 @@ function ReviewStep({
         <div className="flex flex-col gap-3">
           {version?.durationEstimate ? (
             <DurationEstimateBanner estimate={version.durationEstimate} />
+          ) : null}
+          {partial ? (
+            <div role="status" className="flex items-start gap-2.5 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 font-sans text-sm text-amber-900">
+              <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <p>
+                <span className="font-semibold">{t("review.partialTitle", partial)}</span> {t("review.partialBody", { missing: partial.requested - partial.generated })}
+              </p>
+            </div>
           ) : null}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="font-sans font-medium text-foreground">
@@ -1065,7 +1123,6 @@ function ApplicationStep({
           <input type="checkbox" checked={autoAssign} onChange={(event) => onAutoAssign(event.target.checked)} className="mt-0.5 size-4 accent-vo-purple" />
           <span>
             {t("application.autoAssign")}
-            <span className="block text-xs text-muted-foreground">{t("application.autoAssignSoon")}</span>
           </span>
         </label>
         <Link href={testsHref} className="w-fit font-sans text-sm font-medium text-emerald-800 underline underline-offset-4">

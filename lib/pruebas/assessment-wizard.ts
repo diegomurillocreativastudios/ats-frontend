@@ -1,4 +1,10 @@
-import type { WizardDraftStatus, WizardFieldError } from "@/lib/api/recruiter-assessment-wizard"
+import type {
+  CompetencyDifficultyMix,
+  WizardCompetency,
+  WizardDifficulty,
+  WizardDraftStatus,
+  WizardFieldError,
+} from "@/lib/api/recruiter-assessment-wizard"
 
 /** Pasos del wizard (ATS-PR-003). Los dos primeros los valida el backend; el 3 genera, el 4 publica. */
 export const WIZARD_STEPS = ["context", "configuration", "summary", "review", "application"] as const
@@ -6,6 +12,9 @@ export type WizardStepId = (typeof WIZARD_STEPS)[number]
 
 /** Espera tras la última tecla antes de guardar en servidor (CA-F6). */
 export const AUTOSAVE_DELAY_MS = 800
+
+/** Máximo de `generationNotes`; el backend lo valida con `AssessmentGeneration:GenerationNotesMaxLength` (ATS-PR-004 CA-15). */
+export const GENERATION_NOTES_MAX_LENGTH = 1000
 
 const MAX_SUGGESTED_COMPETENCIES = 4
 const WEIGHT_TOLERANCE = 0.01
@@ -46,11 +55,14 @@ export const WIZARD_FIELD_ERROR_KEYS = [
   "validityDays",
   "passingScorePercent",
   "instructions",
+  "generationNotes",
+  "competencyDifficultyMix",
 ] as const
 
 export type WizardFieldErrorKey = (typeof WIZARD_FIELD_ERROR_KEYS)[number]
 
 const KNOWN_FIELD_ERROR_KEYS = new Set<string>(WIZARD_FIELD_ERROR_KEYS)
+const COMPETENCY_DIFFICULTY_MIX_FIELD = /^competencies\[\d+\]\.difficultyMix$/
 
 /** Traduce errores de campo conocidos del backend y conserva el mensaje original como respaldo. */
 export function localizeFieldErrors(
@@ -59,7 +71,13 @@ export function localizeFieldErrors(
 ): Record<string, string> {
   const localized: Record<string, string> = {}
   for (const [field, fallback] of Object.entries(errors)) {
-    localized[field] = KNOWN_FIELD_ERROR_KEYS.has(field) ? translate(field as WizardFieldErrorKey) : fallback
+    if (KNOWN_FIELD_ERROR_KEYS.has(field)) {
+      localized[field] = translate(field as WizardFieldErrorKey)
+    } else if (COMPETENCY_DIFFICULTY_MIX_FIELD.test(field)) {
+      localized[field] = translate("competencyDifficultyMix")
+    } else {
+      localized[field] = fallback
+    }
   }
   return localized
 }
@@ -70,6 +88,33 @@ export function weightTotal(competencies: readonly { weight: number }[]): number
 
 export function isWeightTotalValid(competencies: readonly { weight: number }[]): boolean {
   return competencies.length > 0 && Math.abs(weightTotal(competencies) - 100) <= WEIGHT_TOLERANCE
+}
+
+export function difficultyMixTotal(mix: CompetencyDifficultyMix): number {
+  return (Number(mix.easyPercent) || 0) + (Number(mix.mediumPercent) || 0) + (Number(mix.hardPercent) || 0)
+}
+
+export function isDifficultyMixValid(mix: CompetencyDifficultyMix | null | undefined): boolean {
+  if (!mix) return true
+  const values = [mix.easyPercent, mix.mediumPercent, mix.hardPercent]
+  if (values.some((v) => !Number.isFinite(v) || v < 0 || v > 100)) return false
+  return difficultyMixTotal(mix) === 100
+}
+
+export function defaultDifficultyMixFor(difficulty: WizardDifficulty | null | undefined): CompetencyDifficultyMix {
+  if (difficulty === "Easy") return { easyPercent: 100, mediumPercent: 0, hardPercent: 0 }
+  if (difficulty === "Hard") return { easyPercent: 0, mediumPercent: 0, hardPercent: 100 }
+  return { easyPercent: 0, mediumPercent: 100, hardPercent: 0 }
+}
+
+export function findInvalidDifficultyMixFields(competencies: readonly WizardCompetency[]): string[] {
+  const fields: string[] = []
+  competencies.forEach((competency, index) => {
+    if (!isDifficultyMixValid(competency.difficultyMix)) {
+      fields.push(`competencies[${index}].difficultyMix`)
+    }
+  })
+  return fields
 }
 
 export interface SuggestedCompetency {
@@ -112,4 +157,22 @@ export function suggestCompetencies(requirements: string | null | undefined): Su
     used.add(key)
     return { key, name, weight: base + (index < remainder ? 1 : 0), fromRequirements: true }
   })
+}
+
+/** ATS-PR-004 CA-F4: la cantidad mínima de preguntas es una por competencia. */
+export function minimumQuestionCount(competencies: readonly unknown[]): number {
+  return competencies.length
+}
+
+/** ATS-PR-004 CA-F4: true cuando hay una cantidad escrita menor que el número de competencias. */
+export function isBelowMinimumQuestions(questionCount: number | null | undefined, competencies: readonly unknown[]): boolean {
+  return typeof questionCount === "number" && competencies.length > 0 && questionCount < minimumQuestionCount(competencies)
+}
+
+/** ATS-PR-004 CA-F5: generación parcial (menos preguntas que las pedidas), o null si no aplica. */
+export function partialGeneration(
+  generated: number,
+  requested: number | null | undefined,
+): { generated: number; requested: number } | null {
+  return typeof requested === "number" && generated < requested ? { generated, requested } : null
 }

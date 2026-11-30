@@ -146,6 +146,7 @@ describe("Portal Pruebas · Integración ATS-PR-003 (CA-P1, CA-P2, CA-P4)", () =
         passingScorePercent: 60,
         shuffleQuestions: true,
         instructions: null,
+        generationNotes: null,
       },
       application: { sendNow: false, autoAssign: false },
     })

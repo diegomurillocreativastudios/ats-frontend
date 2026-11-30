@@ -192,3 +192,50 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     expect(getWizardErrorCode(apiError(409, { code: "wizard_summary_stale" }))).toBe("wizard_summary_stale")
   })
 })
+
+describe("recruiter-assessment-wizard API (ATS-PR-004 FE)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("CAF1_GenerationNotesRoundTripThroughTheApi", async () => {
+    const withNotes = structuredClone(DRAFT)
+    ;(withNotes.config.configuration as Record<string, unknown>).generationNotes = "Enfócate en SQL avanzado."
+    get.mockResolvedValueOnce(withNotes)
+    const draft = await getWizardDraft("d-1")
+    expect(draft.config.configuration.generationNotes).toBe("Enfócate en SQL avanzado.")
+
+    put.mockResolvedValueOnce(withNotes)
+    await saveWizardDraft("d-1", draft.config)
+    expect(put.mock.calls[0][1].configuration.generationNotes).toBe("Enfócate en SQL avanzado.")
+
+    get.mockResolvedValueOnce(DRAFT)
+    expect((await getWizardDraft("d-1")).config.configuration.generationNotes).toBeNull()
+  })
+})
+
+describe("recruiter-assessment-wizard API (ATS-PR-006 FE)", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("normalizes and round-trips competency difficultyMix", async () => {
+    const withMix = structuredClone(DRAFT)
+    ;(withMix.config.configuration.competencies[0] as Record<string, unknown>).difficultyMix = {
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    }
+    get.mockResolvedValueOnce(withMix)
+    const draft = await getWizardDraft("d-1")
+    expect(draft.config.configuration.competencies[0].difficultyMix).toEqual({
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    })
+
+    put.mockResolvedValueOnce(withMix)
+    await saveWizardDraft("d-1", draft.config)
+    expect(put.mock.calls[0][1].configuration.competencies[0].difficultyMix).toEqual({
+      easyPercent: 0,
+      mediumPercent: 30,
+      hardPercent: 70,
+    })
+  })
+})

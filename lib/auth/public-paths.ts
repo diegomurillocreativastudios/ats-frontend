@@ -8,6 +8,8 @@ export const authPublicPaths = [
   "/auth/restablecer-contrasena",
   "/recuperar-contrasena",
   "/portal-oportunidades",
+  /** Enlace anónimo por token del correo de la prueba (T2785). */
+  "/assessments/take",
   "/privacy-policy",
   "/terms-of-service",
   "/mantenimiento",

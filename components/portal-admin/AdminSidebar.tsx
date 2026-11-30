@@ -6,6 +6,7 @@ import {
   Briefcase,
   Building2,
   Calendar,
+  CircleDollarSign,
   CircleDot,
   ClipboardList,
   FileText,
@@ -54,6 +55,7 @@ const NAV_ICONS: Record<
   users: Users,
   documentTypes: IdCard,
   presentationReminders: Mail,
+  aiCostAudit: CircleDollarSign,
   companies: Building2,
   interviewsCalendar: Calendar,
 }
