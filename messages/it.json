@@ -2630,7 +2630,9 @@
         "attempts_exhausted": "Hai esaurito tutti i tentativi consentiti.",
         "time_up": "Il tempo di questa sessione è scaduto.",
         "application_closed": "La tua candidatura non è più attiva. Non puoi continuare questa valutazione.",
-        "session_closed": "Questa sessione non accetta più risposte."
+        "session_closed": "Questa sessione non accetta più risposte.",
+        "retry_not_authorized": "Serve l'autorizzazione delle Risorse Umane per un altro tentativo. Contattale per richiederla.",
+        "validation": "Non siamo riusciti ad aprire questa valutazione. Ricarica la pagina o riprova più tardi."
       },
       "gateTitle": {
         "not_found": "Valutazione non trovata",
@@ -2640,7 +2642,9 @@
         "attempts_exhausted": "Tentativi esauriti",
         "time_up": "Tempo scaduto",
         "application_closed": "Candidatura chiusa",
-        "session_closed": "Sessione chiusa"
+        "session_closed": "Sessione chiusa",
+        "retry_not_authorized": "Autorizzazione necessaria",
+        "validation": "Impossibile aprire"
       },
       "taking": {
         "saveFailed": "Non siamo riusciti a salvare le risposte. Riprova.",

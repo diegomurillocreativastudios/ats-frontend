@@ -38,6 +38,10 @@ export interface PublicTake {
   assignmentStatus: PublicTakeAssignmentStatus
   sessionStatus: "in_progress" | "submitted" | null
   deadlineAtUtc: string | null
+  /** Hora del servidor al responder; base de la cuenta regresiva. */
+  serverNowUtc: string | null
+  /** Segundos que quedan según el servidor (solo con intento abierto y límite de tiempo). */
+  remainingSeconds: number | null
   canAnswer: boolean
   questions: PublicTakeQuestion[]
   /** Respuestas guardadas, en el formato de valor del formulario. */
@@ -48,6 +52,24 @@ export interface PublicTakeSession {
   sessionId: string
   deadlineAtUtc: string | null
   status: string
+  serverNowUtc?: string | null
+  remainingSeconds?: number | null
+}
+
+/**
+ * Fin del intento en el reloj de este dispositivo (T2849 CA-10). El reloj del dispositivo puede
+ * estar desfasado, así que se parte del tiempo que queda según el servidor.
+ */
+export function localDeadlineMs(
+  deadlineAtUtc: string | null,
+  serverNowUtc: string | null | undefined,
+  remainingSeconds: number | null | undefined,
+): number | null {
+  if (remainingSeconds != null) return Date.now() + remainingSeconds * 1000
+  if (!deadlineAtUtc) return null
+  const deadline = Date.parse(deadlineAtUtc)
+  const serverNow = serverNowUtc ? Date.parse(serverNowUtc) : NaN
+  return Number.isNaN(serverNow) ? deadline : Date.now() + (deadline - serverNow)
 }
 
 export type PublicTakeErrorCode =
@@ -199,6 +221,8 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     assignmentStatus: lookup(STATUS_MAP, str(r, "assignmentStatus")) ?? "pending",
     sessionStatus: sessionStatus ?? null,
     deadlineAtUtc: str(r, "deadlineAtUtc"),
+    serverNowUtc: str(r, "serverNowUtc"),
+    remainingSeconds: num(r, "remainingSeconds"),
     canAnswer: r.canAnswer === true,
     questions,
     answers,
@@ -227,6 +251,8 @@ export async function startPublicTake(token: string): Promise<PublicTakeSession>
     sessionId: str(r, "sessionId") ?? "",
     deadlineAtUtc: str(r, "deadlineAtUtc"),
     status: str(r, "status") ?? "",
+    serverNowUtc: str(r, "serverNowUtc"),
+    remainingSeconds: num(r, "remainingSeconds"),
   }
 }
 

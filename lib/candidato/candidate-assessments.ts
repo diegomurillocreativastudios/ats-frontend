@@ -74,6 +74,10 @@ export interface CandidateAssessmentSession {
   deadlineAt: string
   status: CandidateSessionStatus
   answers: CandidateAssessmentSessionAnswer[]
+  /** Server UTC time when the session was returned; base for the countdown. */
+  serverNowUtc?: string | null
+  /** Seconds left on the server clock for a timed open attempt. */
+  remainingSeconds?: number | null
 }
 
 export interface CandidateAssessmentTakePayload {

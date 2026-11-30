@@ -2630,7 +2630,9 @@
         "attempts_exhausted": "You have used all allowed attempts.",
         "time_up": "Time is up for this session.",
         "application_closed": "Your application is no longer active. You cannot continue this assessment.",
-        "session_closed": "This session no longer accepts answers."
+        "session_closed": "This session no longer accepts answers.",
+        "retry_not_authorized": "You need HR's authorization for another attempt. Contact them to request it.",
+        "validation": "We couldn't open this assessment. Reload the page or try again later."
       },
       "gateTitle": {
         "not_found": "Assessment not found",
@@ -2640,7 +2642,9 @@
         "attempts_exhausted": "Attempts exhausted",
         "time_up": "Time up",
         "application_closed": "Application closed",
-        "session_closed": "Session closed"
+        "session_closed": "Session closed",
+        "retry_not_authorized": "Authorization needed",
+        "validation": "Couldn't open"
       },
       "taking": {
         "saveFailed": "Could not save your answers. Please try again.",

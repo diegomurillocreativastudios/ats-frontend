@@ -26,6 +26,7 @@ export type CandidateAssessmentErrorCode =
   | "time_up"
   | "session_closed"
   | "application_closed"
+  | "retry_not_authorized"
 
 const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "not_found",
@@ -37,6 +38,7 @@ const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "time_up",
   "session_closed",
   "application_closed",
+  "retry_not_authorized",
 ])
 
 const STATUS_FROM_API: Record<string, CandidateAssignmentStatus> = {
@@ -283,7 +285,20 @@ export function normalizeCandidateAssessmentSession(
     deadlineAt,
     status,
     answers,
+    serverNowUtc: pickString(record, ["serverNowUtc", "ServerNowUtc"]),
+    remainingSeconds: pickOptionalNumber(record, ["remainingSeconds", "RemainingSeconds"]),
   }
+}
+
+function pickOptionalNumber(
+  raw: Record<string, unknown>,
+  keys: string[],
+): number | null {
+  for (const key of keys) {
+    const value = raw[key]
+    if (typeof value === "number" && Number.isFinite(value)) return value
+  }
+  return null
 }
 
 export function normalizeCandidateAssessmentAssignmentList(

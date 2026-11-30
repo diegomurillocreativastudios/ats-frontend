@@ -2630,7 +2630,9 @@
         "attempts_exhausted": "Du hast alle erlaubten Versuche genutzt.",
         "time_up": "Die Zeit für diese Sitzung ist abgelaufen.",
         "application_closed": "Deine Bewerbung ist nicht mehr aktiv. Du kannst diese Bewertung nicht fortsetzen.",
-        "session_closed": "Diese Sitzung akzeptiert keine Antworten mehr."
+        "session_closed": "Diese Sitzung akzeptiert keine Antworten mehr.",
+        "retry_not_authorized": "Für einen weiteren Versuch brauchst du die Freigabe der Personalabteilung. Bitte frag dort nach.",
+        "validation": "Wir konnten diese Bewertung nicht öffnen. Lade die Seite neu oder versuche es später erneut."
       },
       "gateTitle": {
         "not_found": "Bewertung nicht gefunden",
@@ -2640,7 +2642,9 @@
         "attempts_exhausted": "Versuche aufgebraucht",
         "time_up": "Zeit abgelaufen",
         "application_closed": "Bewerbung geschlossen",
-        "session_closed": "Sitzung geschlossen"
+        "session_closed": "Sitzung geschlossen",
+        "retry_not_authorized": "Freigabe erforderlich",
+        "validation": "Öffnen nicht möglich"
       },
       "taking": {
         "saveFailed": "Die Antworten konnten nicht gespeichert werden. Bitte versuche es erneut.",
