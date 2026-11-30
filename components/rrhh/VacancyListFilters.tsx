@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState, type ReactNode } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 import { useTranslations } from "next-intl"
 import { Search } from "lucide-react"
 import { listAdminVacancyCatalog } from "@/lib/api/admin-vacancy-catalogs"
@@ -18,6 +18,21 @@ const controlClassName =
   "h-10 w-full min-w-0 rounded-lg border border-input bg-background font-sans text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
 
 const labelClassName = "font-sans text-xs font-medium leading-none text-muted-foreground"
+
+const subscribeNever = () => () => {}
+
+/**
+ * Country names come from `Intl.DisplayNames`, whose ICU data differs between
+ * Node and the browser (e.g. "Islas Malvinas" vs "Islas Malvinas (Islas
+ * Falkland)"). Building them only on the client avoids the hydration mismatch.
+ */
+function useIsClient(): boolean {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false
+  )
+}
 
 export interface VacancyListFiltersProps {
   value: VacancyListFilters
@@ -43,7 +58,11 @@ export function VacancyListFilters({
   )
   const [loadingOptions, setLoadingOptions] = useState(true)
 
-  const countryOptions = useMemo(() => getCountryIso2SelectOptions(), [])
+  const isClient = useIsClient()
+  const countryOptions = useMemo(
+    () => (isClient ? getCountryIso2SelectOptions() : []),
+    [isClient]
+  )
   const hasActiveFilters = hasActiveVacancyListFilters(value)
 
   useEffect(() => {
