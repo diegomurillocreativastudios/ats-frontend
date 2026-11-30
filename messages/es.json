@@ -2213,7 +2213,25 @@
         "edit": "Editar",
         "generate": "Generar evaluación",
         "generating": "Generando la evaluación… puede tardar un minuto.",
-        "questions": "{count} preguntas · {difficulty} · {minutes} min"
+        "questions": "{count} preguntas · {difficulty} · {minutes} min",
+        "chosenSection": "Lo que elegiste",
+        "suggestionsSection": "Sugerencias del sistema",
+        "suggestionsSourceSystem": "Sistema",
+        "editConfiguration": "Editar configuración",
+        "competenciesTitle": "Competencias y distribución",
+        "noCompetenciesChosen": "No elegiste competencias todavía.",
+        "colCompetency": "Competencia",
+        "colWeight": "Peso",
+        "colQuestions": "Preguntas",
+        "colSplit": "Teoría / Práctica",
+        "colDifficulty": "Dificultad",
+        "difficultyOwn": "Propia",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Orden aleatorio",
+        "yes": "Sí",
+        "no": "No",
+        "hasGenerationNotes": "Incluye notas privadas para la IA.",
+        "loadError": "No pudimos cargar el resumen previo a la generación."
       },
       "review": {
         "heading": "Revisa y publica",
@@ -2260,7 +2278,8 @@
         "publish": "No se pudo publicar la evaluación.",
         "fixInEditor": "Corregir en el editor",
         "load": "No pudimos cargar el asistente.",
-        "retry": "Reintentar"
+        "retry": "Reintentar",
+        "wizard_summary_stale": "La configuración del borrador cambió desde que cargaste el resumen. Ya actualizamos los datos; revisa y vuelve a generar."
       },
       "fieldErrors": {
         "name": "Escribe un nombre de hasta 120 caracteres.",
@@ -2273,13 +2292,23 @@
         "questionCount": "Elige entre 1 y 100 preguntas.",
         "difficulty": "Elige una dificultad válida.",
         "theoryPercent": "El porcentaje de teoría debe estar entre 0 y 100.",
-        "durationMinutes": "La duración debe estar entre 1 y 240 minutos.",
+        "durationMinutes": "La duración debe estar entre 1 y el máximo permitido (120 minutos por defecto).",
         "maxAttempts": "Los intentos deben estar entre 1 y 5.",
         "validityDays": "La vigencia debe estar entre 1 y 365 días.",
         "passingScorePercent": "La nota mínima debe estar entre 0 y 100 %.",
         "instructions": "Las instrucciones no pueden superar 2000 caracteres.",
         "generationNotes": "Las indicaciones no pueden superar 1000 caracteres.",
         "competencyDifficultyMix": "Cada mezcla de dificultad debe tener porcentajes entre 0 y 100 que sumen 100 %."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Duración estimada:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Límite configurado: {configured} min · máx. {max} min",
+      "maxOnly": "Máximo permitido: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "El tiempo estimado (~{estimated} min) supera la duración configurada ({configured} min). Puedes continuar, ajustar las preguntas o ampliar el límite.",
+        "exceeds_max_duration": "El tiempo estimado (~{estimated} min) supera el máximo permitido ({max} min)."
       }
     },
     "vacancyTab": {

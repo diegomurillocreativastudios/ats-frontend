@@ -11,6 +11,8 @@ export type AssignmentStatus =
 
 export type ReviewStatus = "pending" | "reviewed"
 
+import type { AssessmentDurationEstimate } from "@/lib/pruebas/duration-estimate"
+
 export type AssessmentKind = "technical" | "psychometric"
 
 export type ApplicationFinalStatus =
@@ -148,6 +150,7 @@ export interface MockAssessmentVersion {
   questionIds: string[]
   /** API sent `durationMinutes: null`: the version has no time limit. */
   hasNoTimeLimit?: boolean
+  durationEstimate?: AssessmentDurationEstimate | null
 }
 
 export interface MockQuestionOption {

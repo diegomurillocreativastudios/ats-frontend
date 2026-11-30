@@ -70,7 +70,15 @@ function detail(overrides: Partial<AssessmentTestDetailView["test"]> = {}): Asse
     openDraft: draft,
     versions: [draft],
     currentQuestions: [
-      { id: "q-1", kind: "likert", prompt: "Cumplo mis promesas.", dimension: "C", reversed: false },
+      {
+        id: "q-1",
+        kind: "likert",
+        prompt: "Cumplo mis promesas.",
+        scaleMin: 1,
+        scaleMax: 5,
+        dimension: "C",
+        reversed: false,
+      },
     ],
   }
 }

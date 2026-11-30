@@ -1,5 +1,6 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { normalizeDurationEstimate } from "@/lib/pruebas/duration-estimate"
 import type {
   AssessmentKind,
   AssessmentLifecycleStatus,
@@ -730,6 +731,9 @@ export function normalizeAssessmentVersion(
       questionIdsFromObjects.length > 0
         ? questionIdsFromObjects
         : questionIdsArray,
+    durationEstimate: normalizeDurationEstimate(
+      record.durationEstimate ?? record.DurationEstimate,
+    ),
   }
 }
 

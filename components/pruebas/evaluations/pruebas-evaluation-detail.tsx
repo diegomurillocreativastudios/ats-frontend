@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { SaveAsTemplateModal } from "@/components/pruebas/library/save-as-template-modal"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
+import { DurationEstimateBanner } from "@/components/pruebas/shared/duration-estimate-banner"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -348,6 +349,9 @@ export function PruebasEvaluationDetail({
             </>
           ) : null}
         </dl>
+        {currentVersion?.durationEstimate ? (
+          <DurationEstimateBanner estimate={currentVersion.durationEstimate} />
+        ) : null}
         {currentVersion ? null : (
           <p className="font-sans text-sm text-muted-foreground">
             {t("detail.noVersion")}

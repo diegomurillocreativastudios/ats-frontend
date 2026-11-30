@@ -2213,7 +2213,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Deine Auswahl",
+        "suggestionsSection": "Systemvorschläge",
+        "suggestionsSourceSystem": "System",
+        "editConfiguration": "Konfiguration bearbeiten",
+        "competenciesTitle": "Kompetenzen & Verteilung",
+        "noCompetenciesChosen": "Noch keine Kompetenzen ausgewählt.",
+        "colCompetency": "Kompetenz",
+        "colWeight": "Gewicht",
+        "colQuestions": "Fragen",
+        "colSplit": "Theorie / Praxis",
+        "colDifficulty": "Schwierigkeit",
+        "difficultyOwn": "Eigene",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Zufällige Reihenfolge",
+        "yes": "Ja",
+        "no": "Nein",
+        "hasGenerationNotes": "Enthält private Hinweise für die KI.",
+        "loadError": "Die Zusammenfassung vor der Generierung konnte nicht geladen werden."
       },
       "review": {
         "heading": "Review and publish",
@@ -2260,7 +2278,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "Die Entwurfskonfiguration hat sich seit dem Laden der Zusammenfassung geändert. Die Daten wurden aktualisiert; bitte prüfen und erneut generieren."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",
