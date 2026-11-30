@@ -128,6 +128,15 @@ export interface MockAssessmentTest {
   /** `null` = catalog template (set only when the API sent the key). */
   ownerCompanyId?: string | null
   updatedAt?: string
+  /** IPIP catalog template (T2857): set only on the 8 official forms. */
+  catalogFormCode?: string | null
+  /** Company copy of an IPIP form: questions are read-only. */
+  isContentLocked?: boolean
+  sourceIpipInstrumentVersionId?: string | null
+  /** Official IPIP instructions; the editable intro goes before it. */
+  ipipOfficialInstructions?: string
+  /** Backend minimum for IPIP copies (10 s per item + 2 min). */
+  minimumDurationMinutes?: number
 }
 
 export interface MockAssessmentVersion {
@@ -139,6 +148,8 @@ export interface MockAssessmentVersion {
   maxAttempts: number
   publishedAt?: string
   questionIds: string[]
+  /** API sent `durationMinutes: null`: the version has no time limit. */
+  hasNoTimeLimit?: boolean
   durationEstimate?: AssessmentDurationEstimate | null
 }
 

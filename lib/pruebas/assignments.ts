@@ -1,6 +1,6 @@
 import { isVacancyClosed, evaluateEligibility } from "@/lib/pruebas/eligibility"
 import { partitionVacanciesForLinking } from "@/lib/pruebas/links"
-import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { isPortalListedKind } from "@/lib/pruebas/assessment-kind"
 import { isEvaluationPipelineStage } from "@/lib/recruiter/evaluation-stage"
 import type {
   EligibilityReason,
@@ -103,7 +103,7 @@ export function canAssignFromLink(input: {
   if (!version || !version.publishedAt) return false
   if (!test) return false
   if (test.lifecycleStatus !== "published") return false
-  if (test.kind !== PORTAL_ASSESSMENT_KIND) return false
+  if (!isPortalListedKind(test.kind)) return false
   return true
 }
 

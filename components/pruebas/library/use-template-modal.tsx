@@ -14,6 +14,7 @@ import {
   resolveTemplateErrorMessage,
   applyAssessmentTemplate,
 } from "@/lib/api/recruiter-assessments-templates"
+import { linkIpipAssessment } from "@/lib/api/recruiter-assessment-wizard"
 import { publishAssessmentTestLinked } from "@/lib/api/recruiter-assessments-tests"
 import type { AssessmentTestView } from "@/lib/api/recruiter-assessments-tests"
 import {
@@ -22,12 +23,16 @@ import {
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies"
 import { listRecruiterVacanciesPage } from "@/lib/api/recruiter-vacancies"
+import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 
 interface UseTemplateModalProps {
   template: AssessmentTestView | null
   onClose: () => void
-  /** Receives the id of the new editable copy. */
-  onUsed: (newTestId: string) => void
+  /**
+   * Receives the id of the new copy. `linked` is true when it was already
+   * published and linked to the chosen vacancy (IPIP forms).
+   */
+  onUsed: (newTestId: string, result?: { linked: boolean }) => void
 }
 
 interface VacancyOption {
@@ -126,6 +131,13 @@ export function UseTemplateModal({
     setIsSubmitting(true)
     setError(null)
     try {
+      // IPIP + vacancy: the vacancy route copies, publishes and links in one
+      // call and answers 409 ipip_already_linked instead of duplicating.
+      if (vacancyId && isIpipCatalogTemplate(template)) {
+        const linked = await linkIpipAssessment(vacancyId, template.id)
+        onUsed(linked.testId, { linked: true })
+        return
+      }
       const detail = await applyAssessmentTemplate(template.id, {
         ownerCompanyId: companyId,
         vacancyId,

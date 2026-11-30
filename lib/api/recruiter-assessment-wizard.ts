@@ -439,11 +439,15 @@ export async function discardWizardDraft(draftId: string): Promise<void> {
   await apiClient.delete(draftPath(draftId))
 }
 
+/**
+ * Links an IPIP catalog form (T2857): the backend copies, publishes and links it.
+ * The same form twice answers 409 `ipip_already_linked`; different forms can coexist.
+ */
 export async function linkIpipAssessment(
   vacancyId: string,
-  ipipInstrumentVersionId: string,
+  catalogTemplateId: string,
 ): Promise<{ testId: string; vacancyLinkId: string }> {
-  const raw = await apiClient.post(`${vacancyPath(vacancyId)}/assessments/ipip`, { ipipInstrumentVersionId })
+  const raw = await apiClient.post(`${vacancyPath(vacancyId)}/assessments/ipip`, { catalogTemplateId })
   return { testId: testIdOf(raw), vacancyLinkId: str(asRecord(raw).vacancyLinkId) ?? "" }
 }
 

@@ -24,7 +24,7 @@ import {
   type AssessmentLinkVersionOption,
 } from "@/lib/api/recruiter-assessments-links"
 import { listAssessmentTests } from "@/lib/api/recruiter-assessments-tests"
-import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { isPortalListedKind } from "@/lib/pruebas/assessment-kind"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 
 const CONTROL_CLASS =
@@ -164,7 +164,7 @@ export function PruebasLinksScreen() {
       ])
       const technicalIds = new Set(
         tests
-          .filter((test) => test.kind === PORTAL_ASSESSMENT_KIND)
+          .filter((test) => isPortalListedKind(test.kind))
           .map((test) => test.id),
       )
       const filteredVersions = catalog.versions.filter((version) =>

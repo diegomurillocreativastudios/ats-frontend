@@ -48,7 +48,8 @@ import {
   type EvaluationAction,
   type EvaluationListFilters,
 } from "@/lib/pruebas/evaluations"
-import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { isPortalListedKind } from "@/lib/pruebas/assessment-kind"
+import { isIpipLockedCopy } from "@/lib/pruebas/ipip"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import type { AssessmentLifecycleStatus } from "@/lib/pruebas/types"
@@ -193,10 +194,11 @@ export function PruebasEvaluationsList({
     setIsLoading(true)
     setLoadError(null)
     try {
-      const rows = await listAssessmentTests({ type: PORTAL_ASSESSMENT_KIND })
-      const technical = rows.filter((row) => row.kind === PORTAL_ASSESSMENT_KIND)
-      setTests(technical)
-      setIsStoreEmpty(technical.length === 0)
+      // GET /tests ignores `type`: filter on the client.
+      const rows = await listAssessmentTests()
+      const listed = rows.filter((row) => isPortalListedKind(row.kind))
+      setTests(listed)
+      setIsStoreEmpty(listed.length === 0)
     } catch (error) {
       setTests([])
       setIsStoreEmpty(false)
@@ -268,6 +270,11 @@ export function PruebasEvaluationsList({
     test: AssessmentTestView,
   ) => {
     if (action === "edit") {
+      // IPIP copies use their own page editor (texts only, questions locked).
+      if (isIpipLockedCopy(test)) {
+        router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`)
+        return
+      }
       setIsCreateOpen(false)
       setEditingTestId(test.id)
       return

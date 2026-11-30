@@ -145,6 +145,13 @@ export function PruebasEvaluationDetail({
     return []
   }, [questions])
 
+  // An already linked test keeps "link" as a secondary action, not the main CTA.
+  const activeLinks = useMemo(
+    () => (linksStatus === "ready" ? links.filter((link) => link.active) : []),
+    [links, linksStatus],
+  )
+  const hasActiveLink = activeLinks.length > 0
+
   const latestPublishedVersionId = useMemo(
     () => resolveLatestPublishedVersionId(testId, versions),
     [testId, versions],
@@ -205,7 +212,11 @@ export function PruebasEvaluationDetail({
   // Backend answers 409 when the test was never published: hide the button.
   const canSaveAsTemplate =
     !test.isTemplate && versions.some((version) => Boolean(version.publishedAt))
-  const canEditDraft = test.lifecycleStatus === "draft"
+  // A published test with an open draft (unpublished version) is editable too.
+  const canEditDraft =
+    test.lifecycleStatus === "draft" ||
+    (test.lifecycleStatus === "published" &&
+      versions.some((version) => !version.publishedAt))
   const versionsHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`
   const previewHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`
   const editHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
@@ -246,6 +257,16 @@ export function PruebasEvaluationDetail({
               lifecycleStatus={test.lifecycleStatus}
               label={t(`status.${test.lifecycleStatus}`)}
             />
+            {hasActiveLink ? (
+              <span
+                className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900"
+                data-testid="evaluation-linked-badge"
+              >
+                {activeLinks.length === 1
+                  ? t("detail.linkedTo", { vacancy: activeLinks[0]!.vacancyTitle })
+                  : t("detail.linkedToMany", { count: activeLinks.length })}
+              </span>
+            ) : null}
             {test.origin === "Template" ? (
               <span className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 font-sans text-xs font-medium text-foreground">
                 {tLibrary("originTemplate")}
@@ -280,8 +301,13 @@ export function PruebasEvaluationDetail({
             </Link>
           ) : null}
           {canLink ? (
-            <Link href={linkHref} className={filledActionClass}>
-              {t("detail.linkVacancy")}
+            <Link
+              href={linkHref}
+              className={hasActiveLink ? outlineActionClass : filledActionClass}
+            >
+              {hasActiveLink
+                ? t("detail.linkAnotherVacancy")
+                : t("detail.linkVacancy")}
             </Link>
           ) : (
             <span className={disabledActionClass} title={t("detail.linkVacancyDisabled")}>
@@ -345,7 +371,8 @@ export function PruebasEvaluationDetail({
             <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
             {t("detail.instructions")}
           </h2>
-          <p className="mt-4 max-w-3xl font-serif text-lg font-semibold italic leading-8 text-emerald-900">
+          {/* pre-line keeps the "\n\n" between an IPIP intro and the official block. */}
+          <p className="mt-4 max-w-3xl whitespace-pre-line font-serif text-lg font-semibold italic leading-8 text-emerald-900">
             {currentVersion.instructions || "—"}
           </p>
         </section>
@@ -499,13 +526,20 @@ export function PruebasEvaluationDetail({
         ) : null}
 
         <p className="mt-3 max-w-2xl font-sans text-sm leading-6 text-muted-foreground">
-          {canLink
-            ? t("detail.linksCtaDescription")
-            : t("detail.linkVacancyDisabled")}
+          {!canLink
+            ? t("detail.linkVacancyDisabled")
+            : hasActiveLink
+              ? t("detail.linkedCtaDescription")
+              : t("detail.linksCtaDescription")}
         </p>
         {canLink ? (
-          <Link href={linkHref} className={`${filledActionClass} mt-4`}>
-            {t("detail.linkVacancy")}
+          <Link
+            href={linkHref}
+            className={`${hasActiveLink ? outlineActionClass : filledActionClass} mt-4`}
+          >
+            {hasActiveLink
+              ? t("detail.linkAnotherVacancy")
+              : t("detail.linkVacancy")}
           </Link>
         ) : null}
       </section>

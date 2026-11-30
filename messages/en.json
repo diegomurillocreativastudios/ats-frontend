@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Assessments",
-      "description": "Catalog of technical tests. Definition statuses: draft, published, and archived.",
+      "description": "Catalog of technical and psychometric tests. Definition statuses: draft, published, and archived.",
       "create": "New assessment",
       "createWithAi": "New with AI",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "The action could not be completed.",
         "vacancy_closed": "The vacancy is closed and cannot be linked.",
         "duplicate_link": "A link already exists for that version and vacancy.",
-        "forbidden": "You do not have permission for this vacancy's company."
+        "forbidden": "You do not have permission for this vacancy's company.",
+        "ipip_locked": "The questions of an IPIP test cannot be changed.",
+        "ipip_required": "This action is only available for IPIP tests.",
+        "ipip_official_instructions_required": "Instructions must include the official block.",
+        "ipip_duration_below_minimum": "The duration is below the allowed minimum.",
+        "ai_unavailable": "We could not generate the suggestion. Please try again.",
+        "ai_invalid_response": "We could not generate the suggestion. Please try again."
       },
       "pagination": {
         "perPage": "Per page",
@@ -929,7 +935,11 @@
         "linksLoading": "Loading links…",
         "linksErrorTitle": "Could not load the links",
         "linksErrorDescription": "The assessment is shown in full; only the linked vacancies list failed. Try again.",
-        "linkedOn": "Linked on {date}"
+        "linkedOn": "Linked on {date}",
+        "linkedTo": "Linked to {vacancy}",
+        "linkedToMany": "Linked to {count} vacancies",
+        "linkAnotherVacancy": "Link to another vacancy",
+        "linkedCtaDescription": "This assessment is already linked. You can add it to another vacancy if needed."
       },
       "candidatePreview": {
         "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",
@@ -2341,16 +2351,14 @@
       "retry": "Retry",
       "ipip": {
         "title": "Add psychometric test",
-        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
-        "version": "{name} · version {version}",
-        "items": "{count} items",
-        "empty": "There are no published IPIP instruments.",
+        "description": "Choose an official IPIP test. It is linked to the vacancy as a separate test; you can add several different ones.",
+        "empty": "There are no IPIP tests available in the catalog.",
         "link": "Link to vacancy",
         "cancel": "Cancel",
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
-        "alreadyLinked": "That instrument is already linked to this vacancy.",
-        "error": "The instrument could not be linked."
+        "alreadyLinked": "That test is already linked to this vacancy.",
+        "error": "The test could not be linked."
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -2506,11 +2514,96 @@
         "conflict": "The operation conflicts with the current state.",
         "owner_required": "Select the owner company.",
         "template_source_not_published": "Publish the test before saving it as a template.",
-        "assessment_is_template": "This action is not available for templates."
+        "assessment_is_template": "This action is not available for templates.",
+        "ipip_locked": "Official IPIP tests cannot be edited or deleted.",
+        "ipip_already_linked": "That IPIP test is already linked to the selected vacancy."
       },
       "originTemplate": "From template",
       "publishAlso": "Also save to the library",
       "publishAlsoHint": "Creates a template from the version being published. You can fill in area, role and level later with Edit details."
+    },
+    "ipipCopy": {
+      "title": "Edit IPIP test",
+      "description": "Customize the texts of your copy. Questions and official instructions do not change.",
+      "badges": {
+        "officialSource": "Official IPIP source",
+        "notEditable": "Not editable",
+        "questionsLocked": "Locked questions"
+      },
+      "sections": {
+        "info": "Details",
+        "instructions": "Instructions",
+        "config": "Settings",
+        "questions": "Questions"
+      },
+      "fields": {
+        "title": "Name",
+        "description": "Description",
+        "intro": "Introduction",
+        "introHint": "Candidates read it before the official instructions. Optional.",
+        "official": "Official instructions (not editable)",
+        "officialMissing": "No official instructions.",
+        "duration": "Duration (minutes)",
+        "durationHint": "At least {min} minutes based on the number of questions.",
+        "noTimeLimit": "No time limit",
+        "maxAttempts": "Maximum attempts"
+      },
+      "questions": {
+        "lead": "They come from the official instrument: they cannot be edited, moved or regenerated.",
+        "count": "{count, plural, =0 {No questions.} one {# question.} other {# questions.}}",
+        "empty": "The questions could not be loaded."
+      },
+      "ai": {
+        "suggesting": "Generating suggestion…",
+        "lead": "You can ask AI for the description or the introduction separately, based on the vacancy. Nothing is saved until you accept.",
+        "suggestionFor": "AI suggestion · {field}",
+        "accept": "Accept",
+        "discard": "Discard",
+        "accepted": "Suggestion saved.",
+        "retry": "Retry",
+        "errors": {
+          "unavailable": "We could not generate the suggestion. Please try again.",
+          "vacancy_required": "Link the test to a vacancy to get suggestions.",
+          "locked": "Catalog templates do not accept suggestions. Use the template to create your copy.",
+          "not_ipip": "Suggestions are only available for IPIP tests.",
+          "not_found": "The test or vacancy no longer exists.",
+          "unknown": "The suggestion could not be generated."
+        },
+        "suggestDescription": "Suggest description with AI",
+        "suggestIntro": "Suggest introduction with AI",
+        "regenerate": "Regenerate",
+        "regenerating": "Generating…",
+        "regenerateOptions": {
+          "longer": "Longer",
+          "shorter": "Shorter",
+          "rephrase": "Rephrase",
+          "fresh": "New version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "This test is published. Open a draft to edit its texts; the published version does not change.",
+        "open": "Open draft"
+      },
+      "errors": {
+        "titleRequired": "Enter a name.",
+        "titleTooLong": "The name allows up to {max} characters.",
+        "descriptionTooLong": "The description allows up to {max} characters.",
+        "durationBelowMinimum": "The minimum duration is {min} minutes.",
+        "durationTooLong": "The maximum duration is {max} minutes.",
+        "attemptsInvalid": "Attempts must be between {min} and {max}.",
+        "officialRequired": "Instructions must include the official block. Reload the page and try again."
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saving": "Saving…"
+      },
+      "discard": {
+        "title": "Discard changes?",
+        "description": "Unsaved changes will be lost.",
+        "confirm": "Discard",
+        "cancel": "Keep editing"
+      }
     }
   },
   "CandidatePortal": {

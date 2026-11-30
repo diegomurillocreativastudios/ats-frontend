@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Évaluations",
-      "description": "Catalogue de tests techniques. Statuts de définition : brouillon, publié et archivé.",
+      "description": "Catalogue de tests techniques et psychométriques. Statuts de définition : brouillon, publié et archivé.",
       "create": "Nouvelle évaluation",
       "createWithAi": "New with AI",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "L’action n’a pas pu être terminée.",
         "vacancy_closed": "L’offre est fermée et ne peut pas être associée.",
         "duplicate_link": "Une association existe déjà pour cette version et cette offre.",
-        "forbidden": "Vous n'avez pas l'autorisation pour l'entreprise de cette offre."
+        "forbidden": "Vous n'avez pas l'autorisation pour l'entreprise de cette offre.",
+        "ipip_locked": "Les questions d'un test IPIP ne peuvent pas être modifiées.",
+        "ipip_required": "Cette action n'est disponible que pour les tests IPIP.",
+        "ipip_official_instructions_required": "Les consignes doivent inclure le bloc officiel.",
+        "ipip_duration_below_minimum": "La durée est inférieure au minimum autorisé.",
+        "ai_unavailable": "Nous n'avons pas pu générer la suggestion. Réessayez.",
+        "ai_invalid_response": "Nous n'avons pas pu générer la suggestion. Réessayez."
       },
       "pagination": {
         "perPage": "Par page",
@@ -929,7 +935,11 @@
         "linksLoading": "Chargement des associations…",
         "linksErrorTitle": "Impossible de charger les associations",
         "linksErrorDescription": "L'évaluation s'affiche en entier ; seule la liste des offres associées a échoué. Réessayez.",
-        "linkedOn": "Associée le {date}"
+        "linkedOn": "Associée le {date}",
+        "linkedTo": "Associée à {vacancy}",
+        "linkedToMany": "Associée à {count} postes",
+        "linkAnotherVacancy": "Associer à un autre poste",
+        "linkedCtaDescription": "Cette évaluation est déjà associée. Vous pouvez l'ajouter à un autre poste si besoin."
       },
       "candidatePreview": {
         "notice": "Aperçu pour le personnel. Voici comment le candidat verra l'épreuve. Aucune tentative n'est envoyée.",
@@ -2331,16 +2341,14 @@
       "retry": "Retry",
       "ipip": {
         "title": "Add psychometric test",
-        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
-        "version": "{name} · version {version}",
-        "items": "{count} items",
-        "empty": "There are no published IPIP instruments.",
+        "description": "Choisissez un test officiel IPIP. Il est associé au poste comme un test distinct ; vous pouvez en ajouter plusieurs différents.",
+        "empty": "Aucun test IPIP disponible dans le catalogue.",
         "link": "Link to vacancy",
         "cancel": "Cancel",
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
-        "alreadyLinked": "That instrument is already linked to this vacancy.",
-        "error": "The instrument could not be linked."
+        "alreadyLinked": "Ce test est déjà associé à ce poste.",
+        "error": "Impossible d'associer le test."
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -2496,11 +2504,96 @@
         "conflict": "L'opération est en conflit avec l'état actuel.",
         "owner_required": "Sélectionnez l'entreprise propriétaire.",
         "template_source_not_published": "Publiez le test avant de l'enregistrer comme modèle.",
-        "assessment_is_template": "Cette action n'est pas disponible pour les modèles."
+        "assessment_is_template": "Cette action n'est pas disponible pour les modèles.",
+        "ipip_locked": "Les tests officiels IPIP ne peuvent être ni modifiés ni supprimés.",
+        "ipip_already_linked": "Ce test IPIP est déjà associé au poste choisi."
       },
       "originTemplate": "Depuis un modèle",
       "publishAlso": "Enregistrer aussi dans la bibliothèque",
       "publishAlsoHint": "Crée un modèle à partir de la version publiée. Vous pourrez compléter domaine, poste et niveau plus tard avec Modifier les données."
+    },
+    "ipipCopy": {
+      "title": "Modifier le test IPIP",
+      "description": "Personnalisez les textes de votre copie. Les questions et les consignes officielles ne changent pas.",
+      "badges": {
+        "officialSource": "Source officielle IPIP",
+        "notEditable": "Non modifiable",
+        "questionsLocked": "Questions verrouillées"
+      },
+      "sections": {
+        "info": "Informations",
+        "instructions": "Consignes",
+        "config": "Paramètres",
+        "questions": "Questions"
+      },
+      "fields": {
+        "title": "Nom",
+        "description": "Description",
+        "intro": "Introduction",
+        "introHint": "Le candidat la lit avant les consignes officielles. Facultative.",
+        "official": "Consignes officielles (non modifiables)",
+        "officialMissing": "Aucune consigne officielle.",
+        "duration": "Durée (minutes)",
+        "durationHint": "Au moins {min} minutes selon le nombre de questions.",
+        "noTimeLimit": "Sans limite de temps",
+        "maxAttempts": "Tentatives maximales"
+      },
+      "questions": {
+        "lead": "Elles proviennent de l'instrument officiel : impossible de les modifier, déplacer ou régénérer.",
+        "count": "{count, plural, =0 {Aucune question.} one {# question.} other {# questions.}}",
+        "empty": "Impossible de charger les questions."
+      },
+      "ai": {
+        "suggesting": "Génération de la suggestion…",
+        "lead": "Vous pouvez demander à l'IA la description ou l'introduction séparément, à partir du poste. Rien n'est enregistré tant que vous n'acceptez pas.",
+        "suggestionFor": "Suggestion de l'IA · {field}",
+        "accept": "Accepter",
+        "discard": "Ignorer",
+        "accepted": "Suggestion enregistrée.",
+        "retry": "Réessayer",
+        "errors": {
+          "unavailable": "Nous n'avons pas pu générer la suggestion. Réessayez.",
+          "vacancy_required": "Associez le test à un poste pour recevoir des suggestions.",
+          "locked": "Les modèles du catalogue n'acceptent pas de suggestions. Utilisez le modèle pour créer votre copie.",
+          "not_ipip": "Les suggestions ne sont disponibles que pour les tests IPIP.",
+          "not_found": "Le test ou le poste n'existe plus.",
+          "unknown": "Impossible de générer la suggestion."
+        },
+        "suggestDescription": "Suggérer la description avec l'IA",
+        "suggestIntro": "Suggérer l'introduction avec l'IA",
+        "regenerate": "Régénérer",
+        "regenerating": "Génération…",
+        "regenerateOptions": {
+          "longer": "Plus long",
+          "shorter": "Plus court",
+          "rephrase": "Reformuler",
+          "fresh": "Nouvelle version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Ce test est publié. Ouvrez un brouillon pour modifier ses textes ; la version publiée ne change pas.",
+        "open": "Ouvrir un brouillon"
+      },
+      "errors": {
+        "titleRequired": "Saisissez un nom.",
+        "titleTooLong": "Le nom accepte jusqu'à {max} caractères.",
+        "descriptionTooLong": "La description accepte jusqu'à {max} caractères.",
+        "durationBelowMinimum": "La durée minimale est de {min} minutes.",
+        "durationTooLong": "La durée maximale est de {max} minutes.",
+        "attemptsInvalid": "Les tentatives doivent être comprises entre {min} et {max}.",
+        "officialRequired": "Les consignes doivent inclure le bloc officiel. Rechargez la page et réessayez."
+      },
+      "actions": {
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…"
+      },
+      "discard": {
+        "title": "Abandonner les modifications ?",
+        "description": "Les modifications non enregistrées seront perdues.",
+        "confirm": "Abandonner",
+        "cancel": "Continuer"
+      }
     }
   },
   "CandidatePortal": {
