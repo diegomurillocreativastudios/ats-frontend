@@ -133,12 +133,26 @@ beforeEach(() => {
 })
 
 describe("PruebasResultsComparisonScreen", () => {
-  it("lists only technical tests and asks to pick one first", async () => {
+  it("shows a type pill for the selected test and hides score UI for psychometric", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await waitFor(() =>
+      expect(screen.getByRole("option", { name: "Psico" })).toBeInTheDocument(),
+    )
+    const select = screen.getByTestId("results-comparison-test")
+    fireEvent.change(select, { target: { value: "test-1" } })
+    expect(screen.getByTestId("assessment-type-badge")).toHaveAttribute("data-status", "technical")
+    expect(screen.getByTestId("assessment-type-badge")).toHaveTextContent("Técnica")
+    fireEvent.change(select, { target: { value: "test-psy" } })
+    expect(screen.getByTestId("assessment-type-badge")).toHaveAttribute("data-status", "psychometric")
+    expect(screen.getByTestId("assessment-type-badge")).toHaveTextContent("Psicométrica")
+  })
+
+  it("lists technical and psychometric tests and asks to pick one first", async () => {
     renderScreen(<PruebasResultsComparisonScreen />)
     await waitFor(() =>
       expect(screen.getByRole("option", { name: "Backend" })).toBeInTheDocument(),
     )
-    expect(screen.queryByRole("option", { name: "Psico" })).not.toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "Psico" })).toBeInTheDocument()
     expect(screen.getByText("Selecciona una prueba para empezar.")).toBeInTheDocument()
     expect(fetchComparison).not.toHaveBeenCalled()
   })

@@ -1989,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Résultats",
-      "description": "Comparez la performance des candidats sur un test technique.",
+      "description": "Comparez les résultats des candidats sur un test technique ou psychométrique.",
       "filters": {
         "title": "Filtres",
         "toggle": "Filtres",
         "regionLabel": "Filtres de comparaison",
         "test": "Test",
         "testPlaceholder": "Sélectionnez un test",
-        "noTests": "Aucun test technique disponible.",
+        "noTests": "Aucun test disponible.",
         "vacancy": "Poste",
         "vacancyPlaceholder": "Sélectionnez un poste",
         "version": "Version",
@@ -2109,12 +2109,99 @@
         "noSessions": "Ce candidat n’a aucune tentative soumise.",
         "noOpenAnswers": "Cette tentative n’a pas de réponses ouvertes.",
         "noAnswerText": "Sans réponse",
-        "pointsLabel": "Points (0 à {max})",
-        "invalidPoints": "Saisissez une valeur entre 0 et {max}.",
-        "grade": "Noter",
-        "regrade": "Mettre à jour",
         "reviewed": "Notée",
-        "notReviewed": "Non notée"
+        "notReviewed": "Non notée",
+        "awardedPoints": "Points attribués : {points} / {max}",
+        "goToReview": "Aller à la révision pour noter"
+      },
+      "interpretation": {
+        "traitsTitle": "Traits de personnalité",
+        "levels": {
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé"
+        },
+        "percentTooltip": "Où se situent ses réponses entre l’option la plus basse (0 %) et la plus haute (100 %). Ce n’est pas une comparaison avec d’autres candidats.",
+        "viewFacets": "Voir les facettes ({count})",
+        "validity": {
+          "reliable": "Réponses fiables",
+          "cautionTitle": "À interpréter avec prudence",
+          "cautionNote": "Cet avis est informatif et ne disqualifie pas le candidat.",
+          "incompleteTitle": "Test incomplet : les niveaux n’ont pas été calculés"
+        },
+        "flags": {
+          "same_answers": "A répondu à {value}% des questions avec la même option.",
+          "long_string": "A choisi la même option pour {value} questions de suite.",
+          "too_fast": "A répondu très vite : {value} s par question (minimum attendu : {threshold} s).",
+          "inconsistent": "A donné des réponses contradictoires dans {value}% des échelles examinées.",
+          "incomplete": "A répondu à {value} questions sur {threshold}.",
+          "unknown": "Schéma de réponses inhabituel."
+        },
+        "summary": {
+          "title": "Résumé pour les RH (IA)",
+          "empty": "Génère un résumé qui relie ce résultat au poste.",
+          "generate": "Générer le résumé avec l’IA",
+          "generating": "Génération du résumé… cela peut prendre quelques secondes",
+          "overview": "Résumé",
+          "strengths": "Points forts pour le poste",
+          "explore": "Points à explorer en entretien",
+          "questions": "Questions d’entretien suggérées",
+          "validityNote": "Note sur la validité",
+          "footer": "Résumé généré par l’IA à partir des résultats calculés. Relisez-le avant toute décision.",
+          "generatedAt": "Généré le {date}",
+          "regenerate": "Régénérer",
+          "regenerateConfirm": "Un nouveau résumé sera généré et remplacera l’actuel. Continuer ?",
+          "confirm": "Continuer",
+          "cancel": "Annuler",
+          "retry": "Réessayer",
+          "errors": {
+            "not_found": "L’évaluation est introuvable.",
+            "conflict": "Impossible de générer un résumé pour cette évaluation.",
+            "ai_failed": "L’IA n’a pas pu générer le résumé. Réessayez dans un instant.",
+            "generic": "Le résumé n’a pas pu être généré. Réessayez."
+          },
+          "generatingAnalyzing": "Analyse des traits…",
+          "generatingWriting": "Rédaction du résumé…",
+          "generatingSlow": "Cela prend plus de temps que d'habitude. Le traitement continue, ne fermez pas cette fenêtre."
+        },
+        "legacyNote": "Ce résultat n’inclut pas d’interprétation : il a été évalué avant qu’elle ne soit disponible."
+      },
+      "psychometric": {
+        "searchLabel": "Rechercher un candidat",
+        "searchPlaceholder": "Nom du candidat",
+        "orderBy": "Trier par",
+        "order": {
+          "date_desc": "Dernier envoi (le plus récent)",
+          "name_asc": "Nom A-Z",
+          "name_desc": "Nom Z-A"
+        },
+        "count": "{count, plural, one {# candidat} other {# candidats}}",
+        "truncated": "{shown} candidats affichés sur {total}. Affinez la recherche pour voir le reste.",
+        "empty": "Aucun candidat n’a envoyé ce test.",
+        "columns": {
+          "candidate": "Candidat",
+          "attempts": "Tentatives",
+          "lastSubmitted": "Dernier envoi",
+          "status": "Statut",
+          "validity": "Validité",
+          "aiSummary": "Résumé IA"
+        },
+        "status": {
+          "scored": "Évaluée",
+          "pending_review": "En révision"
+        },
+        "validity": {
+          "reliable": "Fiable",
+          "caution": "Avec prudence",
+          "incomplete": "Incomplète"
+        },
+        "aiSummary": {
+          "generated": "Généré"
+        },
+        "errors": {
+          "invalidOrder": "Tri non valide.",
+          "notFound": "Le test est introuvable pour ce poste."
+        }
       }
     },
     "wizard": {

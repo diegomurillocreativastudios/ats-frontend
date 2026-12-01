@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 
 import { PruebasResultsCandidatePicker, type PickedCandidate } from "@/components/pruebas/results/pruebas-results-candidate-picker"
+import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { PruebasResultsComparisonChart } from "@/components/pruebas/results/pruebas-results-comparison-chart"
 import { PruebasResultsComparisonTable } from "@/components/pruebas/results/pruebas-results-comparison-table"
+import { PruebasResultsPsychometricPanel } from "@/components/pruebas/results/pruebas-results-psychometric-panel"
 import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
@@ -55,6 +57,7 @@ const PAGE_CLASS = "flex flex-col gap-6 px-4 py-6 md:px-6 lg:px-8"
 
 export function PruebasResultsComparisonScreen() {
   const t = useTranslations("PruebasPortal.resultsComparison")
+  const tKind = useTranslations("PruebasPortal.results.kind")
   const format = useFormatter()
 
   // Step 1: test
@@ -88,13 +91,8 @@ export function PruebasResultsComparisonScreen() {
     setTestsLoading(true)
     setTestsError(null)
     try {
-      // GET /tests takes no filters: keep technical ones client-side.
       const all = await listAssessmentTests()
-      setTests(
-        all
-          .filter((test) => test.kind === "technical")
-          .sort((a, b) => a.title.localeCompare(b.title)),
-      )
+      setTests([...all].sort((a, b) => a.title.localeCompare(b.title)))
     } catch (error) {
       setTestsError(
         resolveResultsComparisonErrorMessage(error, t("errors.generic")),
@@ -137,6 +135,12 @@ export function PruebasResultsComparisonScreen() {
     }
   }, [testId, t])
 
+  const selectedTest = useMemo(
+    () => tests.find((test) => test.id === testId) ?? null,
+    [tests, testId],
+  )
+  const isPsychometric = selectedTest?.kind === "psychometric"
+
   const vacancyOptions = useMemo(() => vacancyOptionsFromLinks(links), [links])
   const versionOptions = useMemo(
     () => versionOptionsForVacancy(links, vacancyId),
@@ -167,7 +171,8 @@ export function PruebasResultsComparisonScreen() {
   const topInvalid = mode === "top" && topValue == null
 
   const query = useMemo<ResultsComparisonQuery | null>(() => {
-    if (!testId || !vacancyId || !versionId) return null
+    // Personality tests have their own endpoint and panel (no ranking).
+    if (!testId || !vacancyId || !versionId || isPsychometric) return null
     const candidate: Partial<ResultsComparisonQuery> = {
       vacancyId,
       testId,
@@ -178,7 +183,7 @@ export function PruebasResultsComparisonScreen() {
       orderBy,
     }
     return isResultsComparisonQueryReady(candidate) ? candidate : null
-  }, [testId, vacancyId, versionId, mode, picked, topValue, orderBy])
+  }, [testId, vacancyId, versionId, isPsychometric, mode, picked, topValue, orderBy])
 
   const queryKey = query ? JSON.stringify(query) : null
   const latestRequest = useRef(0)
@@ -226,6 +231,7 @@ export function PruebasResultsComparisonScreen() {
   else if (!linksLoading && !linksError && links.length === 0) {
     emptyHint = t("states.noLinks")
   } else if (filtersIncomplete) emptyHint = t("states.selectVacancy")
+  else if (isPsychometric) emptyHint = null
   else if (mode === "manual" && picked.length === 0) {
     emptyHint = t("states.selectCandidates")
   } else if (topInvalid) emptyHint = t("states.invalidTop")
@@ -266,6 +272,12 @@ export function PruebasResultsComparisonScreen() {
                   </option>
                 ))}
               </select>
+              {selectedTest ? (
+                <AssessmentTypeBadge
+                  kind={selectedTest.kind}
+                  label={tKind(selectedTest.kind)}
+                />
+              ) : null}
               {testsError ? (
                 <p role="alert" className="font-sans text-xs text-red-700">
                   {testsError}{" "}
@@ -341,6 +353,7 @@ export function PruebasResultsComparisonScreen() {
             </div>
           </div>
 
+          {isPsychometric ? null : (
           <fieldset
             className="flex flex-col gap-4 border-t border-border pt-4"
             disabled={filtersIncomplete}
@@ -467,6 +480,7 @@ export function PruebasResultsComparisonScreen() {
               />
             ) : null}
           </fieldset>
+          )}
         </div>
       </ResponsiveFilters>
 
@@ -498,6 +512,15 @@ export function PruebasResultsComparisonScreen() {
               {t("errors.retry")}
             </button>
           }
+        />
+      ) : null}
+
+      {isPsychometric && testId && vacancyId && versionId ? (
+        <PruebasResultsPsychometricPanel
+          vacancyId={vacancyId}
+          testId={testId}
+          testVersionId={versionId}
+          testTitle={selectedTest?.title ?? null}
         />
       ) : null}
 
@@ -561,8 +584,9 @@ export function PruebasResultsComparisonScreen() {
       <PruebasResultsDetailModal
         assignmentId={detailItem?.assignmentId ?? null}
         candidateName={detailItem?.candidateName ?? ""}
+        kind={selectedTest?.kind ?? null}
+        testTitle={selectedTest?.title ?? null}
         onClose={() => setDetailItem(null)}
-        onReviewed={() => setReloadToken((token) => token + 1)}
       />
     </div>
   )

@@ -1989,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Ergebnisse",
-      "description": "Vergleiche die Leistung der Kandidaten bei einem technischen Test.",
+      "description": "Vergleiche die Ergebnisse der Kandidaten bei einem technischen oder psychometrischen Test.",
       "filters": {
         "title": "Filter",
         "toggle": "Filter",
         "regionLabel": "Vergleichsfilter",
         "test": "Test",
         "testPlaceholder": "Test auswählen",
-        "noTests": "Keine technischen Tests verfügbar.",
+        "noTests": "Keine Tests verfügbar.",
         "vacancy": "Stelle",
         "vacancyPlaceholder": "Stelle auswählen",
         "version": "Version",
@@ -2109,12 +2109,99 @@
         "noSessions": "Dieser Kandidat hat keine abgegebenen Versuche.",
         "noOpenAnswers": "Dieser Versuch hat keine offenen Antworten.",
         "noAnswerText": "Keine Antwort",
-        "pointsLabel": "Punkte (0 bis {max})",
-        "invalidPoints": "Gib einen Wert zwischen 0 und {max} ein.",
-        "grade": "Bewerten",
-        "regrade": "Aktualisieren",
         "reviewed": "Bewertet",
-        "notReviewed": "Nicht bewertet"
+        "notReviewed": "Nicht bewertet",
+        "awardedPoints": "Vergebene Punkte: {points} / {max}",
+        "goToReview": "Zur Prüfung, um zu bewerten"
+      },
+      "interpretation": {
+        "traitsTitle": "Persönlichkeitsmerkmale",
+        "levels": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch"
+        },
+        "percentTooltip": "Wo die Antworten zwischen der niedrigsten Option (0 %) und der höchsten (100 %) liegen. Es ist kein Vergleich mit anderen Kandidaten.",
+        "viewFacets": "Facetten anzeigen ({count})",
+        "validity": {
+          "reliable": "Zuverlässige Antworten",
+          "cautionTitle": "Mit Vorsicht interpretieren",
+          "cautionNote": "Dieser Hinweis dient nur zur Information und disqualifiziert die Person nicht.",
+          "incompleteTitle": "Unvollständiger Test: Es wurden keine Stufen berechnet"
+        },
+        "flags": {
+          "same_answers": "Hat {value}% der Fragen mit derselben Option beantwortet.",
+          "long_string": "Hat bei {value} Fragen in Folge dieselbe Option gewählt.",
+          "too_fast": "Sehr schnell geantwortet: {value} s pro Frage (erwartetes Minimum: {threshold} s).",
+          "inconsistent": "Hat in {value}% der geprüften Skalen widersprüchlich geantwortet.",
+          "incomplete": "{value} von {threshold} Fragen beantwortet.",
+          "unknown": "Ungewöhnliches Antwortmuster."
+        },
+        "summary": {
+          "title": "Zusammenfassung für HR (KI)",
+          "empty": "Erstellt eine Zusammenfassung, die dieses Ergebnis mit der Stelle in Beziehung setzt.",
+          "generate": "KI-Zusammenfassung erstellen",
+          "generating": "Zusammenfassung wird erstellt… das kann einige Sekunden dauern",
+          "overview": "Zusammenfassung",
+          "strengths": "Stärken für die Stelle",
+          "explore": "Punkte für das Interview",
+          "questions": "Vorgeschlagene Interviewfragen",
+          "validityNote": "Hinweis zur Validität",
+          "footer": "Von der KI aus den berechneten Ergebnissen erstellte Zusammenfassung. Bitte vor jeder Entscheidung prüfen.",
+          "generatedAt": "Erstellt am {date}",
+          "regenerate": "Neu erstellen",
+          "regenerateConfirm": "Es wird eine neue Zusammenfassung erstellt, die die aktuelle ersetzt. Fortfahren?",
+          "confirm": "Fortfahren",
+          "cancel": "Abbrechen",
+          "retry": "Erneut versuchen",
+          "errors": {
+            "not_found": "Die Bewertung wurde nicht gefunden.",
+            "conflict": "Für diese Bewertung kann keine Zusammenfassung erstellt werden.",
+            "ai_failed": "Die KI konnte die Zusammenfassung nicht erstellen. Versuche es gleich noch einmal.",
+            "generic": "Die Zusammenfassung konnte nicht erstellt werden. Versuche es erneut."
+          },
+          "generatingAnalyzing": "Eigenschaften werden analysiert…",
+          "generatingWriting": "Zusammenfassung wird verfasst…",
+          "generatingSlow": "Das dauert länger als üblich. Der Vorgang läuft noch, bitte schließen Sie dieses Fenster nicht."
+        },
+        "legacyNote": "Dieses Ergebnis enthält keine Interpretation: Es wurde bewertet, bevor sie verfügbar war."
+      },
+      "psychometric": {
+        "searchLabel": "Kandidat suchen",
+        "searchPlaceholder": "Name des Kandidaten",
+        "orderBy": "Sortieren nach",
+        "order": {
+          "date_desc": "Letzte Abgabe (neueste)",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A"
+        },
+        "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}",
+        "truncated": "{shown} von {total} Kandidaten werden angezeigt. Verfeinere die Suche, um den Rest zu sehen.",
+        "empty": "Kein Kandidat hat diesen Test abgegeben.",
+        "columns": {
+          "candidate": "Kandidat",
+          "attempts": "Versuche",
+          "lastSubmitted": "Letzte Abgabe",
+          "status": "Status",
+          "validity": "Validität",
+          "aiSummary": "KI-Zusammenfassung"
+        },
+        "status": {
+          "scored": "Bewertet",
+          "pending_review": "In Prüfung"
+        },
+        "validity": {
+          "reliable": "Zuverlässig",
+          "caution": "Mit Vorsicht",
+          "incomplete": "Unvollständig"
+        },
+        "aiSummary": {
+          "generated": "Erstellt"
+        },
+        "errors": {
+          "invalidOrder": "Ungültige Sortierung.",
+          "notFound": "Der Test wurde für diese Stelle nicht gefunden."
+        }
       }
     },
     "wizard": {
