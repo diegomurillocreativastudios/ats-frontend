@@ -80,6 +80,72 @@ export interface AssignmentOpenAnswer {
 
 export type AssignmentSessionScoring = "scored" | "pending_review" | "other"
 
+export type PsychometricLevel = "low" | "medium" | "high"
+export type PsychometricValidityStatus = "reliable" | "caution" | "incomplete"
+/** The backend may add codes; unknown ones are kept as plain strings. */
+export type PsychometricValidityCode =
+  | "same_answers"
+  | "long_string"
+  | "too_fast"
+  | "inconsistent"
+  | "incomplete"
+  | (string & {})
+export type PsychometricAlignmentKind = "strength" | "explore"
+
+export interface PsychometricValidityFlag {
+  code: PsychometricValidityCode
+  value: number
+  threshold: number
+}
+
+export interface PsychometricValidity {
+  status: PsychometricValidityStatus
+  neverDisqualifies: boolean
+  /** Empty when `status === "reliable"`. */
+  flags: PsychometricValidityFlag[]
+}
+
+export interface PsychometricScale {
+  key: string
+  displayName: string
+  /** 0-100. Not a percentile and not a grade. */
+  percent: number
+  level: PsychometricLevel
+  text: string | null
+  itemCount: number
+  /** Empty for Mini-IPIP / IPIP-50 and always empty inside a facet. */
+  facets: PsychometricScale[]
+}
+
+export interface PsychometricInterpretation {
+  validity: PsychometricValidity
+  /** Empty when `validity.status === "incomplete"`. */
+  traits: PsychometricScale[]
+}
+
+export interface PsychometricAlignmentPoint {
+  scaleKey: string
+  displayName: string
+  percent: number
+  level: PsychometricLevel
+  kind: PsychometricAlignmentKind
+  text: string
+}
+
+export interface PsychometricAiSummary {
+  isAiGenerated: boolean
+  validityStatus: "reliable" | "caution"
+  /** Paragraphs separated by a blank line. */
+  overview: string
+  alignment: PsychometricAlignmentPoint[]
+  interviewQuestions: string[]
+  validityNote: string | null
+  model: string
+  promptVersion: string
+  generatedAtUtc: string
+  generatedByUserId: string | null
+}
+
 export interface AssignmentResultSession {
   sessionId: string
   attemptNumber: number
@@ -89,6 +155,10 @@ export interface AssignmentResultSession {
   /** Fraction 0-1 (unlike the comparison endpoint, which is 0-100). */
   normalizedScore: number | null
   openAnswers: AssignmentOpenAnswer[]
+  /** null = technical test or result scored before T2796 (or backend not deployed). */
+  interpretation: PsychometricInterpretation | null
+  /** null = nobody generated it yet (or it does not apply). */
+  aiSummary: PsychometricAiSummary | null
 }
 
 export interface AssignmentResult {
@@ -305,6 +375,123 @@ export function normalizeAssignmentOpenAnswer(
   }
 }
 
+function normalizeLevel(raw: unknown): PsychometricLevel | null {
+  return raw === "low" || raw === "medium" || raw === "high" ? raw : null
+}
+
+function normalizeScale(
+  raw: unknown,
+  allowFacets: boolean,
+): PsychometricScale | null {
+  const record = asRecord(raw)
+  if (!record) return null
+  const key = pickString(record, ["key", "Key"])
+  const percent = pickNumberOrNull(record, ["percent", "Percent"])
+  const level = normalizeLevel(record.level ?? record.Level)
+  if (!key || percent == null || !level) return null
+  return {
+    key,
+    displayName: pickString(record, ["displayName", "DisplayName"]) ?? key,
+    percent,
+    level,
+    text: pickString(record, ["text", "Text"]),
+    itemCount: pickNumberOrNull(record, ["itemCount", "ItemCount"]) ?? 0,
+    facets: allowFacets
+      ? pickArray(record, ["facets", "Facets"])
+          .map((facet) => normalizeScale(facet, false))
+          .filter((f): f is PsychometricScale => f != null)
+      : [],
+  }
+}
+
+export function normalizeInterpretation(
+  raw: unknown,
+): PsychometricInterpretation | null {
+  const record = asRecord(raw)
+  if (!record) return null
+  const validityRaw = asRecord(record.validity ?? record.Validity)
+  if (!validityRaw) return null
+  const statusRaw = pickString(validityRaw, ["status", "Status"])
+  if (
+    statusRaw !== "reliable" &&
+    statusRaw !== "caution" &&
+    statusRaw !== "incomplete"
+  ) {
+    return null
+  }
+  const flags = pickArray(validityRaw, ["flags", "Flags"])
+    .map((item): PsychometricValidityFlag | null => {
+      const flag = asRecord(item)
+      const code = flag ? pickString(flag, ["code", "Code"]) : null
+      if (!flag || !code) return null
+      return {
+        code,
+        value: pickNumberOrNull(flag, ["value", "Value"]) ?? 0,
+        threshold: pickNumberOrNull(flag, ["threshold", "Threshold"]) ?? 0,
+      }
+    })
+    .filter((f): f is PsychometricValidityFlag => f != null)
+  return {
+    validity: { status: statusRaw, neverDisqualifies: true, flags },
+    traits: pickArray(record, ["traits", "Traits"])
+      .map((trait) => normalizeScale(trait, true))
+      .filter((t): t is PsychometricScale => t != null),
+  }
+}
+
+export function normalizeAiSummary(raw: unknown): PsychometricAiSummary | null {
+  const record = asRecord(raw)
+  if (!record) return null
+  const overview = pickString(record, ["overview", "Overview"])
+  if (!overview) return null
+  const alignment = pickArray(record, ["alignment", "Alignment"])
+    .map((item): PsychometricAlignmentPoint | null => {
+      const point = asRecord(item)
+      if (!point) return null
+      const kind = pickString(point, ["kind", "Kind"])
+      const level = normalizeLevel(point.level ?? point.Level)
+      const percent = pickNumberOrNull(point, ["percent", "Percent"])
+      if (
+        (kind !== "strength" && kind !== "explore") ||
+        !level ||
+        percent == null
+      ) {
+        return null
+      }
+      return {
+        scaleKey: pickString(point, ["scaleKey", "ScaleKey"]) ?? "",
+        displayName: pickString(point, ["displayName", "DisplayName"]) ?? "",
+        percent,
+        level,
+        kind,
+        text: pickString(point, ["text", "Text"]) ?? "",
+      }
+    })
+    .filter((p): p is PsychometricAlignmentPoint => p != null)
+  return {
+    isAiGenerated: true,
+    validityStatus:
+      pickString(record, ["validityStatus", "ValidityStatus"]) === "caution"
+        ? "caution"
+        : "reliable",
+    overview,
+    alignment,
+    interviewQuestions: pickArray(record, [
+      "interviewQuestions",
+      "InterviewQuestions",
+    ]).filter((q): q is string => typeof q === "string" && q.trim() !== ""),
+    validityNote: pickString(record, ["validityNote", "ValidityNote"]),
+    model: pickString(record, ["model", "Model"]) ?? "",
+    promptVersion: pickString(record, ["promptVersion", "PromptVersion"]) ?? "",
+    generatedAtUtc:
+      pickString(record, ["generatedAtUtc", "GeneratedAtUtc"]) ?? "",
+    generatedByUserId: pickString(record, [
+      "generatedByUserId",
+      "GeneratedByUserId",
+    ]),
+  }
+}
+
 export function normalizeAssignmentResult(
   raw: unknown,
 ): AssignmentResult | null {
@@ -334,6 +521,10 @@ export function normalizeAssignmentResult(
         openAnswers: pickArray(record, ["openAnswers", "OpenAnswers"])
           .map(normalizeAssignmentOpenAnswer)
           .filter((a): a is AssignmentOpenAnswer => a != null),
+        interpretation: normalizeInterpretation(
+          record.interpretation ?? record.Interpretation,
+        ),
+        aiSummary: normalizeAiSummary(record.aiSummary ?? record.AiSummary),
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
@@ -349,6 +540,191 @@ export async function fetchAssignmentResult(
   const result = normalizeAssignmentResult(raw)
   if (!result) throw new Error("Respuesta de resultado inválida")
   return result
+}
+
+export type AiSummaryErrorKind =
+  | "not_found"
+  | "conflict"
+  | "ai_failed"
+  | "generic"
+
+/** Classifies by HTTP status only: the backend `message` is English, for logs. */
+export function classifyAiSummaryError(error: unknown): AiSummaryErrorKind {
+  const status =
+    typeof error === "object" && error !== null && "status" in error
+      ? (error as ApiClientError).status
+      : null
+  if (status === 404) return "not_found"
+  if (status === 409) return "conflict"
+  if (status === 503) return "ai_failed"
+  return "generic"
+}
+
+/**
+ * Generates (or regenerates) the AI summary of the latest submitted attempt.
+ * Slow (a model is behind it) and billed per call: only call it from a click.
+ */
+export async function generateAssignmentAiSummary(
+  assignmentId: string,
+): Promise<PsychometricAiSummary> {
+  const raw = await apiClient.post(
+    `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/ai-summary`,
+    undefined,
+  )
+  const summary = normalizeAiSummary(raw)
+  if (!summary) throw new Error("Respuesta de resumen con IA inválida")
+  return summary
+}
+
+export const PSYCHOMETRIC_RESPONDENTS_PATH = `${RESULTS_COMPARISON_PATH}/psychometric`
+
+/** There is no score ordering: personality tests have no ranking. */
+export type PsychometricRespondentsOrderBy =
+  | "date_desc"
+  | "name_asc"
+  | "name_desc"
+
+export const PSYCHOMETRIC_ORDER_OPTIONS: readonly PsychometricRespondentsOrderBy[] =
+  ["date_desc", "name_asc", "name_desc"]
+
+export const PSYCHOMETRIC_DEFAULT_PAGE_SIZE = 20
+
+export interface PsychometricRespondentsQuery {
+  vacancyId: string
+  testId: string
+  testVersionId?: string | null
+  orderBy?: PsychometricRespondentsOrderBy
+  search?: string | null
+  page?: number
+  pageSize?: number
+}
+
+export interface PsychometricRespondentItem {
+  candidateProfileId: string
+  applicationId: string
+  /** Use it for `/result` and `/ai-summary`. */
+  assignmentId: string
+  sessionId: string
+  candidateName: string
+  attempts: number
+  lastSubmittedAt: string | null
+  status: ComparisonItemStatus
+  /** null = scored before T2796. */
+  validityStatus: PsychometricValidityStatus | null
+  hasAiSummary: boolean
+}
+
+export interface PsychometricRespondents {
+  testVersionId: string
+  versionNumber: number
+  totalCount: number
+  truncated: boolean
+  page: number
+  pageSize: number
+  items: PsychometricRespondentItem[]
+}
+
+export function buildPsychometricRespondentsPath(
+  query: PsychometricRespondentsQuery,
+): string {
+  const params = new URLSearchParams()
+  params.set("vacancyId", query.vacancyId)
+  params.set("testId", query.testId)
+  if (query.testVersionId) params.set("testVersionId", query.testVersionId)
+  if (query.orderBy) params.set("orderBy", query.orderBy)
+  const search = query.search?.trim()
+  if (search) params.set("search", search)
+  if (query.page != null) params.set("page", String(Math.floor(query.page)))
+  if (query.pageSize != null) {
+    params.set("pageSize", String(Math.floor(query.pageSize)))
+  }
+  return `${PSYCHOMETRIC_RESPONDENTS_PATH}?${params.toString()}`
+}
+
+export function normalizePsychometricRespondentItem(
+  raw: unknown,
+): PsychometricRespondentItem | null {
+  const record = asRecord(raw)
+  if (!record) return null
+  const assignmentId = pickString(record, ["assignmentId", "AssignmentId"])
+  const candidateProfileId = pickString(record, [
+    "candidateProfileId",
+    "CandidateProfileId",
+  ])
+  if (!assignmentId || !candidateProfileId) return null
+  const validityRaw = pickString(record, ["validityStatus", "ValidityStatus"])
+  const statusRaw = pickString(record, ["status", "Status"])
+  return {
+    candidateProfileId,
+    applicationId: pickString(record, ["applicationId", "ApplicationId"]) ?? "",
+    assignmentId,
+    sessionId: pickString(record, ["sessionId", "SessionId"]) ?? "",
+    candidateName:
+      pickString(record, ["candidateName", "CandidateName"]) ?? "—",
+    attempts: Math.max(
+      0,
+      Math.floor(pickNumberOrNull(record, ["attempts", "Attempts"]) ?? 0),
+    ),
+    lastSubmittedAt: pickString(record, ["lastSubmittedAt", "LastSubmittedAt"]),
+    status: statusRaw === "pending_review" ? "pending_review" : "scored",
+    validityStatus:
+      validityRaw === "reliable" ||
+      validityRaw === "caution" ||
+      validityRaw === "incomplete"
+        ? validityRaw
+        : null,
+    hasAiSummary: pickBoolean(record, ["hasAiSummary", "HasAiSummary"]) ?? false,
+  }
+}
+
+export function normalizePsychometricRespondents(
+  raw: unknown,
+): PsychometricRespondents | null {
+  const root = asRecord(raw)
+  if (!root) return null
+  const items = pickArray(root, ["items", "Items"])
+    .map(normalizePsychometricRespondentItem)
+    .filter((item): item is PsychometricRespondentItem => item != null)
+  return {
+    testVersionId: pickString(root, ["testVersionId", "TestVersionId"]) ?? "",
+    versionNumber:
+      pickNumberOrNull(root, ["versionNumber", "VersionNumber"]) ?? 0,
+    totalCount:
+      pickNumberOrNull(root, ["totalCount", "TotalCount"]) ?? items.length,
+    truncated: pickBoolean(root, ["truncated", "Truncated"]) ?? false,
+    page: pickNumberOrNull(root, ["page", "Page"]) ?? 1,
+    pageSize:
+      pickNumberOrNull(root, ["pageSize", "PageSize"]) ??
+      PSYCHOMETRIC_DEFAULT_PAGE_SIZE,
+    items,
+  }
+}
+
+export async function fetchPsychometricRespondents(
+  query: PsychometricRespondentsQuery,
+): Promise<PsychometricRespondents> {
+  const raw = await apiClient.get(buildPsychometricRespondentsPath(query))
+  const respondents = normalizePsychometricRespondents(raw)
+  if (!respondents) throw new Error("Respuesta de candidatos inválida")
+  return respondents
+}
+
+export type PsychometricRespondentsErrorKind =
+  | "invalid_order"
+  | "not_found"
+  | "generic"
+
+/** By status only: the backend message is English, for logs. */
+export function classifyPsychometricRespondentsError(
+  error: unknown,
+): PsychometricRespondentsErrorKind {
+  const status =
+    typeof error === "object" && error !== null && "status" in error
+      ? (error as ApiClientError).status
+      : null
+  if (status === 400) return "invalid_order"
+  if (status === 404) return "not_found"
+  return "generic"
 }
 
 /** Grades an open answer. The backend answers with the recalculated `/result`. */

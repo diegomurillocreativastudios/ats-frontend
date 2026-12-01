@@ -1989,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Resultados",
-      "description": "Compara el desempeño de los candidatos en una prueba técnica.",
+      "description": "Compara el desempeño de los candidatos en una prueba técnica o psicométrica.",
       "filters": {
         "title": "Filtros",
         "toggle": "Filtros",
         "regionLabel": "Filtros de comparación",
         "test": "Prueba",
         "testPlaceholder": "Selecciona una prueba",
-        "noTests": "No hay pruebas técnicas disponibles.",
+        "noTests": "No hay pruebas disponibles.",
         "vacancy": "Vacante",
         "vacancyPlaceholder": "Selecciona una vacante",
         "version": "Versión",
@@ -2109,12 +2109,99 @@
         "noSessions": "Este candidato no tiene intentos enviados.",
         "noOpenAnswers": "Este intento no tiene respuestas abiertas.",
         "noAnswerText": "Sin respuesta",
-        "pointsLabel": "Puntos (0 a {max})",
-        "invalidPoints": "Ingresa un valor entre 0 y {max}.",
-        "grade": "Calificar",
-        "regrade": "Actualizar",
         "reviewed": "Calificada",
-        "notReviewed": "Sin calificar"
+        "notReviewed": "Sin calificar",
+        "awardedPoints": "Puntos otorgados: {points} / {max}",
+        "goToReview": "Ir a Revisión para calificar"
+      },
+      "interpretation": {
+        "traitsTitle": "Rasgos de personalidad",
+        "levels": {
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        },
+        "percentTooltip": "Dónde quedan sus respuestas entre la opción más baja (0 %) y la más alta (100 %). No es una comparación con otros candidatos.",
+        "viewFacets": "Ver facetas ({count})",
+        "validity": {
+          "reliable": "Respuestas confiables",
+          "cautionTitle": "Interpretar con cautela",
+          "cautionNote": "Este aviso es informativo y no descalifica al candidato.",
+          "incompleteTitle": "Prueba incompleta: no se calcularon niveles"
+        },
+        "flags": {
+          "same_answers": "Respondió el {value}% de las preguntas con la misma opción.",
+          "long_string": "Contestó {value} preguntas seguidas con la misma opción.",
+          "too_fast": "Respondió muy rápido: {value} s por pregunta (mínimo esperado: {threshold} s).",
+          "inconsistent": "Dio respuestas contradictorias en el {value}% de las escalas revisadas.",
+          "incomplete": "Respondió {value} de {threshold} preguntas.",
+          "unknown": "Patrón de respuestas inusual."
+        },
+        "summary": {
+          "title": "Resumen para RRHH (IA)",
+          "empty": "Genera un resumen que relaciona este resultado con la vacante.",
+          "generate": "Generar resumen con IA",
+          "generating": "Generando resumen… puede tardar unos segundos",
+          "overview": "Resumen",
+          "strengths": "Fortalezas para el puesto",
+          "explore": "Puntos a explorar en la entrevista",
+          "questions": "Preguntas sugeridas para la entrevista",
+          "validityNote": "Nota sobre la validez",
+          "footer": "Resumen generado por IA a partir de los resultados calculados. Revísalo antes de tomar cualquier decisión.",
+          "generatedAt": "Generado el {date}",
+          "regenerate": "Regenerar",
+          "regenerateConfirm": "Se generará un nuevo resumen y reemplazará el actual. ¿Continuar?",
+          "confirm": "Continuar",
+          "cancel": "Cancelar",
+          "retry": "Reintentar",
+          "errors": {
+            "not_found": "No se encontró la evaluación.",
+            "conflict": "No se puede generar el resumen para esta evaluación.",
+            "ai_failed": "La IA no pudo generar el resumen. Intenta de nuevo en un momento.",
+            "generic": "No se pudo generar el resumen. Intenta de nuevo."
+          },
+          "generatingAnalyzing": "Analizando los rasgos…",
+          "generatingWriting": "Redactando el resumen…",
+          "generatingSlow": "Está tardando más de lo normal. Sigue en curso, no cierres esta ventana."
+        },
+        "legacyNote": "Este resultado no incluye interpretación: se calificó antes de que estuviera disponible."
+      },
+      "psychometric": {
+        "searchLabel": "Buscar candidato",
+        "searchPlaceholder": "Nombre del candidato",
+        "orderBy": "Ordenar por",
+        "order": {
+          "date_desc": "Último envío (más reciente)",
+          "name_asc": "Nombre A-Z",
+          "name_desc": "Nombre Z-A"
+        },
+        "count": "{count, plural, one {# candidato} other {# candidatos}}",
+        "truncated": "Se muestran {shown} de {total} candidatos. Afina la búsqueda para ver el resto.",
+        "empty": "Ningún candidato ha enviado esta prueba.",
+        "columns": {
+          "candidate": "Candidato",
+          "attempts": "Intentos",
+          "lastSubmitted": "Último envío",
+          "status": "Estado",
+          "validity": "Validez",
+          "aiSummary": "Resumen IA"
+        },
+        "status": {
+          "scored": "Calificada",
+          "pending_review": "En revisión"
+        },
+        "validity": {
+          "reliable": "Confiable",
+          "caution": "Con cautela",
+          "incomplete": "Incompleta"
+        },
+        "aiSummary": {
+          "generated": "Generado"
+        },
+        "errors": {
+          "invalidOrder": "Orden no válido.",
+          "notFound": "No se encontró la prueba para esta vacante."
+        }
       }
     },
     "wizard": {

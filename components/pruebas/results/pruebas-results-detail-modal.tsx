@@ -1,66 +1,41 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { PsychometricInterpretation } from "@/components/pruebas/results/psychometric-interpretation"
+import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import Modal from "@/components/ui/Modal"
 import {
   fetchAssignmentResult,
   resolveResultsComparisonErrorMessage,
-  reviewOpenAnswer,
   type AssignmentOpenAnswer,
   type AssignmentResult,
+  type PsychometricAiSummary,
 } from "@/lib/api/recruiter-assessments-results"
+import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
+import type { AssessmentKind } from "@/lib/pruebas/types"
 import { fractionToPercent } from "@/lib/pruebas/results-comparison"
-
-const INPUT_CLASS =
-  "h-11 w-24 shrink-0 rounded-lg border border-slate-300 bg-white px-3 shadow-sm font-sans text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
 
 export interface PruebasResultsDetailModalProps {
   assignmentId: string | null
   candidateName: string
+  /** Type of the selected test, shown as a pill so the result reads in context. */
+  kind?: AssessmentKind | null
+  /** Name of the test, shown as the title of each attempt card. */
+  testTitle?: string | null
   onClose: () => void
-  /** Called after an open answer was graded so the comparison can refresh. */
-  onReviewed: () => void
 }
 
-function parsePoints(raw: string, max: number): number | null {
-  const normalized = raw.trim().replace(",", ".")
-  if (!/^\d+(\.\d+)?$/.test(normalized)) return null
-  const value = Number(normalized)
-  return value >= 0 && value <= max ? value : null
-}
-
-function OpenAnswerRow({
-  answer,
-  onGrade,
-}: {
-  answer: AssignmentOpenAnswer
-  onGrade: (answerId: string, points: number) => Promise<string | null>
-}) {
+/**
+ * Results only shows. Grading happens in Review (one link per attempt, below
+ * the answers), so there are no inputs here.
+ */
+function OpenAnswerRow({ answer }: { answer: AssignmentOpenAnswer }) {
   const t = useTranslations("PruebasPortal.resultsComparison.detail")
-  const [value, setValue] = useState(
-    answer.manualPoints != null ? String(answer.manualPoints) : "",
-  )
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  async function submit() {
-    const points = parsePoints(value, answer.maxPoints)
-    if (points == null) {
-      setError(t("invalidPoints", { max: answer.maxPoints }))
-      return
-    }
-    setError(null)
-    setSaving(true)
-    const failure = await onGrade(answer.answerId, points)
-    setSaving(false)
-    if (failure) setError(failure)
-  }
-
-  const inputId = `answer-points-${answer.answerId}`
   return (
     <li
       className="flex flex-col gap-3 rounded-lg border border-slate-300 bg-white p-4 shadow-sm"
@@ -86,36 +61,15 @@ function OpenAnswerRow({
       <p className="whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 p-3 font-sans text-sm text-foreground">
         {answer.text || t("noAnswerText")}
       </p>
-      <div className="flex flex-col gap-1.5 sm:max-w-xs">
-        <label
-          htmlFor={inputId}
-          className="font-sans text-xs font-medium text-muted-foreground"
+      {answer.reviewed && answer.manualPoints != null ? (
+        <p
+          className="font-sans text-sm text-foreground"
+          data-testid="results-comparison-answer-points"
         >
-          {t("pointsLabel", { max: answer.maxPoints })}
-        </label>
-        <div className="flex items-center gap-2">
-          <input
-            id={inputId}
-            inputMode="decimal"
-            className={INPUT_CLASS}
-            value={value}
-            disabled={saving}
-            aria-invalid={error ? true : undefined}
-            onChange={(event) => setValue(event.target.value)}
-          />
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void submit()}
-            className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-vo-purple bg-vo-purple px-4 font-sans text-sm font-medium text-white shadow-sm hover:bg-vo-purple-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {answer.reviewed ? t("regrade") : t("grade")}
-          </button>
-        </div>
-      </div>
-      {error ? (
-        <p role="alert" className="font-sans text-xs text-red-700">
-          {error}
+          {t("awardedPoints", {
+            points: answer.manualPoints,
+            max: answer.maxPoints,
+          })}
         </p>
       ) : null}
     </li>
@@ -125,11 +79,16 @@ function OpenAnswerRow({
 export function PruebasResultsDetailModal({
   assignmentId,
   candidateName,
+  kind = null,
+  testTitle = null,
   onClose,
-  onReviewed,
 }: PruebasResultsDetailModalProps) {
   const t = useTranslations("PruebasPortal.resultsComparison.detail")
   const tErrors = useTranslations("PruebasPortal.resultsComparison.errors")
+  const tKind = useTranslations("PruebasPortal.results.kind")
+  const tInterpretation = useTranslations(
+    "PruebasPortal.resultsComparison.interpretation",
+  )
 
   const [result, setResult] = useState<AssignmentResult | null>(null)
   const [isLoading, setIsLoading] = useState(false)
@@ -157,19 +116,22 @@ export function PruebasResultsDetailModal({
     if (assignmentId) void load(assignmentId)
   }, [assignmentId, load])
 
-  // Resolves to an error message, or null when the grade was saved.
-  const handleGrade = useCallback(
-    async (answerId: string, points: number): Promise<string | null> => {
-      try {
-        // The review endpoint returns the recalculated /result.
-        setResult(await reviewOpenAnswer(answerId, points))
-        onReviewed()
-        return null
-      } catch (error) {
-        return resolveResultsComparisonErrorMessage(error, tErrors("generic"))
-      }
+  const handleSummaryChange = useCallback(
+    (sessionId: string, aiSummary: PsychometricAiSummary) => {
+      setResult((current) =>
+        current
+          ? {
+              ...current,
+              sessions: current.sessions.map((session) =>
+                session.sessionId === sessionId
+                  ? { ...session, aiSummary }
+                  : session,
+              ),
+            }
+          : current,
+      )
     },
-    [onReviewed, tErrors],
+    [],
   )
 
   return (
@@ -180,6 +142,9 @@ export function PruebasResultsDetailModal({
       size="lg"
     >
       <div className="flex flex-col gap-4" data-testid="results-comparison-detail">
+        {kind ? (
+          <AssessmentTypeBadge kind={kind} label={tKind(kind)} />
+        ) : null}
         {isLoading ? <LoadingSkeleton rows={3} /> : null}
         {loadError ? (
           <ErrorState
@@ -204,18 +169,31 @@ export function PruebasResultsDetailModal({
           </p>
         ) : null}
         {result?.sessions.map((session) => {
+          const latestAttempt = Math.max(
+            ...result.sessions.map((s) => s.attemptNumber),
+          )
           const percent = fractionToPercent(session.normalizedScore)
           return (
             <section
               key={session.sessionId}
-              className="flex flex-col gap-3 rounded-xl border border-border p-4"
+              className="flex flex-col gap-4 rounded-xl border border-slate-300 bg-white p-4 shadow-sm"
               data-testid="results-comparison-session"
             >
-              <header className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                <h3 className="font-display text-base font-semibold text-foreground">
-                  {t("attempt", { number: session.attemptNumber })}
-                </h3>
-                <span className="font-sans text-sm text-muted-foreground">
+              <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-200 pb-3">
+                <div className="min-w-0">
+                  <h3 className="font-display text-base font-semibold text-foreground">
+                    {testTitle ?? t("attempt", { number: session.attemptNumber })}
+                  </h3>
+                  {testTitle ? (
+                    <p className="font-sans text-xs text-muted-foreground">
+                      {t("attempt", { number: session.attemptNumber })}
+                    </p>
+                  ) : null}
+                </div>
+                <span
+                  className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2.5 py-1 font-sans text-xs font-medium text-slate-800"
+                  data-testid="results-comparison-scoring"
+                >
                   {t(`scoring.${session.scoringStatus}`)}
                 </span>
                 {session.rawScore != null && session.maxScore != null ? (
@@ -228,21 +206,43 @@ export function PruebasResultsDetailModal({
                   </span>
                 ) : null}
               </header>
+              {assignmentId ? (
+                <PsychometricInterpretation
+                  assignmentId={assignmentId}
+                  session={session}
+                  canGenerateSummary={session.attemptNumber === latestAttempt}
+                  onSummaryChange={handleSummaryChange}
+                />
+              ) : null}
               {session.openAnswers.length === 0 ? (
-                <p className="font-sans text-sm text-muted-foreground">
-                  {t("noOpenAnswers")}
-                </p>
+                session.interpretation ? null : kind === "psychometric" ? (
+                  <p
+                    className="font-sans text-sm text-muted-foreground"
+                    data-testid="results-comparison-legacy-note"
+                  >
+                    {tInterpretation("legacyNote")}
+                  </p>
+                ) : (
+                  <p className="font-sans text-sm text-muted-foreground">
+                    {t("noOpenAnswers")}
+                  </p>
+                )
               ) : (
                 <ul className="flex flex-col gap-3">
                   {session.openAnswers.map((answer) => (
-                    <OpenAnswerRow
-                      key={answer.answerId}
-                      answer={answer}
-                      onGrade={handleGrade}
-                    />
+                    <OpenAnswerRow key={answer.answerId} answer={answer} />
                   ))}
                 </ul>
               )}
+              {session.openAnswers.some((answer) => !answer.reviewed) ? (
+                <Link
+                  href={`${PRUEBAS_HOME_HREF}/revision/${encodeURIComponent(session.sessionId)}`}
+                  className="inline-flex min-h-11 w-fit items-center font-sans text-sm font-medium text-slate-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+                  data-testid="results-comparison-go-review"
+                >
+                  {t("goToReview")}
+                </Link>
+              ) : null}
             </section>
           )
         })}

@@ -1989,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Risultati",
-      "description": "Confronta le prestazioni dei candidati in un test tecnico.",
+      "description": "Confronta i risultati dei candidati in un test tecnico o psicometrico.",
       "filters": {
         "title": "Filtri",
         "toggle": "Filtri",
         "regionLabel": "Filtri di confronto",
         "test": "Test",
         "testPlaceholder": "Seleziona un test",
-        "noTests": "Nessun test tecnico disponibile.",
+        "noTests": "Nessun test disponibile.",
         "vacancy": "Posizione",
         "vacancyPlaceholder": "Seleziona una posizione",
         "version": "Versione",
@@ -2109,12 +2109,99 @@
         "noSessions": "Questo candidato non ha tentativi inviati.",
         "noOpenAnswers": "Questo tentativo non ha risposte aperte.",
         "noAnswerText": "Nessuna risposta",
-        "pointsLabel": "Punti (da 0 a {max})",
-        "invalidPoints": "Inserisci un valore tra 0 e {max}.",
-        "grade": "Valuta",
-        "regrade": "Aggiorna",
         "reviewed": "Valutata",
-        "notReviewed": "Non valutata"
+        "notReviewed": "Non valutata",
+        "awardedPoints": "Punti assegnati: {points} / {max}",
+        "goToReview": "Vai alla revisione per valutare"
+      },
+      "interpretation": {
+        "traitsTitle": "Tratti di personalità",
+        "levels": {
+          "low": "Basso",
+          "medium": "Medio",
+          "high": "Alto"
+        },
+        "percentTooltip": "Dove si collocano le risposte tra l’opzione più bassa (0 %) e quella più alta (100 %). Non è un confronto con altri candidati.",
+        "viewFacets": "Mostra le sfaccettature ({count})",
+        "validity": {
+          "reliable": "Risposte affidabili",
+          "cautionTitle": "Da interpretare con cautela",
+          "cautionNote": "Questo avviso è informativo e non squalifica il candidato.",
+          "incompleteTitle": "Test incompleto: i livelli non sono stati calcolati"
+        },
+        "flags": {
+          "same_answers": "Ha risposto al {value}% delle domande con la stessa opzione.",
+          "long_string": "Ha scelto la stessa opzione per {value} domande di fila.",
+          "too_fast": "Ha risposto molto rapidamente: {value} s per domanda (minimo previsto: {threshold} s).",
+          "inconsistent": "Ha dato risposte contraddittorie nel {value}% delle scale esaminate.",
+          "incomplete": "Ha risposto a {value} domande su {threshold}.",
+          "unknown": "Schema di risposte insolito."
+        },
+        "summary": {
+          "title": "Riepilogo per le HR (IA)",
+          "empty": "Genera un riepilogo che collega questo risultato alla posizione.",
+          "generate": "Genera riepilogo con l’IA",
+          "generating": "Generazione del riepilogo… può richiedere qualche secondo",
+          "overview": "Riepilogo",
+          "strengths": "Punti di forza per il ruolo",
+          "explore": "Punti da approfondire nel colloquio",
+          "questions": "Domande suggerite per il colloquio",
+          "validityNote": "Nota sulla validità",
+          "footer": "Riepilogo generato dall’IA a partire dai risultati calcolati. Controllalo prima di prendere qualsiasi decisione.",
+          "generatedAt": "Generato il {date}",
+          "regenerate": "Rigenera",
+          "regenerateConfirm": "Verrà generato un nuovo riepilogo che sostituirà quello attuale. Continuare?",
+          "confirm": "Continua",
+          "cancel": "Annulla",
+          "retry": "Riprova",
+          "errors": {
+            "not_found": "Valutazione non trovata.",
+            "conflict": "Non è possibile generare il riepilogo per questa valutazione.",
+            "ai_failed": "L’IA non è riuscita a generare il riepilogo. Riprova tra un momento.",
+            "generic": "Impossibile generare il riepilogo. Riprova."
+          },
+          "generatingAnalyzing": "Analisi dei tratti…",
+          "generatingWriting": "Stesura del riepilogo…",
+          "generatingSlow": "Sta richiedendo più tempo del solito. L'elaborazione è in corso, non chiudere questa finestra."
+        },
+        "legacyNote": "Questo risultato non include l’interpretazione: è stato valutato prima che fosse disponibile."
+      },
+      "psychometric": {
+        "searchLabel": "Cerca candidato",
+        "searchPlaceholder": "Nome del candidato",
+        "orderBy": "Ordina per",
+        "order": {
+          "date_desc": "Ultimo invio (più recente)",
+          "name_asc": "Nome A-Z",
+          "name_desc": "Nome Z-A"
+        },
+        "count": "{count, plural, one {# candidato} other {# candidati}}",
+        "truncated": "Mostrati {shown} candidati su {total}. Affina la ricerca per vedere il resto.",
+        "empty": "Nessun candidato ha inviato questo test.",
+        "columns": {
+          "candidate": "Candidato",
+          "attempts": "Tentativi",
+          "lastSubmitted": "Ultimo invio",
+          "status": "Stato",
+          "validity": "Validità",
+          "aiSummary": "Riepilogo IA"
+        },
+        "status": {
+          "scored": "Valutata",
+          "pending_review": "In revisione"
+        },
+        "validity": {
+          "reliable": "Affidabile",
+          "caution": "Con cautela",
+          "incomplete": "Incompleta"
+        },
+        "aiSummary": {
+          "generated": "Generato"
+        },
+        "errors": {
+          "invalidOrder": "Ordinamento non valido.",
+          "notFound": "Test non trovato per questa posizione."
+        }
       }
     },
     "wizard": {
