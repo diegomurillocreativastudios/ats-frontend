@@ -7184,7 +7184,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "After you submit you can't change your answers.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7232,6 +7232,30 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Question {current} of {total}",
+      "section": "{title} · Question {current} of {total}",
+      "answered": "Answered {answered} of {total}"
+    },
+    "sections": {
+      "heading": "Sections",
+      "item": "{title} · {count, plural, one {# question} other {# questions}}"
+    },
+    "noQuestions": "This assessment has no questions available. Let the person who sent it know.",
+    "confirm": {
+      "unanswered": "{count} of {total} questions are still unanswered.",
+      "allAnswered": "You answered every question."
+    },
+    "unansweredRequired": "Answer every question to submit this assessment.",
+    "multipleClearNotSaved": "Your last saved answer is kept.",
+    "timer": {
+      "remaining": "{minutes, plural, one {# minute left} other {# minutes left}}"
+    },
+    "likert": {
+      "scaleAria": "Answer scale"
     }
   }
 }

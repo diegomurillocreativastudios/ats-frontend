@@ -7184,7 +7184,7 @@
     },
     "confirm": {
       "title": "¿Enviar tus respuestas?",
-      "description": "Ya respondiste todas las preguntas. Después de enviar no podrás cambiarlas.",
+      "description": "Después de enviar no podrás cambiar tus respuestas.",
       "review": "Revisar respuestas",
       "submit": "Enviar respuestas"
     },
@@ -7232,6 +7232,30 @@
         "title": "La prueba no está disponible",
         "description": "No pudimos abrir la prueba en este momento. Inténtalo más tarde o contacta al equipo de selección."
       }
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Pregunta {current} de {total}",
+      "section": "{title} · Pregunta {current} de {total}",
+      "answered": "Respondidas {answered} de {total}"
+    },
+    "sections": {
+      "heading": "Secciones",
+      "item": "{title} · {count, plural, one {# pregunta} other {# preguntas}}"
+    },
+    "noQuestions": "Esta prueba no tiene preguntas disponibles. Avisa a quien te la envió.",
+    "confirm": {
+      "unanswered": "Te faltan {count} de {total} preguntas.",
+      "allAnswered": "Respondiste todas las preguntas."
+    },
+    "unansweredRequired": "Responde todas las preguntas para enviar esta prueba.",
+    "multipleClearNotSaved": "Tu última respuesta guardada se mantiene.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Queda # minuto} other {Quedan # minutos}}"
+    },
+    "likert": {
+      "scaleAria": "Escala de respuesta"
     }
   }
 }

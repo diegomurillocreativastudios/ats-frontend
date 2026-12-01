@@ -3,7 +3,7 @@
 import {
   useCallback,
   useEffect,
-  useMemo,
+  useRef,
   useState,
   type MouseEvent,
   type ReactNode,
@@ -16,6 +16,20 @@ import { CandidateQuestionForm } from "@/components/pruebas/candidate/candidate-
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { Button } from "@/components/ui/Button"
+import {
+  TAKE_ERROR_ID,
+  TakeProgressHeader,
+  TakeSectionList,
+  TimerAnnouncer,
+  useBeforeUnloadGuard,
+  useFocusPrompt,
+  useUnansweredSummary,
+} from "@/components/candidato/assessments/take-shared"
+import {
+  firstUnansweredIndex,
+  hasUnconfirmedChanges,
+  sameAnswer,
+} from "@/lib/candidato/take-progress"
 import {
   getCandidateAssessmentErrorCode,
   getMyAssessmentTake,
@@ -142,6 +156,7 @@ export function CandidateAssessmentTake({
 }: CandidateAssessmentTakeProps) {
   const t = useTranslations("CandidatePortal.evaluations")
   const tDemo = useTranslations("PruebasPortal.candidate")
+  const tTake = useTranslations("AssessmentTake")
   const locale = useLocale()
   const router = useRouter()
   const detailHref = `${LIST_HREF}/${assignmentId}`
@@ -169,8 +184,9 @@ export function CandidateAssessmentTake({
   const [isBusy, setIsBusy] = useState(false)
   const [answers, setAnswers] = useState<Record<string, unknown>>({})
   const [questionIndex, setQuestionIndex] = useState(0)
-  const [requiredError, setRequiredError] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const submitting = useRef(false)
   const [isConfirmOpen, setIsConfirmOpen] = useState(false)
   const [remainingMs, setRemainingMs] = useState<number | null>(null)
 
@@ -242,27 +258,21 @@ export function CandidateAssessmentTake({
   const questions = payload?.questions ?? []
   const currentQuestion = questions[questionIndex]
   const isLastQuestion = questionIndex >= questions.length - 1
-  const progressPercent = useMemo(() => {
-    if (questions.length === 0) return 0
-    return Math.round(((questionIndex + 1) / questions.length) * 100)
-  }, [questionIndex, questions.length])
-  const progressLabel = useMemo(
-    () =>
-      tDemo("taking.progress", {
-        current: questionIndex + 1,
-        total: Math.max(questions.length, 1),
-      }),
-    [questionIndex, questions.length, tDemo],
-  )
+  // Respuestas confirmadas por el servidor (T2851 CA-5/CA-7).
+  const confirmed = answersMapFromSession(session)
+  const unansweredSummary = useUnansweredSummary(questions, confirmed)
+
+  useBeforeUnloadGuard(phase === "taking" && hasUnconfirmedChanges(questions, answers, confirmed))
+  useFocusPrompt(currentQuestion?.id, phase === "taking")
 
   const persistAnswers = async (
     active: CandidateAssessmentSession,
   ): Promise<boolean> => {
     try {
-      const rows = Object.entries(answers).map(([questionId, value]) => ({
-        questionId,
-        value,
-      }))
+      // Solo valores que el servidor puede aceptar (T2851 CA-5: avanzar sin responder).
+      const rows = questions
+        .filter((q) => isCandidateSafeAnswerComplete(q, answers[q.id]))
+        .map((q) => ({ questionId: q.id, value: answers[q.id] }))
       const saved = await saveMyAssessmentSessionAnswers(active.id, rows)
       setSession(saved)
       setSaveError(null)
@@ -282,6 +292,7 @@ export function CandidateAssessmentTake({
   const handleStart = async () => {
     if (!payload) return
     if (session && session.status === "in_progress") {
+      setQuestionIndex(firstUnansweredIndex(questions, confirmed))
       setPhase("taking")
       setRemainingMs(Math.max(0, remainingMs ?? serverRemainingMs(session)))
       return
@@ -302,22 +313,32 @@ export function CandidateAssessmentTake({
     }
   }
 
-  const handleNext = async () => {
-    if (!currentQuestion || !session) return
-    if (
-      !isCandidateSafeAnswerComplete(
-        currentQuestion,
-        answers[currentQuestion.id],
-      )
-    ) {
-      setRequiredError(true)
-      return
+  /**
+   * Sale de la pregunta actual: guarda si cambió (CA-7/CA-8); si el guardado falla, se queda.
+   * Una opción múltiple vaciada no se puede guardar: vuelve a la respuesta confirmada (caso borde de CA-5).
+   */
+  const leaveCurrent = async (): Promise<boolean> => {
+    if (!currentQuestion || !session) return false
+    setSaveError(null)
+    setNotice(null)
+    const value = answers[currentQuestion.id]
+    const savedValue = confirmed[currentQuestion.id]
+    if (isCandidateSafeAnswerComplete(currentQuestion, value)) {
+      if (sameAnswer(value, savedValue)) return true
+      setIsBusy(true)
+      const ok = await persistAnswers(session)
+      setIsBusy(false)
+      return ok
     }
-    setRequiredError(false)
-    setIsBusy(true)
-    const ok = await persistAnswers(session)
-    setIsBusy(false)
-    if (!ok) return
+    if (value !== undefined && isCandidateSafeAnswerComplete(currentQuestion, savedValue)) {
+      setAnswers((prev) => ({ ...prev, [currentQuestion.id]: savedValue }))
+      setNotice(tTake("multipleClearNotSaved"))
+    }
+    return true
+  }
+
+  const handleNext = async () => {
+    if (!(await leaveCurrent())) return
     if (isLastQuestion) {
       setIsConfirmOpen(true)
       return
@@ -325,8 +346,8 @@ export function CandidateAssessmentTake({
     setQuestionIndex((index) => index + 1)
   }
 
-  const handlePrev = () => {
-    setRequiredError(false)
+  const handlePrev = async () => {
+    if (!(await leaveCurrent())) return
     setQuestionIndex((index) => Math.max(0, index - 1))
   }
 
@@ -335,20 +356,27 @@ export function CandidateAssessmentTake({
       setIsConfirmOpen(false)
       return
     }
+    if (submitting.current) return
+    submitting.current = true
     setIsBusy(true)
-    const ok = await persistAnswers(session)
-    if (!ok) {
-      setIsBusy(false)
-      setIsConfirmOpen(false)
-      return
-    }
     try {
+      if (hasUnconfirmedChanges(questions, answers, confirmed)) {
+        const ok = await persistAnswers(session)
+        if (!ok) {
+          setIsConfirmOpen(false)
+          return
+        }
+      }
       await submitMyAssessmentSession(session.id)
       setIsConfirmOpen(false)
       setPhase("done")
     } catch (error) {
       const code = getCandidateAssessmentErrorCode(error)
-      if (
+      if (code === "unanswered_required") {
+        // T2851 CA-6: prueba psicométrica incompleta: a la primera sin responder.
+        setQuestionIndex(firstUnansweredIndex(questions, confirmed))
+        setSaveError(tTake("unansweredRequired"))
+      } else if (
         code === "time_up" ||
         code === "session_closed" ||
         code === "application_closed"
@@ -360,6 +388,7 @@ export function CandidateAssessmentTake({
       }
       setIsConfirmOpen(false)
     } finally {
+      submitting.current = false
       setIsBusy(false)
     }
   }
@@ -472,6 +501,8 @@ export function CandidateAssessmentTake({
             </div>
           </dl>
 
+          <TakeSectionList questions={questions} />
+
           <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <h2 className="mb-3 font-display text-lg font-semibold text-foreground">
               {tDemo("welcome.instructions")}
@@ -485,15 +516,23 @@ export function CandidateAssessmentTake({
             {t("privacy")}
           </p>
 
+          {questions.length === 0 ? (
+            <p className="rounded-2xl border border-border bg-muted/40 px-5 py-4 font-sans text-sm text-foreground">
+              {tTake("noQuestions")}
+            </p>
+          ) : null}
+
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Button
-              onClick={() => void handleStart()}
-              loading={isBusy}
-              className="min-h-11 w-full sm:w-auto"
-              data-testid="candidate-assessment-start"
-            >
-              {session ? tDemo("welcome.resume") : tDemo("welcome.start")}
-            </Button>
+            {questions.length > 0 ? (
+              <Button
+                onClick={() => void handleStart()}
+                loading={isBusy}
+                className="min-h-11 w-full sm:w-auto"
+                data-testid="candidate-assessment-start"
+              >
+                {session ? tDemo("welcome.resume") : tDemo("welcome.start")}
+              </Button>
+            ) : null}
             <Link
               href={detailHref}
               className={LINK_TEXT}
@@ -512,17 +551,14 @@ export function CandidateAssessmentTake({
       <AssessmentExamChrome
         takingMeta={
           <>
-            <p className="font-sans text-xs font-medium text-muted-foreground sm:text-sm">
-              {progressLabel}
-            </p>
-            <p
-              className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground tabular-nums sm:px-4"
-              aria-live="polite"
-            >
-              {tDemo("taking.timer", {
-                time: formatRemaining(remainingMs ?? 0),
-              })}
-            </p>
+            {remainingMs != null ? (
+              <p className="inline-flex min-h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground tabular-nums sm:px-4">
+                {tDemo("taking.timer", {
+                  time: formatRemaining(remainingMs),
+                })}
+              </p>
+            ) : null}
+            <TimerAnnouncer remainingMs={remainingMs} />
           </>
         }
       >
@@ -534,19 +570,11 @@ export function CandidateAssessmentTake({
             <h1 className="font-display text-2xl font-semibold text-foreground">
               {payload.assignment.testTitle}
             </h1>
-            <div
-              className="h-2 w-full overflow-hidden rounded-full bg-muted"
-              role="progressbar"
-              aria-valuenow={progressPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={progressLabel}
-            >
-              <div
-                className="h-full rounded-full bg-vo-purple transition-[width] duration-300 ease-out"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+            <TakeProgressHeader
+              questions={questions}
+              index={questionIndex}
+              confirmed={confirmed}
+            />
           </div>
 
           {currentQuestion ? (
@@ -554,31 +582,30 @@ export function CandidateAssessmentTake({
               question={currentQuestion}
               value={answers[currentQuestion.id]}
               onChange={(value) => {
-                setRequiredError(false)
+                setNotice(null)
                 setAnswers((prev) => ({
                   ...prev,
                   [currentQuestion.id]: value,
                 }))
               }}
               disabled={isBusy}
+              describedBy={saveError ? TAKE_ERROR_ID : undefined}
             />
           ) : null}
 
-          {requiredError ? (
-            <p className="font-sans text-sm text-destructive" role="alert">
-              {tDemo("taking.required")}
-            </p>
-          ) : null}
           {saveError ? (
-            <p className="font-sans text-sm text-destructive" role="alert">
+            <p id={TAKE_ERROR_ID} className="font-sans text-sm text-destructive" role="alert">
               {saveError}
             </p>
+          ) : null}
+          {notice ? (
+            <p className="font-sans text-sm text-muted-foreground">{notice}</p>
           ) : null}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               variant="outline"
-              onClick={handlePrev}
+              onClick={() => void handlePrev()}
               disabled={questionIndex === 0 || isBusy}
               className="min-h-11"
             >
@@ -612,7 +639,11 @@ export function CandidateAssessmentTake({
             cancelLabel={t("confirm.cancel")}
             onConfirm={() => void handleConfirmSubmit()}
             isConfirmLoading={isBusy}
-          />
+          >
+            <p className="mt-3 font-sans text-sm font-medium text-foreground">
+              {unansweredSummary}
+            </p>
+          </ConfirmDialog>
         </div>
       </AssessmentExamChrome>
     )

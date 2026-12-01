@@ -27,6 +27,7 @@ export type CandidateAssessmentErrorCode =
   | "session_closed"
   | "application_closed"
   | "retry_not_authorized"
+  | "unanswered_required"
 
 const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "not_found",
@@ -39,6 +40,7 @@ const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "session_closed",
   "application_closed",
   "retry_not_authorized",
+  "unanswered_required",
 ])
 
 const STATUS_FROM_API: Record<string, CandidateAssignmentStatus> = {
@@ -210,6 +212,23 @@ function normalizeOptions(raw: unknown): CandidateQuestionOption[] {
   return options
 }
 
+function normalizeValueOptions<T>(
+  raw: unknown,
+  readValue: (record: Record<string, unknown>) => T | undefined,
+): Array<{ id: string; label: string; value: T }> {
+  if (!Array.isArray(raw)) return []
+  const options: Array<{ id: string; label: string; value: T }> = []
+  for (const item of raw) {
+    const record = asRecord(item)
+    if (!record) continue
+    const id = pickString(record, ["id", "Id"])
+    const value = readValue(record)
+    if (!id || value === undefined) continue
+    options.push({ id, label: pickString(record, ["label", "Label"]) ?? "", value })
+  }
+  return options
+}
+
 export function normalizeCandidateSafeQuestion(
   raw: unknown,
 ): CandidateSafeQuestion | null {
@@ -219,25 +238,41 @@ export function normalizeCandidateSafeQuestion(
   const prompt = pickString(record, ["prompt", "Prompt"])
   const kind = normalizeQuestionKind(pickString(record, ["kind", "Kind"]))
   if (!id || prompt == null || !kind) return null
+  const sectionKey = pickString(record, ["sectionKey", "SectionKey"]) ?? undefined
+  const sectionTitle = pickString(record, ["sectionTitle", "SectionTitle"]) ?? undefined
+  const section = { sectionKey, sectionTitle }
+  const rawOptions = record.options ?? record.Options
 
   if (kind === "single_choice" || kind === "multiple_choice") {
-    const options = normalizeOptions(record.options ?? record.Options)
+    const options = normalizeOptions(rawOptions)
     if (options.length === 0) return null
-    return { id, kind, prompt, options }
+    return { id, kind, prompt, options, ...section }
   }
   if (kind === "likert") {
+    // T2851 CA-2: one option per point with its scale value (written back on save).
+    const options = normalizeValueOptions(rawOptions, (r) => {
+      const v = r.scaleValue ?? r.ScaleValue
+      return typeof v === "number" && Number.isFinite(v) ? v : undefined
+    })
     return {
       id,
       kind,
       prompt,
       scaleMin: pickNumber(record, ["scaleMin", "ScaleMin"], 1),
       scaleMax: pickNumber(record, ["scaleMax", "ScaleMax"], 5),
+      ...(options.length > 0 ? { options } : {}),
+      ...section,
     }
   }
   if (kind === "true_false") {
-    return { id, kind, prompt }
+    // T2851 CA-3: stored labels plus the boolean written back.
+    const options = normalizeValueOptions(rawOptions, (r) => {
+      const v = r.wireValue ?? r.WireValue
+      return typeof v === "boolean" ? v : undefined
+    })
+    return { id, kind, prompt, ...(options.length > 0 ? { options } : {}), ...section }
   }
-  return { id, kind, prompt }
+  return { id, kind, prompt, ...section }
 }
 
 function normalizeSessionAnswer(
