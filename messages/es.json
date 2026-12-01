@@ -2752,7 +2752,9 @@
         "attempts_exhausted": "Ya usaste todos los intentos permitidos.",
         "time_up": "Se agotó el tiempo de esta sesión.",
         "application_closed": "Tu postulación ya no está activa. No podés continuar esta evaluación.",
-        "session_closed": "Esta sesión ya no acepta respuestas."
+        "session_closed": "Esta sesión ya no acepta respuestas.",
+        "retry_not_authorized": "Necesitás la autorización de RRHH para otro intento. Escribiles para pedirla.",
+        "validation": "No pudimos abrir esta evaluación. Recargá la página o volvé a intentarlo más tarde."
       },
       "gateTitle": {
         "not_found": "Evaluación no encontrada",
@@ -2762,7 +2764,9 @@
         "attempts_exhausted": "Intentos agotados",
         "time_up": "Tiempo agotado",
         "application_closed": "Postulación cerrada",
-        "session_closed": "Sesión cerrada"
+        "session_closed": "Sesión cerrada",
+        "retry_not_authorized": "Falta autorización",
+        "validation": "No se pudo abrir"
       },
       "taking": {
         "saveFailed": "No se pudieron guardar las respuestas. Intentá de nuevo.",

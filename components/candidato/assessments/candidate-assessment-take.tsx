@@ -50,6 +50,8 @@ type GateKind =
   | "time_up"
   | "application_closed"
   | "session_closed"
+  | "retry_not_authorized"
+  | "validation"
 
 const LIST_HREF = "/portal-candidato/evaluaciones"
 const LINK_PRIMARY =
@@ -66,6 +68,8 @@ const GATE_CODES = new Set<GateKind>([
   "time_up",
   "application_closed",
   "session_closed",
+  "retry_not_authorized",
+  "validation",
 ])
 
 function toGateKind(code: CandidateAssessmentErrorCode | null): GateKind {
@@ -78,6 +82,16 @@ function toGateKind(code: CandidateAssessmentErrorCode | null): GateKind {
 function gateDescriptionKey(gate: GateKind): string {
   if (gate === "not_found") return "notFound"
   return gate
+}
+
+/**
+ * Milliseconds left using the server clock (T2849 CA-6): the device clock may be skewed,
+ * so the countdown starts from the server's remainingSeconds, or from deadline − serverNow.
+ */
+function serverRemainingMs(session: CandidateAssessmentSession): number {
+  if (session.remainingSeconds != null) return session.remainingSeconds * 1000
+  const serverNow = session.serverNowUtc ? Date.parse(session.serverNowUtc) : Date.now()
+  return Date.parse(session.deadlineAt) - serverNow
 }
 
 function formatRemaining(ms: number): string {
@@ -176,7 +190,7 @@ export function CandidateAssessmentTake({
       }
 
       if (data.session?.status === "in_progress") {
-        const left = Date.parse(data.session.deadlineAt) - Date.now()
+        const left = serverRemainingMs(data.session)
         if (left <= 0) {
           setGate("time_up")
           setPhase("gate")
@@ -269,7 +283,7 @@ export function CandidateAssessmentTake({
     if (!payload) return
     if (session && session.status === "in_progress") {
       setPhase("taking")
-      setRemainingMs(Math.max(0, Date.parse(session.deadlineAt) - Date.now()))
+      setRemainingMs(Math.max(0, remainingMs ?? serverRemainingMs(session)))
       return
     }
     setIsBusy(true)
@@ -279,7 +293,7 @@ export function CandidateAssessmentTake({
       setAnswers({})
       setQuestionIndex(0)
       setPhase("taking")
-      setRemainingMs(Date.parse(created.deadlineAt) - Date.now())
+      setRemainingMs(serverRemainingMs(created))
     } catch (error) {
       setGate(toGateKind(getCandidateAssessmentErrorCode(error)))
       setPhase("gate")

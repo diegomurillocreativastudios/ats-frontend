@@ -2,12 +2,28 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
+import {
+  AlertCircle,
+  Ban,
+  CalendarClock,
+  CalendarX2,
+  CheckCircle2,
+  Clock,
+  Hourglass,
+  Link2Off,
+  ListChecks,
+  Lock,
+  RotateCcw,
+  TimerOff,
+  type LucideIcon,
+} from "lucide-react"
 import ProductBrand from "@/components/branding/ProductBrand"
 import { CandidateQuestionForm } from "@/components/pruebas/candidate/candidate-question-form"
 import { Button } from "@/components/ui/Button"
 import {
   getPublicTake,
   getPublicTakeErrorCode,
+  localDeadlineMs,
   savePublicTakeAnswer,
   startPublicTake,
   submitPublicTake,
@@ -48,6 +64,8 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const [answers, setAnswers] = useState<Record<string, unknown>>({})
   const [index, setIndex] = useState(0)
   const [deadline, setDeadline] = useState<number | null>(null)
+  // Dirección del último cambio de pregunta: orienta la transición (adelante / atrás).
+  const [stepDirection, setStepDirection] = useState<"forward" | "back">("forward")
   const [remainingMs, setRemainingMs] = useState<number | null>(null)
   const [isBusy, setIsBusy] = useState(false)
   const [requiredError, setRequiredError] = useState(false)
@@ -85,8 +103,8 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         if (data.assignmentStatus === "cancelled") return closeWith("assessment_cancelled")
         if (data.questions.length === 0) return closeWith("assessment_unavailable")
         if (data.sessionStatus === "in_progress" && data.deadlineAtUtc) {
-          const end = Date.parse(data.deadlineAtUtc)
-          if (end <= Date.now()) return closeWith("time_up")
+          const end = localDeadlineMs(data.deadlineAtUtc, data.serverNowUtc, data.remainingSeconds)
+          if (end != null && end <= Date.now()) return closeWith("time_up")
           setDeadline(end)
         }
         setPhase("welcome")
@@ -121,7 +139,8 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     setSaveError(null)
     try {
       const session = await startPublicTake(token)
-      if (session.deadlineAtUtc) setDeadline(Date.parse(session.deadlineAtUtc))
+      const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
+      if (end != null) setDeadline(end)
       const firstUnanswered = questions.findIndex((q) => !isCandidateSafeAnswerComplete(q, answers[q.id]))
       setIndex(firstUnanswered >= 0 ? firstUnanswered : 0)
       setPhase("taking")
@@ -145,7 +164,10 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     try {
       await savePublicTakeAnswer(token, current.id, current.kind, value)
       if (isLast) setPhase("confirm")
-      else setIndex((i) => i + 1)
+      else {
+        setStepDirection("forward")
+        setIndex((i) => i + 1)
+      }
     } catch (error) {
       handleError(error)
     } finally {
@@ -172,9 +194,10 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const timer =
     remainingMs != null && (phase === "taking" || phase === "confirm") ? (
       <span
-        className="rounded-full bg-muted px-3 py-1 font-sans text-sm font-medium tabular-nums text-foreground"
+        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-sm font-medium tabular-nums transition-colors duration-300 ${timerTone(remainingMs)}`}
         aria-label={t("taking.timeLeftAria", { time: formatRemaining(remainingMs) })}
       >
+        <Clock className="size-3.5" aria-hidden />
         {formatRemaining(remainingMs)}
       </span>
     ) : null
@@ -182,9 +205,13 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   if (phase === "loading") {
     return (
       <Chrome>
-        <p role="status" className="font-sans text-sm text-muted-foreground">
-          {t("loading")}
-        </p>
+        <section role="status" aria-busy="true" className={`${CARD} gap-4`}>
+          <span className="sr-only">{t("loading")}</span>
+          <div className="skeleton-shimmer h-7 w-2/3 rounded-md" aria-hidden />
+          <div className="skeleton-shimmer h-4 w-1/2 rounded" aria-hidden />
+          <div className="skeleton-shimmer h-20 w-full rounded-lg" aria-hidden />
+          <div className="skeleton-shimmer h-11 w-44 rounded-md" aria-hidden />
+        </section>
       </Chrome>
     )
   }
@@ -192,10 +219,12 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   if (phase === "gate") {
     return (
       <Chrome>
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
-          <h1 className="font-display text-xl font-bold text-foreground">{t(`gate.${gateKey(gate)}.title`)}</h1>
-          <p className="font-sans text-sm text-muted-foreground">{t(`gate.${gateKey(gate)}.description`)}</p>
-        </section>
+        <StatusCard
+          icon={GATE_ICONS[gateKey(gate)] ?? AlertCircle}
+          tone={gateKey(gate) === "assessment_completed" ? "success" : "neutral"}
+          title={t(`gate.${gateKey(gate)}.title`)}
+          description={t(`gate.${gateKey(gate)}.description`)}
+        />
       </Chrome>
     )
   }
@@ -203,9 +232,12 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   if (phase === "done") {
     return (
       <Chrome>
-        <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6">
-          <h1 className="font-display text-xl font-bold text-foreground">{t("done.title")}</h1>
-          <p className="font-sans text-sm text-muted-foreground">{t("done.description")}</p>
+        <section className={`${CARD} items-center gap-5 py-10 text-center`}>
+          <DrawnCheck />
+          <div className="take-stagger flex max-w-md flex-col gap-2">
+            <h1 className="text-balance font-display text-2xl font-bold text-foreground">{t("done.title")}</h1>
+            <p className="font-sans text-sm text-muted-foreground">{t("done.description")}</p>
+          </div>
         </section>
       </Chrome>
     )
@@ -214,13 +246,17 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   if (phase === "welcome" && take) {
     return (
       <Chrome>
-        <section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-2xl font-bold text-foreground">{take.title}</h1>
-            <ul className="flex flex-wrap gap-x-4 gap-y-1 font-sans text-sm text-muted-foreground">
-              <li>{t("welcome.questions", { count: questions.length })}</li>
-              {take.durationMinutes ? <li>{t("welcome.duration", { minutes: take.durationMinutes })}</li> : null}
-              {take.expiresAtUtc ? <li>{t("welcome.expires", { date: formatDate(take.expiresAtUtc) })}</li> : null}
+        <section className={`${CARD} take-stagger gap-5`}>
+          <div className="flex flex-col gap-3">
+            <h1 className="text-balance font-display text-2xl font-bold text-foreground">{take.title}</h1>
+            <ul className="flex flex-wrap gap-2 font-sans text-sm text-muted-foreground">
+              <MetaItem icon={ListChecks}>{t("welcome.questions", { count: questions.length })}</MetaItem>
+              {take.durationMinutes ? (
+                <MetaItem icon={Clock}>{t("welcome.duration", { minutes: take.durationMinutes })}</MetaItem>
+              ) : null}
+              {take.expiresAtUtc ? (
+                <MetaItem icon={CalendarClock}>{t("welcome.expires", { date: formatDate(take.expiresAtUtc) })}</MetaItem>
+              ) : null}
             </ul>
           </div>
           {take.instructions ? (
@@ -248,7 +284,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   if (phase === "confirm") {
     return (
       <Chrome meta={timer}>
-        <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-6">
+        <section className={`${CARD} take-enter gap-4`}>
           <h1 className="font-display text-xl font-bold text-foreground">{t("confirm.title")}</h1>
           <p className="font-sans text-sm text-muted-foreground">{t("confirm.description")}</p>
           {saveError ? (
@@ -277,11 +313,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         </p>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
           <div
-            className="h-full bg-vo-purple transition-[width] motion-reduce:transition-none"
+            className="h-full rounded-full bg-vo-purple transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
             style={{ width: `${Math.round(((index + 1) / questions.length) * 100)}%` }}
           />
         </div>
       </div>
+      <div
+        key={current.id}
+        className={stepDirection === "forward" ? "take-step-forward" : "take-step-back"}
+      >
       <CandidateQuestionForm
         question={current}
         value={answers[current.id]}
@@ -291,6 +331,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         }}
         disabled={isBusy}
       />
+      </div>
       {requiredError ? (
         <p role="alert" className="font-sans text-sm text-destructive">{t("taking.required")}</p>
       ) : null}
@@ -302,6 +343,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
           variant="outline"
           onClick={() => {
             setRequiredError(false)
+            setStepDirection("back")
             setIndex((i) => Math.max(0, i - 1))
           }}
           disabled={isBusy || index === 0}
@@ -361,5 +403,79 @@ function Chrome({ children, meta }: { children: ReactNode; meta?: ReactNode }) {
         </div>
       </main>
     </div>
+  )
+}
+
+const CARD =
+  "flex flex-col rounded-xl border border-border bg-card p-6 shadow-[0_1px_2px_rgb(16_24_16/0.04),0_12px_32px_-16px_rgb(16_24_16/0.18)]"
+
+const GATE_ICONS: Record<string, LucideIcon> = {
+  link_invalid: Link2Off,
+  assessment_expired: CalendarX2,
+  assessment_completed: CheckCircle2,
+  assessment_cancelled: Ban,
+  time_up: TimerOff,
+  no_attempts_left: RotateCcw,
+  rate_limited: Hourglass,
+  process_closed: Lock,
+  unavailable: AlertCircle,
+}
+
+/** Tono del contador: neutro, aviso con 5 min o menos, urgente con 1 min o menos. */
+function timerTone(ms: number): string {
+  if (ms <= 60_000) return "take-timer-urgent bg-destructive/10 text-destructive"
+  if (ms <= 5 * 60_000) return "bg-amber-50 text-amber-800"
+  return "bg-muted text-foreground"
+}
+
+function MetaItem({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <li className="inline-flex items-center gap-1.5 rounded-full bg-muted/60 px-3 py-1">
+      <Icon className="size-3.5 text-vo-purple" aria-hidden />
+      {children}
+    </li>
+  )
+}
+
+function StatusCard({
+  icon: Icon,
+  tone,
+  title,
+  description,
+}: {
+  icon: LucideIcon
+  tone: "neutral" | "success"
+  title: string
+  description: string
+}) {
+  return (
+    <section className={`${CARD} take-stagger items-start gap-4 sm:flex-row`}>
+      <span
+        className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
+          tone === "success" ? "bg-vo-purple/12 text-vo-purple" : "bg-muted text-muted-foreground"
+        }`}
+        aria-hidden
+      >
+        <Icon className="size-5" />
+      </span>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-balance font-display text-xl font-bold text-foreground">{title}</h1>
+        <p className="font-sans text-sm text-muted-foreground">{description}</p>
+      </div>
+    </section>
+  )
+}
+
+/** Momento de cierre: el check se dibuja y una onda sale una sola vez. */
+function DrawnCheck() {
+  return (
+    <span className="relative flex size-16 items-center justify-center" aria-hidden>
+      <span className="take-check-ring absolute inset-0 rounded-full bg-vo-purple/25" />
+      <span className="take-check-disc relative flex size-16 items-center justify-center rounded-full bg-vo-purple text-white shadow-[0_8px_20px_-8px_var(--vo-purple)]">
+        <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round">
+          <path className="take-check-path" d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </span>
+    </span>
   )
 }

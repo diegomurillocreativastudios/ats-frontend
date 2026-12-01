@@ -2742,7 +2742,9 @@
         "attempts_exhausted": "Vous avez utilisé toutes les tentatives autorisées.",
         "time_up": "Le temps de cette session est écoulé.",
         "application_closed": "Votre candidature n'est plus active. Vous ne pouvez pas continuer cette évaluation.",
-        "session_closed": "Cette session n'accepte plus de réponses."
+        "session_closed": "Cette session n'accepte plus de réponses.",
+        "retry_not_authorized": "Il te faut l'autorisation des RH pour une nouvelle tentative. Contacte-les pour la demander.",
+        "validation": "Nous n'avons pas pu ouvrir cette évaluation. Recharge la page ou réessaie plus tard."
       },
       "gateTitle": {
         "not_found": "Évaluation introuvable",
@@ -2752,7 +2754,9 @@
         "attempts_exhausted": "Tentatives épuisées",
         "time_up": "Temps écoulé",
         "application_closed": "Candidature fermée",
-        "session_closed": "Session fermée"
+        "session_closed": "Session fermée",
+        "retry_not_authorized": "Autorisation requise",
+        "validation": "Ouverture impossible"
       },
       "taking": {
         "saveFailed": "Impossible d'enregistrer les réponses. Réessayez.",
