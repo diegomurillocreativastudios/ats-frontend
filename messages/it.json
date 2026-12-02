@@ -7383,7 +7383,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Dopo l’invio non potrai più modificare le tue risposte.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7431,6 +7431,30 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Domanda {current} di {total}",
+      "section": "{title} · Domanda {current} di {total}",
+      "answered": "Risposte {answered} di {total}"
+    },
+    "sections": {
+      "heading": "Sezioni",
+      "item": "{title} · {count, plural, one {# domanda} other {# domande}}"
+    },
+    "noQuestions": "Questo test non ha domande disponibili. Avvisa chi te l’ha inviato.",
+    "confirm": {
+      "unanswered": "Mancano {count} domande su {total}.",
+      "allAnswered": "Hai risposto a tutte le domande."
+    },
+    "unansweredRequired": "Rispondi a tutte le domande per inviare questo test.",
+    "multipleClearNotSaved": "La tua ultima risposta salvata viene mantenuta.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Manca # minuto} other {Mancano # minuti}}"
+    },
+    "likert": {
+      "scaleAria": "Scala di risposta"
     }
   }
 }

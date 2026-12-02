@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import {
   AlertCircle,
@@ -21,6 +21,15 @@ import ProductBrand from "@/components/branding/ProductBrand"
 import { CandidateQuestionForm } from "@/components/pruebas/candidate/candidate-question-form"
 import { Button } from "@/components/ui/Button"
 import {
+  TAKE_ERROR_ID,
+  TakeProgressHeader,
+  TakeSectionList,
+  TimerAnnouncer,
+  useBeforeUnloadGuard,
+  useFocusPrompt,
+  useUnansweredSummary,
+} from "@/components/candidato/assessments/take-shared"
+import {
   getPublicTake,
   getPublicTakeErrorCode,
   localDeadlineMs,
@@ -31,6 +40,13 @@ import {
   type PublicTakeErrorCode,
 } from "@/lib/api/public-assessment-take"
 import { isCandidateSafeAnswerComplete } from "@/lib/candidato/candidate-assessments"
+import {
+  TAKE_TIMER_URGENT_MS,
+  TAKE_TIMER_WARNING_MS,
+  firstUnansweredIndex,
+  hasUnconfirmedChanges,
+  sameAnswer,
+} from "@/lib/candidato/take-progress"
 
 type Phase = "loading" | "welcome" | "taking" | "confirm" | "done" | "gate"
 
@@ -57,19 +73,23 @@ const CLOSING_CODES = new Set<PublicTakeErrorCode>([
  */
 export function PublicAssessmentTake({ token }: { token: string }) {
   const t = useTranslations("PublicAssessmentTake")
+  const tTake = useTranslations("AssessmentTake")
   const locale = useLocale()
   const [phase, setPhase] = useState<Phase>("loading")
   const [gate, setGate] = useState<PublicTakeErrorCode>("unknown")
   const [take, setTake] = useState<PublicTake | null>(null)
   const [answers, setAnswers] = useState<Record<string, unknown>>({})
+  // Respuestas confirmadas por el servidor (T2851 CA-5/CA-7): lo guardado, no lo que hay en pantalla.
+  const [confirmed, setConfirmed] = useState<Record<string, unknown>>({})
   const [index, setIndex] = useState(0)
   const [deadline, setDeadline] = useState<number | null>(null)
   // Dirección del último cambio de pregunta: orienta la transición (adelante / atrás).
   const [stepDirection, setStepDirection] = useState<"forward" | "back">("forward")
   const [remainingMs, setRemainingMs] = useState<number | null>(null)
   const [isBusy, setIsBusy] = useState(false)
-  const [requiredError, setRequiredError] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
+  const submitting = useRef(false)
 
   const closeWith = useCallback((code: PublicTakeErrorCode) => {
     setGate(code)
@@ -95,13 +115,13 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         if (cancelled) return
         setTake(data)
         setAnswers(data.answers)
+        setConfirmed(data.answers)
         if (data.assignmentStatus === "completed" || data.sessionStatus === "submitted") {
           closeWith("assessment_completed")
           return
         }
         if (data.assignmentStatus === "expired") return closeWith("assessment_expired")
         if (data.assignmentStatus === "cancelled") return closeWith("assessment_cancelled")
-        if (data.questions.length === 0) return closeWith("assessment_unavailable")
         if (data.sessionStatus === "in_progress" && data.deadlineAtUtc) {
           const end = localDeadlineMs(data.deadlineAtUtc, data.serverNowUtc, data.remainingSeconds)
           if (end != null && end <= Date.now()) return closeWith("time_up")
@@ -133,6 +153,12 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const current = questions[index]
   const isLast = index >= questions.length - 1
   const isResume = take?.sessionStatus === "in_progress"
+  const unansweredSummary = useUnansweredSummary(questions, confirmed)
+
+  useBeforeUnloadGuard(
+    (phase === "taking" || phase === "confirm") && hasUnconfirmedChanges(questions, answers, confirmed),
+  )
+  useFocusPrompt(current?.id, phase === "taking")
 
   const handleStart = async () => {
     setIsBusy(true)
@@ -141,8 +167,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       const session = await startPublicTake(token)
       const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
       if (end != null) setDeadline(end)
-      const firstUnanswered = questions.findIndex((q) => !isCandidateSafeAnswerComplete(q, answers[q.id]))
-      setIndex(firstUnanswered >= 0 ? firstUnanswered : 0)
+      setIndex(firstUnansweredIndex(questions, confirmed))
       setPhase("taking")
     } catch (error) {
       handleError(error)
@@ -151,39 +176,68 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     }
   }
 
-  const handleNext = async () => {
-    if (!current) return
-    const value = answers[current.id]
-    if (!isCandidateSafeAnswerComplete(current, value)) {
-      setRequiredError(true)
-      return
-    }
-    setRequiredError(false)
+  /**
+   * Sale de la pregunta actual: guarda si cambió (CA-7/CA-8); si el guardado falla, se queda.
+   * Una opción múltiple vaciada no se puede guardar: vuelve a la respuesta confirmada (caso borde de CA-5).
+   */
+  const leaveCurrent = async (): Promise<boolean> => {
+    if (!current) return false
     setSaveError(null)
-    setIsBusy(true)
-    try {
-      await savePublicTakeAnswer(token, current.id, current.kind, value)
-      if (isLast) setPhase("confirm")
-      else {
-        setStepDirection("forward")
-        setIndex((i) => i + 1)
+    setNotice(null)
+    const value = answers[current.id]
+    const savedValue = confirmed[current.id]
+    if (isCandidateSafeAnswerComplete(current, value)) {
+      if (sameAnswer(value, savedValue)) return true
+      setIsBusy(true)
+      try {
+        await savePublicTakeAnswer(token, current.id, current.kind, value)
+        setConfirmed((prev) => ({ ...prev, [current.id]: value }))
+        return true
+      } catch (error) {
+        handleError(error)
+        return false
+      } finally {
+        setIsBusy(false)
       }
-    } catch (error) {
-      handleError(error)
-    } finally {
-      setIsBusy(false)
     }
+    if (value !== undefined && isCandidateSafeAnswerComplete(current, savedValue)) {
+      setAnswers((prev) => ({ ...prev, [current.id]: savedValue }))
+      setNotice(tTake("multipleClearNotSaved"))
+    }
+    return true
+  }
+
+  const goTo = async (target: number) => {
+    if (!(await leaveCurrent())) return
+    setStepDirection(target > index ? "forward" : "back")
+    setIndex(Math.max(0, Math.min(questions.length - 1, target)))
+  }
+
+  const handleFinish = async () => {
+    if (!(await leaveCurrent())) return
+    setPhase("confirm")
   }
 
   const handleSubmit = async () => {
+    if (submitting.current) return
+    submitting.current = true
     setIsBusy(true)
     setSaveError(null)
     try {
       await submitPublicTake(token)
       setPhase("done")
     } catch (error) {
-      handleError(error)
+      if (getPublicTakeErrorCode(error) === "unanswered_required") {
+        // T2851 CA-6: prueba psicométrica incompleta → a la primera sin responder.
+        setIndex(firstUnansweredIndex(questions, confirmed))
+        setStepDirection("back")
+        setPhase("taking")
+        setSaveError(tTake("unansweredRequired"))
+      } else {
+        handleError(error)
+      }
     } finally {
+      submitting.current = false
       setIsBusy(false)
     }
   }
@@ -192,14 +246,19 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso))
 
   const timer =
-    remainingMs != null && (phase === "taking" || phase === "confirm") ? (
-      <span
-        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-sm font-medium tabular-nums transition-colors duration-300 ${timerTone(remainingMs)}`}
-        aria-label={t("taking.timeLeftAria", { time: formatRemaining(remainingMs) })}
-      >
-        <Clock className="size-3.5" aria-hidden />
-        {formatRemaining(remainingMs)}
-      </span>
+    phase === "taking" || phase === "confirm" ? (
+      <>
+        {remainingMs != null ? (
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-sans text-sm font-medium tabular-nums transition-colors duration-300 ${timerTone(remainingMs)}`}
+          aria-label={t("taking.timeLeftAria", { time: formatRemaining(remainingMs) })}
+        >
+          <Clock className="size-3.5" aria-hidden />
+          {formatRemaining(remainingMs)}
+        </span>
+        ) : null}
+        <TimerAnnouncer remainingMs={remainingMs} />
+      </>
     ) : null
 
   if (phase === "loading") {
@@ -244,6 +303,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   }
 
   if (phase === "welcome" && take) {
+    const hasQuestions = questions.length > 0
     return (
       <Chrome>
         <section className={`${CARD} take-stagger gap-5`}>
@@ -259,23 +319,30 @@ export function PublicAssessmentTake({ token }: { token: string }) {
               ) : null}
             </ul>
           </div>
+          <TakeSectionList questions={questions} />
           {take.instructions ? (
             <div className="rounded-lg border border-border bg-muted/40 p-4">
               <h2 className="mb-1 font-sans text-sm font-semibold text-foreground">{t("welcome.instructions")}</h2>
               <p className="whitespace-pre-line font-sans text-sm text-foreground">{take.instructions}</p>
             </div>
           ) : null}
-          {take.durationMinutes ? (
+          {hasQuestions && take.durationMinutes ? (
             <p className="font-sans text-sm text-muted-foreground">{t("welcome.timerNotice")}</p>
           ) : null}
           {saveError ? (
             <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
           ) : null}
-          <div>
-            <Button onClick={() => void handleStart()} loading={isBusy} disabled={isBusy} className="min-h-11 px-6">
-              {isResume ? t("welcome.resume") : t("welcome.start")}
-            </Button>
-          </div>
+          {hasQuestions ? (
+            <div>
+              <Button onClick={() => void handleStart()} loading={isBusy} disabled={isBusy} className="min-h-11 w-full px-6 sm:w-auto">
+                {isResume ? t("welcome.resume") : t("welcome.start")}
+              </Button>
+            </div>
+          ) : (
+            <p className="rounded-lg border border-border bg-muted/40 p-4 font-sans text-sm text-foreground">
+              {tTake("noQuestions")}
+            </p>
+          )}
         </section>
       </Chrome>
     )
@@ -286,11 +353,12 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       <Chrome meta={timer}>
         <section className={`${CARD} take-enter gap-4`}>
           <h1 className="font-display text-xl font-bold text-foreground">{t("confirm.title")}</h1>
+          <p className="font-sans text-base font-medium text-foreground">{unansweredSummary}</p>
           <p className="font-sans text-sm text-muted-foreground">{t("confirm.description")}</p>
           {saveError ? (
             <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
           ) : null}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap">
             <Button variant="outline" onClick={() => setPhase("taking")} disabled={isBusy} className="min-h-11">
               {t("confirm.review")}
             </Button>
@@ -307,51 +375,43 @@ export function PublicAssessmentTake({ token }: { token: string }) {
 
   return (
     <Chrome meta={timer}>
-      <div className="flex flex-col gap-2">
-        <p className="font-sans text-sm text-muted-foreground">
-          {t("taking.progress", { current: index + 1, total: questions.length })}
-        </p>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
-          <div
-            className="h-full rounded-full bg-vo-purple transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-            style={{ width: `${Math.round(((index + 1) / questions.length) * 100)}%` }}
-          />
-        </div>
-      </div>
+      <TakeProgressHeader questions={questions} index={index} confirmed={confirmed} />
       <div
         key={current.id}
         className={stepDirection === "forward" ? "take-step-forward" : "take-step-back"}
       >
-      <CandidateQuestionForm
-        question={current}
-        value={answers[current.id]}
-        onChange={(value) => {
-          setRequiredError(false)
-          setAnswers((prev) => ({ ...prev, [current.id]: value }))
-        }}
-        disabled={isBusy}
-      />
+        <CandidateQuestionForm
+          question={current}
+          value={answers[current.id]}
+          onChange={(value) => {
+            setNotice(null)
+            setAnswers((prev) => ({ ...prev, [current.id]: value }))
+          }}
+          disabled={isBusy}
+          describedBy={saveError ? TAKE_ERROR_ID : undefined}
+        />
       </div>
-      {requiredError ? (
-        <p role="alert" className="font-sans text-sm text-destructive">{t("taking.required")}</p>
-      ) : null}
       {saveError ? (
-        <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
+        <p id={TAKE_ERROR_ID} role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
+      ) : null}
+      {notice ? (
+        <p className="font-sans text-sm text-muted-foreground">{notice}</p>
       ) : null}
       <div className="flex flex-wrap justify-between gap-3">
         <Button
           variant="outline"
-          onClick={() => {
-            setRequiredError(false)
-            setStepDirection("back")
-            setIndex((i) => Math.max(0, i - 1))
-          }}
+          onClick={() => void goTo(index - 1)}
           disabled={isBusy || index === 0}
           className="min-h-11"
         >
           {t("taking.previous")}
         </Button>
-        <Button onClick={() => void handleNext()} loading={isBusy} disabled={isBusy} className="min-h-11 px-6">
+        <Button
+          onClick={() => void (isLast ? handleFinish() : goTo(index + 1))}
+          loading={isBusy}
+          disabled={isBusy}
+          className="min-h-11 px-6"
+        >
           {isLast ? t("taking.finish") : t("taking.next")}
         </Button>
       </div>
@@ -421,10 +481,10 @@ const GATE_ICONS: Record<string, LucideIcon> = {
   unavailable: AlertCircle,
 }
 
-/** Tono del contador: neutro, aviso con 5 min o menos, urgente con 1 min o menos. */
+/** Tono del contador: neutro, aviso y urgente según los umbrales con nombre (T2851 CA-9). */
 function timerTone(ms: number): string {
-  if (ms <= 60_000) return "take-timer-urgent bg-destructive/10 text-destructive"
-  if (ms <= 5 * 60_000) return "bg-amber-50 text-amber-800"
+  if (ms <= TAKE_TIMER_URGENT_MS) return "take-timer-urgent bg-destructive/10 text-destructive"
+  if (ms <= TAKE_TIMER_WARNING_MS) return "bg-amber-50 text-amber-800"
   return "bg-muted text-foreground"
 }
 
