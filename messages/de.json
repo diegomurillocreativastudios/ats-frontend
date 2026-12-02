@@ -7256,6 +7256,16 @@
     },
     "likert": {
       "scaleAria": "Antwortskala"
+    },
+    "autosave": {
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "offline": "Offline",
+      "offlinePending": "Offline. Wir speichern deine Antworten, sobald die Verbindung zurück ist.",
+      "error": "Speichern fehlgeschlagen",
+      "retry": "Erneut versuchen",
+      "submitBlocked": "Einige Antworten sind noch nicht gespeichert. Prüfe deine Verbindung und versuche es erneut.",
+      "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
     }
   }
 }

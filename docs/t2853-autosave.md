@@ -187,19 +187,28 @@ Sin cambios. Sin migración.
 
 Vitest + Testing Library en `tests/unit/`. Temporizadores falsos con `vi.useFakeTimers()` y `vi.advanceTimersByTimeAsync` (la pausa se encadena con promesas); `afterEach(() => vi.useRealTimers())`. Conexión con `vi.spyOn(navigator, "onLine", "get")` y `window.dispatchEvent(new Event("online"))`. Red con mocks de `savePublicTakeAnswer` y `saveMyAssessmentSessionAnswers`.
 
-| CA | Test(s) | Archivo |
-|---|---|---|
-| CA-1 | `CA1_SavesAfterDebounce_Once`, `CA1_RevertingToConfirmedRemovesPending` | `use-autosave.test.ts` |
-| CA-2 | `CA2_SavesByMaxWaitWhileTyping` | `use-autosave.test.ts` |
-| CA-3 | `CA3_NavigatesEvenWhenSaveFailsByNetwork` | `public-assessment-take-t2853.test.tsx`, `candidate-assessment-take-t2853.test.tsx` |
-| CA-4 | `CA4_OneRequestInFlight_SendsLatestValue`, `CA4_StaleResponseDoesNotConfirmChangedQuestion` | `use-autosave.test.ts` |
-| CA-5 | `CA5_PortalBatchContainsOnlyPending` | `candidate-assessment-take-t2853.test.tsx` |
-| CA-6 | `CA6_BackoffSequenceThen30s`, `CA6_RespectsRetryAfterOn429`, `CA6_RetryResetsBackoff` | `use-autosave.test.ts` |
-| CA-7 | `CA7_OfflineOnMountAndDuringTake_RetriesOnOnline` | `use-autosave.test.ts` |
-| CA-8 | `CA8_ClosingCodeClosesWithoutRetry`, `CA8_RejectedAnswerRevertsAndOthersContinue` | `public-assessment-take-t2853.test.tsx`, `candidate-assessment-take-t2853.test.tsx` |
-| CA-9 | `CA9_SubmitBlockedWhenFlushLeavesPending`, `CA9_NoChangesAcceptedWhileSubmitting` | las dos `*-t2853.test.tsx` |
-| CA-10 | `CA10_FlushesBeforeDeadline` | las dos `*-t2853.test.tsx` |
-| CA-11 | `CA11_BeforeUnloadActiveWhilePending` | las dos `*-t2853.test.tsx` |
-| CA-12 | `CA12_AnnouncesOnlyStateTransitions` | `autosave-indicator.test.tsx` |
-| CA-13 | Tests de recuperación existentes de T2851 + `CA13_ReloadRestoresConfirmedAndServerTime` | las dos `*-t2853.test.tsx` |
-| — | Desborde a 375/320 px del indicador | Verificación manual con navegador (como CA-10 de T2851) |
+| CA | Test(s) | Archivo | Resultado |
+|---|---|---|---|
+| CA-1 | `CA1_SavesAfterDebounce_Once`, `CA1_RevertingToConfirmedRemovesPending` | `use-autosave.test.ts` | ✅ |
+| CA-2 | `CA2_SavesByMaxWaitWhileTyping` | `use-autosave.test.ts` | ✅ |
+| CA-3 | `CA3_NavigatesEvenWhenSaveFailsByNetwork` | `public-assessment-take-t2853.test.tsx`, `candidate-assessment-take-t2853.test.tsx` | ✅ |
+| CA-4 | `CA4_OneRequestInFlight_SendsLatestValue`, `CA4_StaleResponseDoesNotConfirmChangedQuestion` | `use-autosave.test.ts` | ✅ |
+| CA-5 | `CA5_PortalBatchContainsOnlyPending` | `candidate-assessment-take-t2853.test.tsx` | ✅ |
+| CA-6 | `CA6_BackoffSequenceThen30s`, `CA6_RespectsRetryAfterOn429`, `CA6_RetryResetsBackoff`; `CA6_ErrorShowsRetryButton` | `use-autosave.test.ts`; `autosave-indicator.test.tsx` | ✅ |
+| CA-7 | `CA7_OfflineOnMountAndDuringTake_RetriesOnOnline`, `CA7_NetworkFailureShowsOffline`; `CA7_OfflineWithoutPendingShowsPlainOffline` | `use-autosave.test.ts`; `autosave-indicator.test.tsx` | ✅ |
+| CA-8 | `CA8_BusinessErrorIsNotRetried`, `CA8_RejectedAnswerIsDroppedAndOthersContinue`; `CA8_ClosingCodeClosesWithoutRetry`, `CA8_RejectedAnswerRevertsAndOthersContinue` | `use-autosave.test.ts`; las dos `*-t2853.test.tsx` | ✅ |
+| CA-9 | `CA9_FlushReturnsFalseWhilePending`, `CA9_FlushReturnsTrueWhenAllConfirmed`; `CA9_SubmitBlockedWhenFlushLeavesPending`, `CA9_SubmitsWhenEverythingIsConfirmed` (enlace) | `use-autosave.test.ts`; las dos `*-t2853.test.tsx` | ✅ |
+| CA-10 | `CA10_FlushesBeforeDeadline` | las dos `*-t2853.test.tsx` | ✅ |
+| CA-11 | `CA11_BeforeUnloadActiveWhilePending` | las dos `*-t2853.test.tsx` | ✅ |
+| CA-12 | `CA12_AnnouncesOnlyStateTransitions` | `autosave-indicator.test.tsx` | ✅ |
+| CA-13 | `CA13_ReloadRestoresConfirmedAndServerTime` + tests de recuperación existentes de T2851/T2849 | las dos `*-t2853.test.tsx` | ✅ |
+| — | Desborde a 375/320 px del indicador | Verificación manual con navegador (como CA-10 de T2851) | ⏳ |
+
+**Notas de implementación**
+
+- *CA-9 "sin cambios durante el envío":* no hace falta un test aparte. El envío ocurre en la pantalla de confirmación (enlace) o en el diálogo de confirmación (portal), donde no hay preguntas editables, y el autoguardado solo está activo en la fase de toma (`enabled: phase === "taking"`).
+- *D-8 timeout:* `apiClient.put` no acepta `AbortSignal`, así que el tope de 10 s se aplica en el hook con una carrera contra un temporizador (`withTimeout`). Un timeout se trata como fallo de red y se reintenta, que es lo que pide la spec.
+- *Tests de T2851 actualizados* porque T2853 cambia ese comportamiento a propósito:
+  - `T2851_CA8_SaveFails_…` (enlace y portal) pasa a `…_NavigatesAndKeepsPending_T2853CA3`: un fallo de guardado ya no bloquea (CA-3).
+  - `T2851_CA9_TimerThreshold_…` (enlace y portal): cuenta la región `aria-live` del temporizador sin la del autoguardado (CA-12 añade la suya).
+  - `T2851_CA9_Error_LinkedByAriaDescribedBy` (enlace): el error de pregunta se provoca con un rechazo (`answer_invalid`), porque un 500 ahora se reintenta sin error en la pregunta.

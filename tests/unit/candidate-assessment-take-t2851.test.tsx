@@ -242,16 +242,16 @@ describe("CandidateAssessmentTake · T2851", () => {
     expect(beforeUnloadPrevented()).toBe(false)
   })
 
-  it("T2851_CA8_SaveFails_KeepsValue_StaysOnQuestion_CanRetryNext", async () => {
+  // Cambiado por T2853 CA-3: un fallo de guardado ya no bloquea; la respuesta queda en la cola.
+  it("T2851_CA8_SaveFails_KeepsValue_NavigatesAndKeepsPending_T2853CA3", async () => {
     getMyAssessmentTake.mockResolvedValue(payload(null))
     saveAnswers.mockRejectedValueOnce(apiError(500, "unknown"))
     await start()
     fireEvent.click(await screen.findByLabelText("Primera B"))
     fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
-    expect(await screen.findByRole("alert")).toBeTruthy()
-    expect((screen.getByLabelText("Primera B") as HTMLInputElement).checked).toBe(true)
-    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
     expect(await screen.findByText("Segunda")).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: /anterior/i }))
+    await waitFor(() => expect((screen.getByLabelText("Primera B") as HTMLInputElement).checked).toBe(true))
   })
 
   it("T2851_CA9_TimerThreshold_AnnouncedOnce_NotLiveEverySecond", async () => {
@@ -259,7 +259,8 @@ describe("CandidateAssessmentTake · T2851", () => {
     getMyAssessmentTake.mockResolvedValue(payload(rawSession([], 5 * 60 + 2)))
     await start()
     await screen.findByText("Primera")
-    const live = document.querySelectorAll("[aria-live]")
+    // T2853 CA-12 añade la región del autoguardado; la del temporizador sigue siendo única.
+    const live = document.querySelectorAll('[aria-live]:not([data-testid="autosave-live"])')
     expect(live).toHaveLength(1)
     expect(live[0].textContent).toBe("")
     await act(async () => { vi.advanceTimersByTime(4000) })

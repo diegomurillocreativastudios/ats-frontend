@@ -264,17 +264,16 @@ describe("PublicAssessmentTake · T2851", () => {
     expect(beforeUnloadPrevented()).toBe(false)
   })
 
-  it("T2851_CA8_SaveFails_KeepsValue_StaysOnQuestion_CanRetryNext", async () => {
+  // Cambiado por T2853 CA-3: un fallo de guardado ya no bloquea; la respuesta queda en la cola.
+  it("T2851_CA8_SaveFails_KeepsValue_NavigatesAndKeepsPending_T2853CA3", async () => {
     vi.mocked(api.getPublicTake).mockResolvedValue(take())
     vi.mocked(api.savePublicTakeAnswer).mockRejectedValueOnce(apiError(500, "unknown"))
     await start()
     fireEvent.click(await screen.findByLabelText("Primera B"))
     fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
-    expect(await screen.findByRole("alert")).toBeTruthy()
-    expect(screen.getByText("Primera")).toBeTruthy()
-    expect((screen.getByLabelText("Primera B") as HTMLInputElement).checked).toBe(true)
-    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
     expect(await screen.findByText("Segunda")).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: /anterior/i }))
+    await waitFor(() => expect((screen.getByLabelText("Primera B") as HTMLInputElement).checked).toBe(true))
   })
 
   it("T2851_CA9_TimerThreshold_AnnouncedOnce_NotLiveEverySecond", async () => {
@@ -288,22 +287,26 @@ describe("PublicAssessmentTake · T2851", () => {
     } as Awaited<ReturnType<typeof api.startPublicTake>>)
     await start()
     await screen.findByText("Primera")
-    const live = document.querySelectorAll("[aria-live]")
+    // T2853 CA-12 añade la región del autoguardado; la del temporizador sigue siendo única.
+    const timerLive = '[aria-live]:not([data-testid="autosave-live"])'
+    const live = document.querySelectorAll(timerLive)
     expect(live).toHaveLength(1)
     expect(live[0].textContent).toBe("")
     await act(async () => { vi.advanceTimersByTime(4000) })
     expect(live[0].textContent).toBe("Quedan 5 minutos")
     await act(async () => { vi.advanceTimersByTime(5000) })
-    expect(document.querySelectorAll("[aria-live]")).toHaveLength(1)
+    expect(document.querySelectorAll(timerLive)).toHaveLength(1)
     expect(live[0].textContent).toBe("Quedan 5 minutos")
   })
 
+  // T2853: un 500 se reintenta sin error en la pregunta; el error de pregunta es ahora el rechazo (CA-8).
   it("T2851_CA9_Error_LinkedByAriaDescribedBy", async () => {
     vi.mocked(api.getPublicTake).mockResolvedValue(take())
-    vi.mocked(api.savePublicTakeAnswer).mockRejectedValueOnce(apiError(500, "unknown"))
+    vi.mocked(api.savePublicTakeAnswer).mockRejectedValueOnce(apiError(400, "answer_invalid"))
     await start()
     fireEvent.click(await screen.findByLabelText("Primera B"))
     fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
+    fireEvent.click(await screen.findByRole("button", { name: /anterior/i }))
     const alert = await screen.findByRole("alert")
     expect(alert.id).toBeTruthy()
     expect(screen.getByRole("radiogroup").getAttribute("aria-describedby")).toContain(alert.id)

@@ -17,6 +17,7 @@ import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { Button } from "@/components/ui/Button"
 import {
+  AutosaveIndicator,
   TAKE_ERROR_ID,
   TakeProgressHeader,
   TakeSectionList,
@@ -25,11 +26,9 @@ import {
   useFocusPrompt,
   useUnansweredSummary,
 } from "@/components/candidato/assessments/take-shared"
-import {
-  firstUnansweredIndex,
-  hasUnconfirmedChanges,
-  sameAnswer,
-} from "@/lib/candidato/take-progress"
+import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
+import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
+import { firstUnansweredIndex } from "@/lib/candidato/take-progress"
 import {
   getCandidateAssessmentErrorCode,
   getMyAssessmentTake,
@@ -262,32 +261,80 @@ export function CandidateAssessmentTake({
   const confirmed = answersMapFromSession(session)
   const unansweredSummary = useUnansweredSummary(questions, confirmed)
 
-  useBeforeUnloadGuard(phase === "taking" && hasUnconfirmedChanges(questions, answers, confirmed))
-  useFocusPrompt(currentQuestion?.id, phase === "taking")
+  // Refs para el autoguardado: siempre la sesión y lo confirmado actuales.
+  const sessionRef = useRef(session)
+  sessionRef.current = session
+  const confirmedRef = useRef(confirmed)
+  confirmedRef.current = confirmed
+  // La toma se cerró (gate): ninguna navegación posterior debe sobrescribirlo.
+  const closed = useRef(false)
+  const closeWithGate = useCallback((kind: GateKind) => {
+    closed.current = true
+    setGate(kind)
+    setPhase("gate")
+  }, [])
+  // Pregunta cuya respuesta rechazó el servidor (T2853 CA-8); el aviso vive con ella.
+  const [rejectedId, setRejectedId] = useState<string | null>(null)
 
-  const persistAnswers = async (
-    active: CandidateAssessmentSession,
-  ): Promise<boolean> => {
-    try {
-      // Solo valores que el servidor puede aceptar (T2851 CA-5: avanzar sin responder).
-      const rows = questions
-        .filter((q) => isCandidateSafeAnswerComplete(q, answers[q.id]))
-        .map((q) => ({ questionId: q.id, value: answers[q.id] }))
-      const saved = await saveMyAssessmentSessionAnswers(active.id, rows)
-      setSession(saved)
-      setSaveError(null)
-      return true
-    } catch (error) {
-      const code = getCandidateAssessmentErrorCode(error)
-      if (code === "time_up" || code === "session_closed") {
-        setGate(toGateKind(code))
-        setPhase("gate")
-        return false
+  // T2853: el portal guarda en lote solo lo pendiente (D-4, CA-5).
+  const autosave = useAutosave({
+    enabled: phase === "taking",
+    save: async (pending: AutosavePending[]) => {
+      const active = sessionRef.current
+      if (!active) return []
+      const rows = pending.map((item) => ({ questionId: item.id, value: item.value }))
+      try {
+        setSession(await saveMyAssessmentSessionAnswers(active.id, rows))
+        return pending.map((item) => item.id)
+      } catch (error) {
+        // Un lote con una respuesta inválida se rechaza entero: se prueba de a una (CA-8).
+        if (getCandidateAssessmentErrorCode(error) !== "validation" || rows.length < 2) throw error
+        const rejected: string[] = []
+        const done: string[] = []
+        for (const row of rows) {
+          try {
+            setSession(await saveMyAssessmentSessionAnswers(active.id, [row]))
+            done.push(row.questionId)
+          } catch (single) {
+            if (getCandidateAssessmentErrorCode(single) !== "validation") throw single
+            rejected.push(row.questionId)
+          }
+        }
+        throw Object.assign(error as object, { rejectedIds: rejected, confirmedIds: done })
       }
-      setSaveError(t("taking.saveFailed"))
-      return false
+    },
+    onBusinessError: (error, pending) => {
+      const code = getCandidateAssessmentErrorCode(error)
+      if (code === "validation") {
+        const ids =
+          (error as { rejectedIds?: string[] }).rejectedIds ?? pending.map((item) => item.id)
+        setAnswers((prev) => {
+          const next = { ...prev }
+          for (const id of ids) next[id] = confirmedRef.current[id]
+          return next
+        })
+        setRejectedId(ids[0] ?? null)
+        const confirmedIds = (error as { confirmedIds?: string[] }).confirmedIds ?? []
+        return { reject: [...ids, ...confirmedIds] }
+      }
+      closeWithGate(toGateKind(code))
+      return "close"
+    },
+  })
+
+  // T2853 CA-10: vaciar la cola antes de que el servidor cierre el intento.
+  const deadlineFlushed = useRef(false)
+  useEffect(() => {
+    if (phase !== "taking" || remainingMs == null) return
+    if (remainingMs > 0 && remainingMs <= AUTOSAVE_DEADLINE_FLUSH_MS && !deadlineFlushed.current) {
+      deadlineFlushed.current = true
+      void autosave.flush()
     }
-  }
+  }, [phase, remainingMs, autosave])
+
+  // T2853 CA-11: pendientes en la cola o un guardado en curso.
+  useBeforeUnloadGuard(phase === "taking" && (autosave.pendingCount > 0 || autosave.status === "saving"))
+  useFocusPrompt(currentQuestion?.id, phase === "taking")
 
   const handleStart = async () => {
     if (!payload) return
@@ -314,8 +361,9 @@ export function CandidateAssessmentTake({
   }
 
   /**
-   * Sale de la pregunta actual: guarda si cambió (CA-7/CA-8); si el guardado falla, se queda.
-   * Una opción múltiple vaciada no se puede guardar: vuelve a la respuesta confirmada (caso borde de CA-5).
+   * Sale de la pregunta actual (T2853 CA-3): intenta guardar lo pendiente y se puede
+   * navegar aunque falle; lo no confirmado sigue en la cola de autoguardado.
+   * Una opción múltiple vaciada no se guarda: vuelve a la respuesta confirmada (T2851 CA-5).
    */
   const leaveCurrent = async (): Promise<boolean> => {
     if (!currentQuestion || !session) return false
@@ -323,18 +371,21 @@ export function CandidateAssessmentTake({
     setNotice(null)
     const value = answers[currentQuestion.id]
     const savedValue = confirmed[currentQuestion.id]
-    if (isCandidateSafeAnswerComplete(currentQuestion, value)) {
-      if (sameAnswer(value, savedValue)) return true
-      setIsBusy(true)
-      const ok = await persistAnswers(session)
-      setIsBusy(false)
-      return ok
-    }
-    if (value !== undefined && isCandidateSafeAnswerComplete(currentQuestion, savedValue)) {
+    if (
+      !isCandidateSafeAnswerComplete(currentQuestion, value) &&
+      value !== undefined &&
+      isCandidateSafeAnswerComplete(currentQuestion, savedValue)
+    ) {
       setAnswers((prev) => ({ ...prev, [currentQuestion.id]: savedValue }))
       setNotice(tTake("multipleClearNotSaved"))
     }
-    return true
+    setIsBusy(true)
+    try {
+      await autosave.flush()
+    } finally {
+      setIsBusy(false)
+    }
+    return !closed.current
   }
 
   const handleNext = async () => {
@@ -360,12 +411,11 @@ export function CandidateAssessmentTake({
     submitting.current = true
     setIsBusy(true)
     try {
-      if (hasUnconfirmedChanges(questions, answers, confirmed)) {
-        const ok = await persistAnswers(session)
-        if (!ok) {
-          setIsConfirmOpen(false)
-          return
-        }
+      // T2853 CA-9: nada se envía mientras quede algo sin confirmar.
+      if (!(await autosave.flush())) {
+        setIsConfirmOpen(false)
+        if (!closed.current) setSaveError(tTake("autosave.submitBlocked"))
+        return
       }
       await submitMyAssessmentSession(session.id)
       setIsConfirmOpen(false)
@@ -547,6 +597,9 @@ export function CandidateAssessmentTake({
   }
 
   if (phase === "taking" && payload) {
+    const questionError =
+      saveError ??
+      (currentQuestion && rejectedId === currentQuestion.id ? tTake("autosave.answerRejected") : null)
     return (
       <AssessmentExamChrome
         takingMeta={
@@ -559,6 +612,11 @@ export function CandidateAssessmentTake({
               </p>
             ) : null}
             <TimerAnnouncer remainingMs={remainingMs} />
+            <AutosaveIndicator
+              status={autosave.status}
+              pendingCount={autosave.pendingCount}
+              onRetry={autosave.retry}
+            />
           </>
         }
       >
@@ -583,19 +641,27 @@ export function CandidateAssessmentTake({
               value={answers[currentQuestion.id]}
               onChange={(value) => {
                 setNotice(null)
+                if (rejectedId === currentQuestion.id) setRejectedId(null)
                 setAnswers((prev) => ({
                   ...prev,
                   [currentQuestion.id]: value,
                 }))
+                // T2853 CA-1: solo una respuesta completa entra en la cola; una incompleta la saca.
+                const saved = confirmed[currentQuestion.id]
+                autosave.markChanged(
+                  currentQuestion.id,
+                  isCandidateSafeAnswerComplete(currentQuestion, value) ? value : saved,
+                  saved,
+                )
               }}
               disabled={isBusy}
-              describedBy={saveError ? TAKE_ERROR_ID : undefined}
+              describedBy={questionError ? TAKE_ERROR_ID : undefined}
             />
           ) : null}
 
-          {saveError ? (
+          {questionError ? (
             <p id={TAKE_ERROR_ID} className="font-sans text-sm text-destructive" role="alert">
-              {saveError}
+              {questionError}
             </p>
           ) : null}
           {notice ? (
