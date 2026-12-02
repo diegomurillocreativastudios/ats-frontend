@@ -7386,7 +7386,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Dopo l’invio non potrai più modificare le tue risposte.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7625,6 +7625,40 @@
         "notMeasured": "{count} non misurati"
       },
       "outdatedSummary": "Questo riepilogo è stato generato con un profilo precedente; puoi rigenerarlo."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Domanda {current} di {total}",
+      "section": "{title} · Domanda {current} di {total}",
+      "answered": "Risposte {answered} di {total}"
+    },
+    "sections": {
+      "heading": "Sezioni",
+      "item": "{title} · {count, plural, one {# domanda} other {# domande}}"
+    },
+    "noQuestions": "Questo test non ha domande disponibili. Avvisa chi te l’ha inviato.",
+    "confirm": {
+      "unanswered": "Mancano {count} domande su {total}.",
+      "allAnswered": "Hai risposto a tutte le domande."
+    },
+    "unansweredRequired": "Rispondi a tutte le domande per inviare questo test.",
+    "multipleClearNotSaved": "La tua ultima risposta salvata viene mantenuta.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Manca # minuto} other {Mancano # minuti}}"
+    },
+    "likert": {
+      "scaleAria": "Scala di risposta"
+    },
+    "autosave": {
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "offline": "Offline",
+      "offlinePending": "Offline. Salveremo le tue risposte quando la connessione tornerà.",
+      "error": "Impossibile salvare",
+      "retry": "Riprova",
+      "submitBlocked": "Alcune risposte non sono ancora salvate. Controlla la connessione e riprova.",
+      "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
     }
   }
 }

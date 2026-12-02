@@ -106,14 +106,7 @@ describe("PublicAssessmentTake", () => {
     expect(await screen.findByText(/recibimos tus respuestas/i)).toBeTruthy()
   })
 
-  it("exige responder antes de avanzar", async () => {
-    vi.mocked(api.getPublicTake).mockResolvedValue(take())
-    renderTake()
-    fireEvent.click(await screen.findByRole("button", { name: /comenzar/i }))
-    fireEvent.click(await screen.findByRole("button", { name: /finalizar/i }))
-    expect(await screen.findByText(/responde esta pregunta/i)).toBeTruthy()
-    expect(api.savePublicTakeAnswer).not.toHaveBeenCalled()
-  })
+  // "exige responder antes de avanzar" se reemplazó por T2851_CA5_Next_AdvancesWithoutAnswer (decisión P2).
 
   it("muestra tiempo agotado si el backend lo indica al guardar", async () => {
     vi.mocked(api.getPublicTake).mockResolvedValue(take())

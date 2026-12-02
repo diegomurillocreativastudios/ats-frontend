@@ -7386,7 +7386,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Nach dem Absenden kannst du deine Antworten nicht mehr ändern.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7625,6 +7625,40 @@
         "notMeasured": "{count} nicht gemessen"
       },
       "outdatedSummary": "Diese Zusammenfassung wurde mit einem früheren Profil erstellt; du kannst sie neu erstellen."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Frage {current} von {total}",
+      "section": "{title} · Frage {current} von {total}",
+      "answered": "Beantwortet {answered} von {total}"
+    },
+    "sections": {
+      "heading": "Abschnitte",
+      "item": "{title} · {count, plural, one {# Frage} other {# Fragen}}"
+    },
+    "noQuestions": "Dieser Test enthält keine verfügbaren Fragen. Bitte informiere die Person, die ihn dir geschickt hat.",
+    "confirm": {
+      "unanswered": "{count} von {total} Fragen sind noch unbeantwortet.",
+      "allAnswered": "Du hast alle Fragen beantwortet."
+    },
+    "unansweredRequired": "Beantworte alle Fragen, um diesen Test abzusenden.",
+    "multipleClearNotSaved": "Deine zuletzt gespeicherte Antwort bleibt erhalten.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Noch # Minute} other {Noch # Minuten}}"
+    },
+    "likert": {
+      "scaleAria": "Antwortskala"
+    },
+    "autosave": {
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "offline": "Offline",
+      "offlinePending": "Offline. Wir speichern deine Antworten, sobald die Verbindung zurück ist.",
+      "error": "Speichern fehlgeschlagen",
+      "retry": "Erneut versuchen",
+      "submitBlocked": "Einige Antworten sind noch nicht gespeichert. Prüfe deine Verbindung und versuche es erneut.",
+      "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
     }
   }
 }

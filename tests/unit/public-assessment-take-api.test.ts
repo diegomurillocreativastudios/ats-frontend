@@ -69,8 +69,8 @@ describe("public-assessment-take", () => {
     const take = normalizePublicTake(RAW)!
     expect(take.questions.map((q) => q.id)).toEqual(["q1", "q2", "q3", "q4"])
     expect(take.questions[0]).toMatchObject({
-      kind: "single_choice",
-      options: [{ id: "o1" }, { id: "o2" }],
+      kind: "likert", // T2851 CA-1: Likert usa su propia escala (antes single_choice)
+      options: [{ id: "o1", value: "o1" }, { id: "o2", value: "o2" }],
     })
     expect(take.questions[1].kind).toBe("multiple_choice")
     expect(take.questions[2].kind).toBe("open")

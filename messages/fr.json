@@ -7386,7 +7386,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Après l’envoi, vous ne pourrez plus modifier vos réponses.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7625,6 +7625,40 @@
         "notMeasured": "{count} non mesuré(s)"
       },
       "outdatedSummary": "Ce résumé a été généré avec un profil antérieur ; vous pouvez le régénérer."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Question {current} sur {total}",
+      "section": "{title} · Question {current} sur {total}",
+      "answered": "Répondues {answered} sur {total}"
+    },
+    "sections": {
+      "heading": "Sections",
+      "item": "{title} · {count, plural, one {# question} other {# questions}}"
+    },
+    "noQuestions": "Ce test n’a aucune question disponible. Prévenez la personne qui vous l’a envoyé.",
+    "confirm": {
+      "unanswered": "Il reste {count} questions sans réponse sur {total}.",
+      "allAnswered": "Vous avez répondu à toutes les questions."
+    },
+    "unansweredRequired": "Répondez à toutes les questions pour envoyer ce test.",
+    "multipleClearNotSaved": "Votre dernière réponse enregistrée est conservée.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Il reste # minute} other {Il reste # minutes}}"
+    },
+    "likert": {
+      "scaleAria": "Échelle de réponse"
+    },
+    "autosave": {
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "offline": "Hors ligne",
+      "offlinePending": "Hors ligne. Nous enregistrerons vos réponses dès le retour de la connexion.",
+      "error": "Échec de l'enregistrement",
+      "retry": "Réessayer",
+      "submitBlocked": "Certaines réponses ne sont pas encore enregistrées. Vérifiez votre connexion et réessayez.",
+      "answerRejected": "Nous n'avons pas pu enregistrer cette réponse. Veuillez y répondre à nouveau."
     }
   }
 }
