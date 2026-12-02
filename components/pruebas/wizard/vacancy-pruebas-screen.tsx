@@ -10,8 +10,10 @@ import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { SelectionMark } from "@/components/pruebas/shared/selection-mark"
 import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
+import { VacancyPsychometricProfileSection } from "@/components/rrhh/psychometric-profile/vacancy-psychometric-profile-section"
 import Snackbar from "@/components/ui/Snackbar"
 import { listAssessmentTemplates } from "@/lib/api/recruiter-assessments-templates"
 import {
@@ -103,6 +105,13 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
     </div>
   )
 
+  // Las copias nacen con el título de la plantilla: sirve para marcar las ya vinculadas.
+  const linkedPsychometricTitles = new Set(
+    (tab?.tests ?? [])
+      .filter((test) => test.type === "Psychometric" && test.linkActive)
+      .map((test) => test.title.trim().toLowerCase()),
+  )
+
   const visibleDrafts = tab?.drafts.filter(
     (draft) => draft.status === "InProgress" || draft.status === "Confirmed",
   ) ?? []
@@ -120,6 +129,8 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
       {readOnly ? (
         <p className="rounded-lg border border-border bg-muted px-4 py-3 font-sans text-sm text-foreground">{t("readOnly")}</p>
       ) : null}
+
+      <VacancyPsychometricProfileSection vacancyId={vacancyId} readOnly={readOnly} onTestsChanged={() => void load()} />
 
       {loadError ? (
         <ErrorState title={t("loadError")} action={<Button variant="outline" onClick={() => void load()}>{t("retry")}</Button>} />
@@ -257,6 +268,7 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
       <IpipLinkModal
         isOpen={ipipOpen}
         vacancyId={vacancyId}
+        linkedTitles={linkedPsychometricTitles}
         onClose={() => setIpipOpen(false)}
         onLinked={() => {
           setIpipOpen(false)
@@ -278,11 +290,13 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
 function IpipLinkModal({
   isOpen,
   vacancyId,
+  linkedTitles,
   onClose,
   onLinked,
 }: {
   isOpen: boolean
   vacancyId: string
+  linkedTitles: ReadonlySet<string>
   onClose: () => void
   onLinked: () => void
 }) {
@@ -323,6 +337,12 @@ function IpipLinkModal({
     }
   }, [choices, isOpen, t])
 
+  const handleClose = () => {
+    setSelected(null)
+    setMessage(null)
+    onClose()
+  }
+
   const link = async () => {
     if (!selected) return
     setLinking(true)
@@ -349,13 +369,13 @@ function IpipLinkModal({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       title={t("title")}
       description={t("description")}
       size="md"
       footer={
         <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={handleClose}>
             {t("cancel")}
           </Button>
           <Button onClick={() => void link()} loading={linking} disabled={!selected || linking || unavailable}>
@@ -377,32 +397,53 @@ function IpipLinkModal({
         <fieldset>
           <legend className="sr-only">{t("title")}</legend>
           <div className="flex flex-col gap-2">
-            {choices.map((choice) => (
-              <label
-                key={choice.templateId}
-                className={`flex cursor-pointer items-start gap-3 rounded-lg border px-4 py-3 font-sans text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vo-purple ${
-                  selected === choice.templateId ? "border-vo-purple bg-muted" : "border-border hover:bg-muted/60"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="ipip-template"
-                  value={choice.templateId}
-                  checked={selected === choice.templateId}
-                  onChange={() => {
-                    setSelected(choice.templateId)
-                    setMessage(null)
-                  }}
-                  className="mt-0.5 size-4 shrink-0 accent-vo-purple"
-                />
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="font-medium text-foreground">{choice.title}</span>
-                  {choice.description ? (
-                    <span className="line-clamp-2 text-xs text-muted-foreground">{choice.description}</span>
-                  ) : null}
-                </span>
-              </label>
-            ))}
+            {choices.map((choice) => {
+              const isLinked = linkedTitles.has(choice.title.trim().toLowerCase())
+              const isSelected = selected === choice.templateId
+              return (
+                <label
+                  key={choice.templateId}
+                  className={`flex items-start gap-3 rounded-lg border px-4 py-3 font-sans text-sm ${
+                    isLinked
+                      ? "cursor-not-allowed border-border bg-muted/40"
+                      : isSelected
+                        ? "cursor-pointer border-vo-purple bg-muted"
+                        : "cursor-pointer border-border hover:bg-muted/60"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="ipip-template"
+                    value={choice.templateId}
+                    checked={isSelected}
+                    disabled={isLinked}
+                    onChange={() => {
+                      setSelected(choice.templateId)
+                      setMessage(null)
+                    }}
+                    // Un radio no se desmarca solo: volver a pulsarlo quita la selección.
+                    onClick={() => {
+                      if (isSelected) setSelected(null)
+                    }}
+                    className="peer sr-only"
+                  />
+                  <SelectionMark checked={isSelected || isLinked} shape="radio" disabled={isLinked} />
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-foreground">{choice.title}</span>
+                      {isLinked ? (
+                        <span className="rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-medium text-foreground">
+                          {t("linkedBadge")}
+                        </span>
+                      ) : null}
+                    </span>
+                    {choice.description ? (
+                      <span className="line-clamp-2 text-xs text-muted-foreground">{choice.description}</span>
+                    ) : null}
+                  </span>
+                </label>
+              )
+            })}
           </div>
         </fieldset>
       )}

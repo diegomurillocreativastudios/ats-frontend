@@ -2435,7 +2435,8 @@
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
         "alreadyLinked": "Ce test est déjà associé à ce poste.",
-        "error": "Impossible d'associer le test."
+        "error": "Impossible d'associer le test.",
+        "linkedBadge": "Déjà liée"
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -5783,7 +5784,9 @@
       "notices": {
         "sent": "Test sent to {name}.",
         "resent": "Test resent to {name}. The previous link no longer works."
-      }
+      },
+      "viewResults": "Voir les résultats",
+      "viewResultsAria": "Voir les résultats de {test}"
     }
   },
   "AdminPortal": {
@@ -7431,6 +7434,197 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Profil psychométrique attendu",
+    "lead": "Définissez les traits de personnalité recherchés pour ce poste afin de comparer chaque candidat à ce profil.",
+    "loadError": "Impossible de charger le profil psychométrique du poste.",
+    "retry": "Réessayer",
+    "readOnly": "Le poste est fermé ou inactif : le profil s'affiche en lecture seule.",
+    "emptyReadOnly": "Aucun profil psychométrique n'est défini pour ce poste.",
+    "aiWorking": "L'IA travaille ; cela peut prendre quelques secondes.",
+    "expectedLevel": "Attendu : {level}",
+    "levels": {
+      "low": "Faible",
+      "medium": "Moyen",
+      "high": "Élevé",
+      "range": "{from} à {to}"
+    },
+    "request": {
+      "label": "Quel profil psychométrique recherchez-vous pour ce poste ?",
+      "hint": "Uniquement des traits de personnalité : responsable, aimable, esprit d'équipe…",
+      "suggest": "Suggérer un profil avec l'IA"
+    },
+    "draft": {
+      "heading": "Aperçu du profil (version {version})",
+      "aiLegend": "Suggestion générée par l'IA ; relisez-la avant de confirmer.",
+      "manualLegend": "Profil modifié manuellement ; relisez-le avant de confirmer.",
+      "confirm": "Confirmer le profil",
+      "regenerate": "Régénérer",
+      "requestChanges": "Demander des modifications",
+      "edit": "Modifier manuellement",
+      "cancel": "Annuler",
+      "feedbackLabel": "Que souhaitez-vous modifier ?",
+      "feedbackHint": "Par exemple : ajouter la tolérance à la pression, retirer l'amabilité.",
+      "feedbackSend": "Envoyer les modifications",
+      "feedbackCancel": "Fermer"
+    },
+    "current": {
+      "heading": "Profil confirmé (version {version})",
+      "aiLegend": "Généré avec l'IA et confirmé par les RH."
+    },
+    "outOfScope": {
+      "heading": "Cela ne se mesure pas avec des tests de personnalité"
+    },
+    "manual": {
+      "title": "Modifier le profil manuellement",
+      "description": "Ajustez la description et les traits. Les modifications restent en brouillon jusqu'à confirmation.",
+      "descriptionLabel": "Description du profil",
+      "traitName": "Trait",
+      "traitLevels": "Niveau attendu",
+      "traitDescription": "Description du trait (facultatif)",
+      "traitRationale": "Pourquoi il est recherché (facultatif)",
+      "removeTrait": "Retirer le trait",
+      "addTrait": "Ajouter un trait",
+      "maxTraits": "{max} traits maximum.",
+      "save": "Enregistrer le brouillon",
+      "cancel": "Annuler"
+    },
+    "recommendation": {
+      "heading": "Tests recommandés",
+      "aiLegend": "Suggestion générée par l'IA ; relisez-la avant d'accepter.",
+      "request": "Recommander des tests",
+      "regenerate": "Régénérer la recommandation",
+      "totalMinutes": "Durée totale : {minutes} min",
+      "exceedsMax": "La durée totale dépasse le maximum recommandé ({max} min).",
+      "state": {
+        "available": "Disponible",
+        "linked": "Déjà lié",
+        "sent": "Déjà envoyé"
+      },
+      "testMeta": "{items} questions · {minutes} min",
+      "measuredAs": "mesuré comme {scale} : {level}",
+      "lockedHint": "Ce test est déjà lié : seul l'envoi automatique peut être modifié.",
+      "form": {
+        "intro": "Introduction pour le candidat (facultatif)",
+        "introHint": "Affichée avant les consignes officielles, qui ne changent pas.",
+        "minutes": "Minutes",
+        "minutesHint": "Minimum {min} min.",
+        "minutesInvalid": "Doit être d'au moins {min} min.",
+        "attempts": "Tentatives",
+        "attemptsInvalid": "Doit être un nombre entier supérieur ou égal à 1.",
+        "autoAssignLabel": "Envoi",
+        "autoAssign": "Envoyer automatiquement quand le candidat entre à l'étape des entretiens"
+      },
+      "uncoveredHeading": "Traits qu'aucun test ne mesure",
+      "fields": {
+        "durationMinutes": "Minutes",
+        "maxAttempts": "Tentatives",
+        "instructions": "Introduction",
+        "title": "Titre",
+        "items": "Tests",
+        "generic": "Champ"
+      },
+      "useTests": "Utiliser les tests",
+      "useTestsHint": "Les tests sont liés au poste. Rien n'est envoyé aux candidats à cette étape.",
+      "ai": {
+        "write": "Rédiger avec l'IA",
+        "writing": "Rédaction…",
+        "regenerate": "Rédiger une autre version",
+        "suggestion": "Suggestion de l'IA",
+        "use": "Utiliser ce texte",
+        "discard": "Ignorer",
+        "errors": {
+          "unavailable": "Impossible de rédiger le texte. Réessaie.",
+          "locked": "Ce modèle du catalogue ne permet pas encore la rédaction par IA. Accepte le test, puis modifie-le.",
+          "not_found": "Le test ou le poste n'existe plus.",
+          "unknown": "Le texte n'a pas pu être rédigé."
+        },
+        "adjustLabel": "Ajuster le texte",
+        "adjust": {
+          "longer": "Plus long",
+          "shorter": "Plus court",
+          "rephrase": "Reformuler"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Tests du profil",
+      "uncoveredWarning": "La comparaison n'inclura pas : {traits}.",
+      "meta": "{items} questions · {minutes} min · {attempts} tentative(s)",
+      "status": {
+        "ready": "Prêt à être envoyé",
+        "sent": "Déjà envoyé",
+        "stopped": "N'est plus envoyé",
+        "inactive": "Désactivé"
+      },
+      "measuredAs": "mesuré comme {scale} : {level}",
+      "autoAssign": "Envoyer automatiquement à l'étape des entretiens",
+      "remove": "Retirer",
+      "stopSending": "Ne plus envoyer aux nouveaux candidats",
+      "sentHint": "Déjà envoyé à des candidats : il ne peut pas être retiré, seulement arrêté pour les nouveaux candidats.",
+      "removeTitle": "Retirer ce test du profil ?",
+      "removeDescription": "Il n'a encore été envoyé à aucun candidat. Vous pourrez le rajouter depuis la recommandation.",
+      "removeConfirm": "Oui, retirer",
+      "stopTitle": "Arrêter l'envoi de ce test ?",
+      "stopDescription": "Il ne sera pas envoyé aux nouveaux candidats. Les résultats et l'historique sont conservés.",
+      "stopConfirm": "Oui, arrêter l'envoi",
+      "cancel": "Annuler"
+    },
+    "reviewSuggested": {
+      "question": "Le profil a changé. Voulez-vous analyser à nouveau les tests recommandés ?",
+      "yes": "Analyser à nouveau",
+      "no": "Pas maintenant"
+    },
+    "errors": {
+      "notFound": "Le poste n'existe pas ou vous n'y avez pas accès.",
+      "vacancyClosed": "Le poste est fermé ou inactif ; lecture seule.",
+      "notPsychometric": "Ce champ est réservé aux traits de personnalité (par exemple : responsable, aimable, esprit d'équipe). Les compétences techniques et l'expérience se valident ailleurs.",
+      "staleProfile": "Quelqu'un d'autre a modifié le profil. Nous affichons la version actuelle.",
+      "noDraft": "Il n'y a aucun brouillon à confirmer.",
+      "noConfirmedProfile": "Confirmez le profil avant de demander ou d'utiliser des tests.",
+      "noCatalogTests": "Il n'y a aucun test de personnalité dans le catalogue.",
+      "noRecommendation": "Demandez d'abord la recommandation de tests.",
+      "testNotRecommended": "Le test ne figure pas dans la recommandation actuelle.",
+      "testAlreadySent": "Le test a déjà été envoyé à des candidats. Vous pouvez arrêter de l'envoyer aux nouveaux candidats.",
+      "aiUnavailable": "L'IA n'a pas pu répondre. Réessayez.",
+      "durationBelowMinimum": "Les minutes sont inférieures au minimum du test.",
+      "validation": "Vérifiez les champs signalés.",
+      "generic": "Impossible de terminer l'action. Réessayez."
+    },
+    "fieldErrors": {
+      "required": "Ce champ est obligatoire.",
+      "tooLong": "Le texte est trop long.",
+      "tooMany": "Il y a trop d'éléments (maximum {max}).",
+      "invalidKey": "L'identifiant n'est pas valide.",
+      "duplicatedKey": "Des traits sont en double.",
+      "invalidLevels": "Choisissez un niveau, ou deux niveaux voisins.",
+      "testNotRecommended": "Le test ne figure pas dans la recommandation actuelle.",
+      "durationBelowMinimum": "Les minutes sont inférieures au minimum.",
+      "invalid": "Valeur non valide."
+    },
+    "fit": {
+      "heading": "Comparaison avec le profil attendu",
+      "legend": "Comparaison avec le profil attendu ; elle n'écarte ni ne classe les candidats.",
+      "version": "Profil du poste, version {version}",
+      "column": "Profil attendu",
+      "summary": "{met} sur {total} répondent à l'attendu",
+      "status": {
+        "inside": "Dans l'attendu",
+        "exceeds": "Au-dessus de l'attendu",
+        "outside": "En dessous de l'attendu",
+        "borderline": "À la limite",
+        "not_measured": "Ce test ne mesure pas ce trait"
+      },
+      "expected": "Attendu : {level}",
+      "scaleDetail": "{scale} : {level} ({percent} % de l'échelle ; attendu : {expected})",
+      "chips": {
+        "outside": "{count} en dessous",
+        "borderline": "{count} à la limite",
+        "notMeasured": "{count} non mesuré(s)"
+      },
+      "outdatedSummary": "Ce résumé a été généré avec un profil antérieur ; vous pouvez le régénérer."
     }
   },
   "AssessmentTake": {

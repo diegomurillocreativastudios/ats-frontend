@@ -2445,7 +2445,8 @@
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
         "alreadyLinked": "That test is already linked to this vacancy.",
-        "error": "The test could not be linked."
+        "error": "The test could not be linked.",
+        "linkedBadge": "Already linked"
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -5793,7 +5794,9 @@
       "notices": {
         "sent": "Test sent to {name}.",
         "resent": "Test resent to {name}. The previous link no longer works."
-      }
+      },
+      "viewResults": "View results",
+      "viewResultsAria": "View results for {test}"
     }
   },
   "AdminPortal": {
@@ -7441,6 +7444,197 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Expected psychometric profile",
+    "lead": "Define which personality traits this vacancy is looking for, to compare each candidate against that profile.",
+    "loadError": "We couldn't load the vacancy's psychometric profile.",
+    "retry": "Retry",
+    "readOnly": "The vacancy is closed or inactive: the profile is shown read-only.",
+    "emptyReadOnly": "This vacancy has no psychometric profile defined.",
+    "aiWorking": "The AI is working; this can take a few seconds.",
+    "expectedLevel": "Expected: {level}",
+    "levels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "range": "{from} to {to}"
+    },
+    "request": {
+      "label": "What psychometric profile are you looking for in this vacancy?",
+      "hint": "Personality traits only: responsible, kind, works well in a team…",
+      "suggest": "Suggest profile with AI"
+    },
+    "draft": {
+      "heading": "Profile preview (version {version})",
+      "aiLegend": "AI-generated suggestion; review it before confirming.",
+      "manualLegend": "Profile edited by hand; review it before confirming.",
+      "confirm": "Confirm profile",
+      "regenerate": "Regenerate",
+      "requestChanges": "Request changes",
+      "edit": "Edit manually",
+      "cancel": "Cancel",
+      "feedbackLabel": "What do you want to change?",
+      "feedbackHint": "For example: add tolerance to pressure, remove kindness.",
+      "feedbackSend": "Send changes",
+      "feedbackCancel": "Close"
+    },
+    "current": {
+      "heading": "Confirmed profile (version {version})",
+      "aiLegend": "Generated with AI and confirmed by HR."
+    },
+    "outOfScope": {
+      "heading": "This is not measured with personality tests"
+    },
+    "manual": {
+      "title": "Edit profile manually",
+      "description": "Adjust the description and traits. Changes stay in a draft until you confirm it.",
+      "descriptionLabel": "Profile description",
+      "traitName": "Trait",
+      "traitLevels": "Expected level",
+      "traitDescription": "Trait description (optional)",
+      "traitRationale": "Why it is wanted (optional)",
+      "removeTrait": "Remove trait",
+      "addTrait": "Add trait",
+      "maxTraits": "Maximum {max} traits.",
+      "save": "Save draft",
+      "cancel": "Cancel"
+    },
+    "recommendation": {
+      "heading": "Recommended tests",
+      "aiLegend": "AI-generated suggestion; review it before accepting.",
+      "request": "Recommend tests",
+      "regenerate": "Regenerate recommendation",
+      "totalMinutes": "Total duration: {minutes} min",
+      "exceedsMax": "The total duration exceeds the recommended maximum ({max} min).",
+      "state": {
+        "available": "Available",
+        "linked": "Already linked",
+        "sent": "Already sent"
+      },
+      "testMeta": "{items} questions · {minutes} min",
+      "measuredAs": "measured as {scale}: {level}",
+      "lockedHint": "This test is already linked: you can only change automatic sending.",
+      "form": {
+        "intro": "Introduction for the candidate (optional)",
+        "introHint": "Shown before the official instructions, which do not change.",
+        "minutes": "Minutes",
+        "minutesHint": "Minimum {min} min.",
+        "minutesInvalid": "Must be at least {min} min.",
+        "attempts": "Attempts",
+        "attemptsInvalid": "Must be a whole number of 1 or more.",
+        "autoAssignLabel": "Sending",
+        "autoAssign": "Send automatically when the candidate enters the interview stage"
+      },
+      "uncoveredHeading": "Traits that no test measures",
+      "fields": {
+        "durationMinutes": "Minutes",
+        "maxAttempts": "Attempts",
+        "instructions": "Introduction",
+        "title": "Title",
+        "items": "Tests",
+        "generic": "Field"
+      },
+      "useTests": "Use tests",
+      "useTestsHint": "The tests are linked to the vacancy. Nothing is sent to candidates at this step.",
+      "ai": {
+        "write": "Write with AI",
+        "writing": "Writing…",
+        "regenerate": "Write another version",
+        "suggestion": "AI suggestion",
+        "use": "Use this text",
+        "discard": "Discard",
+        "errors": {
+          "unavailable": "We couldn't write the text. Please try again.",
+          "locked": "This catalog template doesn't support AI writing yet. Accept the test and edit it afterwards.",
+          "not_found": "The test or the vacancy no longer exists.",
+          "unknown": "The text could not be written."
+        },
+        "adjustLabel": "Adjust the text",
+        "adjust": {
+          "longer": "Longer",
+          "shorter": "Shorter",
+          "rephrase": "Rephrase"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Profile tests",
+      "uncoveredWarning": "The comparison will not include: {traits}.",
+      "meta": "{items} questions · {minutes} min · {attempts} attempt(s)",
+      "status": {
+        "ready": "Ready to send",
+        "sent": "Already sent",
+        "stopped": "No longer sent",
+        "inactive": "Deactivated"
+      },
+      "measuredAs": "measured as {scale}: {level}",
+      "autoAssign": "Send automatically at the interview stage",
+      "remove": "Remove",
+      "stopSending": "Stop sending to new candidates",
+      "sentHint": "Already sent to candidates: it can't be removed, only stopped for new candidates.",
+      "removeTitle": "Remove this test from the profile?",
+      "removeDescription": "It hasn't been sent to any candidate yet. You can add it again from the recommendation.",
+      "removeConfirm": "Yes, remove",
+      "stopTitle": "Stop sending this test?",
+      "stopDescription": "It will not be sent to new candidates. Results and history are kept.",
+      "stopConfirm": "Yes, stop sending",
+      "cancel": "Cancel"
+    },
+    "reviewSuggested": {
+      "question": "The profile changed. Do you want to analyze the recommended tests again?",
+      "yes": "Analyze again",
+      "no": "Not now"
+    },
+    "errors": {
+      "notFound": "The vacancy doesn't exist or you don't have access.",
+      "vacancyClosed": "The vacancy is closed or inactive; read-only.",
+      "notPsychometric": "This field is only for personality traits (for example: responsible, kind, works well in a team). Technical skills or experience are validated elsewhere.",
+      "staleProfile": "Someone else changed the profile. We're showing the current version.",
+      "noDraft": "There is no draft to confirm.",
+      "noConfirmedProfile": "Confirm the profile before requesting or using tests.",
+      "noCatalogTests": "There are no personality tests in the catalog.",
+      "noRecommendation": "Request the test recommendation first.",
+      "testNotRecommended": "The test is not in the current recommendation.",
+      "testAlreadySent": "The test was already sent to candidates. You can stop sending it to new candidates.",
+      "aiUnavailable": "The AI could not respond. Try again.",
+      "durationBelowMinimum": "The minutes are below the test minimum.",
+      "validation": "Check the highlighted fields.",
+      "generic": "We couldn't complete the action. Try again."
+    },
+    "fieldErrors": {
+      "required": "This field is required.",
+      "tooLong": "The text is too long.",
+      "tooMany": "There are too many items (maximum {max}).",
+      "invalidKey": "The identifier is not valid.",
+      "duplicatedKey": "There are repeated traits.",
+      "invalidLevels": "Choose one level, or two neighboring levels.",
+      "testNotRecommended": "The test is not in the current recommendation.",
+      "durationBelowMinimum": "The minutes are below the minimum.",
+      "invalid": "Invalid value."
+    },
+    "fit": {
+      "heading": "Comparison with the expected profile",
+      "legend": "Comparison with the expected profile; it does not discard or rank candidates.",
+      "version": "Vacancy profile, version {version}",
+      "column": "Expected profile",
+      "summary": "{met} of {total} meet what was expected",
+      "status": {
+        "inside": "Within what is expected",
+        "exceeds": "Above what was expected",
+        "outside": "Below what was expected",
+        "borderline": "At the limit",
+        "not_measured": "This test does not measure this trait"
+      },
+      "expected": "Expected: {level}",
+      "scaleDetail": "{scale}: {level} ({percent}% of the scale; expected: {expected})",
+      "chips": {
+        "outside": "{count} below",
+        "borderline": "{count} at the limit",
+        "notMeasured": "{count} not measured"
+      },
+      "outdatedSummary": "This summary was generated with a previous profile; you can regenerate it."
     }
   },
   "AssessmentTake": {

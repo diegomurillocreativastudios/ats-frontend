@@ -57,9 +57,9 @@ const respondents = (
   page: 1,
   pageSize: 20,
   items: [
-    { candidateProfileId: "c1", applicationId: "a1", assignmentId: "as1", sessionId: "s1", candidateName: "Ana Pérez", attempts: 1, lastSubmittedAt: "2026-11-30T17:42:10Z", status: "scored", validityStatus: "caution", hasAiSummary: false },
-    { candidateProfileId: "c2", applicationId: "a2", assignmentId: "as2", sessionId: "s2", candidateName: "Luis Gómez", attempts: 2, lastSubmittedAt: "2026-11-29T10:05:00Z", status: "scored", validityStatus: "reliable", hasAiSummary: true },
-    { candidateProfileId: "c3", applicationId: "a3", assignmentId: "as3", sessionId: "s3", candidateName: "Eva Ríos", attempts: 1, lastSubmittedAt: null, status: "pending_review", validityStatus: null, hasAiSummary: false },
+    { candidateProfileId: "c1", applicationId: "a1", assignmentId: "as1", sessionId: "s1", candidateName: "Ana Pérez", attempts: 1, lastSubmittedAt: "2026-11-30T17:42:10Z", status: "scored", validityStatus: "caution", hasAiSummary: false, profileFit: null },
+    { candidateProfileId: "c2", applicationId: "a2", assignmentId: "as2", sessionId: "s2", candidateName: "Luis Gómez", attempts: 2, lastSubmittedAt: "2026-11-29T10:05:00Z", status: "scored", validityStatus: "reliable", hasAiSummary: true, profileFit: null },
+    { candidateProfileId: "c3", applicationId: "a3", assignmentId: "as3", sessionId: "s3", candidateName: "Eva Ríos", attempts: 1, lastSubmittedAt: null, status: "pending_review", validityStatus: null, hasAiSummary: false, profileFit: null },
   ],
   ...over,
 })
@@ -249,7 +249,7 @@ describe("psychometric respondents client", () => {
     const result = normalizePsychometricRespondents({
       totalCount: 2,
       items: [
-        { candidateProfileId: "c", assignmentId: "a", candidateName: "X", attempts: 1, status: "pending_review", validityStatus: null, hasAiSummary: true },
+        { candidateProfileId: "c", assignmentId: "a", candidateName: "X", attempts: 1, status: "pending_review", validityStatus: null, hasAiSummary: true, profileFit: null },
         { foo: 1 },
       ],
     })

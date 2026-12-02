@@ -2445,7 +2445,8 @@
         "linked": "Prueba psicométrica vinculada a la vacante.",
         "unavailable": "Las pruebas psicométricas aún no se pueden vincular desde la vacante.",
         "alreadyLinked": "Esa prueba ya está vinculada a esta vacante.",
-        "error": "No se pudo vincular la prueba."
+        "error": "No se pudo vincular la prueba.",
+        "linkedBadge": "Ya vinculada"
       },
       "manualCreated": "Evaluación creada y vinculada a la vacante.",
       "manualDraft": "Evaluación creada.",
@@ -5793,7 +5794,9 @@
       "notices": {
         "sent": "Prueba enviada a {name}.",
         "resent": "Prueba reenviada a {name}. El enlace anterior ya no funciona."
-      }
+      },
+      "viewResults": "Ver resultados",
+      "viewResultsAria": "Ver resultados de {test}"
     }
   },
   "AdminPortal": {
@@ -7441,6 +7444,197 @@
         "title": "La prueba no está disponible",
         "description": "No pudimos abrir la prueba en este momento. Inténtalo más tarde o contacta al equipo de selección."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Perfil psicométrico esperado",
+    "lead": "Define qué rasgos de personalidad busca esta vacante para comparar a cada candidato contra ese perfil.",
+    "loadError": "No pudimos cargar el perfil psicométrico de la vacante.",
+    "retry": "Reintentar",
+    "readOnly": "La vacante está cerrada o inactiva: el perfil se muestra en solo lectura.",
+    "emptyReadOnly": "Esta vacante no tiene un perfil psicométrico definido.",
+    "aiWorking": "La IA está trabajando; puede tardar unos segundos.",
+    "expectedLevel": "Esperado: {level}",
+    "levels": {
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto",
+      "range": "{from} a {to}"
+    },
+    "request": {
+      "label": "¿Qué perfil psicométrico buscas para esta vacante?",
+      "hint": "Solo rasgos de personalidad: responsable, amable, que colabore en equipo…",
+      "suggest": "Sugerir perfil con IA"
+    },
+    "draft": {
+      "heading": "Vista previa del perfil (versión {version})",
+      "aiLegend": "Sugerencia generada por IA; revísala antes de confirmar.",
+      "manualLegend": "Perfil editado a mano; revísalo antes de confirmar.",
+      "confirm": "Confirmar perfil",
+      "regenerate": "Regenerar",
+      "requestChanges": "Pedir cambios",
+      "edit": "Editar a mano",
+      "cancel": "Cancelar",
+      "feedbackLabel": "¿Qué quieres cambiar?",
+      "feedbackHint": "Por ejemplo: agrega tolerancia a la presión, quita amabilidad.",
+      "feedbackSend": "Enviar cambios",
+      "feedbackCancel": "Cerrar"
+    },
+    "current": {
+      "heading": "Perfil confirmado (versión {version})",
+      "aiLegend": "Generado con IA y confirmado por RRHH."
+    },
+    "outOfScope": {
+      "heading": "Esto no se mide con pruebas de personalidad"
+    },
+    "manual": {
+      "title": "Editar perfil a mano",
+      "description": "Ajusta la descripción y los rasgos. Los cambios quedan en un borrador hasta que lo confirmes.",
+      "descriptionLabel": "Descripción del perfil",
+      "traitName": "Rasgo",
+      "traitLevels": "Nivel esperado",
+      "traitDescription": "Descripción del rasgo (opcional)",
+      "traitRationale": "Por qué se busca (opcional)",
+      "removeTrait": "Quitar rasgo",
+      "addTrait": "Agregar rasgo",
+      "maxTraits": "Máximo {max} rasgos.",
+      "save": "Guardar borrador",
+      "cancel": "Cancelar"
+    },
+    "recommendation": {
+      "heading": "Pruebas recomendadas",
+      "aiLegend": "Sugerencia generada por IA; revísala antes de aceptar.",
+      "request": "Recomendar pruebas",
+      "regenerate": "Regenerar recomendación",
+      "totalMinutes": "Duración total: {minutes} min",
+      "exceedsMax": "La duración total supera lo recomendado ({max} min).",
+      "state": {
+        "available": "Disponible",
+        "linked": "Ya vinculada",
+        "sent": "Ya enviada"
+      },
+      "testMeta": "{items} preguntas · {minutes} min",
+      "measuredAs": "medido como {scale}: {level}",
+      "lockedHint": "Esta prueba ya está vinculada: solo puedes cambiar el envío automático.",
+      "form": {
+        "intro": "Introducción para el candidato (opcional)",
+        "introHint": "Se muestra antes de las instrucciones oficiales, que no cambian.",
+        "minutes": "Minutos",
+        "minutesHint": "Mínimo {min} min.",
+        "minutesInvalid": "Debe ser al menos {min} min.",
+        "attempts": "Intentos",
+        "attemptsInvalid": "Debe ser un número entero mayor o igual a 1.",
+        "autoAssignLabel": "Envío",
+        "autoAssign": "Enviar automáticamente cuando el candidato entre a la etapa de entrevistas"
+      },
+      "uncoveredHeading": "Rasgos que ninguna prueba mide",
+      "fields": {
+        "durationMinutes": "Minutos",
+        "maxAttempts": "Intentos",
+        "instructions": "Introducción",
+        "title": "Título",
+        "items": "Pruebas",
+        "generic": "Campo"
+      },
+      "useTests": "Usar pruebas",
+      "useTestsHint": "Las pruebas quedan vinculadas a la vacante. No se envía nada a candidatos en este paso.",
+      "ai": {
+        "write": "Redactar con IA",
+        "writing": "Redactando…",
+        "regenerate": "Redactar otra versión",
+        "suggestion": "Sugerencia de IA",
+        "use": "Usar este texto",
+        "discard": "Descartar",
+        "errors": {
+          "unavailable": "No pudimos redactar el texto. Intenta de nuevo.",
+          "locked": "Esta plantilla del catálogo aún no admite redacción con IA. Acepta la prueba y edítala después.",
+          "not_found": "La prueba o la vacante ya no existe.",
+          "unknown": "No se pudo redactar el texto."
+        },
+        "adjustLabel": "Ajustar el texto",
+        "adjust": {
+          "longer": "Más largo",
+          "shorter": "Más corto",
+          "rephrase": "Reescribir"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Pruebas del perfil",
+      "uncoveredWarning": "La comparación no incluirá: {traits}.",
+      "meta": "{items} preguntas · {minutes} min · {attempts} intento(s)",
+      "status": {
+        "ready": "Lista para enviarse",
+        "sent": "Ya enviada",
+        "stopped": "Dejó de enviarse",
+        "inactive": "Desactivada"
+      },
+      "measuredAs": "medido como {scale}: {level}",
+      "autoAssign": "Enviar automáticamente en la etapa de entrevistas",
+      "remove": "Quitar",
+      "stopSending": "Dejar de enviar a candidatos nuevos",
+      "sentHint": "Ya se envió a candidatos: no se puede quitar, solo dejar de enviarla a nuevos.",
+      "removeTitle": "¿Quitar esta prueba del perfil?",
+      "removeDescription": "Aún no se envió a ningún candidato. Podrás volver a agregarla desde la recomendación.",
+      "removeConfirm": "Sí, quitar",
+      "stopTitle": "¿Dejar de enviar esta prueba?",
+      "stopDescription": "No se enviará a candidatos nuevos. Los resultados y el historial se conservan.",
+      "stopConfirm": "Sí, dejar de enviar",
+      "cancel": "Cancelar"
+    },
+    "reviewSuggested": {
+      "question": "El perfil cambió. ¿Quieres analizar de nuevo las pruebas recomendadas?",
+      "yes": "Analizar de nuevo",
+      "no": "Ahora no"
+    },
+    "errors": {
+      "notFound": "La vacante no existe o no tienes acceso.",
+      "vacancyClosed": "La vacante está cerrada o inactiva; solo lectura.",
+      "notPsychometric": "Este campo es solo para rasgos de personalidad (por ejemplo: responsable, amable, que colabore en equipo). Lo técnico o de experiencia se valida en otra parte.",
+      "staleProfile": "Otra persona cambió el perfil. Mostramos la versión actual.",
+      "noDraft": "No hay un borrador que confirmar.",
+      "noConfirmedProfile": "Confirma el perfil antes de pedir o usar pruebas.",
+      "noCatalogTests": "No hay pruebas de personalidad en el catálogo.",
+      "noRecommendation": "Pide primero la recomendación de pruebas.",
+      "testNotRecommended": "La prueba no está en la recomendación actual.",
+      "testAlreadySent": "La prueba ya se envió a candidatos. Puedes dejar de enviarla a candidatos nuevos.",
+      "aiUnavailable": "La IA no pudo responder. Intenta de nuevo.",
+      "durationBelowMinimum": "Los minutos están por debajo del mínimo de la prueba.",
+      "validation": "Revisa los campos marcados.",
+      "generic": "No pudimos completar la acción. Intenta de nuevo."
+    },
+    "fieldErrors": {
+      "required": "Este campo es obligatorio.",
+      "tooLong": "El texto es demasiado largo.",
+      "tooMany": "Hay demasiados elementos (máximo {max}).",
+      "invalidKey": "El identificador no es válido.",
+      "duplicatedKey": "Hay rasgos repetidos.",
+      "invalidLevels": "Elige un nivel, o dos niveles vecinos.",
+      "testNotRecommended": "La prueba no está en la recomendación actual.",
+      "durationBelowMinimum": "Los minutos están por debajo del mínimo.",
+      "invalid": "Valor no válido."
+    },
+    "fit": {
+      "heading": "Comparación con el perfil esperado",
+      "legend": "Comparación con el perfil esperado; no descarta ni ordena candidatos.",
+      "version": "Perfil de la vacante, versión {version}",
+      "column": "Perfil esperado",
+      "summary": "{met} de {total} cumplen lo esperado",
+      "status": {
+        "inside": "Dentro de lo esperado",
+        "exceeds": "Por encima de lo esperado",
+        "outside": "Por debajo de lo esperado",
+        "borderline": "En el límite",
+        "not_measured": "Esta prueba no mide este rasgo"
+      },
+      "expected": "Esperado: {level}",
+      "scaleDetail": "{scale}: {level} ({percent}% de la escala; esperado: {expected})",
+      "chips": {
+        "outside": "{count} por debajo",
+        "borderline": "{count} en el límite",
+        "notMeasured": "{count} sin medir"
+      },
+      "outdatedSummary": "Este resumen se generó con un perfil anterior; puedes regenerarlo."
     }
   },
   "AssessmentTake": {
