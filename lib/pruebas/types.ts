@@ -11,6 +11,8 @@ export type AssignmentStatus =
 
 export type ReviewStatus = "pending" | "reviewed"
 
+import type { AssessmentGlobalResult } from "@/lib/api/recruiter-application-assessments"
+
 export type AssessmentKind = "technical" | "psychometric"
 
 export type ApplicationFinalStatus =
@@ -248,6 +250,7 @@ export interface MockResult {
   categoryScores?: Record<string, number>
   dimensionScores?: Record<string, number>
   reviewStatus: ReviewStatus
+  globalResult?: AssessmentGlobalResult
 }
 
 export interface MockReview {

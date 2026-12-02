@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { PruebasResultsScoreChart } from "@/components/pruebas/results/pruebas-results-charts"
+import { AssessmentGlobalResultReport } from "@/components/pruebas/results/assessment-global-result-report"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 import {
@@ -292,6 +293,13 @@ export function PruebasResultsDetailScreen() {
         <EmptyState
           title={t("detail.noResultTitle")}
           description={t("detail.noResultDescription")}
+        />
+      ) : null}
+
+      {detail.outcome === "with_result" && detail.result.globalResult ? (
+        <AssessmentGlobalResultReport
+          globalResult={detail.result.globalResult}
+          testTitle={detail.testTitle}
         />
       ) : null}
 
