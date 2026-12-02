@@ -202,7 +202,7 @@ Vitest + Testing Library en `tests/unit/`. Temporizadores falsos con `vi.useFake
 | CA-11 | `CA11_BeforeUnloadActiveWhilePending` | las dos `*-t2853.test.tsx` | ✅ |
 | CA-12 | `CA12_AnnouncesOnlyStateTransitions` | `autosave-indicator.test.tsx` | ✅ |
 | CA-13 | `CA13_ReloadRestoresConfirmedAndServerTime` + tests de recuperación existentes de T2851/T2849 | las dos `*-t2853.test.tsx` | ✅ |
-| — | Desborde a 375/320 px del indicador | Verificación manual con navegador (como CA-10 de T2851) | ⏳ |
+| — | Desborde a 375/320 px del indicador | Verificación con navegador real (Playwright móvil) en los estados Guardado, Sin conexión y Error: sin desborde, dentro de la cabecera, controles ≥ 44 px | ✅ |
 
 **Notas de implementación**
 

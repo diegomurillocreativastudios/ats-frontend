@@ -147,16 +147,19 @@ export function AutosaveIndicator({
     }
   }
 
+  // En la cabecera va siempre la etiqueta corta; la explicación larga va al anuncio y al `title`,
+  // para que a 320 px no se corte el mensaje (verificación a 375/320 px).
   const visible =
     status === "saving"
       ? t("saving")
       : status === "saved"
         ? t("saved")
         : status === "offline"
-          ? offlineText
+          ? t("offline")
           : status === "error"
             ? t("error")
             : ""
+  const detail = status === "offline" ? offlineText : visible
   const problem = AUTOSAVE_PROBLEM.includes(status)
 
   return (
@@ -164,6 +167,7 @@ export function AutosaveIndicator({
       {visible ? (
         <span
           aria-hidden
+          title={detail}
           className={`inline-flex min-w-0 items-center gap-1.5 font-sans text-xs sm:text-sm ${
             problem ? "text-destructive" : "text-muted-foreground"
           }`}
@@ -175,7 +179,9 @@ export function AutosaveIndicator({
           ) : (
             <CloudOff className="size-3.5 shrink-0" aria-hidden />
           )}
-          <span className="truncate">{visible}</span>
+          {/* Con error, en pantallas estrechas quedan el icono y "Reintentar". */}
+          {/* A 320 px la etiqueta pasa a dos líneas en vez de cortarse. */}
+          <span className={status === "error" ? "hidden leading-tight sm:inline" : "leading-tight"}>{visible}</span>
         </span>
       ) : null}
       {status === "error" ? (
