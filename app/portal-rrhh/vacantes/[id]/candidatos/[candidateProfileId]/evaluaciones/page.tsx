@@ -8,7 +8,104 @@ import { ApplicationAssessmentSuiteView } from "@/components/rrhh/application-as
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
 import { useRecruiterVacancySummary } from "@/hooks/use-recruiter-vacancy-summary"
 import { useResolvedRecruiterVacancyPath } from "@/hooks/use-resolved-recruiter-vacancy-path"
+import type { ApplicationAssessmentsResponse } from "@/lib/api/recruiter-application-assessments"
 import { buildRecruiterVacancyPath } from "@/lib/vacancies/vacancy-public-path"
+
+const DEMO_SUITE: ApplicationAssessmentsResponse = {
+  applicationId: "demo-application",
+  assignments: [
+    {
+      assignmentId: "demo-tech-java",
+      status: "Completed",
+      vacancyAssessmentId: "va-java",
+      assessmentTitle: "Java & Spring Boot",
+      pendingManualReview: false,
+      sessions: [],
+      globalResult: {
+        sessionId: "ses-demo-1",
+        attemptNumber: 1,
+        status: "final",
+        totalPercent: 84.0,
+        passingScorePercent: 65,
+        passStatus: "passed",
+        breakdownAvailable: true,
+        algorithmVersion: "assessment-scoring-v2",
+        pendingQuestions: 0,
+        sourceCounts: { automatic: 7, manual: 2, ai: 0, pending: 0 },
+        sections: [
+          { key: "core", title: "Java Core & Concurrencia", earned: 9, max: 10, percent: 90, hasPending: false },
+          { key: "spring", title: "Spring Boot & APIs", earned: 8.5, max: 10, percent: 85, hasPending: false },
+          { key: "sql", title: "SQL & Persistencia", earned: 7, max: 10, percent: 70, hasPending: false },
+        ],
+        competencies: [
+          { key: "java", name: "Java Core", weightPercent: 30, earned: 9, max: 10, percent: 90, contributesToTotal: true, hasPending: false },
+          { key: "spring", name: "Spring Boot", weightPercent: 25, earned: 8.5, max: 10, percent: 85, contributesToTotal: true, hasPending: false },
+          { key: "sql", name: "SQL & JPA", weightPercent: 20, earned: 7, max: 10, percent: 70, contributesToTotal: true, hasPending: false },
+          { key: "security", name: "Seguridad API", weightPercent: 15, earned: 5.5, max: 10, percent: 55, contributesToTotal: true, hasPending: false },
+          { key: "testing", name: "Testing JUnit", weightPercent: 10, earned: 9.5, max: 10, percent: 95, contributesToTotal: true, hasPending: false },
+        ],
+        questions: [
+          { versionQuestionId: "q-1", sectionKey: "core", competencyKey: "java", type: "SingleChoice", earned: 5, max: 5, source: "automatic" },
+          { versionQuestionId: "q-2", sectionKey: "spring", competencyKey: "spring", type: "MultipleChoice", earned: 4.5, max: 5, source: "automatic" },
+          { versionQuestionId: "q-3", sectionKey: "spring", competencyKey: "security", type: "TrueFalse", earned: 5.5, max: 10, source: "automatic" },
+          { versionQuestionId: "q-4", sectionKey: "sql", competencyKey: "sql", type: "OpenText", earned: 7, max: 10, source: "manual" },
+          { versionQuestionId: "q-5", sectionKey: "core", competencyKey: "testing", type: "OpenText", earned: 9.5, max: 10, source: "manual" },
+        ],
+      },
+    },
+    {
+      assignmentId: "demo-tech-arch",
+      status: "Completed",
+      vacancyAssessmentId: "va-arch",
+      assessmentTitle: "Arquitectura & Cloud",
+      pendingManualReview: true,
+      sessions: [],
+      globalResult: {
+        sessionId: "ses-demo-2",
+        attemptNumber: 1,
+        status: "provisional",
+        totalPercent: 62.0,
+        passingScorePercent: 70,
+        passStatus: null,
+        breakdownAvailable: true,
+        algorithmVersion: "assessment-scoring-v2",
+        pendingQuestions: 1,
+        sourceCounts: { automatic: 3, manual: 0, ai: 0, pending: 1 },
+        sections: [
+          { key: "cloud", title: "Contenedores & Cloud", earned: 7, max: 10, percent: 70, hasPending: false },
+          { key: "design", title: "Diseño de Sistemas", earned: 5, max: 10, percent: 50, hasPending: true },
+        ],
+        competencies: [
+          { key: "docker", name: "Docker & K8s", weightPercent: 40, earned: 7.5, max: 10, percent: 75, contributesToTotal: true, hasPending: false },
+          { key: "messaging", name: "Eventos & Colas", weightPercent: 30, earned: 5, max: 10, percent: 50, contributesToTotal: true, hasPending: false },
+          { key: "resilience", name: "Resiliencia", weightPercent: 30, earned: 0, max: 10, percent: 0, contributesToTotal: false, hasPending: true },
+        ],
+        questions: [],
+      },
+    },
+    {
+      assignmentId: "demo-psycho",
+      status: "Completed",
+      vacancyAssessmentId: "va-psy",
+      assessmentTitle: "Perfil de Personalidad (IPIP)",
+      pendingManualReview: false,
+      sessions: [
+        {
+          sessionId: "ses-demo-3",
+          attemptNumber: 1,
+          scoringStatus: "Scored",
+          rawScore: 120,
+          maxScore: null,
+          normalizedScore: null,
+          scoredAtUtc: "2026-10-12T10:00:00Z",
+          algorithmVersion: "psychometric-v1",
+          globalResult: null,
+        },
+      ],
+      globalResult: null,
+    },
+  ],
+}
 
 export default function VacancyCandidateEvaluationsPage() {
   const params = useParams()
@@ -23,6 +120,7 @@ export default function VacancyCandidateEvaluationsPage() {
     : (rawCandidate ?? "")
 
   const applicationIdFromQuery = searchParams?.get("applicationId") ?? ""
+  const isDemoMode = searchParams?.get("demo") === "1"
 
   const resolved = useResolvedRecruiterVacancyPath(pathSegment, {
     pathSuffix: candidateProfileId
@@ -87,7 +185,13 @@ export default function VacancyCandidateEvaluationsPage() {
             applicationId={applicationId}
             candidateName={applicant?.label ?? null}
             vacancyTitle={vacancySummary.title}
+            matchScorePercent={isDemoMode ? 82.5 : null}
             technicalSheetHref={technicalSheetHref}
+            loadAssessments={
+              isDemoMode
+                ? async () => ({ ...DEMO_SUITE, applicationId })
+                : undefined
+            }
           />
         )}
       </div>
