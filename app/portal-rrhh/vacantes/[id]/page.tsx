@@ -923,6 +923,17 @@ const KanbanCard = ({
           </button>
         ) : null}
 
+        {vacancyId && sheetCandidateProfileId && applicationId ? (
+          <Link
+            href={`/portal-rrhh/vacantes/${encodeURIComponent(vacancyId)}/candidatos/${encodeURIComponent(sheetCandidateProfileId)}/evaluaciones?applicationId=${encodeURIComponent(applicationId)}`}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={secondaryKanbanButtonClass}
+          >
+            Suite de resultados
+          </Link>
+        ) : null}
+
         {isEvaluationStage && applicationId && !readOnly ? (
           <AssessmentStageOpenButton
             applicationId={applicationId}
