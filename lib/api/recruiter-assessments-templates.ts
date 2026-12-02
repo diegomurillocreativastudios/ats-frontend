@@ -13,6 +13,7 @@ import {
   type AssessmentTestDetailView,
   type AssessmentTestView,
 } from "@/lib/api/recruiter-assessments-tests"
+import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 import type { AssessmentKind } from "@/lib/pruebas/types"
 
 const TESTS_PATH = "/api/recruiter/assessments/tests"
@@ -214,11 +215,15 @@ export function isCatalogTemplate(
   return template.ownerCompanyId == null
 }
 
-/** Catalog templates are only managed by Admin; company ones by their owners. */
+/**
+ * Catalog templates are only managed by Admin; company ones by their owners.
+ * IPIP forms are never editable, not even by Admin (409 ipip_locked).
+ */
 export function canManageTemplate(
-  template: Pick<AssessmentTestView, "ownerCompanyId">,
+  template: Pick<AssessmentTestView, "ownerCompanyId" | "catalogFormCode">,
   isAdmin: boolean,
 ): boolean {
+  if (isIpipCatalogTemplate(template)) return false
   return !isCatalogTemplate(template) || isAdmin
 }
 
@@ -242,6 +247,8 @@ export function resolveTemplateErrorMessage(
   if (code === "assessment_is_template") {
     return t("errors.assessment_is_template")
   }
+  if (code === "ipip_locked") return t("errors.ipip_locked")
+  if (code === "ipip_already_linked") return t("errors.ipip_already_linked")
   const status = readStatus(error)
   if (status === 403) return t("errors.forbidden")
   if (status === 404) return t("errors.not_found")

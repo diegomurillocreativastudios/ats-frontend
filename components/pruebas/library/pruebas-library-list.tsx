@@ -14,6 +14,7 @@ import {
 import { UseTemplateModal } from "@/components/pruebas/library/use-template-modal"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
+import { IpipBadges } from "@/components/pruebas/shared/ipip-badges"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -37,6 +38,7 @@ import {
 } from "@/lib/api/recruiter-assessments-templates"
 import type { AssessmentTestView } from "@/lib/api/recruiter-assessments-tests"
 import { formatMockDate } from "@/lib/pruebas/formatters"
+import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import type { AssessmentKind } from "@/lib/pruebas/types"
 import { isAdminRole } from "@/lib/roles"
@@ -236,7 +238,9 @@ export function PruebasLibraryList() {
           label={t(`kind.${template.kind}`)}
         />
       ),
-      catalog: isCatalogTemplate(template) ? (
+      catalog: isIpipCatalogTemplate(template) ? (
+        <IpipBadges variant="template" />
+      ) : isCatalogTemplate(template) ? (
         <span className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900">
           {t("table.catalogBadge")}
         </span>
@@ -521,9 +525,13 @@ export function PruebasLibraryList() {
       <UseTemplateModal
         template={usingTemplate}
         onClose={() => setUsingTemplate(null)}
-        onUsed={(testId) => {
+        onUsed={(testId, result) => {
           setUsingTemplate(null)
-          router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar`)
+          router.push(
+            result?.linked
+              ? `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}`
+              : `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar`,
+          )
         }}
       />
 

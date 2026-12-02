@@ -1,5 +1,6 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { normalizeDurationEstimate } from "@/lib/pruebas/duration-estimate"
 import type {
   AssessmentKind,
   AssessmentLifecycleStatus,
@@ -65,6 +66,8 @@ export interface UpdateAssessmentTestInput {
   ownerCompanyId?: string | null
   instructions?: string
   durationMinutes?: number
+  /** Removes the time limit (IPIP copies). Ignored when durationMinutes is set. */
+  clearDurationMinutes?: boolean
   maxAttempts?: number
   /** Full draft list. Omit to keep the metadata-only patch. */
   questions?: readonly MockQuestion[]
@@ -147,6 +150,12 @@ const KNOWN_ERROR_CODES = new Set([
   "questions_required",
   "questions_incompatible",
   "publish_integrity",
+  "ipip_locked",
+  "ipip_required",
+  "ipip_official_instructions_required",
+  "ipip_duration_below_minimum",
+  "ai_unavailable",
+  "ai_invalid_response",
 ])
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -366,6 +375,30 @@ function readTemplateFields(
   if ("ownerCompanyId" in record) {
     out.ownerCompanyId = pickString(record, ["ownerCompanyId"])
   }
+  return { ...out, ...readIpipFields(record) }
+}
+
+function readIpipFields(
+  record: Record<string, unknown>,
+): Partial<AssessmentTestView> {
+  const out: Partial<AssessmentTestView> = {}
+  if ("catalogFormCode" in record) {
+    out.catalogFormCode = pickString(record, ["catalogFormCode"])
+  }
+  const locked = pickBoolean(record, ["isContentLocked", "IsContentLocked"])
+  if (locked != null) out.isContentLocked = locked
+  if ("sourceIpipInstrumentVersionId" in record) {
+    out.sourceIpipInstrumentVersionId = pickString(record, [
+      "sourceIpipInstrumentVersionId",
+    ])
+  }
+  // Kept verbatim: the intro split compares this exact suffix.
+  const official = record.ipipOfficialInstructions
+  if (typeof official === "string" && official.trim() !== "") {
+    out.ipipOfficialInstructions = official
+  }
+  const minimum = pickNumber(record, ["minimumDurationMinutes"], 0)
+  if (minimum > 0) out.minimumDurationMinutes = Math.ceil(minimum)
   return out
 }
 
@@ -682,7 +715,9 @@ export function normalizeAssessmentVersion(
       0,
       Math.floor(pickNumber(record, ["versionNumber", "number"], 0)),
     ),
-    instructions: pickString(record, ["instructions"]) ?? "",
+    instructions:
+      typeof record.instructions === "string" ? record.instructions : "",
+    ...(record.durationMinutes === null ? { hasNoTimeLimit: true } : {}),
     durationMinutes: Math.max(
       1,
       Math.floor(pickNumber(record, ["durationMinutes", "duration"], 45)),
@@ -696,6 +731,9 @@ export function normalizeAssessmentVersion(
       questionIdsFromObjects.length > 0
         ? questionIdsFromObjects
         : questionIdsArray,
+    durationEstimate: normalizeDurationEstimate(
+      record.durationEstimate ?? record.DurationEstimate,
+    ),
   }
 }
 
@@ -719,8 +757,12 @@ export function normalizeAssessmentTestDetail(
   if (!root) return null
 
   const nestedTest = asRecord(root.test) ?? asRecord(root.assessment)
-  const test = normalizeAssessmentTest(nestedTest ?? root)
-  if (!test) return null
+  const normalized = normalizeAssessmentTest(nestedTest ?? root)
+  if (!normalized) return null
+  // IPIP detail fields may sit on the root when the test is nested.
+  const test = nestedTest
+    ? { ...readIpipFields(root), ...normalized }
+    : normalized
 
   const openDraftRaw = root.openDraft ?? root.OpenDraft ?? null
   const openDraft = openDraftRaw
@@ -1054,6 +1096,8 @@ export async function updateAssessmentTest(
   if (input.instructions !== undefined) body.instructions = input.instructions
   if (input.durationMinutes !== undefined) {
     body.durationMinutes = input.durationMinutes
+  } else if (input.clearDurationMinutes) {
+    body.clearDurationMinutes = true
   }
   if (input.maxAttempts !== undefined) body.maxAttempts = input.maxAttempts
   if (input.questions !== undefined) {

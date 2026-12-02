@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Évaluations",
-      "description": "Catalogue de tests techniques. Statuts de définition : brouillon, publié et archivé.",
+      "description": "Catalogue de tests techniques et psychométriques. Statuts de définition : brouillon, publié et archivé.",
       "create": "Nouvelle évaluation",
       "createWithAi": "New with AI",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "L’action n’a pas pu être terminée.",
         "vacancy_closed": "L’offre est fermée et ne peut pas être associée.",
         "duplicate_link": "Une association existe déjà pour cette version et cette offre.",
-        "forbidden": "Vous n'avez pas l'autorisation pour l'entreprise de cette offre."
+        "forbidden": "Vous n'avez pas l'autorisation pour l'entreprise de cette offre.",
+        "ipip_locked": "Les questions d'un test IPIP ne peuvent pas être modifiées.",
+        "ipip_required": "Cette action n'est disponible que pour les tests IPIP.",
+        "ipip_official_instructions_required": "Les consignes doivent inclure le bloc officiel.",
+        "ipip_duration_below_minimum": "La durée est inférieure au minimum autorisé.",
+        "ai_unavailable": "Nous n'avons pas pu générer la suggestion. Réessayez.",
+        "ai_invalid_response": "Nous n'avons pas pu générer la suggestion. Réessayez."
       },
       "pagination": {
         "perPage": "Par page",
@@ -929,7 +935,11 @@
         "linksLoading": "Chargement des associations…",
         "linksErrorTitle": "Impossible de charger les associations",
         "linksErrorDescription": "L'évaluation s'affiche en entier ; seule la liste des offres associées a échoué. Réessayez.",
-        "linkedOn": "Associée le {date}"
+        "linkedOn": "Associée le {date}",
+        "linkedTo": "Associée à {vacancy}",
+        "linkedToMany": "Associée à {count} postes",
+        "linkAnotherVacancy": "Associer à un autre poste",
+        "linkedCtaDescription": "Cette évaluation est déjà associée. Vous pouvez l'ajouter à un autre poste si besoin."
       },
       "candidatePreview": {
         "notice": "Aperçu pour le personnel. Voici comment le candidat verra l'épreuve. Aucune tentative n'est envoyée.",
@@ -1979,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Résultats",
-      "description": "Comparez la performance des candidats sur un test technique.",
+      "description": "Comparez les résultats des candidats sur un test technique ou psychométrique.",
       "filters": {
         "title": "Filtres",
         "toggle": "Filtres",
         "regionLabel": "Filtres de comparaison",
         "test": "Test",
         "testPlaceholder": "Sélectionnez un test",
-        "noTests": "Aucun test technique disponible.",
+        "noTests": "Aucun test disponible.",
         "vacancy": "Poste",
         "vacancyPlaceholder": "Sélectionnez un poste",
         "version": "Version",
@@ -2099,12 +2109,99 @@
         "noSessions": "Ce candidat n’a aucune tentative soumise.",
         "noOpenAnswers": "Cette tentative n’a pas de réponses ouvertes.",
         "noAnswerText": "Sans réponse",
-        "pointsLabel": "Points (0 à {max})",
-        "invalidPoints": "Saisissez une valeur entre 0 et {max}.",
-        "grade": "Noter",
-        "regrade": "Mettre à jour",
         "reviewed": "Notée",
-        "notReviewed": "Non notée"
+        "notReviewed": "Non notée",
+        "awardedPoints": "Points attribués : {points} / {max}",
+        "goToReview": "Aller à la révision pour noter"
+      },
+      "interpretation": {
+        "traitsTitle": "Traits de personnalité",
+        "levels": {
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé"
+        },
+        "percentTooltip": "Où se situent ses réponses entre l’option la plus basse (0 %) et la plus haute (100 %). Ce n’est pas une comparaison avec d’autres candidats.",
+        "viewFacets": "Voir les facettes ({count})",
+        "validity": {
+          "reliable": "Réponses fiables",
+          "cautionTitle": "À interpréter avec prudence",
+          "cautionNote": "Cet avis est informatif et ne disqualifie pas le candidat.",
+          "incompleteTitle": "Test incomplet : les niveaux n’ont pas été calculés"
+        },
+        "flags": {
+          "same_answers": "A répondu à {value}% des questions avec la même option.",
+          "long_string": "A choisi la même option pour {value} questions de suite.",
+          "too_fast": "A répondu très vite : {value} s par question (minimum attendu : {threshold} s).",
+          "inconsistent": "A donné des réponses contradictoires dans {value}% des échelles examinées.",
+          "incomplete": "A répondu à {value} questions sur {threshold}.",
+          "unknown": "Schéma de réponses inhabituel."
+        },
+        "summary": {
+          "title": "Résumé pour les RH (IA)",
+          "empty": "Génère un résumé qui relie ce résultat au poste.",
+          "generate": "Générer le résumé avec l’IA",
+          "generating": "Génération du résumé… cela peut prendre quelques secondes",
+          "overview": "Résumé",
+          "strengths": "Points forts pour le poste",
+          "explore": "Points à explorer en entretien",
+          "questions": "Questions d’entretien suggérées",
+          "validityNote": "Note sur la validité",
+          "footer": "Résumé généré par l’IA à partir des résultats calculés. Relisez-le avant toute décision.",
+          "generatedAt": "Généré le {date}",
+          "regenerate": "Régénérer",
+          "regenerateConfirm": "Un nouveau résumé sera généré et remplacera l’actuel. Continuer ?",
+          "confirm": "Continuer",
+          "cancel": "Annuler",
+          "retry": "Réessayer",
+          "errors": {
+            "not_found": "L’évaluation est introuvable.",
+            "conflict": "Impossible de générer un résumé pour cette évaluation.",
+            "ai_failed": "L’IA n’a pas pu générer le résumé. Réessayez dans un instant.",
+            "generic": "Le résumé n’a pas pu être généré. Réessayez."
+          },
+          "generatingAnalyzing": "Analyse des traits…",
+          "generatingWriting": "Rédaction du résumé…",
+          "generatingSlow": "Cela prend plus de temps que d'habitude. Le traitement continue, ne fermez pas cette fenêtre."
+        },
+        "legacyNote": "Ce résultat n’inclut pas d’interprétation : il a été évalué avant qu’elle ne soit disponible."
+      },
+      "psychometric": {
+        "searchLabel": "Rechercher un candidat",
+        "searchPlaceholder": "Nom du candidat",
+        "orderBy": "Trier par",
+        "order": {
+          "date_desc": "Dernier envoi (le plus récent)",
+          "name_asc": "Nom A-Z",
+          "name_desc": "Nom Z-A"
+        },
+        "count": "{count, plural, one {# candidat} other {# candidats}}",
+        "truncated": "{shown} candidats affichés sur {total}. Affinez la recherche pour voir le reste.",
+        "empty": "Aucun candidat n’a envoyé ce test.",
+        "columns": {
+          "candidate": "Candidat",
+          "attempts": "Tentatives",
+          "lastSubmitted": "Dernier envoi",
+          "status": "Statut",
+          "validity": "Validité",
+          "aiSummary": "Résumé IA"
+        },
+        "status": {
+          "scored": "Évaluée",
+          "pending_review": "En révision"
+        },
+        "validity": {
+          "reliable": "Fiable",
+          "caution": "Avec prudence",
+          "incomplete": "Incomplète"
+        },
+        "aiSummary": {
+          "generated": "Généré"
+        },
+        "errors": {
+          "invalidOrder": "Tri non valide.",
+          "notFound": "Le test est introuvable pour ce poste."
+        }
       }
     },
     "wizard": {
@@ -2203,7 +2300,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Vos choix",
+        "suggestionsSection": "Suggestions du système",
+        "suggestionsSourceSystem": "Système",
+        "editConfiguration": "Modifier la configuration",
+        "competenciesTitle": "Compétences et répartition",
+        "noCompetenciesChosen": "Aucune compétence sélectionnée.",
+        "colCompetency": "Compétence",
+        "colWeight": "Poids",
+        "colQuestions": "Questions",
+        "colSplit": "Théorie / Pratique",
+        "colDifficulty": "Difficulté",
+        "difficultyOwn": "Propre",
+        "difficultyGlobal": "Globale",
+        "shuffleLabel": "Ordre aléatoire",
+        "yes": "Oui",
+        "no": "Non",
+        "hasGenerationNotes": "Inclut des notes privées pour l'IA.",
+        "loadError": "Impossible de charger le récapitulatif avant la génération."
       },
       "review": {
         "heading": "Review and publish",
@@ -2250,7 +2365,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "La configuration du brouillon a changé depuis le chargement du récapitulatif. Les données ont été actualisées ; vérifiez et relancez la génération."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",
@@ -2312,16 +2428,15 @@
       "retry": "Retry",
       "ipip": {
         "title": "Add psychometric test",
-        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
-        "version": "{name} · version {version}",
-        "items": "{count} items",
-        "empty": "There are no published IPIP instruments.",
+        "description": "Choisissez un test officiel IPIP. Il est associé au poste comme un test distinct ; vous pouvez en ajouter plusieurs différents.",
+        "empty": "Aucun test IPIP disponible dans le catalogue.",
         "link": "Link to vacancy",
         "cancel": "Cancel",
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
-        "alreadyLinked": "That instrument is already linked to this vacancy.",
-        "error": "The instrument could not be linked."
+        "alreadyLinked": "Ce test est déjà associé à ce poste.",
+        "error": "Impossible d'associer le test.",
+        "linkedBadge": "Déjà liée"
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -2477,11 +2592,96 @@
         "conflict": "L'opération est en conflit avec l'état actuel.",
         "owner_required": "Sélectionnez l'entreprise propriétaire.",
         "template_source_not_published": "Publiez le test avant de l'enregistrer comme modèle.",
-        "assessment_is_template": "Cette action n'est pas disponible pour les modèles."
+        "assessment_is_template": "Cette action n'est pas disponible pour les modèles.",
+        "ipip_locked": "Les tests officiels IPIP ne peuvent être ni modifiés ni supprimés.",
+        "ipip_already_linked": "Ce test IPIP est déjà associé au poste choisi."
       },
       "originTemplate": "Depuis un modèle",
       "publishAlso": "Enregistrer aussi dans la bibliothèque",
       "publishAlsoHint": "Crée un modèle à partir de la version publiée. Vous pourrez compléter domaine, poste et niveau plus tard avec Modifier les données."
+    },
+    "ipipCopy": {
+      "title": "Modifier le test IPIP",
+      "description": "Personnalisez les textes de votre copie. Les questions et les consignes officielles ne changent pas.",
+      "badges": {
+        "officialSource": "Source officielle IPIP",
+        "notEditable": "Non modifiable",
+        "questionsLocked": "Questions verrouillées"
+      },
+      "sections": {
+        "info": "Informations",
+        "instructions": "Consignes",
+        "config": "Paramètres",
+        "questions": "Questions"
+      },
+      "fields": {
+        "title": "Nom",
+        "description": "Description",
+        "intro": "Introduction",
+        "introHint": "Le candidat la lit avant les consignes officielles. Facultative.",
+        "official": "Consignes officielles (non modifiables)",
+        "officialMissing": "Aucune consigne officielle.",
+        "duration": "Durée (minutes)",
+        "durationHint": "Au moins {min} minutes selon le nombre de questions.",
+        "noTimeLimit": "Sans limite de temps",
+        "maxAttempts": "Tentatives maximales"
+      },
+      "questions": {
+        "lead": "Elles proviennent de l'instrument officiel : impossible de les modifier, déplacer ou régénérer.",
+        "count": "{count, plural, =0 {Aucune question.} one {# question.} other {# questions.}}",
+        "empty": "Impossible de charger les questions."
+      },
+      "ai": {
+        "suggesting": "Génération de la suggestion…",
+        "lead": "Vous pouvez demander à l'IA la description ou l'introduction séparément, à partir du poste. Rien n'est enregistré tant que vous n'acceptez pas.",
+        "suggestionFor": "Suggestion de l'IA · {field}",
+        "accept": "Accepter",
+        "discard": "Ignorer",
+        "accepted": "Suggestion enregistrée.",
+        "retry": "Réessayer",
+        "errors": {
+          "unavailable": "Nous n'avons pas pu générer la suggestion. Réessayez.",
+          "vacancy_required": "Associez le test à un poste pour recevoir des suggestions.",
+          "locked": "Les modèles du catalogue n'acceptent pas de suggestions. Utilisez le modèle pour créer votre copie.",
+          "not_ipip": "Les suggestions ne sont disponibles que pour les tests IPIP.",
+          "not_found": "Le test ou le poste n'existe plus.",
+          "unknown": "Impossible de générer la suggestion."
+        },
+        "suggestDescription": "Suggérer la description avec l'IA",
+        "suggestIntro": "Suggérer l'introduction avec l'IA",
+        "regenerate": "Régénérer",
+        "regenerating": "Génération…",
+        "regenerateOptions": {
+          "longer": "Plus long",
+          "shorter": "Plus court",
+          "rephrase": "Reformuler",
+          "fresh": "Nouvelle version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Ce test est publié. Ouvrez un brouillon pour modifier ses textes ; la version publiée ne change pas.",
+        "open": "Ouvrir un brouillon"
+      },
+      "errors": {
+        "titleRequired": "Saisissez un nom.",
+        "titleTooLong": "Le nom accepte jusqu'à {max} caractères.",
+        "descriptionTooLong": "La description accepte jusqu'à {max} caractères.",
+        "durationBelowMinimum": "La durée minimale est de {min} minutes.",
+        "durationTooLong": "La durée maximale est de {max} minutes.",
+        "attemptsInvalid": "Les tentatives doivent être comprises entre {min} et {max}.",
+        "officialRequired": "Les consignes doivent inclure le bloc officiel. Rechargez la page et réessayez."
+      },
+      "actions": {
+        "cancel": "Annuler",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…"
+      },
+      "discard": {
+        "title": "Abandonner les modifications ?",
+        "description": "Les modifications non enregistrées seront perdues.",
+        "confirm": "Abandonner",
+        "cancel": "Continuer"
+      }
     }
   },
   "CandidatePortal": {
@@ -2630,7 +2830,9 @@
         "attempts_exhausted": "Vous avez utilisé toutes les tentatives autorisées.",
         "time_up": "Le temps de cette session est écoulé.",
         "application_closed": "Votre candidature n'est plus active. Vous ne pouvez pas continuer cette évaluation.",
-        "session_closed": "Cette session n'accepte plus de réponses."
+        "session_closed": "Cette session n'accepte plus de réponses.",
+        "retry_not_authorized": "Il te faut l'autorisation des RH pour une nouvelle tentative. Contacte-les pour la demander.",
+        "validation": "Nous n'avons pas pu ouvrir cette évaluation. Recharge la page ou réessaie plus tard."
       },
       "gateTitle": {
         "not_found": "Évaluation introuvable",
@@ -2640,7 +2842,9 @@
         "attempts_exhausted": "Tentatives épuisées",
         "time_up": "Temps écoulé",
         "application_closed": "Candidature fermée",
-        "session_closed": "Session fermée"
+        "session_closed": "Session fermée",
+        "retry_not_authorized": "Autorisation requise",
+        "validation": "Ouverture impossible"
       },
       "taking": {
         "saveFailed": "Impossible d'enregistrer les réponses. Réessayez.",
@@ -5580,7 +5784,9 @@
       "notices": {
         "sent": "Test sent to {name}.",
         "resent": "Test resent to {name}. The previous link no longer works."
-      }
+      },
+      "viewResults": "Voir les résultats",
+      "viewResultsAria": "Voir les résultats de {test}"
     }
   },
   "AdminPortal": {
@@ -7180,7 +7386,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Après l’envoi, vous ne pourrez plus modifier vos réponses.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7228,6 +7434,231 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Profil psychométrique attendu",
+    "lead": "Définissez les traits de personnalité recherchés pour ce poste afin de comparer chaque candidat à ce profil.",
+    "loadError": "Impossible de charger le profil psychométrique du poste.",
+    "retry": "Réessayer",
+    "readOnly": "Le poste est fermé ou inactif : le profil s'affiche en lecture seule.",
+    "emptyReadOnly": "Aucun profil psychométrique n'est défini pour ce poste.",
+    "aiWorking": "L'IA travaille ; cela peut prendre quelques secondes.",
+    "expectedLevel": "Attendu : {level}",
+    "levels": {
+      "low": "Faible",
+      "medium": "Moyen",
+      "high": "Élevé",
+      "range": "{from} à {to}"
+    },
+    "request": {
+      "label": "Quel profil psychométrique recherchez-vous pour ce poste ?",
+      "hint": "Uniquement des traits de personnalité : responsable, aimable, esprit d'équipe…",
+      "suggest": "Suggérer un profil avec l'IA"
+    },
+    "draft": {
+      "heading": "Aperçu du profil (version {version})",
+      "aiLegend": "Suggestion générée par l'IA ; relisez-la avant de confirmer.",
+      "manualLegend": "Profil modifié manuellement ; relisez-le avant de confirmer.",
+      "confirm": "Confirmer le profil",
+      "regenerate": "Régénérer",
+      "requestChanges": "Demander des modifications",
+      "edit": "Modifier manuellement",
+      "cancel": "Annuler",
+      "feedbackLabel": "Que souhaitez-vous modifier ?",
+      "feedbackHint": "Par exemple : ajouter la tolérance à la pression, retirer l'amabilité.",
+      "feedbackSend": "Envoyer les modifications",
+      "feedbackCancel": "Fermer"
+    },
+    "current": {
+      "heading": "Profil confirmé (version {version})",
+      "aiLegend": "Généré avec l'IA et confirmé par les RH."
+    },
+    "outOfScope": {
+      "heading": "Cela ne se mesure pas avec des tests de personnalité"
+    },
+    "manual": {
+      "title": "Modifier le profil manuellement",
+      "description": "Ajustez la description et les traits. Les modifications restent en brouillon jusqu'à confirmation.",
+      "descriptionLabel": "Description du profil",
+      "traitName": "Trait",
+      "traitLevels": "Niveau attendu",
+      "traitDescription": "Description du trait (facultatif)",
+      "traitRationale": "Pourquoi il est recherché (facultatif)",
+      "removeTrait": "Retirer le trait",
+      "addTrait": "Ajouter un trait",
+      "maxTraits": "{max} traits maximum.",
+      "save": "Enregistrer le brouillon",
+      "cancel": "Annuler"
+    },
+    "recommendation": {
+      "heading": "Tests recommandés",
+      "aiLegend": "Suggestion générée par l'IA ; relisez-la avant d'accepter.",
+      "request": "Recommander des tests",
+      "regenerate": "Régénérer la recommandation",
+      "totalMinutes": "Durée totale : {minutes} min",
+      "exceedsMax": "La durée totale dépasse le maximum recommandé ({max} min).",
+      "state": {
+        "available": "Disponible",
+        "linked": "Déjà lié",
+        "sent": "Déjà envoyé"
+      },
+      "testMeta": "{items} questions · {minutes} min",
+      "measuredAs": "mesuré comme {scale} : {level}",
+      "lockedHint": "Ce test est déjà lié : seul l'envoi automatique peut être modifié.",
+      "form": {
+        "intro": "Introduction pour le candidat (facultatif)",
+        "introHint": "Affichée avant les consignes officielles, qui ne changent pas.",
+        "minutes": "Minutes",
+        "minutesHint": "Minimum {min} min.",
+        "minutesInvalid": "Doit être d'au moins {min} min.",
+        "attempts": "Tentatives",
+        "attemptsInvalid": "Doit être un nombre entier supérieur ou égal à 1.",
+        "autoAssignLabel": "Envoi",
+        "autoAssign": "Envoyer automatiquement quand le candidat entre à l'étape des entretiens"
+      },
+      "uncoveredHeading": "Traits qu'aucun test ne mesure",
+      "fields": {
+        "durationMinutes": "Minutes",
+        "maxAttempts": "Tentatives",
+        "instructions": "Introduction",
+        "title": "Titre",
+        "items": "Tests",
+        "generic": "Champ"
+      },
+      "useTests": "Utiliser les tests",
+      "useTestsHint": "Les tests sont liés au poste. Rien n'est envoyé aux candidats à cette étape.",
+      "ai": {
+        "write": "Rédiger avec l'IA",
+        "writing": "Rédaction…",
+        "regenerate": "Rédiger une autre version",
+        "suggestion": "Suggestion de l'IA",
+        "use": "Utiliser ce texte",
+        "discard": "Ignorer",
+        "errors": {
+          "unavailable": "Impossible de rédiger le texte. Réessaie.",
+          "locked": "Ce modèle du catalogue ne permet pas encore la rédaction par IA. Accepte le test, puis modifie-le.",
+          "not_found": "Le test ou le poste n'existe plus.",
+          "unknown": "Le texte n'a pas pu être rédigé."
+        },
+        "adjustLabel": "Ajuster le texte",
+        "adjust": {
+          "longer": "Plus long",
+          "shorter": "Plus court",
+          "rephrase": "Reformuler"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Tests du profil",
+      "uncoveredWarning": "La comparaison n'inclura pas : {traits}.",
+      "meta": "{items} questions · {minutes} min · {attempts} tentative(s)",
+      "status": {
+        "ready": "Prêt à être envoyé",
+        "sent": "Déjà envoyé",
+        "stopped": "N'est plus envoyé",
+        "inactive": "Désactivé"
+      },
+      "measuredAs": "mesuré comme {scale} : {level}",
+      "autoAssign": "Envoyer automatiquement à l'étape des entretiens",
+      "remove": "Retirer",
+      "stopSending": "Ne plus envoyer aux nouveaux candidats",
+      "sentHint": "Déjà envoyé à des candidats : il ne peut pas être retiré, seulement arrêté pour les nouveaux candidats.",
+      "removeTitle": "Retirer ce test du profil ?",
+      "removeDescription": "Il n'a encore été envoyé à aucun candidat. Vous pourrez le rajouter depuis la recommandation.",
+      "removeConfirm": "Oui, retirer",
+      "stopTitle": "Arrêter l'envoi de ce test ?",
+      "stopDescription": "Il ne sera pas envoyé aux nouveaux candidats. Les résultats et l'historique sont conservés.",
+      "stopConfirm": "Oui, arrêter l'envoi",
+      "cancel": "Annuler"
+    },
+    "reviewSuggested": {
+      "question": "Le profil a changé. Voulez-vous analyser à nouveau les tests recommandés ?",
+      "yes": "Analyser à nouveau",
+      "no": "Pas maintenant"
+    },
+    "errors": {
+      "notFound": "Le poste n'existe pas ou vous n'y avez pas accès.",
+      "vacancyClosed": "Le poste est fermé ou inactif ; lecture seule.",
+      "notPsychometric": "Ce champ est réservé aux traits de personnalité (par exemple : responsable, aimable, esprit d'équipe). Les compétences techniques et l'expérience se valident ailleurs.",
+      "staleProfile": "Quelqu'un d'autre a modifié le profil. Nous affichons la version actuelle.",
+      "noDraft": "Il n'y a aucun brouillon à confirmer.",
+      "noConfirmedProfile": "Confirmez le profil avant de demander ou d'utiliser des tests.",
+      "noCatalogTests": "Il n'y a aucun test de personnalité dans le catalogue.",
+      "noRecommendation": "Demandez d'abord la recommandation de tests.",
+      "testNotRecommended": "Le test ne figure pas dans la recommandation actuelle.",
+      "testAlreadySent": "Le test a déjà été envoyé à des candidats. Vous pouvez arrêter de l'envoyer aux nouveaux candidats.",
+      "aiUnavailable": "L'IA n'a pas pu répondre. Réessayez.",
+      "durationBelowMinimum": "Les minutes sont inférieures au minimum du test.",
+      "validation": "Vérifiez les champs signalés.",
+      "generic": "Impossible de terminer l'action. Réessayez."
+    },
+    "fieldErrors": {
+      "required": "Ce champ est obligatoire.",
+      "tooLong": "Le texte est trop long.",
+      "tooMany": "Il y a trop d'éléments (maximum {max}).",
+      "invalidKey": "L'identifiant n'est pas valide.",
+      "duplicatedKey": "Des traits sont en double.",
+      "invalidLevels": "Choisissez un niveau, ou deux niveaux voisins.",
+      "testNotRecommended": "Le test ne figure pas dans la recommandation actuelle.",
+      "durationBelowMinimum": "Les minutes sont inférieures au minimum.",
+      "invalid": "Valeur non valide."
+    },
+    "fit": {
+      "heading": "Comparaison avec le profil attendu",
+      "legend": "Comparaison avec le profil attendu ; elle n'écarte ni ne classe les candidats.",
+      "version": "Profil du poste, version {version}",
+      "column": "Profil attendu",
+      "summary": "{met} sur {total} répondent à l'attendu",
+      "status": {
+        "inside": "Dans l'attendu",
+        "exceeds": "Au-dessus de l'attendu",
+        "outside": "En dessous de l'attendu",
+        "borderline": "À la limite",
+        "not_measured": "Ce test ne mesure pas ce trait"
+      },
+      "expected": "Attendu : {level}",
+      "scaleDetail": "{scale} : {level} ({percent} % de l'échelle ; attendu : {expected})",
+      "chips": {
+        "outside": "{count} en dessous",
+        "borderline": "{count} à la limite",
+        "notMeasured": "{count} non mesuré(s)"
+      },
+      "outdatedSummary": "Ce résumé a été généré avec un profil antérieur ; vous pouvez le régénérer."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Question {current} sur {total}",
+      "section": "{title} · Question {current} sur {total}",
+      "answered": "Répondues {answered} sur {total}"
+    },
+    "sections": {
+      "heading": "Sections",
+      "item": "{title} · {count, plural, one {# question} other {# questions}}"
+    },
+    "noQuestions": "Ce test n’a aucune question disponible. Prévenez la personne qui vous l’a envoyé.",
+    "confirm": {
+      "unanswered": "Il reste {count} questions sans réponse sur {total}.",
+      "allAnswered": "Vous avez répondu à toutes les questions."
+    },
+    "unansweredRequired": "Répondez à toutes les questions pour envoyer ce test.",
+    "multipleClearNotSaved": "Votre dernière réponse enregistrée est conservée.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Il reste # minute} other {Il reste # minutes}}"
+    },
+    "likert": {
+      "scaleAria": "Échelle de réponse"
+    },
+    "autosave": {
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "offline": "Hors ligne",
+      "offlinePending": "Hors ligne. Nous enregistrerons vos réponses dès le retour de la connexion.",
+      "error": "Échec de l'enregistrement",
+      "retry": "Réessayer",
+      "submitBlocked": "Certaines réponses ne sont pas encore enregistrées. Vérifiez votre connexion et réessayez.",
+      "answerRejected": "Nous n'avons pas pu enregistrer cette réponse. Veuillez y répondre à nouveau."
     }
   }
 }

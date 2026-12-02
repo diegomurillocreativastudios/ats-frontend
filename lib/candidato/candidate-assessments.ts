@@ -14,10 +14,24 @@ export interface CandidateQuestionOption {
   label: string
 }
 
+/** Option whose chosen value is written back as-is (Likert scale value / option id, True-False boolean). */
+export interface CandidateValueOption<T> {
+  id: string
+  label: string
+  value: T
+}
+
+/** Section of a question (T2851 CA-4). Absent on demo questions. */
+interface CandidateQuestionSection {
+  sectionKey?: string
+  sectionTitle?: string
+}
+
 /**
  * Question payload safe for the candidate UI — never includes keys or scores.
  */
-export type CandidateSafeQuestion =
+export type CandidateSafeQuestion = CandidateQuestionSection &
+  (
   | {
       id: string
       kind: "single_choice" | "multiple_choice"
@@ -28,6 +42,8 @@ export type CandidateSafeQuestion =
       id: string
       kind: "true_false"
       prompt: string
+      /** Stored labels and the boolean written back (T2851 CA-3). Absent on older payloads. */
+      options?: CandidateValueOption<boolean>[]
     }
   | {
       id: string
@@ -35,12 +51,15 @@ export type CandidateSafeQuestion =
       prompt: string
       scaleMin: number
       scaleMax: number
+      /** One point per option, in order (T2851 CA-1/CA-2). Absent on older payloads. */
+      options?: CandidateValueOption<number | string>[]
     }
   | {
       id: string
       kind: "numeric" | "open" | "short_text"
       prompt: string
     }
+  )
 
 export interface CandidateAssessmentAssignmentSummary {
   id: string
@@ -74,6 +93,10 @@ export interface CandidateAssessmentSession {
   deadlineAt: string
   status: CandidateSessionStatus
   answers: CandidateAssessmentSessionAnswer[]
+  /** Server UTC time when the session was returned; base for the countdown. */
+  serverNowUtc?: string | null
+  /** Seconds left on the server clock for a timed open attempt. */
+  remainingSeconds?: number | null
 }
 
 export interface CandidateAssessmentTakePayload {
@@ -138,7 +161,8 @@ export function isCandidateSafeAnswerComplete(
     case "true_false":
       return typeof value === "boolean"
     case "likert":
-      return typeof value === "number" && Number.isFinite(value)
+      // Portal: scale value (number). Link: option id (string), T2851 CA-1.
+      return (typeof value === "number" && Number.isFinite(value)) || (typeof value === "string" && value.length > 0)
     case "numeric":
       return typeof value === "number" && Number.isFinite(value)
     case "open":

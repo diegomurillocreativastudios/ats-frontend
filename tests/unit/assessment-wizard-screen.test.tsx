@@ -17,6 +17,7 @@ vi.mock("@/lib/api/recruiter-assessment-wizard", async (importOriginal) => {
     getWizardPrefill: vi.fn(),
     createWizardDraft: vi.fn(),
     getWizardDraft: vi.fn(),
+    getWizardSummary: vi.fn(),
     saveWizardDraft: vi.fn(),
     completeWizardStep: vi.fn(),
     confirmWizardDraft: vi.fn(),
@@ -82,11 +83,58 @@ function apiError(status: number, body: unknown) {
   return Object.assign(new Error("api"), { status, body })
 }
 
+function summary(overrides: Partial<api.WizardSummary> = {}): api.WizardSummary {
+  return {
+    draftId: "d-1",
+    isConfirmed: false,
+    configHash: "hash-v1",
+    name: "Ingeniero de Datos — Noviembre 2026",
+    roleTitle: "Ingeniero de Datos",
+    area: "Tecnología",
+    seniority: "Senior",
+    language: "es",
+    allowedQuestionTypes: ["SingleChoice", "MultipleChoice", "TrueFalse"],
+    questionCount: 10,
+    difficulty: "Medium",
+    theoryPercent: 50,
+    durationMinutes: 30,
+    maxAttempts: 1,
+    validityDays: 7,
+    passingScorePercent: 60,
+    shuffleQuestions: true,
+    hasGenerationNotes: false,
+    competencies: [
+      {
+        key: "sql",
+        name: "SQL",
+        weight: 60,
+        questionCount: 6,
+        theoryCount: 3,
+        difficultyMix: { easyPercent: 10, mediumPercent: 40, hardPercent: 50 },
+        difficultySource: "competency",
+      },
+      {
+        key: "python",
+        name: "Python",
+        weight: 40,
+        questionCount: 4,
+        theoryCount: 2,
+        difficultyMix: { easyPercent: 0, mediumPercent: 100, hardPercent: 0 },
+        difficultySource: "global",
+      },
+    ],
+    durationEstimate: null,
+    suggestions: [],
+    ...overrides,
+  }
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   mocked.getWizardPrefill.mockResolvedValue(structuredClone(PREFILL))
   mocked.createWizardDraft.mockResolvedValue(draft())
   mocked.saveWizardDraft.mockImplementation(async (_id, config) => draft({ config }))
+  mocked.getWizardSummary.mockResolvedValue(summary())
 })
 
 afterEach(() => vi.useRealTimers())
@@ -292,6 +340,44 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
 
     const alert = await screen.findByRole("alert")
     expect(alert).toHaveTextContent(/no se pudo generar/i)
+  })
+
+  it("T2780_SummarySeparatesChosenFromSuggestions_AndReloadsOnStaleHash", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.getWizardSummary
+      .mockResolvedValueOnce(
+        summary({
+          configHash: "hash-stale",
+          hasGenerationNotes: true,
+          suggestions: [
+            {
+              code: "missing_competency",
+              message: "La vacante requiere Docker.",
+              field: "configuration.competencies",
+              value: "Docker",
+              source: "system",
+            },
+          ],
+        }),
+      )
+      .mockResolvedValueOnce(summary({ configHash: "hash-fresh", suggestions: [] }))
+    mocked.confirmWizardDraft.mockRejectedValueOnce(apiError(409, { code: "wizard_summary_stale" }))
+
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    expect(await screen.findByText(/sugerencias del sistema/i)).toBeInTheDocument()
+    expect(screen.getByText(/lo que elegiste/i)).toBeInTheDocument()
+    expect(screen.getByText(/la vacante requiere docker/i)).toBeInTheDocument()
+    expect(screen.getByText(/incluye notas privadas para la ia/i)).toBeInTheDocument()
+    expect(screen.getByText("3T / 3P")).toBeInTheDocument()
+    expect(screen.getByText("Propia")).toBeInTheDocument()
+    expect(screen.getByText("Global")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", { name: /generar evaluación/i }))
+
+    await waitFor(() => expect(mocked.confirmWizardDraft).toHaveBeenCalledWith("d-1", "hash-stale"))
+    expect(await screen.findByRole("alert")).toHaveTextContent(/configuración del borrador cambió/i)
+    await waitFor(() => expect(mocked.getWizardSummary).toHaveBeenCalledTimes(2))
   })
 })
 

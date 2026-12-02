@@ -1216,3 +1216,78 @@ h6 {
     animation: none !important;
   }
 }
+
+/* Toma pública de pruebas (T2849) ------------------------------------------
+   Movimiento con propósito: el contenido siempre es visible en su estado final;
+   con reduced-motion todo queda estático. */
+@layer components {
+  .take-enter {
+    animation: take-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .take-step-forward {
+    animation: take-step-forward 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .take-step-back {
+    animation: take-step-back 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .take-stagger > * {
+    animation: take-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .take-stagger > *:nth-child(2) { animation-delay: 60ms; }
+  .take-stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .take-stagger > *:nth-child(n + 4) { animation-delay: 180ms; }
+  .take-check-ring {
+    animation: take-check-ring 900ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  }
+  .take-check-disc {
+    animation: take-check-disc 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .take-check-path {
+    stroke-dasharray: 30;
+    animation: take-check-draw 460ms cubic-bezier(0.65, 0, 0.35, 1) 260ms both;
+  }
+  .take-timer-urgent {
+    animation: take-timer-pulse 1.6s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .take-enter,
+    .take-step-forward,
+    .take-step-back,
+    .take-stagger > *,
+    .take-check-ring,
+    .take-check-disc,
+    .take-check-path,
+    .take-timer-urgent {
+      animation: none;
+    }
+  }
+}
+
+@keyframes take-enter {
+  from { opacity: 0; transform: translateY(10px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes take-step-forward {
+  from { opacity: 0; transform: translateX(18px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes take-step-back {
+  from { opacity: 0; transform: translateX(-18px); filter: blur(2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes take-check-disc {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes take-check-ring {
+  from { transform: scale(0.8); opacity: 0.55; }
+  to { transform: scale(1.55); opacity: 0; }
+}
+@keyframes take-check-draw {
+  from { stroke-dashoffset: 30; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes take-timer-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--destructive) 0%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--destructive) 18%, transparent); }
+}

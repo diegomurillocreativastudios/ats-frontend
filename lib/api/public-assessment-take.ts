@@ -5,20 +5,30 @@ import type { CandidateQuestionOption } from "@/lib/candidato/candidate-assessme
  * T2785: toma anónima de una prueba por el token del enlace del correo.
  * Backend: `AssessmentsTakeController` (`/api/assessments/take/{token}`), sin sesión.
  * Las respuestas se guardan pregunta por pregunta con `answerJson`:
- * - opción única, verdadero/falso y Likert: `{ "optionId": "<guid>" }`
+ * - opción única, verdadero/falso y Likert: `{ "optionId": "<guid>" }` (T2851: Likert usa su propio tipo `likert`)
  * - opción múltiple: `{ "optionIds": ["<guid>", ...] }`
  * - texto abierto y corto: `{ "text": "..." }`
  */
 
 /** Subconjunto de `CandidateSafeQuestion` que usa la toma por token. */
-export type PublicTakeQuestion =
+export type PublicTakeQuestion = { sectionKey?: string; sectionTitle?: string } & (
   | {
       id: string
       kind: "single_choice" | "multiple_choice"
       prompt: string
       options: CandidateQuestionOption[]
     }
+  | {
+      id: string
+      kind: "likert"
+      prompt: string
+      scaleMin: number
+      scaleMax: number
+      /** T2851 CA-1: el valor de cada punto es el id de la opción (se escribe `{ optionId }`). */
+      options: Array<{ id: string; label: string; value: string }>
+    }
   | { id: string; kind: "open" | "short_text"; prompt: string }
+)
 
 export type PublicTakeQuestionKind = PublicTakeQuestion["kind"]
 
@@ -38,6 +48,10 @@ export interface PublicTake {
   assignmentStatus: PublicTakeAssignmentStatus
   sessionStatus: "in_progress" | "submitted" | null
   deadlineAtUtc: string | null
+  /** Hora del servidor al responder; base de la cuenta regresiva. */
+  serverNowUtc: string | null
+  /** Segundos que quedan según el servidor (solo con intento abierto y límite de tiempo). */
+  remainingSeconds: number | null
   canAnswer: boolean
   questions: PublicTakeQuestion[]
   /** Respuestas guardadas, en el formato de valor del formulario. */
@@ -48,6 +62,24 @@ export interface PublicTakeSession {
   sessionId: string
   deadlineAtUtc: string | null
   status: string
+  serverNowUtc?: string | null
+  remainingSeconds?: number | null
+}
+
+/**
+ * Fin del intento en el reloj de este dispositivo (T2849 CA-10). El reloj del dispositivo puede
+ * estar desfasado, así que se parte del tiempo que queda según el servidor.
+ */
+export function localDeadlineMs(
+  deadlineAtUtc: string | null,
+  serverNowUtc: string | null | undefined,
+  remainingSeconds: number | null | undefined,
+): number | null {
+  if (remainingSeconds != null) return Date.now() + remainingSeconds * 1000
+  if (!deadlineAtUtc) return null
+  const deadline = Date.parse(deadlineAtUtc)
+  const serverNow = serverNowUtc ? Date.parse(serverNowUtc) : NaN
+  return Number.isNaN(serverNow) ? deadline : Date.now() + (deadline - serverNow)
 }
 
 export type PublicTakeErrorCode =
@@ -65,6 +97,7 @@ export type PublicTakeErrorCode =
   | "not_writable"
   | "answer_invalid"
   | "rate_limited"
+  | "unanswered_required"
   | "unknown"
 
 const KNOWN_CODES = new Set<string>([
@@ -81,13 +114,14 @@ const KNOWN_CODES = new Set<string>([
   "retry_requires_authorization",
   "not_writable",
   "answer_invalid",
+  "unanswered_required",
 ])
 
 /** Nombres del enum del backend (PascalCase); se comparan sin distinguir mayúsculas. */
 const KIND_BY_TYPE: Record<string, PublicTakeQuestionKind> = {
   SingleChoice: "single_choice",
   TrueFalse: "single_choice",
-  Likert: "single_choice",
+  Likert: "likert",
   MultipleChoice: "multiple_choice",
   OpenText: "open",
   ShortText: "short_text",
@@ -135,20 +169,32 @@ function normalizeQuestion(raw: unknown): PublicTakeQuestion | null {
   const kind = lookup(KIND_BY_TYPE, str(r, "type"))
   if (!id || !kind) return null
   const prompt = str(r, "prompt") ?? ""
-  if (kind === "open" || kind === "short_text") return { id, kind, prompt }
+  const section = { sectionKey: str(r, "sectionKey") ?? undefined, sectionTitle: str(r, "sectionTitle") ?? undefined }
+  if (kind === "open" || kind === "short_text") return { id, kind, prompt, ...section }
   const options = (Array.isArray(r.options) ? r.options : [])
     .map(rec)
     .filter((o): o is Record<string, unknown> => o !== null && str(o, "optionId") !== null)
     .sort((a, b) => sortOrder(a) - sortOrder(b))
     .map((o) => ({ id: str(o, "optionId")!, label: str(o, "label") ?? str(o, "value") ?? "" }))
-  return { id, kind, prompt, options }
+  if (kind === "likert") {
+    return {
+      id,
+      kind,
+      prompt,
+      scaleMin: 1,
+      scaleMax: Math.max(1, options.length),
+      options: options.map((o) => ({ ...o, value: o.id })),
+      ...section,
+    }
+  }
+  return { id, kind, prompt, options, ...section }
 }
 
 function answerValueFromJson(kind: PublicTakeQuestionKind, json: string): unknown {
   try {
     const parsed = rec(JSON.parse(json))
     if (!parsed) return undefined
-    if (kind === "single_choice") return str(parsed, "optionId") ?? undefined
+    if (kind === "single_choice" || kind === "likert") return str(parsed, "optionId") ?? undefined
     if (kind === "multiple_choice") {
       return Array.isArray(parsed.optionIds)
         ? parsed.optionIds.filter((x): x is string => typeof x === "string")
@@ -199,6 +245,8 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     assignmentStatus: lookup(STATUS_MAP, str(r, "assignmentStatus")) ?? "pending",
     sessionStatus: sessionStatus ?? null,
     deadlineAtUtc: str(r, "deadlineAtUtc"),
+    serverNowUtc: str(r, "serverNowUtc"),
+    remainingSeconds: num(r, "remainingSeconds"),
     canAnswer: r.canAnswer === true,
     questions,
     answers,
@@ -207,7 +255,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
 
 /** Valor del formulario → `answerJson` que valida el backend. */
 export function toAnswerJson(kind: PublicTakeQuestionKind, value: unknown): string {
-  if (kind === "single_choice") return JSON.stringify({ optionId: value })
+  if (kind === "single_choice" || kind === "likert") return JSON.stringify({ optionId: value })
   if (kind === "multiple_choice") return JSON.stringify({ optionIds: value })
   return JSON.stringify({ text: typeof value === "string" ? value.trim() : "" })
 }
@@ -227,6 +275,8 @@ export async function startPublicTake(token: string): Promise<PublicTakeSession>
     sessionId: str(r, "sessionId") ?? "",
     deadlineAtUtc: str(r, "deadlineAtUtc"),
     status: str(r, "status") ?? "",
+    serverNowUtc: str(r, "serverNowUtc"),
+    remainingSeconds: num(r, "remainingSeconds"),
   }
 }
 

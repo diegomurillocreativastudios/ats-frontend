@@ -751,7 +751,7 @@
     },
     "evaluations": {
       "title": "Bewertungen",
-      "description": "Katalog technischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
+      "description": "Katalog technischer und psychometrischer Tests. Definitionsstatus: Entwurf, veröffentlicht und archiviert.",
       "create": "Neue Bewertung",
       "createWithAi": "New with AI",
       "aiPicker": {
@@ -875,7 +875,13 @@
         "scenario_error": "Die Aktion konnte nicht abgeschlossen werden.",
         "vacancy_closed": "Die Stelle ist geschlossen und kann nicht verknüpft werden.",
         "duplicate_link": "Für diese Version und Stelle existiert bereits eine Verknüpfung.",
-        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle."
+        "forbidden": "Sie haben keine Berechtigung für das Unternehmen dieser Stelle.",
+        "ipip_locked": "Die Fragen eines IPIP-Tests können nicht geändert werden.",
+        "ipip_required": "Diese Aktion ist nur für IPIP-Tests verfügbar.",
+        "ipip_official_instructions_required": "Die Anweisungen müssen den offiziellen Block enthalten.",
+        "ipip_duration_below_minimum": "Die Dauer liegt unter dem zulässigen Minimum.",
+        "ai_unavailable": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut.",
+        "ai_invalid_response": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut."
       },
       "pagination": {
         "perPage": "Pro Seite",
@@ -929,7 +935,11 @@
         "linksLoading": "Verknüpfungen werden geladen…",
         "linksErrorTitle": "Verknüpfungen konnten nicht geladen werden",
         "linksErrorDescription": "Die Bewertung wird vollständig angezeigt; nur die Liste der verknüpften Stellen ist fehlgeschlagen. Versuchen Sie es erneut.",
-        "linkedOn": "Verknüpft am {date}"
+        "linkedOn": "Verknüpft am {date}",
+        "linkedTo": "Verknüpft mit {vacancy}",
+        "linkedToMany": "Mit {count} Stellen verknüpft",
+        "linkAnotherVacancy": "Mit weiterer Stelle verknüpfen",
+        "linkedCtaDescription": "Diese Bewertung ist bereits verknüpft. Du kannst sie bei Bedarf einer weiteren Stelle hinzufügen."
       },
       "candidatePreview": {
         "notice": "Ansicht für das Personal. So sieht der Kandidat die Prüfung. Es wird kein Versuch gesendet.",
@@ -1979,14 +1989,14 @@
     },
     "resultsComparison": {
       "title": "Ergebnisse",
-      "description": "Vergleiche die Leistung der Kandidaten bei einem technischen Test.",
+      "description": "Vergleiche die Ergebnisse der Kandidaten bei einem technischen oder psychometrischen Test.",
       "filters": {
         "title": "Filter",
         "toggle": "Filter",
         "regionLabel": "Vergleichsfilter",
         "test": "Test",
         "testPlaceholder": "Test auswählen",
-        "noTests": "Keine technischen Tests verfügbar.",
+        "noTests": "Keine Tests verfügbar.",
         "vacancy": "Stelle",
         "vacancyPlaceholder": "Stelle auswählen",
         "version": "Version",
@@ -2099,12 +2109,99 @@
         "noSessions": "Dieser Kandidat hat keine abgegebenen Versuche.",
         "noOpenAnswers": "Dieser Versuch hat keine offenen Antworten.",
         "noAnswerText": "Keine Antwort",
-        "pointsLabel": "Punkte (0 bis {max})",
-        "invalidPoints": "Gib einen Wert zwischen 0 und {max} ein.",
-        "grade": "Bewerten",
-        "regrade": "Aktualisieren",
         "reviewed": "Bewertet",
-        "notReviewed": "Nicht bewertet"
+        "notReviewed": "Nicht bewertet",
+        "awardedPoints": "Vergebene Punkte: {points} / {max}",
+        "goToReview": "Zur Prüfung, um zu bewerten"
+      },
+      "interpretation": {
+        "traitsTitle": "Persönlichkeitsmerkmale",
+        "levels": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch"
+        },
+        "percentTooltip": "Wo die Antworten zwischen der niedrigsten Option (0 %) und der höchsten (100 %) liegen. Es ist kein Vergleich mit anderen Kandidaten.",
+        "viewFacets": "Facetten anzeigen ({count})",
+        "validity": {
+          "reliable": "Zuverlässige Antworten",
+          "cautionTitle": "Mit Vorsicht interpretieren",
+          "cautionNote": "Dieser Hinweis dient nur zur Information und disqualifiziert die Person nicht.",
+          "incompleteTitle": "Unvollständiger Test: Es wurden keine Stufen berechnet"
+        },
+        "flags": {
+          "same_answers": "Hat {value}% der Fragen mit derselben Option beantwortet.",
+          "long_string": "Hat bei {value} Fragen in Folge dieselbe Option gewählt.",
+          "too_fast": "Sehr schnell geantwortet: {value} s pro Frage (erwartetes Minimum: {threshold} s).",
+          "inconsistent": "Hat in {value}% der geprüften Skalen widersprüchlich geantwortet.",
+          "incomplete": "{value} von {threshold} Fragen beantwortet.",
+          "unknown": "Ungewöhnliches Antwortmuster."
+        },
+        "summary": {
+          "title": "Zusammenfassung für HR (KI)",
+          "empty": "Erstellt eine Zusammenfassung, die dieses Ergebnis mit der Stelle in Beziehung setzt.",
+          "generate": "KI-Zusammenfassung erstellen",
+          "generating": "Zusammenfassung wird erstellt… das kann einige Sekunden dauern",
+          "overview": "Zusammenfassung",
+          "strengths": "Stärken für die Stelle",
+          "explore": "Punkte für das Interview",
+          "questions": "Vorgeschlagene Interviewfragen",
+          "validityNote": "Hinweis zur Validität",
+          "footer": "Von der KI aus den berechneten Ergebnissen erstellte Zusammenfassung. Bitte vor jeder Entscheidung prüfen.",
+          "generatedAt": "Erstellt am {date}",
+          "regenerate": "Neu erstellen",
+          "regenerateConfirm": "Es wird eine neue Zusammenfassung erstellt, die die aktuelle ersetzt. Fortfahren?",
+          "confirm": "Fortfahren",
+          "cancel": "Abbrechen",
+          "retry": "Erneut versuchen",
+          "errors": {
+            "not_found": "Die Bewertung wurde nicht gefunden.",
+            "conflict": "Für diese Bewertung kann keine Zusammenfassung erstellt werden.",
+            "ai_failed": "Die KI konnte die Zusammenfassung nicht erstellen. Versuche es gleich noch einmal.",
+            "generic": "Die Zusammenfassung konnte nicht erstellt werden. Versuche es erneut."
+          },
+          "generatingAnalyzing": "Eigenschaften werden analysiert…",
+          "generatingWriting": "Zusammenfassung wird verfasst…",
+          "generatingSlow": "Das dauert länger als üblich. Der Vorgang läuft noch, bitte schließen Sie dieses Fenster nicht."
+        },
+        "legacyNote": "Dieses Ergebnis enthält keine Interpretation: Es wurde bewertet, bevor sie verfügbar war."
+      },
+      "psychometric": {
+        "searchLabel": "Kandidat suchen",
+        "searchPlaceholder": "Name des Kandidaten",
+        "orderBy": "Sortieren nach",
+        "order": {
+          "date_desc": "Letzte Abgabe (neueste)",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A"
+        },
+        "count": "{count, plural, one {# Kandidat} other {# Kandidaten}}",
+        "truncated": "{shown} von {total} Kandidaten werden angezeigt. Verfeinere die Suche, um den Rest zu sehen.",
+        "empty": "Kein Kandidat hat diesen Test abgegeben.",
+        "columns": {
+          "candidate": "Kandidat",
+          "attempts": "Versuche",
+          "lastSubmitted": "Letzte Abgabe",
+          "status": "Status",
+          "validity": "Validität",
+          "aiSummary": "KI-Zusammenfassung"
+        },
+        "status": {
+          "scored": "Bewertet",
+          "pending_review": "In Prüfung"
+        },
+        "validity": {
+          "reliable": "Zuverlässig",
+          "caution": "Mit Vorsicht",
+          "incomplete": "Unvollständig"
+        },
+        "aiSummary": {
+          "generated": "Erstellt"
+        },
+        "errors": {
+          "invalidOrder": "Ungültige Sortierung.",
+          "notFound": "Der Test wurde für diese Stelle nicht gefunden."
+        }
       }
     },
     "wizard": {
@@ -2203,7 +2300,25 @@
         "edit": "Edit",
         "generate": "Generate assessment",
         "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min"
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Deine Auswahl",
+        "suggestionsSection": "Systemvorschläge",
+        "suggestionsSourceSystem": "System",
+        "editConfiguration": "Konfiguration bearbeiten",
+        "competenciesTitle": "Kompetenzen & Verteilung",
+        "noCompetenciesChosen": "Noch keine Kompetenzen ausgewählt.",
+        "colCompetency": "Kompetenz",
+        "colWeight": "Gewicht",
+        "colQuestions": "Fragen",
+        "colSplit": "Theorie / Praxis",
+        "colDifficulty": "Schwierigkeit",
+        "difficultyOwn": "Eigene",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Zufällige Reihenfolge",
+        "yes": "Ja",
+        "no": "Nein",
+        "hasGenerationNotes": "Enthält private Hinweise für die KI.",
+        "loadError": "Die Zusammenfassung vor der Generierung konnte nicht geladen werden."
       },
       "review": {
         "heading": "Review and publish",
@@ -2250,7 +2365,8 @@
         "publish": "The assessment could not be published.",
         "fixInEditor": "Fix in the editor",
         "load": "We could not load the wizard.",
-        "retry": "Retry"
+        "retry": "Retry",
+        "wizard_summary_stale": "Die Entwurfskonfiguration hat sich seit dem Laden der Zusammenfassung geändert. Die Daten wurden aktualisiert; bitte prüfen und erneut generieren."
       },
       "fieldErrors": {
         "name": "Enter a name up to 120 characters.",
@@ -2312,16 +2428,15 @@
       "retry": "Retry",
       "ipip": {
         "title": "Add psychometric test",
-        "description": "Choose a published IPIP instrument. It is linked to the vacancy as a separate test.",
-        "version": "{name} · version {version}",
-        "items": "{count} items",
-        "empty": "There are no published IPIP instruments.",
+        "description": "Wähle einen offiziellen IPIP-Test. Er wird als eigener Test mit der Stelle verknüpft; du kannst mehrere verschiedene hinzufügen.",
+        "empty": "Im Katalog sind keine IPIP-Tests verfügbar.",
         "link": "Link to vacancy",
         "cancel": "Cancel",
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
-        "alreadyLinked": "That instrument is already linked to this vacancy.",
-        "error": "The instrument could not be linked."
+        "alreadyLinked": "Dieser Test ist bereits mit dieser Stelle verknüpft.",
+        "error": "Der Test konnte nicht verknüpft werden.",
+        "linkedBadge": "Bereits verknüpft"
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -2477,11 +2592,96 @@
         "conflict": "Der Vorgang steht im Konflikt mit dem aktuellen Status.",
         "owner_required": "Wähle das besitzende Unternehmen aus.",
         "template_source_not_published": "Veröffentliche den Test, bevor du ihn als Vorlage speicherst.",
-        "assessment_is_template": "Diese Aktion ist für Vorlagen nicht verfügbar."
+        "assessment_is_template": "Diese Aktion ist für Vorlagen nicht verfügbar.",
+        "ipip_locked": "Offizielle IPIP-Tests können nicht bearbeitet oder gelöscht werden.",
+        "ipip_already_linked": "Dieser IPIP-Test ist bereits mit der gewählten Stelle verknüpft."
       },
       "originTemplate": "Aus Vorlage",
       "publishAlso": "Auch in der Bibliothek speichern",
       "publishAlsoHint": "Erstellt eine Vorlage aus der veröffentlichten Version. Bereich, Position und Stufe kannst du später mit Daten bearbeiten ergänzen."
+    },
+    "ipipCopy": {
+      "title": "IPIP-Test bearbeiten",
+      "description": "Passe die Texte deiner Kopie an. Fragen und offizielle Anweisungen ändern sich nicht.",
+      "badges": {
+        "officialSource": "Offizielle IPIP-Quelle",
+        "notEditable": "Nicht bearbeitbar",
+        "questionsLocked": "Gesperrte Fragen"
+      },
+      "sections": {
+        "info": "Angaben",
+        "instructions": "Anweisungen",
+        "config": "Einstellungen",
+        "questions": "Fragen"
+      },
+      "fields": {
+        "title": "Name",
+        "description": "Beschreibung",
+        "intro": "Einleitung",
+        "introHint": "Wird vor den offiziellen Anweisungen angezeigt. Optional.",
+        "official": "Offizielle Anweisungen (nicht bearbeitbar)",
+        "officialMissing": "Keine offiziellen Anweisungen.",
+        "duration": "Dauer (Minuten)",
+        "durationHint": "Mindestens {min} Minuten je nach Anzahl der Fragen.",
+        "noTimeLimit": "Ohne Zeitlimit",
+        "maxAttempts": "Maximale Versuche"
+      },
+      "questions": {
+        "lead": "Sie stammen aus dem offiziellen Instrument und können nicht bearbeitet, verschoben oder neu generiert werden.",
+        "count": "{count, plural, =0 {Keine Fragen.} one {# Frage.} other {# Fragen.}}",
+        "empty": "Die Fragen konnten nicht geladen werden."
+      },
+      "ai": {
+        "suggesting": "Vorschlag wird erstellt…",
+        "lead": "Du kannst die KI anhand der Stelle getrennt nach Beschreibung oder Einleitung fragen. Gespeichert wird erst, wenn du annimmst.",
+        "suggestionFor": "KI-Vorschlag · {field}",
+        "accept": "Annehmen",
+        "discard": "Verwerfen",
+        "accepted": "Vorschlag gespeichert.",
+        "retry": "Erneut versuchen",
+        "errors": {
+          "unavailable": "Wir konnten keinen Vorschlag erstellen. Bitte versuche es erneut.",
+          "vacancy_required": "Verknüpfe den Test mit einer Stelle, um Vorschläge zu erhalten.",
+          "locked": "Katalogvorlagen unterstützen keine Vorschläge. Nutze die Vorlage, um deine Kopie zu erstellen.",
+          "not_ipip": "Vorschläge gibt es nur für IPIP-Tests.",
+          "not_found": "Der Test oder die Stelle existiert nicht mehr.",
+          "unknown": "Der Vorschlag konnte nicht erstellt werden."
+        },
+        "suggestDescription": "Beschreibung mit KI vorschlagen",
+        "suggestIntro": "Einleitung mit KI vorschlagen",
+        "regenerate": "Neu generieren",
+        "regenerating": "Wird erstellt…",
+        "regenerateOptions": {
+          "longer": "Länger",
+          "shorter": "Kürzer",
+          "rephrase": "Umformulieren",
+          "fresh": "Neue Version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Dieser Test ist veröffentlicht. Öffne einen Entwurf, um die Texte zu bearbeiten; die veröffentlichte Version bleibt unverändert.",
+        "open": "Entwurf öffnen"
+      },
+      "errors": {
+        "titleRequired": "Gib einen Namen ein.",
+        "titleTooLong": "Der Name darf höchstens {max} Zeichen haben.",
+        "descriptionTooLong": "Die Beschreibung darf höchstens {max} Zeichen haben.",
+        "durationBelowMinimum": "Die Mindestdauer beträgt {min} Minuten.",
+        "durationTooLong": "Die Höchstdauer beträgt {max} Minuten.",
+        "attemptsInvalid": "Die Versuche müssen zwischen {min} und {max} liegen.",
+        "officialRequired": "Die Anweisungen müssen den offiziellen Block enthalten. Lade die Seite neu und versuche es erneut."
+      },
+      "actions": {
+        "cancel": "Abbrechen",
+        "save": "Änderungen speichern",
+        "saving": "Wird gespeichert…"
+      },
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "description": "Nicht gespeicherte Änderungen gehen verloren.",
+        "confirm": "Verwerfen",
+        "cancel": "Weiter bearbeiten"
+      }
     }
   },
   "CandidatePortal": {
@@ -2630,7 +2830,9 @@
         "attempts_exhausted": "Du hast alle erlaubten Versuche genutzt.",
         "time_up": "Die Zeit für diese Sitzung ist abgelaufen.",
         "application_closed": "Deine Bewerbung ist nicht mehr aktiv. Du kannst diese Bewertung nicht fortsetzen.",
-        "session_closed": "Diese Sitzung akzeptiert keine Antworten mehr."
+        "session_closed": "Diese Sitzung akzeptiert keine Antworten mehr.",
+        "retry_not_authorized": "Für einen weiteren Versuch brauchst du die Freigabe der Personalabteilung. Bitte frag dort nach.",
+        "validation": "Wir konnten diese Bewertung nicht öffnen. Lade die Seite neu oder versuche es später erneut."
       },
       "gateTitle": {
         "not_found": "Bewertung nicht gefunden",
@@ -2640,7 +2842,9 @@
         "attempts_exhausted": "Versuche aufgebraucht",
         "time_up": "Zeit abgelaufen",
         "application_closed": "Bewerbung geschlossen",
-        "session_closed": "Sitzung geschlossen"
+        "session_closed": "Sitzung geschlossen",
+        "retry_not_authorized": "Freigabe erforderlich",
+        "validation": "Öffnen nicht möglich"
       },
       "taking": {
         "saveFailed": "Die Antworten konnten nicht gespeichert werden. Bitte versuche es erneut.",
@@ -5580,7 +5784,9 @@
       "notices": {
         "sent": "Test sent to {name}.",
         "resent": "Test resent to {name}. The previous link no longer works."
-      }
+      },
+      "viewResults": "Ergebnisse ansehen",
+      "viewResultsAria": "Ergebnisse für {test} ansehen"
     }
   },
   "AdminPortal": {
@@ -7180,7 +7386,7 @@
     },
     "confirm": {
       "title": "Submit your answers?",
-      "description": "You answered every question. You won't be able to change them after submitting.",
+      "description": "Nach dem Absenden kannst du deine Antworten nicht mehr ändern.",
       "review": "Review answers",
       "submit": "Submit answers"
     },
@@ -7228,6 +7434,231 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Erwartetes psychometrisches Profil",
+    "lead": "Lege fest, welche Persönlichkeitsmerkmale diese Stelle sucht, um jede Person mit diesem Profil zu vergleichen.",
+    "loadError": "Das psychometrische Profil der Stelle konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "readOnly": "Die Stelle ist geschlossen oder inaktiv: Das Profil wird nur lesend angezeigt.",
+    "emptyReadOnly": "Für diese Stelle ist kein psychometrisches Profil definiert.",
+    "aiWorking": "Die KI arbeitet; das kann einige Sekunden dauern.",
+    "expectedLevel": "Erwartet: {level}",
+    "levels": {
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "range": "{from} bis {to}"
+    },
+    "request": {
+      "label": "Welches psychometrische Profil suchst du für diese Stelle?",
+      "hint": "Nur Persönlichkeitsmerkmale: verantwortungsbewusst, freundlich, teamfähig …",
+      "suggest": "Profil mit KI vorschlagen"
+    },
+    "draft": {
+      "heading": "Profilvorschau (Version {version})",
+      "aiLegend": "KI-Vorschlag; prüfe ihn vor der Bestätigung.",
+      "manualLegend": "Von Hand bearbeitetes Profil; prüfe es vor der Bestätigung.",
+      "confirm": "Profil bestätigen",
+      "regenerate": "Neu erstellen",
+      "requestChanges": "Änderungen anfordern",
+      "edit": "Manuell bearbeiten",
+      "cancel": "Abbrechen",
+      "feedbackLabel": "Was möchtest du ändern?",
+      "feedbackHint": "Zum Beispiel: Belastbarkeit hinzufügen, Freundlichkeit entfernen.",
+      "feedbackSend": "Änderungen senden",
+      "feedbackCancel": "Schließen"
+    },
+    "current": {
+      "heading": "Bestätigtes Profil (Version {version})",
+      "aiLegend": "Mit KI erstellt und vom Personalwesen bestätigt."
+    },
+    "outOfScope": {
+      "heading": "Das wird mit Persönlichkeitstests nicht gemessen"
+    },
+    "manual": {
+      "title": "Profil manuell bearbeiten",
+      "description": "Passe Beschreibung und Merkmale an. Änderungen bleiben ein Entwurf, bis du ihn bestätigst.",
+      "descriptionLabel": "Profilbeschreibung",
+      "traitName": "Merkmal",
+      "traitLevels": "Erwartetes Niveau",
+      "traitDescription": "Beschreibung des Merkmals (optional)",
+      "traitRationale": "Warum es gesucht wird (optional)",
+      "removeTrait": "Merkmal entfernen",
+      "addTrait": "Merkmal hinzufügen",
+      "maxTraits": "Maximal {max} Merkmale.",
+      "save": "Entwurf speichern",
+      "cancel": "Abbrechen"
+    },
+    "recommendation": {
+      "heading": "Empfohlene Tests",
+      "aiLegend": "KI-Vorschlag; prüfe ihn vor der Annahme.",
+      "request": "Tests empfehlen",
+      "regenerate": "Empfehlung neu erstellen",
+      "totalMinutes": "Gesamtdauer: {minutes} Min.",
+      "exceedsMax": "Die Gesamtdauer überschreitet den empfohlenen Wert ({max} Min.).",
+      "state": {
+        "available": "Verfügbar",
+        "linked": "Bereits verknüpft",
+        "sent": "Bereits gesendet"
+      },
+      "testMeta": "{items} Fragen · {minutes} Min.",
+      "measuredAs": "gemessen als {scale}: {level}",
+      "lockedHint": "Dieser Test ist bereits verknüpft: Nur der automatische Versand kann geändert werden.",
+      "form": {
+        "intro": "Einleitung für die Kandidatin oder den Kandidaten (optional)",
+        "introHint": "Wird vor den offiziellen Anweisungen angezeigt, die sich nicht ändern.",
+        "minutes": "Minuten",
+        "minutesHint": "Mindestens {min} Min.",
+        "minutesInvalid": "Muss mindestens {min} Min. betragen.",
+        "attempts": "Versuche",
+        "attemptsInvalid": "Muss eine ganze Zahl von mindestens 1 sein.",
+        "autoAssignLabel": "Versand",
+        "autoAssign": "Automatisch senden, wenn die Person die Interviewphase erreicht"
+      },
+      "uncoveredHeading": "Merkmale, die kein Test misst",
+      "fields": {
+        "durationMinutes": "Minuten",
+        "maxAttempts": "Versuche",
+        "instructions": "Einleitung",
+        "title": "Titel",
+        "items": "Tests",
+        "generic": "Feld"
+      },
+      "useTests": "Tests verwenden",
+      "useTestsHint": "Die Tests werden mit der Stelle verknüpft. In diesem Schritt wird nichts an Kandidaten gesendet.",
+      "ai": {
+        "write": "Mit KI formulieren",
+        "writing": "Wird formuliert…",
+        "regenerate": "Andere Version formulieren",
+        "suggestion": "KI-Vorschlag",
+        "use": "Diesen Text verwenden",
+        "discard": "Verwerfen",
+        "errors": {
+          "unavailable": "Der Text konnte nicht formuliert werden. Bitte versuche es erneut.",
+          "locked": "Diese Katalogvorlage unterstützt noch keine KI-Formulierung. Übernimm den Test und bearbeite ihn danach.",
+          "not_found": "Der Test oder die Vakanz existiert nicht mehr.",
+          "unknown": "Der Text konnte nicht formuliert werden."
+        },
+        "adjustLabel": "Text anpassen",
+        "adjust": {
+          "longer": "Länger",
+          "shorter": "Kürzer",
+          "rephrase": "Umformulieren"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Tests des Profils",
+      "uncoveredWarning": "Der Vergleich enthält nicht: {traits}.",
+      "meta": "{items} Fragen · {minutes} Min. · {attempts} Versuch(e)",
+      "status": {
+        "ready": "Bereit zum Senden",
+        "sent": "Bereits gesendet",
+        "stopped": "Wird nicht mehr gesendet",
+        "inactive": "Deaktiviert"
+      },
+      "measuredAs": "gemessen als {scale}: {level}",
+      "autoAssign": "In der Interviewphase automatisch senden",
+      "remove": "Entfernen",
+      "stopSending": "Nicht mehr an neue Kandidaten senden",
+      "sentHint": "Bereits an Kandidaten gesendet: Er kann nicht entfernt, nur für neue Kandidaten gestoppt werden.",
+      "removeTitle": "Diesen Test aus dem Profil entfernen?",
+      "removeDescription": "Er wurde noch an keine Person gesendet. Du kannst ihn über die Empfehlung erneut hinzufügen.",
+      "removeConfirm": "Ja, entfernen",
+      "stopTitle": "Versand dieses Tests stoppen?",
+      "stopDescription": "Er wird nicht an neue Kandidaten gesendet. Ergebnisse und Verlauf bleiben erhalten.",
+      "stopConfirm": "Ja, Versand stoppen",
+      "cancel": "Abbrechen"
+    },
+    "reviewSuggested": {
+      "question": "Das Profil hat sich geändert. Möchtest du die empfohlenen Tests erneut analysieren?",
+      "yes": "Erneut analysieren",
+      "no": "Jetzt nicht"
+    },
+    "errors": {
+      "notFound": "Die Stelle existiert nicht oder du hast keinen Zugriff.",
+      "vacancyClosed": "Die Stelle ist geschlossen oder inaktiv; nur Lesezugriff.",
+      "notPsychometric": "Dieses Feld ist nur für Persönlichkeitsmerkmale gedacht (zum Beispiel: verantwortungsbewusst, freundlich, teamfähig). Fachliches oder Erfahrung wird anderswo geprüft.",
+      "staleProfile": "Jemand anderes hat das Profil geändert. Wir zeigen die aktuelle Version.",
+      "noDraft": "Es gibt keinen Entwurf zum Bestätigen.",
+      "noConfirmedProfile": "Bestätige das Profil, bevor du Tests anforderst oder verwendest.",
+      "noCatalogTests": "Im Katalog gibt es keine Persönlichkeitstests.",
+      "noRecommendation": "Fordere zuerst die Testempfehlung an.",
+      "testNotRecommended": "Der Test ist nicht in der aktuellen Empfehlung enthalten.",
+      "testAlreadySent": "Der Test wurde bereits an Kandidaten gesendet. Du kannst den Versand an neue Kandidaten stoppen.",
+      "aiUnavailable": "Die KI konnte nicht antworten. Versuche es erneut.",
+      "durationBelowMinimum": "Die Minuten liegen unter dem Minimum des Tests.",
+      "validation": "Prüfe die markierten Felder.",
+      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."
+    },
+    "fieldErrors": {
+      "required": "Dieses Feld ist erforderlich.",
+      "tooLong": "Der Text ist zu lang.",
+      "tooMany": "Es gibt zu viele Einträge (maximal {max}).",
+      "invalidKey": "Die Kennung ist ungültig.",
+      "duplicatedKey": "Es gibt doppelte Merkmale.",
+      "invalidLevels": "Wähle ein Niveau oder zwei benachbarte Niveaus.",
+      "testNotRecommended": "Der Test ist nicht in der aktuellen Empfehlung enthalten.",
+      "durationBelowMinimum": "Die Minuten liegen unter dem Minimum.",
+      "invalid": "Ungültiger Wert."
+    },
+    "fit": {
+      "heading": "Vergleich mit dem erwarteten Profil",
+      "legend": "Vergleich mit dem erwarteten Profil; er schließt keine Kandidaten aus und sortiert sie nicht.",
+      "version": "Profil der Stelle, Version {version}",
+      "column": "Erwartetes Profil",
+      "summary": "{met} von {total} erfüllen das Erwartete",
+      "status": {
+        "inside": "Im erwarteten Bereich",
+        "exceeds": "Über dem Erwarteten",
+        "outside": "Unter dem Erwarteten",
+        "borderline": "Im Grenzbereich",
+        "not_measured": "Dieser Test misst dieses Merkmal nicht"
+      },
+      "expected": "Erwartet: {level}",
+      "scaleDetail": "{scale}: {level} ({percent} % der Skala; erwartet: {expected})",
+      "chips": {
+        "outside": "{count} darunter",
+        "borderline": "{count} im Grenzbereich",
+        "notMeasured": "{count} nicht gemessen"
+      },
+      "outdatedSummary": "Diese Zusammenfassung wurde mit einem früheren Profil erstellt; du kannst sie neu erstellen."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Frage {current} von {total}",
+      "section": "{title} · Frage {current} von {total}",
+      "answered": "Beantwortet {answered} von {total}"
+    },
+    "sections": {
+      "heading": "Abschnitte",
+      "item": "{title} · {count, plural, one {# Frage} other {# Fragen}}"
+    },
+    "noQuestions": "Dieser Test enthält keine verfügbaren Fragen. Bitte informiere die Person, die ihn dir geschickt hat.",
+    "confirm": {
+      "unanswered": "{count} von {total} Fragen sind noch unbeantwortet.",
+      "allAnswered": "Du hast alle Fragen beantwortet."
+    },
+    "unansweredRequired": "Beantworte alle Fragen, um diesen Test abzusenden.",
+    "multipleClearNotSaved": "Deine zuletzt gespeicherte Antwort bleibt erhalten.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Noch # Minute} other {Noch # Minuten}}"
+    },
+    "likert": {
+      "scaleAria": "Antwortskala"
+    },
+    "autosave": {
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "offline": "Offline",
+      "offlinePending": "Offline. Wir speichern deine Antworten, sobald die Verbindung zurück ist.",
+      "error": "Speichern fehlgeschlagen",
+      "retry": "Erneut versuchen",
+      "submitBlocked": "Einige Antworten sind noch nicht gespeichert. Prüfe deine Verbindung und versuche es erneut.",
+      "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
     }
   }
 }

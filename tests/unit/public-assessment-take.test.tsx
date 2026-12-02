@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import { PublicAssessmentTake } from "@/components/candidato/assessments/public-assessment-take"
@@ -106,14 +106,7 @@ describe("PublicAssessmentTake", () => {
     expect(await screen.findByText(/recibimos tus respuestas/i)).toBeTruthy()
   })
 
-  it("exige responder antes de avanzar", async () => {
-    vi.mocked(api.getPublicTake).mockResolvedValue(take())
-    renderTake()
-    fireEvent.click(await screen.findByRole("button", { name: /comenzar/i }))
-    fireEvent.click(await screen.findByRole("button", { name: /finalizar/i }))
-    expect(await screen.findByText(/responde esta pregunta/i)).toBeTruthy()
-    expect(api.savePublicTakeAnswer).not.toHaveBeenCalled()
-  })
+  // "exige responder antes de avanzar" se reemplazó por T2851_CA5_Next_AdvancesWithoutAnswer (decisión P2).
 
   it("muestra tiempo agotado si el backend lo indica al guardar", async () => {
     vi.mocked(api.getPublicTake).mockResolvedValue(take())
@@ -123,5 +116,78 @@ describe("PublicAssessmentTake", () => {
     fireEvent.click(await screen.findByLabelText("Uno"))
     fireEvent.click(screen.getByRole("button", { name: /finalizar/i }))
     expect(await screen.findByText(/se acabó el tiempo/i)).toBeTruthy()
+  })
+})
+
+// T2849 — docs/t2849-candidate-access.md
+describe("PublicAssessmentTake · T2849", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(api.startPublicTake).mockResolvedValue({
+      sessionId: "s1",
+      deadlineAtUtc: new Date(Date.now() + 20 * 60_000).toISOString(),
+      status: "InProgress",
+    })
+  })
+
+  it("CA3_ShowsCancelledState_WithoutStartButton", async () => {
+    vi.mocked(api.getPublicTake).mockRejectedValue(apiError(410, "assessment_cancelled"))
+    renderTake()
+    expect(await screen.findByText(/cancel/i)).toBeTruthy()
+    expect(screen.queryByRole("button", { name: /comenzar|continuar/i })).toBeNull()
+  })
+
+  it("CA4_ResumesWithSameLink_RestoresSavedAnswers", async () => {
+    const deadline = new Date(Date.now() + 20 * 60_000).toISOString()
+    vi.mocked(api.getPublicTake).mockResolvedValue(
+      take({
+        assignmentStatus: "InProgress",
+        sessionId: "s1",
+        sessionStatus: "InProgress",
+        attemptNumber: 1,
+        deadlineAtUtc: deadline,
+        remainingSeconds: 1200,
+        answers: [{ versionQuestionId: "q1", answerJson: '{"optionId":"o2"}', savedAtUtc: new Date().toISOString() }],
+      }),
+    )
+    renderTake()
+    fireEvent.click(await screen.findByRole("button", { name: /comenzar|continuar/i }))
+    const dos = (await screen.findByLabelText("Dos")) as HTMLInputElement
+    expect(dos.checked).toBe(true)
+  })
+})
+
+describe("PublicAssessmentTake · T2849 CA-10", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("CA10_LinkTimer_UsesServerClock_WhenDeviceClockIsSkewed", async () => {
+    const realNow = Date.parse("2026-11-27T15:00:00Z")
+    const deadline = new Date(realNow + 30 * 60_000).toISOString()
+    // Device clock 25 minutes ahead of the server.
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(realNow + 25 * 60_000)
+    vi.mocked(api.getPublicTake).mockResolvedValue(
+      take({
+        assignmentStatus: "InProgress",
+        sessionId: "s1",
+        sessionStatus: "InProgress",
+        attemptNumber: 1,
+        deadlineAtUtc: deadline,
+        serverNowUtc: new Date(realNow).toISOString(),
+        remainingSeconds: 1800,
+      }),
+    )
+    vi.mocked(api.startPublicTake).mockResolvedValue({
+      sessionId: "s1",
+      deadlineAtUtc: deadline,
+      status: "InProgress",
+      serverNowUtc: new Date(realNow).toISOString(),
+      remainingSeconds: 1800,
+    } as Awaited<ReturnType<typeof api.startPublicTake>>)
+    renderTake()
+    fireEvent.click(await screen.findByRole("button", { name: /continuar/i }))
+    expect(await screen.findByText(/^(29|30):\d\d$/)).toBeTruthy()
   })
 })

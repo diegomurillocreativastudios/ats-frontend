@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Check, ChevronDown, ChevronUp, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 
+import { IpipCopyEditor } from "@/components/pruebas/evaluations/ipip-copy-editor"
 import { QuestionFormFields } from "@/components/pruebas/questions/question-form-fields"
 import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
@@ -35,6 +36,7 @@ import {
   updateAssessmentQuestion,
   updateAssessmentTest,
   type AssessmentQuestionView,
+  type AssessmentTestDetailView,
   type AssessmentTestView,
   type AssessmentVersionView,
   type CreateAssessmentTestInput,
@@ -76,6 +78,7 @@ import {
   type StepFieldErrors,
 } from "@/lib/pruebas/evaluation-editor"
 import { resolveCurrentVersion } from "@/lib/pruebas/evaluations"
+import { isIpipLockedCopy } from "@/lib/pruebas/ipip"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import {
   blankQuestion,
@@ -226,6 +229,10 @@ export function PruebasEvaluationEditor({
     mode === "edit" ? (initialTestId ?? null) : null,
   )
   const [test, setTest] = useState<AssessmentTestView | null>(null)
+  /** IPIP copy (isContentLocked): handed to its own editor, questions stay fixed. */
+  const [ipipDetail, setIpipDetail] = useState<AssessmentTestDetailView | null>(
+    null,
+  )
   const [questions, setQuestions] = useState<AssessmentQuestionView[]>([])
   const [form, setForm] = useState<EvaluationEditorForm>(emptyEditorForm())
   const [savedSnapshot, setSavedSnapshot] = useState<EvaluationEditorForm>(
@@ -403,6 +410,11 @@ export function PruebasEvaluationEditor({
         if (cancelled) return
         if (detail.test.lifecycleStatus === "archived") {
           setBootError("not_found")
+          setIsBooting(false)
+          return
+        }
+        if (isIpipLockedCopy(detail.test)) {
+          setIpipDetail(detail)
           setIsBooting(false)
           return
         }
@@ -940,6 +952,10 @@ export function PruebasEvaluationEditor({
         <LoadingSkeleton rows={4} />
       </div>
     )
+  }
+
+  if (ipipDetail) {
+    return <IpipCopyEditor initialDetail={ipipDetail} />
   }
 
   if (bootError === "not_found" || (mode === "edit" && !initialTestId)) {
