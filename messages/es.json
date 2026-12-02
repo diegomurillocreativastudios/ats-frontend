@@ -7465,6 +7465,16 @@
     },
     "likert": {
       "scaleAria": "Escala de respuesta"
+    },
+    "autosave": {
+      "saving": "Guardando…",
+      "saved": "Guardado",
+      "offline": "Sin conexión",
+      "offlinePending": "Sin conexión. Guardaremos tus respuestas al volver la conexión.",
+      "error": "No se pudo guardar",
+      "retry": "Reintentar",
+      "submitBlocked": "Hay respuestas sin guardar. Revisa tu conexión e inténtalo de nuevo.",
+      "answerRejected": "No pudimos guardar esta respuesta. Vuelve a responderla."
     }
   }
 }

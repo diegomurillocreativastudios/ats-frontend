@@ -7455,6 +7455,16 @@
     },
     "likert": {
       "scaleAria": "Scala di risposta"
+    },
+    "autosave": {
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "offline": "Offline",
+      "offlinePending": "Offline. Salveremo le tue risposte quando la connessione tornerà.",
+      "error": "Impossibile salvare",
+      "retry": "Riprova",
+      "submitBlocked": "Alcune risposte non sono ancora salvate. Controlla la connessione e riprova.",
+      "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
     }
   }
 }

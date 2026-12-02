@@ -7465,6 +7465,16 @@
     },
     "likert": {
       "scaleAria": "Answer scale"
+    },
+    "autosave": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "offline": "Offline",
+      "offlinePending": "Offline. We'll save your answers when you're back online.",
+      "error": "Couldn't save",
+      "retry": "Retry",
+      "submitBlocked": "Some answers aren't saved yet. Check your connection and try again.",
+      "answerRejected": "We couldn't save this answer. Please answer it again."
     }
   }
 }

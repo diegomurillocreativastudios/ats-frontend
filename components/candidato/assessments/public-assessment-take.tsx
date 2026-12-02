@@ -21,6 +21,7 @@ import ProductBrand from "@/components/branding/ProductBrand"
 import { CandidateQuestionForm } from "@/components/pruebas/candidate/candidate-question-form"
 import { Button } from "@/components/ui/Button"
 import {
+  AutosaveIndicator,
   TAKE_ERROR_ID,
   TakeProgressHeader,
   TakeSectionList,
@@ -29,6 +30,7 @@ import {
   useFocusPrompt,
   useUnansweredSummary,
 } from "@/components/candidato/assessments/take-shared"
+import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
 import {
   getPublicTake,
   getPublicTakeErrorCode,
@@ -39,13 +41,12 @@ import {
   type PublicTake,
   type PublicTakeErrorCode,
 } from "@/lib/api/public-assessment-take"
+import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
 import { isCandidateSafeAnswerComplete } from "@/lib/candidato/candidate-assessments"
 import {
   TAKE_TIMER_URGENT_MS,
   TAKE_TIMER_WARNING_MS,
   firstUnansweredIndex,
-  hasUnconfirmedChanges,
-  sameAnswer,
 } from "@/lib/candidato/take-progress"
 
 type Phase = "loading" | "welcome" | "taking" | "confirm" | "done" | "gate"
@@ -66,6 +67,9 @@ const CLOSING_CODES = new Set<PublicTakeErrorCode>([
   "not_writable",
   "rate_limited",
 ])
+
+/** Respuesta rechazada por el servidor al autoguardar: se revierte esa pregunta (T2853 CA-8). */
+const REJECTED_ANSWER_CODES = new Set<string>(["answer_invalid", "question_invalid"])
 
 /**
  * Toma anónima de una prueba desde el enlace del correo (`/assessments/take/{token}`).
@@ -88,10 +92,21 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const [remainingMs, setRemainingMs] = useState<number | null>(null)
   const [isBusy, setIsBusy] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  // Pregunta cuya respuesta rechazó el servidor (T2853 CA-8); el aviso vive con ella.
+  const [rejectedId, setRejectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const submitting = useRef(false)
+  const deadlineFlushed = useRef(false)
+  const flushRef = useRef<() => Promise<boolean>>(async () => true)
+  const questionsRef = useRef<PublicTake["questions"]>([])
+  const lastSentId = useRef<string | null>(null)
+  const confirmedRef = useRef<Record<string, unknown>>({})
+  confirmedRef.current = confirmed
 
+  // La toma se cerró (gate): ninguna navegación posterior debe sobrescribirlo.
+  const closed = useRef(false)
   const closeWith = useCallback((code: PublicTakeErrorCode) => {
+    closed.current = true
     setGate(code)
     setPhase("gate")
   }, [])
@@ -107,6 +122,36 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     },
     [closeWith, t],
   )
+
+  // T2853: el enlace guarda una pregunta por petición, en serie (D-4).
+  const autosave = useAutosave({
+    enabled: phase === "taking",
+    save: async (pending: AutosavePending[]) => {
+      const done: string[] = []
+      for (const item of pending) {
+        const question = questionsRef.current.find((x) => x.id === item.id)
+        if (!question) continue
+        lastSentId.current = item.id
+        await savePublicTakeAnswer(token, item.id, question.kind, item.value)
+        setConfirmed((prev) => ({ ...prev, [item.id]: item.value }))
+        done.push(item.id)
+      }
+      return done
+    },
+    onBusinessError: (error) => {
+      const code = getPublicTakeErrorCode(error)
+      const rawCode = (error as { body?: { code?: unknown } } | null)?.body?.code
+      const id = lastSentId.current
+      if (id && (REJECTED_ANSWER_CODES.has(code) || REJECTED_ANSWER_CODES.has(String(rawCode)))) {
+        setAnswers((prev) => ({ ...prev, [id]: confirmedRef.current[id] }))
+        setRejectedId(id)
+        return { reject: [id] }
+      }
+      closeWith(CLOSING_CODES.has(code) ? code : "unknown")
+      return "close"
+    },
+  })
+  flushRef.current = autosave.flush
 
   useEffect(() => {
     let cancelled = false
@@ -142,6 +187,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     const tick = () => {
       const left = deadline - Date.now()
       setRemainingMs(Math.max(0, left))
+      // T2853 CA-10: vaciar la cola antes de que el servidor cierre el intento.
+      if (left > 0 && left <= AUTOSAVE_DEADLINE_FLUSH_MS && !deadlineFlushed.current) {
+        deadlineFlushed.current = true
+        void flushRef.current()
+      }
       if (left <= 0) closeWith("time_up")
     }
     tick()
@@ -150,13 +200,16 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   }, [deadline, phase, closeWith])
 
   const questions = take?.questions ?? []
+  questionsRef.current = questions
   const current = questions[index]
   const isLast = index >= questions.length - 1
   const isResume = take?.sessionStatus === "in_progress"
   const unansweredSummary = useUnansweredSummary(questions, confirmed)
 
+  // T2853 CA-11: pendientes en la cola o un guardado en curso.
   useBeforeUnloadGuard(
-    (phase === "taking" || phase === "confirm") && hasUnconfirmedChanges(questions, answers, confirmed),
+    (phase === "taking" || phase === "confirm") &&
+      (autosave.pendingCount > 0 || autosave.status === "saving"),
   )
   useFocusPrompt(current?.id, phase === "taking")
 
@@ -177,8 +230,9 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   }
 
   /**
-   * Sale de la pregunta actual: guarda si cambió (CA-7/CA-8); si el guardado falla, se queda.
-   * Una opción múltiple vaciada no se puede guardar: vuelve a la respuesta confirmada (caso borde de CA-5).
+   * Sale de la pregunta actual (T2853 CA-3): intenta guardar lo pendiente y se puede
+   * navegar aunque falle; lo no confirmado sigue en la cola de autoguardado.
+   * Una opción múltiple vaciada no se guarda: vuelve a la respuesta confirmada (T2851 CA-5).
    */
   const leaveCurrent = async (): Promise<boolean> => {
     if (!current) return false
@@ -186,25 +240,21 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     setNotice(null)
     const value = answers[current.id]
     const savedValue = confirmed[current.id]
-    if (isCandidateSafeAnswerComplete(current, value)) {
-      if (sameAnswer(value, savedValue)) return true
-      setIsBusy(true)
-      try {
-        await savePublicTakeAnswer(token, current.id, current.kind, value)
-        setConfirmed((prev) => ({ ...prev, [current.id]: value }))
-        return true
-      } catch (error) {
-        handleError(error)
-        return false
-      } finally {
-        setIsBusy(false)
-      }
-    }
-    if (value !== undefined && isCandidateSafeAnswerComplete(current, savedValue)) {
+    if (
+      !isCandidateSafeAnswerComplete(current, value) &&
+      value !== undefined &&
+      isCandidateSafeAnswerComplete(current, savedValue)
+    ) {
       setAnswers((prev) => ({ ...prev, [current.id]: savedValue }))
       setNotice(tTake("multipleClearNotSaved"))
     }
-    return true
+    setIsBusy(true)
+    try {
+      await autosave.flush()
+    } finally {
+      setIsBusy(false)
+    }
+    return !closed.current
   }
 
   const goTo = async (target: number) => {
@@ -224,6 +274,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     setIsBusy(true)
     setSaveError(null)
     try {
+      // T2853 CA-9: nada se envía mientras quede algo sin confirmar.
+      if (!(await autosave.flush())) {
+        setSaveError(tTake("autosave.submitBlocked"))
+        return
+      }
       await submitPublicTake(token)
       setPhase("done")
     } catch (error) {
@@ -258,6 +313,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         </span>
         ) : null}
         <TimerAnnouncer remainingMs={remainingMs} />
+        <AutosaveIndicator
+          status={autosave.status}
+          pendingCount={autosave.pendingCount}
+          onRetry={autosave.retry}
+        />
       </>
     ) : null
 
@@ -373,6 +433,9 @@ export function PublicAssessmentTake({ token }: { token: string }) {
 
   if (!current) return null
 
+  const questionError =
+    saveError ?? (rejectedId === current.id ? tTake("autosave.answerRejected") : null)
+
   return (
     <Chrome meta={timer}>
       <TakeProgressHeader questions={questions} index={index} confirmed={confirmed} />
@@ -385,14 +448,18 @@ export function PublicAssessmentTake({ token }: { token: string }) {
           value={answers[current.id]}
           onChange={(value) => {
             setNotice(null)
+            if (rejectedId === current.id) setRejectedId(null)
             setAnswers((prev) => ({ ...prev, [current.id]: value }))
+            // T2853 CA-1: solo una respuesta completa entra en la cola; una incompleta la saca.
+            const saved = confirmed[current.id]
+            autosave.markChanged(current.id, isCandidateSafeAnswerComplete(current, value) ? value : saved, saved)
           }}
           disabled={isBusy}
-          describedBy={saveError ? TAKE_ERROR_ID : undefined}
+          describedBy={questionError ? TAKE_ERROR_ID : undefined}
         />
       </div>
-      {saveError ? (
-        <p id={TAKE_ERROR_ID} role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
+      {questionError ? (
+        <p id={TAKE_ERROR_ID} role="alert" className="font-sans text-sm text-destructive">{questionError}</p>
       ) : null}
       {notice ? (
         <p className="font-sans text-sm text-muted-foreground">{notice}</p>

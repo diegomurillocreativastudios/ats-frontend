@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
+import { Check, CloudOff, Loader2 } from "lucide-react"
 import { questionPromptId } from "@/components/pruebas/candidate/candidate-question-form"
+import type { AutosaveStatus } from "@/components/candidato/assessments/use-autosave"
 import {
   countAnswered,
   crossedThreshold,
@@ -102,6 +104,99 @@ export function TimerAnnouncer({ remainingMs }: { remainingMs: number | null }) 
     <p className="sr-only" aria-live="polite">
       {announced == null ? "" : t("remaining", { minutes: Math.round(announced / 60_000) })}
     </p>
+  )
+}
+
+const AUTOSAVE_PROBLEM: readonly AutosaveStatus[] = ["offline", "error"]
+
+/**
+ * Indicador de autoguardado (T2853 CA-6, CA-7, CA-12). El texto visible sigue al estado;
+ * la región `aria-live` solo cambia al pasar a sin conexión o error, y al volver a
+ * "Guardado" tras un problema. Los guardados normales no se anuncian.
+ */
+export function AutosaveIndicator({
+  status,
+  pendingCount,
+  onRetry,
+}: {
+  status: AutosaveStatus
+  pendingCount: number
+  onRetry: () => void
+}) {
+  const t = useTranslations("AssessmentTake.autosave")
+  const offlineText = pendingCount > 0 ? t("offlinePending") : t("offline")
+  // Si aparece ya con un problema (p. ej. al volver a montar), también se anuncia.
+  const [announcement, setAnnouncement] = useState(() =>
+    status === "offline" ? offlineText : status === "error" ? t("error") : "",
+  )
+  const [hadProblem, setHadProblem] = useState(() => AUTOSAVE_PROBLEM.includes(status))
+  const [lastStatus, setLastStatus] = useState<AutosaveStatus>(status)
+
+  // Ajuste de estado durante el render (mismo patrón que TimerAnnouncer).
+  if (status !== lastStatus) {
+    setLastStatus(status)
+    if (status === "offline") {
+      setAnnouncement(offlineText)
+      setHadProblem(true)
+    } else if (status === "error") {
+      setAnnouncement(t("error"))
+      setHadProblem(true)
+    } else if (status === "saved" && hadProblem) {
+      setAnnouncement(t("saved"))
+      setHadProblem(false)
+    }
+  }
+
+  // En la cabecera va siempre la etiqueta corta; la explicación larga va al anuncio y al `title`,
+  // para que a 320 px no se corte el mensaje (verificación a 375/320 px).
+  const visible =
+    status === "saving"
+      ? t("saving")
+      : status === "saved"
+        ? t("saved")
+        : status === "offline"
+          ? t("offline")
+          : status === "error"
+            ? t("error")
+            : ""
+  const detail = status === "offline" ? offlineText : visible
+  const problem = AUTOSAVE_PROBLEM.includes(status)
+
+  return (
+    <div className="flex min-w-0 items-center gap-2">
+      {visible ? (
+        <span
+          aria-hidden
+          title={detail}
+          className={`inline-flex min-w-0 items-center gap-1.5 font-sans text-xs sm:text-sm ${
+            problem ? "text-destructive" : "text-muted-foreground"
+          }`}
+        >
+          {status === "saving" ? (
+            <Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden />
+          ) : status === "saved" ? (
+            <Check className="size-3.5 shrink-0" aria-hidden />
+          ) : (
+            <CloudOff className="size-3.5 shrink-0" aria-hidden />
+          )}
+          {/* Con error, en pantallas estrechas quedan el icono y "Reintentar". */}
+          {/* A 320 px la etiqueta pasa a dos líneas en vez de cortarse. */}
+          <span className={status === "error" ? "hidden leading-tight sm:inline" : "leading-tight"}>{visible}</span>
+        </span>
+      ) : null}
+      {status === "error" ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-md px-3 font-sans text-sm font-medium text-foreground underline underline-offset-4 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {t("retry")}
+        </button>
+      ) : null}
+      <p className="sr-only" aria-live="polite" data-testid="autosave-live">
+        {announcement}
+      </p>
+    </div>
   )
 }
 

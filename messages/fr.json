@@ -7455,6 +7455,16 @@
     },
     "likert": {
       "scaleAria": "Échelle de réponse"
+    },
+    "autosave": {
+      "saving": "Enregistrement…",
+      "saved": "Enregistré",
+      "offline": "Hors ligne",
+      "offlinePending": "Hors ligne. Nous enregistrerons vos réponses dès le retour de la connexion.",
+      "error": "Échec de l'enregistrement",
+      "retry": "Réessayer",
+      "submitBlocked": "Certaines réponses ne sont pas encore enregistrées. Vérifiez votre connexion et réessayez.",
+      "answerRejected": "Nous n'avons pas pu enregistrer cette réponse. Veuillez y répondre à nouveau."
     }
   }
 }
