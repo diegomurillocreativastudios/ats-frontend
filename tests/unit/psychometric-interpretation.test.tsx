@@ -56,6 +56,8 @@ const summary = (over: Partial<PsychometricAiSummary> = {}): PsychometricAiSumma
   promptVersion: "v1",
   generatedAtUtc: "2026-11-30T18:05:31Z",
   generatedByUserId: null,
+  profileVersion: null,
+  profileOutdated: false,
   ...over,
 })
 
@@ -75,6 +77,7 @@ function makeSession(
       traits: [trait()],
     },
     aiSummary: null,
+    profileFit: null,
     ...over,
   }
 }
@@ -193,7 +196,7 @@ describe("PsychometricInterpretation traits", () => {
     expect(screen.getByText("81.3 %")).toBeInTheDocument()
   })
 
-  it("uses the same neutral color for every level", () => {
+  it("uses the same brand dark green for every level, never red or yellow", () => {
     renderIt(
       makeSession({
         interpretation: {
@@ -206,7 +209,11 @@ describe("PsychometricInterpretation traits", () => {
       }),
     )
     const html = screen.getByTestId("psychometric-interpretation").innerHTML
-    expect(html).not.toMatch(/green|red-|emerald|yellow/)
+    expect(html).not.toMatch(/red-|emerald|yellow/)
+    const fills = screen.getAllByTestId("psychometric-bar").map((bar) => bar.firstElementChild?.className)
+    expect(fills).toHaveLength(2)
+    expect(new Set(fills).size).toBe(1)
+    expect(fills[0]).toContain("--color-green-dark")
   })
 })
 

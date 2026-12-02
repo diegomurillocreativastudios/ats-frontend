@@ -6,6 +6,11 @@ import type { AssessmentPrompt } from "@/lib/api/recruiter-assessment-stage-send
 import * as api from "@/lib/api/recruiter-assessment-stage-send"
 import esMessages from "@/messages/es.json"
 
+vi.mock("@/components/pruebas/results/pruebas-results-detail-modal", () => ({
+  PruebasResultsDetailModal: ({ assignmentId, testTitle }: { assignmentId: string | null; testTitle?: string | null }) =>
+    assignmentId ? <div data-testid="results-modal">{`${assignmentId}|${testTitle}`}</div> : null,
+}))
+
 vi.mock("@/lib/api/recruiter-assessment-stage-send", async (orig) => {
   const actual = await orig<typeof import("@/lib/api/recruiter-assessment-stage-send")>()
   return { ...actual, sendStageAssessment: vi.fn(), fetchAssessmentOptions: vi.fn() }
@@ -53,6 +58,22 @@ describe("AssessmentStageSendDialog", () => {
     renderDialog(prompt([row({ state, action: "none" })]))
     expect(screen.getByText(text)).toBeTruthy()
     expect(screen.queryByRole("button", { name: /enviar|reenviar/i })).toBeNull()
+  })
+
+  it("una prueba terminada con asignación abre su resultado con 'Ver resultados'", () => {
+    renderDialog(prompt([row({ state: "completed", action: "none", assignmentId: "as1" })]))
+    expect(screen.queryByTestId("results-modal")).toBeNull()
+    fireEvent.click(screen.getByRole("button", { name: /ver resultados de prueba a/i }))
+    expect(screen.getByTestId("results-modal").textContent).toBe("as1|Prueba A")
+  })
+
+  it.each([
+    ["completed sin asignación", { state: "completed", action: "none" }],
+    ["pending", { state: "pending", action: "resend", assignmentId: "a1" }],
+    ["in_progress", { state: "in_progress", action: "resend", assignmentId: "a1" }],
+  ])("%s no muestra 'Ver resultados'", (_label, over) => {
+    renderDialog(prompt([row(over)]))
+    expect(screen.queryByRole("button", { name: /ver resultados/i })).toBeNull()
   })
 
   it("muestra la etiqueta de envío automático", () => {

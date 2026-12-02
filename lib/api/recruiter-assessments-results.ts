@@ -1,4 +1,10 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
+import {
+  normalizeProfileFit,
+  normalizeProfileFitCounts,
+  type ProfileFit,
+  type ProfileFitCounts,
+} from "@/lib/api/recruiter-vacancy-psychometric-profile"
 
 const ASSESSMENTS_PATH = "/api/recruiter/assessments"
 export const RESULTS_COMPARISON_PATH = `${ASSESSMENTS_PATH}/results`
@@ -144,6 +150,10 @@ export interface PsychometricAiSummary {
   promptVersion: string
   generatedAtUtc: string
   generatedByUserId: string | null
+  /** T2798: version of the vacancy profile the summary used; null = there was none. */
+  profileVersion: number | null
+  /** T2798: true = the profile changed after the summary was generated. */
+  profileOutdated: boolean
 }
 
 export interface AssignmentResultSession {
@@ -159,6 +169,8 @@ export interface AssignmentResultSession {
   interpretation: PsychometricInterpretation | null
   /** null = nobody generated it yet (or it does not apply). */
   aiSummary: PsychometricAiSummary | null
+  /** T2798: comparison with the vacancy's expected profile; null = not applicable. */
+  profileFit: ProfileFit | null
 }
 
 export interface AssignmentResult {
@@ -489,6 +501,12 @@ export function normalizeAiSummary(raw: unknown): PsychometricAiSummary | null {
       "generatedByUserId",
       "GeneratedByUserId",
     ]),
+    profileVersion: pickNumberOrNull(record, [
+      "profileVersion",
+      "ProfileVersion",
+    ]),
+    profileOutdated:
+      pickBoolean(record, ["profileOutdated", "ProfileOutdated"]) ?? false,
   }
 }
 
@@ -525,6 +543,7 @@ export function normalizeAssignmentResult(
           record.interpretation ?? record.Interpretation,
         ),
         aiSummary: normalizeAiSummary(record.aiSummary ?? record.AiSummary),
+        profileFit: normalizeProfileFit(record.profileFit ?? record.ProfileFit),
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
@@ -612,6 +631,8 @@ export interface PsychometricRespondentItem {
   /** null = scored before T2796. */
   validityStatus: PsychometricValidityStatus | null
   hasAiSummary: boolean
+  /** T2798: counts only; null = not applicable. Never used to sort. */
+  profileFit: ProfileFitCounts | null
 }
 
 export interface PsychometricRespondents {
@@ -674,6 +695,9 @@ export function normalizePsychometricRespondentItem(
         ? validityRaw
         : null,
     hasAiSummary: pickBoolean(record, ["hasAiSummary", "HasAiSummary"]) ?? false,
+    profileFit: normalizeProfileFitCounts(
+      record.profileFit ?? record.ProfileFit,
+    ),
   }
 }
 

@@ -3,6 +3,7 @@
 import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
+import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
 import Modal from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 import {
@@ -13,6 +14,11 @@ import {
   type AssessmentOption,
   type AssessmentPrompt,
 } from "@/lib/api/recruiter-assessment-stage-send"
+
+/** Solo una prueba terminada con asignación tiene resultado que mostrar. */
+function hasResults(o: AssessmentOption): boolean {
+  return o.state === "completed" && o.assignmentId !== null
+}
 
 function canRegenerate(o: AssessmentOption): boolean {
   return (o.state === "pending" || o.state === "in_progress") && o.assignmentId !== null
@@ -43,6 +49,8 @@ export function AssessmentStageSendDialog({
   >({})
   const [copied, setCopied] = useState<string | null>(null)
   const [notices, setNotices] = useState<Record<string, "sent" | "resent">>({})
+  /** Prueba cuyo resultado se está viendo (mismo modal que la pantalla Resultados del portal de pruebas). */
+  const [resultsFor, setResultsFor] = useState<AssessmentOption | null>(null)
 
   const setError = useCallback((id: string, msg: string | null) => {
     setErrors((p) => {
@@ -189,6 +197,16 @@ export function AssessmentStageSendDialog({
                     {actionLabel(o)}
                   </Button>
                 ) : null}
+                {hasResults(o) ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label={t("viewResultsAria", { test: o.testTitle })}
+                    onClick={() => setResultsFor(o)}
+                  >
+                    {t("viewResults")}
+                  </Button>
+                ) : null}
               </div>
               {warn ? (
                 <p className="mt-2 text-xs text-muted-foreground">{warn}</p>
@@ -254,6 +272,12 @@ export function AssessmentStageSendDialog({
           )
         })}
       </ul>
+      <PruebasResultsDetailModal
+        assignmentId={resultsFor?.assignmentId ?? null}
+        candidateName={prompt.candidateName}
+        testTitle={resultsFor?.testTitle ?? null}
+        onClose={() => setResultsFor(null)}
+      />
     </Modal>
   )
 }

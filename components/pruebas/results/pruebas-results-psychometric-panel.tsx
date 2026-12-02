@@ -1,5 +1,6 @@
 "use client"
 
+import { ProfileFitCountsLabel } from "@/components/pruebas/results/psychometric-profile-fit"
 import { useEffect, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 
@@ -55,6 +56,7 @@ export function PruebasResultsPsychometricPanel({
   const t = useTranslations("PruebasPortal.resultsComparison.psychometric")
   const tPage = useTranslations("PruebasPortal.resultsComparison.pagination")
   const tErrors = useTranslations("PruebasPortal.resultsComparison.errors")
+  const tFit = useTranslations("PsychometricProfile.fit")
   const format = useFormatter()
 
   const [orderBy, setOrderBy] =
@@ -244,6 +246,7 @@ export function PruebasResultsPsychometricPanel({
                         "lastSubmitted",
                         "status",
                         "validity",
+                        "profileFit",
                         "aiSummary",
                       ] as const
                     ).map((column) => (
@@ -252,7 +255,9 @@ export function PruebasResultsPsychometricPanel({
                         scope="col"
                         className="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                       >
-                        {t(`columns.${column}`)}
+                        {column === "profileFit"
+                          ? tFit("column")
+                          : t(`columns.${column}`)}
                       </th>
                     ))}
                   </tr>
@@ -306,6 +311,9 @@ export function PruebasResultsPsychometricPanel({
                             —
                           </span>
                         )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <ProfileFitCountsLabel counts={item.profileFit} />
                       </td>
                       <td className="px-4 py-3 font-sans text-sm text-foreground">
                         {item.hasAiSummary ? t("aiSummary.generated") : "—"}

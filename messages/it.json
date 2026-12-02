@@ -2435,7 +2435,8 @@
         "linked": "Psychometric test linked to the vacancy.",
         "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
         "alreadyLinked": "Questo test è già collegato a questa posizione.",
-        "error": "Impossibile collegare il test."
+        "error": "Impossibile collegare il test.",
+        "linkedBadge": "Già collegata"
       },
       "manualCreated": "Assessment created and linked to the vacancy.",
       "manualDraft": "Assessment created.",
@@ -5783,7 +5784,9 @@
       "notices": {
         "sent": "Test sent to {name}.",
         "resent": "Test resent to {name}. The previous link no longer works."
-      }
+      },
+      "viewResults": "Vedi i risultati",
+      "viewResultsAria": "Vedi i risultati di {test}"
     }
   },
   "AdminPortal": {
@@ -7431,6 +7434,197 @@
         "title": "The assessment is unavailable",
         "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
       }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Profilo psicometrico atteso",
+    "lead": "Definisci quali tratti di personalità cerca questa posizione per confrontare ogni candidato con quel profilo.",
+    "loadError": "Impossibile caricare il profilo psicometrico della posizione.",
+    "retry": "Riprova",
+    "readOnly": "La posizione è chiusa o inattiva: il profilo è mostrato in sola lettura.",
+    "emptyReadOnly": "Per questa posizione non è definito alcun profilo psicometrico.",
+    "aiWorking": "L'IA sta lavorando; potrebbero volerci alcuni secondi.",
+    "expectedLevel": "Atteso: {level}",
+    "levels": {
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "range": "{from}-{to}"
+    },
+    "request": {
+      "label": "Quale profilo psicometrico cerchi per questa posizione?",
+      "hint": "Solo tratti di personalità: responsabile, gentile, collaborativo nel team…",
+      "suggest": "Suggerisci il profilo con l'IA"
+    },
+    "draft": {
+      "heading": "Anteprima del profilo (versione {version})",
+      "aiLegend": "Suggerimento generato dall'IA; controllalo prima di confermare.",
+      "manualLegend": "Profilo modificato a mano; controllalo prima di confermare.",
+      "confirm": "Conferma il profilo",
+      "regenerate": "Rigenera",
+      "requestChanges": "Chiedi modifiche",
+      "edit": "Modifica a mano",
+      "cancel": "Annulla",
+      "feedbackLabel": "Cosa vuoi cambiare?",
+      "feedbackHint": "Ad esempio: aggiungi la tolleranza alla pressione, togli la gentilezza.",
+      "feedbackSend": "Invia le modifiche",
+      "feedbackCancel": "Chiudi"
+    },
+    "current": {
+      "heading": "Profilo confermato (versione {version})",
+      "aiLegend": "Generato con l'IA e confermato dalle risorse umane."
+    },
+    "outOfScope": {
+      "heading": "Questo non si misura con i test di personalità"
+    },
+    "manual": {
+      "title": "Modifica il profilo a mano",
+      "description": "Regola la descrizione e i tratti. Le modifiche restano in una bozza finché non le confermi.",
+      "descriptionLabel": "Descrizione del profilo",
+      "traitName": "Tratto",
+      "traitLevels": "Livello atteso",
+      "traitDescription": "Descrizione del tratto (facoltativa)",
+      "traitRationale": "Perché è richiesto (facoltativo)",
+      "removeTrait": "Rimuovi il tratto",
+      "addTrait": "Aggiungi un tratto",
+      "maxTraits": "Massimo {max} tratti.",
+      "save": "Salva la bozza",
+      "cancel": "Annulla"
+    },
+    "recommendation": {
+      "heading": "Test consigliati",
+      "aiLegend": "Suggerimento generato dall'IA; controllalo prima di accettare.",
+      "request": "Consiglia i test",
+      "regenerate": "Rigenera la raccomandazione",
+      "totalMinutes": "Durata totale: {minutes} min",
+      "exceedsMax": "La durata totale supera quella consigliata ({max} min).",
+      "state": {
+        "available": "Disponibile",
+        "linked": "Già collegato",
+        "sent": "Già inviato"
+      },
+      "testMeta": "{items} domande · {minutes} min",
+      "measuredAs": "misurato come {scale}: {level}",
+      "lockedHint": "Questo test è già collegato: puoi modificare solo l'invio automatico.",
+      "form": {
+        "intro": "Introduzione per il candidato (facoltativa)",
+        "introHint": "Mostrata prima delle istruzioni ufficiali, che non cambiano.",
+        "minutes": "Minuti",
+        "minutesHint": "Minimo {min} min.",
+        "minutesInvalid": "Deve essere di almeno {min} min.",
+        "attempts": "Tentativi",
+        "attemptsInvalid": "Deve essere un numero intero maggiore o uguale a 1.",
+        "autoAssignLabel": "Invio",
+        "autoAssign": "Invia automaticamente quando il candidato entra nella fase dei colloqui"
+      },
+      "uncoveredHeading": "Tratti che nessun test misura",
+      "fields": {
+        "durationMinutes": "Minuti",
+        "maxAttempts": "Tentativi",
+        "instructions": "Introduzione",
+        "title": "Titolo",
+        "items": "Test",
+        "generic": "Campo"
+      },
+      "useTests": "Usa i test",
+      "useTestsHint": "I test vengono collegati alla posizione. In questo passaggio non viene inviato nulla ai candidati.",
+      "ai": {
+        "write": "Scrivi con l'IA",
+        "writing": "Scrittura…",
+        "regenerate": "Scrivi un'altra versione",
+        "suggestion": "Suggerimento dell'IA",
+        "use": "Usa questo testo",
+        "discard": "Scarta",
+        "errors": {
+          "unavailable": "Non siamo riusciti a scrivere il testo. Riprova.",
+          "locked": "Questo modello del catalogo non supporta ancora la scrittura con IA. Accetta il test e modificalo dopo.",
+          "not_found": "Il test o la posizione non esiste più.",
+          "unknown": "Non è stato possibile scrivere il testo."
+        },
+        "adjustLabel": "Regola il testo",
+        "adjust": {
+          "longer": "Più lungo",
+          "shorter": "Più corto",
+          "rephrase": "Riformula"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Test del profilo",
+      "uncoveredWarning": "Il confronto non includerà: {traits}.",
+      "meta": "{items} domande · {minutes} min · {attempts} tentativo/i",
+      "status": {
+        "ready": "Pronto per l'invio",
+        "sent": "Già inviato",
+        "stopped": "Non viene più inviato",
+        "inactive": "Disattivato"
+      },
+      "measuredAs": "misurato come {scale}: {level}",
+      "autoAssign": "Invia automaticamente nella fase dei colloqui",
+      "remove": "Rimuovi",
+      "stopSending": "Smetti di inviare ai nuovi candidati",
+      "sentHint": "Già inviato ai candidati: non si può rimuovere, solo smettere di inviarlo ai nuovi candidati.",
+      "removeTitle": "Rimuovere questo test dal profilo?",
+      "removeDescription": "Non è ancora stato inviato a nessun candidato. Potrai aggiungerlo di nuovo dalla raccomandazione.",
+      "removeConfirm": "Sì, rimuovi",
+      "stopTitle": "Smettere di inviare questo test?",
+      "stopDescription": "Non verrà inviato ai nuovi candidati. Risultati e storico vengono conservati.",
+      "stopConfirm": "Sì, smetti di inviare",
+      "cancel": "Annulla"
+    },
+    "reviewSuggested": {
+      "question": "Il profilo è cambiato. Vuoi analizzare di nuovo i test consigliati?",
+      "yes": "Analizza di nuovo",
+      "no": "Non ora"
+    },
+    "errors": {
+      "notFound": "La posizione non esiste o non hai accesso.",
+      "vacancyClosed": "La posizione è chiusa o inattiva; sola lettura.",
+      "notPsychometric": "Questo campo è solo per i tratti di personalità (ad esempio: responsabile, gentile, collaborativo nel team). Le competenze tecniche e l'esperienza si verificano altrove.",
+      "staleProfile": "Qualcun altro ha modificato il profilo. Mostriamo la versione attuale.",
+      "noDraft": "Non c'è nessuna bozza da confermare.",
+      "noConfirmedProfile": "Conferma il profilo prima di richiedere o usare i test.",
+      "noCatalogTests": "Non ci sono test di personalità nel catalogo.",
+      "noRecommendation": "Richiedi prima la raccomandazione dei test.",
+      "testNotRecommended": "Il test non è nella raccomandazione attuale.",
+      "testAlreadySent": "Il test è già stato inviato ai candidati. Puoi smettere di inviarlo ai nuovi candidati.",
+      "aiUnavailable": "L'IA non ha potuto rispondere. Riprova.",
+      "durationBelowMinimum": "I minuti sono inferiori al minimo del test.",
+      "validation": "Controlla i campi evidenziati.",
+      "generic": "Impossibile completare l'azione. Riprova."
+    },
+    "fieldErrors": {
+      "required": "Questo campo è obbligatorio.",
+      "tooLong": "Il testo è troppo lungo.",
+      "tooMany": "Ci sono troppi elementi (massimo {max}).",
+      "invalidKey": "L'identificatore non è valido.",
+      "duplicatedKey": "Ci sono tratti duplicati.",
+      "invalidLevels": "Scegli un livello, oppure due livelli vicini.",
+      "testNotRecommended": "Il test non è nella raccomandazione attuale.",
+      "durationBelowMinimum": "I minuti sono inferiori al minimo.",
+      "invalid": "Valore non valido."
+    },
+    "fit": {
+      "heading": "Confronto con il profilo atteso",
+      "legend": "Confronto con il profilo atteso; non scarta né ordina i candidati.",
+      "version": "Profilo della posizione, versione {version}",
+      "column": "Profilo atteso",
+      "summary": "{met} su {total} soddisfano l'atteso",
+      "status": {
+        "inside": "Nell'atteso",
+        "exceeds": "Sopra l'atteso",
+        "outside": "Sotto l'atteso",
+        "borderline": "Al limite",
+        "not_measured": "Questo test non misura questo tratto"
+      },
+      "expected": "Atteso: {level}",
+      "scaleDetail": "{scale}: {level} ({percent}% della scala; atteso: {expected})",
+      "chips": {
+        "outside": "{count} sotto",
+        "borderline": "{count} al limite",
+        "notMeasured": "{count} non misurati"
+      },
+      "outdatedSummary": "Questo riepilogo è stato generato con un profilo precedente; puoi rigenerarlo."
     }
   }
 }

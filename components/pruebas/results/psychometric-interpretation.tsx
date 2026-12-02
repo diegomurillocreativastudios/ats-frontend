@@ -1,5 +1,6 @@
 "use client"
 
+import { ProfileFitView } from "@/components/pruebas/results/psychometric-profile-fit"
 import { useEffect, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
@@ -46,9 +47,9 @@ function ScaleBar({ percent }: { percent: number }) {
       className="relative h-2.5 w-full rounded-full bg-slate-200"
       data-testid="psychometric-bar"
     >
-      {/* One neutral color for every level: no level is good or bad. */}
+      {/* Same dark green for every level (brand standard): the color never says good or bad. */}
       <div
-        className="h-full rounded-full bg-slate-600"
+        className="h-full rounded-full bg-[var(--color-green-dark)]"
         style={{ width: `${width}%` }}
       />
       <span className="absolute inset-y-0 left-[40%] w-px bg-white/80" />
@@ -323,6 +324,7 @@ function AiSummaryView({
 }) {
   const t = useTranslations("PruebasPortal.resultsComparison.interpretation")
   const locale = useLocale()
+  const tFit = useTranslations("PsychometricProfile.fit")
   const [isConfirming, setIsConfirming] = useState(false)
   const paragraphs = summary.overview
     .split(/\n{2,}/)
@@ -333,6 +335,15 @@ function AiSummaryView({
 
   return (
     <div className="flex flex-col gap-4" data-testid="psychometric-summary">
+      {summary.profileOutdated ? (
+        <p
+          role="status"
+          data-testid="psychometric-summary-outdated"
+          className="rounded-lg border border-slate-300 bg-slate-100 p-3 font-sans text-sm text-foreground"
+        >
+          {tFit("outdatedSummary")}
+        </p>
+      ) : null}
       <div className="flex flex-col gap-2">
         <h5 className="font-sans text-sm font-semibold text-foreground">
           {t("summary.overview")}
@@ -489,6 +500,7 @@ export function PsychometricInterpretation({
           </ul>
         </div>
       ) : null}
+      {session.profileFit ? <ProfileFitView fit={session.profileFit} /> : null}
       {interpretation.validity.status !== "incomplete" &&
       (summary || canUseAi) ? (
         <section
