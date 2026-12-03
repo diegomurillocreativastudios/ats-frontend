@@ -1,5 +1,6 @@
 "use client"
 
+import { IntegrityChip } from "@/components/pruebas/shared/integrity-risk"
 import { useMemo, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react"
@@ -162,13 +163,16 @@ export function PruebasResultsComparisonTable({
                   {formatDate(item.bestSubmittedAt)}
                 </td>
                 <td className="px-4 py-3">
-                  <span
-                    data-testid="results-comparison-status"
-                    data-status={item.status}
-                    className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${STATUS_STYLES[item.status]}`}
-                  >
-                    {t(`status.${item.status}`)}
-                  </span>
+                  <div className="flex flex-col gap-1">
+                    <span
+                      data-testid="results-comparison-status"
+                      data-status={item.status}
+                      className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${STATUS_STYLES[item.status]}`}
+                    >
+                      {t(`status.${item.status}`)}
+                    </span>
+                    <IntegrityChip level={item.integrityLevel} />
+                  </div>
                 </td>
               </tr>
             ))}

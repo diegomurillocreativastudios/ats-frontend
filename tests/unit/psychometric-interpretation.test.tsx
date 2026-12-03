@@ -58,6 +58,8 @@ const summary = (over: Partial<PsychometricAiSummary> = {}): PsychometricAiSumma
   generatedByUserId: null,
   profileVersion: null,
   profileOutdated: false,
+  integrityNote: null,
+  integrityLevel: null,
   ...over,
 })
 
@@ -78,6 +80,8 @@ function makeSession(
     },
     aiSummary: null,
     profileFit: null,
+    integrityLevel: null,
+    integrity: null,
     ...over,
   }
 }
@@ -262,6 +266,7 @@ describe("PsychometricInterpretation AI summary", () => {
     expect(screen.getByText(/Resumen generado por IA a partir de los resultados calculados/)).toBeInTheDocument()
     expect(screen.getByText(/Generado el/)).toBeInTheDocument()
     expect(screen.queryByTestId("psychometric-validity-note")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("psychometric-integrity-note")).not.toBeInTheDocument()
   })
 
   it("hides empty alignment groups and shows the validity note when present", () => {
@@ -278,6 +283,23 @@ describe("PsychometricInterpretation AI summary", () => {
     )
     expect(screen.queryByText("Puntos a explorar en la entrevista")).not.toBeInTheDocument()
     expect(screen.getByTestId("psychometric-validity-note")).toHaveTextContent("Tomar con mucha cautela.")
+  })
+
+  it("T2799: shows the integrity note after the validity note, as is", () => {
+    renderIt(
+      makeSession({
+        aiSummary: summary({
+          validityNote: "Tomar con mucha cautela.",
+          integrityNote: "Salió de la pestaña varias veces.",
+          integrityLevel: "medium",
+        }),
+      }),
+    )
+    const validity = screen.getByTestId("psychometric-validity-note")
+    const integrity = screen.getByTestId("psychometric-integrity-note")
+    expect(integrity).toHaveTextContent("Integridad de la prueba")
+    expect(integrity).toHaveTextContent("Salió de la pestaña varias veces.")
+    expect(validity.compareDocumentPosition(integrity) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it("shows the 503 text with retry and keeps the previous summary", async () => {

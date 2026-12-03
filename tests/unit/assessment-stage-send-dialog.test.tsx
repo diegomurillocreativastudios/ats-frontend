@@ -11,6 +11,17 @@ vi.mock("@/components/pruebas/results/pruebas-results-detail-modal", () => ({
     assignmentId ? <div data-testid="results-modal">{`${assignmentId}|${testTitle}`}</div> : null,
 }))
 
+const resumeOptionsMock = vi.fn()
+const grantResumeMock = vi.fn()
+vi.mock("@/lib/api/recruiter-assessments-tracking", async (orig) => {
+  const actual = await orig<typeof import("@/lib/api/recruiter-assessments-tracking")>()
+  return {
+    ...actual,
+    getAssessmentResumeOptions: (...a: unknown[]) => resumeOptionsMock(...a),
+    grantAssessmentResume: (...a: unknown[]) => grantResumeMock(...a),
+  }
+})
+
 vi.mock("@/lib/api/recruiter-assessment-stage-send", async (orig) => {
   const actual = await orig<typeof import("@/lib/api/recruiter-assessment-stage-send")>()
   return { ...actual, sendStageAssessment: vi.fn(), fetchAssessmentOptions: vi.fn() }
@@ -147,5 +158,82 @@ describe("AssessmentStageSendDialog", () => {
     fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
     await screen.findByRole("alert")
     expect(screen.queryByRole("status")).toBeNull()
+  })
+})
+
+describe("AssessmentStageSendDialog T2799: retomar", () => {
+  const timedOut = (over: Record<string, unknown> = {}) =>
+    row({ state: "completed", action: "none", assignmentId: "as1", lastAttemptTimedOut: true, canResume: true, resumeReason: null, ...over })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    resumeOptionsMock.mockResolvedValue({
+      canResume: true, reason: null, pendingQuestions: 10, totalQuestions: 12,
+      durationMinutes: 4, suggestedMinutes: 3, maxMinutes: 4,
+    })
+    grantResumeMock.mockResolvedValue({
+      takeUrl: "https://x.test/assessments/take/nuevo", accessToken: "nuevo", minutes: 3,
+      pendingQuestions: 10, expiresAtUtc: null, emailRequested: false,
+    })
+  })
+
+  it("con lastAttemptTimedOut muestra 'Cortada por tiempo' y, si canResume, 'Permitir retomar'", () => {
+    renderDialog(prompt([timedOut()]))
+    expect(screen.getByTestId("stage-timed-out-badge")).toHaveTextContent("Cortada por tiempo")
+    expect(screen.getByTestId("stage-allow-resume")).toHaveTextContent("Permitir retomar")
+    expect(screen.queryByTestId("stage-resume-blocked")).toBeNull()
+  })
+
+  it("no_pending_questions: dice 'Enviada automáticamente' y no 'Cortada por tiempo' ni ofrece retomar", () => {
+    renderDialog(prompt([timedOut({ canResume: false, resumeReason: "no_pending_questions" })]))
+    expect(screen.getByTestId("stage-timed-out-badge")).toHaveTextContent("Enviada automáticamente al terminar el tiempo")
+    expect(screen.queryByText("Cortada por tiempo")).toBeNull()
+    expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
+    expect(screen.queryByTestId("stage-resume-blocked")).toBeNull()
+  })
+
+  it("un intento vencido aún en timed_out muestra 'Ver resultados' si trae lastAttemptTimedOut", () => {
+    renderDialog(prompt([timedOut({ state: "timed_out", canResume: false, resumeReason: "no_pending_questions" })]))
+    expect(screen.getByRole("button", { name: /ver resultados de prueba a/i })).toBeTruthy()
+  })
+
+  it("timed_out sin lastAttemptTimedOut ni completed no muestra 'Ver resultados'", () => {
+    renderDialog(prompt([row({ state: "timed_out", action: "none", assignmentId: "as1" })]))
+    expect(screen.queryByRole("button", { name: /ver resultados/i })).toBeNull()
+  })
+
+  it("sin lastAttemptTimedOut no hay etiqueta ni botón", () => {
+    renderDialog(prompt([row({ state: "completed", action: "none", assignmentId: "as1" })]))
+    expect(screen.queryByTestId("stage-timed-out-badge")).toBeNull()
+    expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
+  })
+
+  it.each([
+    ["resume_pending", /Reanudación concedida, esperando al candidato/],
+    ["resume_limit_reached", /Ya se usó la reanudación permitida/],
+    ["application_closed", /La postulación o la vacante está cerrada/],
+    ["algo_nuevo", /No se puede retomar este intento/],
+  ])("con canResume=false muestra el texto de %s y no el botón", (resumeReason, text) => {
+    renderDialog(prompt([timedOut({ canResume: false, resumeReason })]))
+    expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
+    expect(screen.getByTestId("stage-resume-blocked")).toHaveTextContent(text)
+  })
+
+  it("concede la reanudación, muestra el enlace nuevo y vuelve a pedir las opciones", async () => {
+    vi.mocked(api.fetchAssessmentOptions).mockResolvedValue(
+      prompt([timedOut({ canResume: false, resumeReason: "resume_pending" })]),
+    )
+    renderDialog(prompt([timedOut()]))
+    fireEvent.click(screen.getByTestId("stage-allow-resume"))
+    expect(await screen.findByText("Le faltaron 10 de 12 preguntas.")).toBeTruthy()
+    expect(resumeOptionsMock).toHaveBeenCalledWith("as1")
+    fireEvent.click(screen.getByTestId("resume-confirm"))
+    await waitFor(() => expect(grantResumeMock).toHaveBeenCalledWith("as1", { minutes: 3, sendEmail: true }))
+    expect(await screen.findByTestId("resume-done")).toHaveTextContent("El enlace anterior dejó de funcionar.")
+    await waitFor(() => expect(api.fetchAssessmentOptions).toHaveBeenCalledWith("app1"))
+    await waitFor(() =>
+      expect(screen.getByTestId("stage-resume-blocked")).toHaveTextContent("Reanudación concedida, esperando al candidato"),
+    )
+    expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
   })
 })

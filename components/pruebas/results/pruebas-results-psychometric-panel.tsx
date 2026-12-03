@@ -1,5 +1,6 @@
 "use client"
 
+import { IntegrityChip } from "@/components/pruebas/shared/integrity-risk"
 import { ProfileFitCountsLabel } from "@/components/pruebas/results/psychometric-profile-fit"
 import { useEffect, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
@@ -290,12 +291,15 @@ export function PruebasResultsPsychometricPanel({
                         {formatDate(item.lastSubmittedAt)}
                       </td>
                       <td className="px-4 py-3">
-                        <span
-                          data-status={item.status}
-                          className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${STATUS_STYLES[item.status]}`}
-                        >
-                          {t(`status.${item.status}`)}
-                        </span>
+                        <div className="flex flex-col gap-1">
+                          <span
+                            data-status={item.status}
+                            className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${STATUS_STYLES[item.status]}`}
+                          >
+                            {t(`status.${item.status}`)}
+                          </span>
+                          <IntegrityChip level={item.integrityLevel} />
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         {item.validityStatus ? (

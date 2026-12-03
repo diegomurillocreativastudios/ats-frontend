@@ -389,6 +389,19 @@ function AiSummaryView({
           </p>
         </div>
       ) : null}
+      {summary.integrityNote ? (
+        <div
+          className="rounded-lg border border-border bg-muted/40 p-3"
+          data-testid="psychometric-integrity-note"
+        >
+          <p className="font-sans text-sm font-semibold text-foreground">
+            {t("summary.integrityNote")}
+          </p>
+          <p className="whitespace-pre-line font-sans text-sm text-foreground">
+            {summary.integrityNote}
+          </p>
+        </div>
+      ) : null}
       <div className="flex flex-col gap-1">
         <p className="font-sans text-xs text-muted-foreground">
           {t("summary.footer")}
