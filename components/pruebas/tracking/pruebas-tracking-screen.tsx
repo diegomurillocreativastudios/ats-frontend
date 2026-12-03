@@ -9,6 +9,8 @@ import {
   type AssessmentFollowUpResultsLabels,
 } from "@/components/pruebas/shared/assessment-follow-up-results"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
+import { IntegrityChip } from "@/components/pruebas/shared/integrity-risk"
+import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -100,6 +102,10 @@ const KNOWN_TIMELINE_KINDS = new Set<TrackingEventKind>([
   "answer_reviewed",
   "scored",
   "reviewed",
+  "timed_out",
+  "resume_granted",
+  "resumed",
+  "auto_submitted",
   "unknown",
 ])
 
@@ -236,6 +242,8 @@ export function PruebasTrackingScreen() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // T2799: asignación para la que RRHH permite retomar (diálogo abierto).
+  const [resumeAssignmentId, setResumeAssignmentId] = useState<string | null>(null)
   const [extendYmd, setExtendYmd] = useState(
     defaultExpiresAtYmd(new Date().toISOString()),
   )
@@ -533,6 +541,17 @@ export function PruebasTrackingScreen() {
           {t("actions.retry")}
         </button>
       ) : null}
+      {row.lastAttemptTimedOut ? (
+        <button
+          type="button"
+          data-testid="tracking-action-resume"
+          disabled={isActionLoading}
+          onClick={() => setResumeAssignmentId(row.assignment.id)}
+          className="inline-flex h-11 items-center rounded-md border border-border bg-background px-3 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2 disabled:opacity-60"
+        >
+          {t("actions.resume")}
+        </button>
+      ) : null}
       {canPerformTrackingAction(row.actions, "cancel") ? (
         <button
           type="button"
@@ -717,6 +736,7 @@ export function PruebasTrackingScreen() {
                             text={t(`qualification.${row.qualification}`)}
                           />
                         ) : null}
+                        <IntegrityChip level={row.integrityLevel} />
                       </div>
                     </td>
                     <td className="px-4 py-3 font-sans text-sm text-muted-foreground">
@@ -774,6 +794,7 @@ export function PruebasTrackingScreen() {
                         text={t(`qualification.${row.qualification}`)}
                       />
                     ) : null}
+                    <IntegrityChip level={row.integrityLevel} />
                   </div>
                   <p className="font-sans text-xs text-muted-foreground">
                     {t("table.expiresAt")}:{" "}
@@ -883,6 +904,7 @@ export function PruebasTrackingScreen() {
                       text={t(`qualification.${selectedRow.qualification}`)}
                     />
                   ) : null}
+                  <IntegrityChip level={selectedRow.integrityLevel} />
                 </div>
               </div>
               <div className="flex flex-col gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3">
@@ -1093,6 +1115,13 @@ export function PruebasTrackingScreen() {
           </div>
         ) : null}
       </Modal>
+
+      <ResumeAttemptDialog
+        assignmentId={resumeAssignmentId}
+        candidateName={selectedRow?.candidateName ?? ""}
+        onClose={() => setResumeAssignmentId(null)}
+        onGranted={() => void load()}
+      />
 
       <ConfirmDialog
         isOpen={confirmKind !== null}

@@ -15,6 +15,8 @@ const cancelMock = vi.fn()
 const extendMock = vi.fn()
 const retryMock = vi.fn()
 const followUpMock = vi.fn()
+const resumeOptionsMock = vi.fn()
+const grantResumeMock = vi.fn()
 
 vi.mock("@/lib/api/recruiter-assessments-tracking", async () => {
   const actual = await vi.importActual<
@@ -28,6 +30,8 @@ vi.mock("@/lib/api/recruiter-assessments-tracking", async () => {
     cancelAssessmentAssignment: (...args: unknown[]) => cancelMock(...args),
     extendAssessmentAssignment: (...args: unknown[]) => extendMock(...args),
     retryAssessmentAssignment: (...args: unknown[]) => retryMock(...args),
+    getAssessmentResumeOptions: (...args: unknown[]) => resumeOptionsMock(...args),
+    grantAssessmentResume: (...args: unknown[]) => grantResumeMock(...args),
   }
 })
 
@@ -62,6 +66,8 @@ function baseRow(
     attemptsUsed: 0,
     gradingStatus: null,
     applicationClosed: false,
+    lastAttemptTimedOut: false,
+    integrityLevel: null,
     events: [],
     ...overrides,
   }
@@ -139,6 +145,8 @@ beforeEach(() => {
   extendMock.mockReset()
   retryMock.mockReset()
   followUpMock.mockReset()
+  resumeOptionsMock.mockReset()
+  grantResumeMock.mockReset()
   listMock.mockResolvedValue(seedAssignments())
   followUpMock.mockImplementation(async (applicationId: string) =>
     getEvaluationFollowUpPreview(applicationId, "completed"),
@@ -271,5 +279,86 @@ describe("PruebasTrackingScreen UI", () => {
     })
     expect(retryMock).toHaveBeenCalledWith(IDS.carlos)
     expect(listMock.mock.calls.length).toBeGreaterThan(1)
+  })
+
+  it("T2799: muestra el chip de integridad solo cuando hay nivel", async () => {
+    listMock.mockResolvedValue([
+      baseRow({ id: "asg-a", candidateName: "Ana Ruiz", status: "completed", gradingStatus: "reviewed", integrityLevel: "high" }),
+      baseRow({ id: "asg-b", candidateName: "Beto Sol", status: "pending", integrityLevel: null }),
+    ])
+    renderWithIntl(<PruebasTrackingScreen />)
+    await waitFor(() => expect(screen.getAllByTestId("tracking-row").length).toBe(2))
+    const chips = screen.getAllByTestId("integrity-chip")
+    expect(chips.length).toBeGreaterThan(0)
+    expect(chips.every((chip) => chip.getAttribute("data-level") === "high")).toBe(true)
+    expect(chips[0]).toHaveTextContent("Riesgo alto")
+  })
+
+  it("T2799: 'Permitir retomar' solo aparece con lastAttemptTimedOut", async () => {
+    listMock.mockResolvedValue([
+      baseRow({ id: "asg-cut", candidateName: "Carla Cut", status: "completed", gradingStatus: "reviewed", lastAttemptTimedOut: true }),
+      baseRow({ id: "asg-ok", candidateName: "Omar Ok", status: "pending" }),
+    ])
+    renderWithIntl(<PruebasTrackingScreen />)
+    await openAssignment("asg-ok")
+    expect(screen.queryByTestId("tracking-action-resume")).not.toBeInTheDocument()
+  })
+
+  it("T2799: el diálogo propone minutos, copia el enlace y avisa del enlace anterior", async () => {
+    listMock.mockResolvedValue([
+      baseRow({ id: "asg-cut", candidateName: "Carla Cut", status: "completed", gradingStatus: "reviewed", lastAttemptTimedOut: true }),
+    ])
+    resumeOptionsMock.mockResolvedValue({
+      canResume: true, reason: null, pendingQuestions: 4, totalQuestions: 10,
+      durationMinutes: 60, suggestedMinutes: 24, maxMinutes: 60,
+    })
+    grantResumeMock.mockResolvedValue({
+      takeUrl: "https://app.test/assessments/take/new-token", accessToken: "new-token",
+      minutes: 24, pendingQuestions: 4, expiresAtUtc: null, emailRequested: true,
+    })
+    renderWithIntl(<PruebasTrackingScreen />)
+    await openAssignment("asg-cut")
+    fireEvent.click(screen.getByTestId("tracking-action-resume"))
+
+    expect(await screen.findByText("Le faltaron 4 de 10 preguntas.")).toBeInTheDocument()
+    expect(screen.getByText(/Recomendado: 24 min \(proporcional a los 60 min de la prueba\)/)).toBeInTheDocument()
+    expect(screen.getByTestId("resume-minutes")).toHaveValue(24)
+    expect(screen.getByTestId("resume-send-email")).toBeChecked()
+
+    fireEvent.click(screen.getByTestId("resume-confirm"))
+    await waitFor(() => expect(grantResumeMock).toHaveBeenCalledWith("asg-cut", { minutes: 24, sendEmail: true }))
+    expect(await screen.findByTestId("resume-done")).toHaveTextContent("El enlace anterior dejó de funcionar.")
+    expect(screen.getByDisplayValue("https://app.test/assessments/take/new-token")).toBeInTheDocument()
+  })
+
+  it("T2799: con canResume=false deshabilita y muestra el motivo", async () => {
+    listMock.mockResolvedValue([
+      baseRow({ id: "asg-cut", candidateName: "Carla Cut", status: "completed", gradingStatus: "reviewed", lastAttemptTimedOut: true }),
+    ])
+    resumeOptionsMock.mockResolvedValue({
+      canResume: false, reason: "resume_limit_reached", pendingQuestions: 2, totalQuestions: 10,
+      durationMinutes: 60, suggestedMinutes: 12, maxMinutes: 60,
+    })
+    renderWithIntl(<PruebasTrackingScreen />)
+    await openAssignment("asg-cut")
+    fireEvent.click(screen.getByTestId("tracking-action-resume"))
+    expect(await screen.findByTestId("resume-blocked")).toHaveTextContent("Ya se usó la reanudación permitida")
+    expect(screen.getByTestId("resume-confirm")).toBeDisabled()
+  })
+
+  it("T2799: ante 409 resume_not_allowed vuelve a pedir las opciones y muestra el motivo", async () => {
+    listMock.mockResolvedValue([
+      baseRow({ id: "asg-cut", candidateName: "Carla Cut", status: "completed", gradingStatus: "reviewed", lastAttemptTimedOut: true }),
+    ])
+    resumeOptionsMock
+      .mockResolvedValueOnce({ canResume: true, reason: null, pendingQuestions: 2, totalQuestions: 10, durationMinutes: 60, suggestedMinutes: 12, maxMinutes: 60 })
+      .mockResolvedValueOnce({ canResume: false, reason: "resume_pending", pendingQuestions: 2, totalQuestions: 10, durationMinutes: 60, suggestedMinutes: 12, maxMinutes: 60 })
+    grantResumeMock.mockRejectedValue(Object.assign(new Error("x"), { status: 409, body: { code: "resume_not_allowed", message: "x" } }))
+    renderWithIntl(<PruebasTrackingScreen />)
+    await openAssignment("asg-cut")
+    fireEvent.click(screen.getByTestId("tracking-action-resume"))
+    fireEvent.click(await screen.findByTestId("resume-confirm"))
+    expect(await screen.findByTestId("resume-blocked")).toHaveTextContent("Ya tiene una reanudación pendiente")
+    expect(resumeOptionsMock).toHaveBeenCalledTimes(2)
   })
 })

@@ -1539,7 +1539,8 @@
         "remind": "Promemoria",
         "cancel": "Annulla",
         "extend": "Prolunga scadenza",
-        "retry": "Autorizza nuovo tentativo"
+        "retry": "Autorizza nuovo tentativo",
+        "resume": "Consenti la ripresa"
       },
       "detail": {
         "title": "Monitoraggio di {name}",
@@ -1617,7 +1618,11 @@
           "attempt_authorized": "Tentativo autorizzato",
           "answer_reviewed": "Risposta revisionata",
           "scored": "Valutazione punteggiata",
-          "unknown": "Evento registrato"
+          "unknown": "Evento registrato",
+          "timed_out": "Il tempo è scaduto",
+          "resume_granted": "Le risorse umane hanno consentito la ripresa",
+          "resumed": "Il candidato ha ripreso",
+          "auto_submitted": "Inviata automaticamente"
         }
       },
       "confirm": {
@@ -1661,6 +1666,40 @@
         "retry": "Riprova",
         "filterEmptyTitle": "Nessuna corrispondenza",
         "filterEmptyDescription": "Nessuna assegnazione soddisfa i filtri. Modifica o cancella i filtri."
+      },
+      "resume": {
+        "title": "Consenti la ripresa",
+        "loading": "Caricamento…",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "confirm": "Consenti la ripresa",
+        "retry": "Riprova",
+        "pending": "Gli mancavano {pending} domande su {total}.",
+        "minutes": "Minuti per continuare",
+        "minutesHelp": "Consigliato: {suggested} min (proporzionale ai {duration} min del test)",
+        "sendEmail": "Invia il link via e-mail",
+        "reasons": {
+          "not_timed_out": "Il tentativo non si è interrotto per il tempo",
+          "no_pending_questions": "Non ci sono più domande a cui rispondere",
+          "resume_limit_reached": "La ripresa consentita è già stata usata per questo tentativo",
+          "resume_pending": "C'è già una ripresa in sospeso",
+          "application_closed": "La candidatura o la posizione è chiusa",
+          "no_time_limit": "Il test non ha un limite di tempo",
+          "no_attempt": "Il candidato non ha ancora iniziato il test",
+          "unknown": "Non è possibile riprendere questo tentativo"
+        },
+        "errors": {
+          "load": "Impossibile caricare le informazioni sulla ripresa.",
+          "generic": "Impossibile consentire la ripresa. Riprova."
+        },
+        "done": {
+          "emailed": "È stato richiesto l'invio del link via e-mail al candidato. Puoi anche copiarlo:",
+          "noEmail": "Ripresa concessa. Copia il link e condividilo con il candidato:",
+          "linkLabel": "Link per riprendere",
+          "copy": "Copia",
+          "copied": "Copiato",
+          "oldLink": "Il link precedente non funziona più."
+        }
       }
     },
     "review": {
@@ -2162,7 +2201,8 @@
           },
           "generatingAnalyzing": "Analisi dei tratti…",
           "generatingWriting": "Stesura del riepilogo…",
-          "generatingSlow": "Sta richiedendo più tempo del solito. L'elaborazione è in corso, non chiudere questa finestra."
+          "generatingSlow": "Sta richiedendo più tempo del solito. L'elaborazione è in corso, non chiudere questa finestra.",
+          "integrityNote": "Integrità del test"
         },
         "legacyNote": "Questo risultato non include l’interpretazione: è stato valutato prima che fosse disponibile."
       },
@@ -2669,18 +2709,50 @@
         "durationBelowMinimum": "La durata minima è di {min} minuti.",
         "durationTooLong": "La durata massima è di {max} minuti.",
         "attemptsInvalid": "I tentativi devono essere tra {min} e {max}.",
-        "officialRequired": "Le istruzioni devono includere il blocco ufficiale. Ricarica la pagina e riprova."
+        "officialRequired": "Le istruzioni devono includere il blocco ufficiale. Ricarica la pagina e riprova.",
+        "publishLinkFailed": "Le modifiche sono state salvate, ma non è stato possibile pubblicare e collegare il test. Riprova.",
+        "alreadyLinked": "Questo test è già collegato alla vacante.",
+        "vacancyNotOpen": "Il test è stato pubblicato, ma la vacante non è attiva e aperta, quindi non è stato possibile collegarlo. Aprila o scegline un'altra e collegalo da Collegamenti."
       },
       "actions": {
         "cancel": "Annulla",
         "save": "Salva modifiche",
-        "saving": "Salvataggio…"
+        "saving": "Salvataggio…",
+        "saveAndPublish": "Salva e pubblica"
       },
       "discard": {
         "title": "Scartare le modifiche?",
         "description": "Le modifiche non salvate andranno perse.",
         "confirm": "Scarta",
         "cancel": "Continua a modificare"
+      }
+    },
+    "integrity": {
+      "heading": "Rischio di integrità",
+      "hint": "Solo a scopo informativo: non influisce sul punteggio",
+      "none": "Nessun segnale rilevante",
+      "footer": "Questi segnali sono informativi e non influiscono sul punteggio. Un cambio di dispositivo o una lunga assenza possono dipendere da un'interruzione di corrente o di internet.",
+      "level": {
+        "low": "Rischio basso",
+        "medium": "Rischio medio",
+        "high": "Rischio alto"
+      },
+      "severity": {
+        "info": "informativo",
+        "medium": "medio",
+        "high": "alto"
+      },
+      "reasons": {
+        "tab_hidden": "Ha lasciato la scheda {count, plural, one {# volta} other {# volte}}",
+        "tab_hidden_time": "Ha lasciato la scheda {count, plural, one {# volta} other {# volte}} ({duration} in totale)",
+        "paste": "Ha incollato contenuti {count, plural, one {# volta} other {# volte}}",
+        "copy": "Ha copiato contenuti {count, plural, one {# volta} other {# volte}}",
+        "cut": "Ha tagliato contenuti {count, plural, one {# volta} other {# volte}}",
+        "device_changed": "Ha cambiato dispositivo durante il test",
+        "parallel_tab": "Ha aperto il test in un'altra scheda",
+        "resumed_by_recruiter": "Il tentativo è stato ripreso con il permesso delle risorse umane",
+        "seen_before_cut": "Ha visto {count, plural, one {# domanda} other {# domande}} prima dello scadere del tempo",
+        "auto_submitted_at_deadline": "Inviata automaticamente allo scadere del tempo"
       }
     }
   },
@@ -5786,7 +5858,12 @@
         "resent": "Test resent to {name}. The previous link no longer works."
       },
       "viewResults": "Vedi i risultati",
-      "viewResultsAria": "Vedi i risultati di {test}"
+      "viewResultsAria": "Vedi i risultati di {test}",
+      "timedOut": "Interrotta per scadenza del tempo",
+      "allowResume": "Consenti la ripresa",
+      "resumePending": "Ripresa concessa, in attesa del candidato",
+      "allowResumeAria": "Consenti la ripresa di {test}",
+      "autoSubmitted": "Inviata automaticamente allo scadere del tempo"
     }
   },
   "AdminPortal": {
@@ -7659,6 +7736,11 @@
       "retry": "Riprova",
       "submitBlocked": "Alcune risposte non sono ancora salvate. Controlla la connessione e riprova.",
       "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
-    }
+    },
+    "resume": {
+      "notice": "Il test è stato interrotto per scadenza del tempo. Puoi continuare con le domande mancanti; quelle già risposte non possono essere modificate.",
+      "button": "Continua"
+    },
+    "locked": "Risposta data prima dell'interruzione"
   }
 }

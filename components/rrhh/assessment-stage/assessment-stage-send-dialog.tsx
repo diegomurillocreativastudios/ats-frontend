@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
+import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import Modal from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 import {
@@ -14,10 +15,15 @@ import {
   type AssessmentOption,
   type AssessmentPrompt,
 } from "@/lib/api/recruiter-assessment-stage-send"
+import { KNOWN_RESUME_REASONS } from "@/lib/pruebas/integrity"
 
-/** Solo una prueba terminada con asignación tiene resultado que mostrar. */
+/**
+ * Una prueba terminada con asignación tiene resultado que mostrar. Un intento vencido que el
+ * back aún no cerró sigue en `timed_out`, pero igual se califica con lo respondido (T2799):
+ * se usa `lastAttemptTimedOut` y no solo `state`.
+ */
 function hasResults(o: AssessmentOption): boolean {
-  return o.state === "completed" && o.assignmentId !== null
+  return (o.state === "completed" || o.lastAttemptTimedOut) && o.assignmentId !== null
 }
 
 function canRegenerate(o: AssessmentOption): boolean {
@@ -39,6 +45,7 @@ export function AssessmentStageSendDialog({
   onClose: () => void
 }) {
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
+  const tResume = useTranslations("PruebasPortal.tracking.resume")
   const locale = useLocale()
   const [prompt, setPrompt] = useState(initial)
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -51,6 +58,8 @@ export function AssessmentStageSendDialog({
   const [notices, setNotices] = useState<Record<string, "sent" | "resent">>({})
   /** Prueba cuyo resultado se está viendo (mismo modal que la pantalla Resultados del portal de pruebas). */
   const [resultsFor, setResultsFor] = useState<AssessmentOption | null>(null)
+  /** T2799: asignación para la que se está permitiendo retomar. */
+  const [resumeFor, setResumeFor] = useState<AssessmentOption | null>(null)
 
   const setError = useCallback((id: string, msg: string | null) => {
     setErrors((p) => {
@@ -137,6 +146,23 @@ export function AssessmentStageSendDialog({
     }
   }
 
+  /** T2799: tras conceder, llega `canResume: false` y `resume_pending`. */
+  const refreshOptions = useCallback(async () => {
+    try {
+      const fresh = await fetchAssessmentOptions(prompt.applicationId)
+      if (fresh) setPrompt(fresh)
+    } catch {
+      // El diálogo de reanudación ya mostró el resultado; la lista se actualiza al reabrir.
+    }
+  }, [prompt.applicationId])
+
+  const resumeBlockedText = (o: AssessmentOption) => {
+    if (o.resumeReason === "resume_pending") return t("resumePending")
+    return o.resumeReason && KNOWN_RESUME_REASONS.has(o.resumeReason)
+      ? tResume(`reasons.${o.resumeReason}`)
+      : tResume("reasons.unknown")
+  }
+
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
@@ -186,6 +212,14 @@ export function AssessmentStageSendDialog({
                     {t(`states.${o.state}`)}
                     {o.autoAssigned ? ` · ${t("autoAssigned")}` : ""}
                   </p>
+                  {o.lastAttemptTimedOut ? (
+                    <span
+                      data-testid="stage-timed-out-badge"
+                      className="mt-1 inline-flex w-fit items-center rounded-full border border-orange-300 bg-orange-50 px-2.5 py-0.5 text-xs font-medium text-orange-900"
+                    >
+                      {o.resumeReason === "no_pending_questions" ? t("autoSubmitted") : t("timedOut")}
+                    </span>
+                  ) : null}
                 </div>
                 {o.action !== "none" ? (
                   <Button
@@ -207,7 +241,26 @@ export function AssessmentStageSendDialog({
                     {t("viewResults")}
                   </Button>
                 ) : null}
+                {o.canResume && o.assignmentId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    data-testid="stage-allow-resume"
+                    aria-label={t("allowResumeAria", { test: o.testTitle })}
+                    onClick={() => setResumeFor(o)}
+                  >
+                    {t("allowResume")}
+                  </Button>
+                ) : null}
               </div>
+              {o.lastAttemptTimedOut && !o.canResume && o.resumeReason !== "no_pending_questions" ? (
+                <p
+                  data-testid="stage-resume-blocked"
+                  className="mt-2 text-sm text-muted-foreground"
+                >
+                  {resumeBlockedText(o)}
+                </p>
+              ) : null}
               {warn ? (
                 <p className="mt-2 text-xs text-muted-foreground">{warn}</p>
               ) : null}
@@ -272,6 +325,12 @@ export function AssessmentStageSendDialog({
           )
         })}
       </ul>
+      <ResumeAttemptDialog
+        assignmentId={resumeFor?.assignmentId ?? null}
+        candidateName={prompt.candidateName}
+        onClose={() => setResumeFor(null)}
+        onGranted={() => void refreshOptions()}
+      />
       <PruebasResultsDetailModal
         assignmentId={resultsFor?.assignmentId ?? null}
         candidateName={prompt.candidateName}

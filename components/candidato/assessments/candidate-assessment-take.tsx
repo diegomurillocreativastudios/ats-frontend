@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react"
 import Link from "next/link"
+import { Lock } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import ProductBrand from "@/components/branding/ProductBrand"
@@ -27,7 +28,9 @@ import {
   useUnansweredSummary,
 } from "@/components/candidato/assessments/take-shared"
 import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
+import { useIntegrityTracking } from "@/components/candidato/assessments/use-integrity-tracking"
 import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
+import { candidateIntegrityEndpoint } from "@/lib/candidato/integrity-events"
 import { firstUnansweredIndex } from "@/lib/candidato/take-progress"
 import {
   getCandidateAssessmentErrorCode,
@@ -41,6 +44,7 @@ import {
   answersMapFromSession,
   canStartOrContinue,
   isCandidateSafeAnswerComplete,
+  lockedQuestionIds,
   type CandidateAssessmentSession,
   type CandidateAssessmentTakePayload,
 } from "@/lib/candidato/candidate-assessments"
@@ -198,6 +202,13 @@ export function CandidateAssessmentTake({
       setSession(data.session)
       setAnswers(answersMapFromSession(data.session))
 
+      // T2799: con permiso de RRHH para retomar, el intento cortado por tiempo no es una pantalla final.
+      if (data.assignment.canResume) {
+        setPhase("welcome")
+        setGate(null)
+        return
+      }
+
       if (!canStartOrContinue(data.assignment.status)) {
         setGate(data.assignment.status as GateKind)
         setPhase("gate")
@@ -259,6 +270,10 @@ export function CandidateAssessmentTake({
   const isLastQuestion = questionIndex >= questions.length - 1
   // Respuestas confirmadas por el servidor (T2851 CA-5/CA-7).
   const confirmed = answersMapFromSession(session)
+  // T2799: preguntas respondidas antes de la interrupción; solo lectura.
+  const lockedIds = lockedQuestionIds(session)
+  const lockedIdsRef = useRef(lockedIds)
+  lockedIdsRef.current = lockedIds
   const unansweredSummary = useUnansweredSummary(questions, confirmed)
 
   // Refs para el autoguardado: siempre la sesión y lo confirmado actuales.
@@ -282,7 +297,10 @@ export function CandidateAssessmentTake({
     save: async (pending: AutosavePending[]) => {
       const active = sessionRef.current
       if (!active) return []
-      const rows = pending.map((item) => ({ questionId: item.id, value: item.value }))
+      const rows = pending
+        .filter((item) => !lockedIdsRef.current.has(item.id))
+        .map((item) => ({ questionId: item.id, value: item.value }))
+      if (rows.length === 0) return pending.map((item) => item.id)
       try {
         setSession(await saveMyAssessmentSessionAnswers(active.id, rows))
         return pending.map((item) => item.id)
@@ -305,6 +323,16 @@ export function CandidateAssessmentTake({
     },
     onBusinessError: (error, pending) => {
       const code = getCandidateAssessmentErrorCode(error)
+      if (code === "answer_locked") {
+        // T2799: se restaura la respuesta bloqueada sin mostrarla como error de guardado.
+        const ids = pending.map((item) => item.id)
+        setAnswers((prev) => {
+          const next = { ...prev }
+          for (const id of ids) next[id] = confirmedRef.current[id]
+          return next
+        })
+        return { reject: ids }
+      }
       if (code === "validation") {
         const ids =
           (error as { rejectedIds?: string[] }).rejectedIds ?? pending.map((item) => item.id)
@@ -335,10 +363,18 @@ export function CandidateAssessmentTake({
   // T2853 CA-11: pendientes en la cola o un guardado en curso.
   useBeforeUnloadGuard(phase === "taking" && (autosave.pendingCount > 0 || autosave.status === "saving"))
   useFocusPrompt(currentQuestion?.id, phase === "taking")
+  // T2799: señales de integridad; el candidato no ve nada de esto.
+  const integrity = useIntegrityTracking({
+    enabled: phase === "taking" && session != null,
+    endpoint: candidateIntegrityEndpoint(assignmentId),
+    assignmentId,
+    currentQuestionId: isConfirmOpen ? null : (currentQuestion?.id ?? null),
+  })
 
   const handleStart = async () => {
     if (!payload) return
-    if (session && session.status === "in_progress") {
+    const isResumeGrant = payload.assignment.canResume === true
+    if (!isResumeGrant && session && session.status === "in_progress") {
       setQuestionIndex(firstUnansweredIndex(questions, confirmed))
       setPhase("taking")
       setRemainingMs(Math.max(0, remainingMs ?? serverRemainingMs(session)))
@@ -348,8 +384,15 @@ export function CandidateAssessmentTake({
     try {
       const created = await startOrResumeMyAssessmentSession(assignmentId)
       setSession(created)
-      setAnswers({})
-      setQuestionIndex(0)
+      const createdAnswers = answersMapFromSession(created)
+      setAnswers(createdAnswers)
+      // Con una reanudación, las respondidas (bloqueadas) cuentan y se saltan.
+      setQuestionIndex(firstUnansweredIndex(questions, createdAnswers))
+      if (isResumeGrant) {
+        setPayload((prev) =>
+          prev ? { ...prev, assignment: { ...prev.assignment, canResume: false } } : prev,
+        )
+      }
       setPhase("taking")
       setRemainingMs(serverRemainingMs(created))
     } catch (error) {
@@ -417,6 +460,7 @@ export function CandidateAssessmentTake({
         if (!closed.current) setSaveError(tTake("autosave.submitBlocked"))
         return
       }
+      await integrity.flush()
       await submitMyAssessmentSession(session.id)
       setIsConfirmOpen(false)
       setPhase("done")
@@ -562,6 +606,15 @@ export function CandidateAssessmentTake({
             </p>
           </section>
 
+          {payload.assignment.canResume ? (
+            <p
+              role="status"
+              className="rounded-2xl border border-orange-300 bg-orange-50 px-5 py-4 font-sans text-sm leading-6 text-orange-950"
+            >
+              {tTake("resume.notice")}
+            </p>
+          ) : null}
+
           <p className="rounded-2xl border border-vo-purple/30 bg-vo-purple/10 px-5 py-4 font-sans text-sm leading-6 text-foreground">
             {t("privacy")}
           </p>
@@ -580,7 +633,11 @@ export function CandidateAssessmentTake({
                 className="min-h-11 w-full sm:w-auto"
                 data-testid="candidate-assessment-start"
               >
-                {session ? tDemo("welcome.resume") : tDemo("welcome.start")}
+                {payload.assignment.canResume
+                  ? tTake("resume.button")
+                  : session
+                    ? tDemo("welcome.resume")
+                    : tDemo("welcome.start")}
               </Button>
             ) : null}
             <Link
@@ -654,9 +711,15 @@ export function CandidateAssessmentTake({
                   saved,
                 )
               }}
-              disabled={isBusy}
+              disabled={isBusy || lockedIds.has(currentQuestion.id)}
               describedBy={questionError ? TAKE_ERROR_ID : undefined}
             />
+          ) : null}
+          {currentQuestion && lockedIds.has(currentQuestion.id) ? (
+            <p className="inline-flex items-center gap-1.5 font-sans text-sm text-muted-foreground">
+              <Lock className="size-3.5" aria-hidden />
+              {tTake("locked")}
+            </p>
           ) : null}
 
           {questionError ? (

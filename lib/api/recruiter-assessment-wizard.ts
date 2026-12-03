@@ -446,8 +446,13 @@ export async function discardWizardDraft(draftId: string): Promise<void> {
 export async function linkIpipAssessment(
   vacancyId: string,
   catalogTemplateId: string,
+  title?: string,
 ): Promise<{ testId: string; vacancyLinkId: string }> {
-  const raw = await apiClient.post(`${vacancyPath(vacancyId)}/assessments/ipip`, { catalogTemplateId })
+  const name = title?.trim()
+  const raw = await apiClient.post(`${vacancyPath(vacancyId)}/assessments/ipip`, {
+    catalogTemplateId,
+    ...(name ? { title: name } : {}),
+  })
   return { testId: testIdOf(raw), vacancyLinkId: str(asRecord(raw).vacancyLinkId) ?? "" }
 }
 

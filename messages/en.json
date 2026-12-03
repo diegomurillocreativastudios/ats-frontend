@@ -1539,7 +1539,8 @@
         "remind": "Remind",
         "cancel": "Cancel",
         "extend": "Extend deadline",
-        "retry": "Authorize retry"
+        "retry": "Authorize retry",
+        "resume": "Allow resume"
       },
       "detail": {
         "title": "Tracking for {name}",
@@ -1617,7 +1618,11 @@
           "attempt_authorized": "Attempt authorized",
           "answer_reviewed": "Answer reviewed",
           "scored": "Assessment scored",
-          "unknown": "Event recorded"
+          "unknown": "Event recorded",
+          "timed_out": "Time ran out",
+          "resume_granted": "HR allowed a resume",
+          "resumed": "The candidate resumed",
+          "auto_submitted": "Submitted automatically"
         }
       },
       "confirm": {
@@ -1661,6 +1666,40 @@
         "retry": "Retry",
         "filterEmptyTitle": "No matches",
         "filterEmptyDescription": "No assignments match the filters. Adjust or clear the filters."
+      },
+      "resume": {
+        "title": "Allow resume",
+        "loading": "Loading…",
+        "cancel": "Cancel",
+        "close": "Close",
+        "confirm": "Allow resume",
+        "retry": "Retry",
+        "pending": "They missed {pending} of {total} questions.",
+        "minutes": "Minutes to continue",
+        "minutesHelp": "Recommended: {suggested} min (proportional to the test's {duration} min)",
+        "sendEmail": "Send the link by email",
+        "reasons": {
+          "not_timed_out": "The attempt did not end because of time",
+          "no_pending_questions": "There are no questions left to answer",
+          "resume_limit_reached": "The allowed resume has already been used for this attempt",
+          "resume_pending": "A resume is already pending",
+          "application_closed": "The application or vacancy is closed",
+          "no_time_limit": "The test has no time limit",
+          "no_attempt": "The candidate has not started the test yet",
+          "unknown": "This attempt cannot be resumed"
+        },
+        "errors": {
+          "load": "Could not load the resume information.",
+          "generic": "Could not allow the resume. Try again."
+        },
+        "done": {
+          "emailed": "The link was requested to be emailed to the candidate. You can also copy it:",
+          "noEmail": "Resume granted. Copy the link and share it with the candidate:",
+          "linkLabel": "Link to resume",
+          "copy": "Copy",
+          "copied": "Copied",
+          "oldLink": "The previous link no longer works."
+        }
       }
     },
     "review": {
@@ -2162,7 +2201,8 @@
           },
           "generatingAnalyzing": "Analyzing the traits…",
           "generatingWriting": "Writing the summary…",
-          "generatingSlow": "This is taking longer than usual. It is still running, please keep this window open."
+          "generatingSlow": "This is taking longer than usual. It is still running, please keep this window open.",
+          "integrityNote": "Test integrity"
         },
         "legacyNote": "This result has no interpretation: it was scored before it became available."
       },
@@ -2679,18 +2719,50 @@
         "durationBelowMinimum": "The minimum duration is {min} minutes.",
         "durationTooLong": "The maximum duration is {max} minutes.",
         "attemptsInvalid": "Attempts must be between {min} and {max}.",
-        "officialRequired": "Instructions must include the official block. Reload the page and try again."
+        "officialRequired": "Instructions must include the official block. Reload the page and try again.",
+        "publishLinkFailed": "Changes were saved, but the test could not be published and linked. Try again.",
+        "alreadyLinked": "This test is already linked to the vacancy.",
+        "vacancyNotOpen": "The test was published, but the vacancy is not active and open, so it could not be linked. Open it or pick another and link it from Links."
       },
       "actions": {
         "cancel": "Cancel",
         "save": "Save changes",
-        "saving": "Saving…"
+        "saving": "Saving…",
+        "saveAndPublish": "Save and publish"
       },
       "discard": {
         "title": "Discard changes?",
         "description": "Unsaved changes will be lost.",
         "confirm": "Discard",
         "cancel": "Keep editing"
+      }
+    },
+    "integrity": {
+      "heading": "Integrity risk",
+      "hint": "For information only: it does not affect the score",
+      "none": "No relevant signals",
+      "footer": "These signals are informational and do not affect the score. A device change or a long absence may be due to a power or internet outage.",
+      "level": {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk"
+      },
+      "severity": {
+        "info": "informational",
+        "medium": "medium",
+        "high": "high"
+      },
+      "reasons": {
+        "tab_hidden": "Left the tab {count, plural, one {# time} other {# times}}",
+        "tab_hidden_time": "Left the tab {count, plural, one {# time} other {# times}} ({duration} in total)",
+        "paste": "Pasted content {count, plural, one {# time} other {# times}}",
+        "copy": "Copied content {count, plural, one {# time} other {# times}}",
+        "cut": "Cut content {count, plural, one {# time} other {# times}}",
+        "device_changed": "Changed device during the test",
+        "parallel_tab": "Opened the test in another tab",
+        "resumed_by_recruiter": "The attempt was resumed with HR permission",
+        "seen_before_cut": "Viewed {count, plural, one {# question} other {# questions}} before the time cut-off",
+        "auto_submitted_at_deadline": "Submitted automatically when time ran out"
       }
     }
   },
@@ -5796,7 +5868,12 @@
         "resent": "Test resent to {name}. The previous link no longer works."
       },
       "viewResults": "View results",
-      "viewResultsAria": "View results for {test}"
+      "viewResultsAria": "View results for {test}",
+      "timedOut": "Timed out",
+      "allowResume": "Allow resume",
+      "resumePending": "Resume granted, waiting for the candidate",
+      "allowResumeAria": "Allow resume for {test}",
+      "autoSubmitted": "Submitted automatically when time ran out"
     }
   },
   "AdminPortal": {
@@ -7669,6 +7746,11 @@
       "retry": "Retry",
       "submitBlocked": "Some answers aren't saved yet. Check your connection and try again.",
       "answerRejected": "We couldn't save this answer. Please answer it again."
-    }
+    },
+    "resume": {
+      "notice": "Your test was interrupted because time ran out. You can continue with the questions you missed; the ones you already answered can't be changed.",
+      "button": "Continue"
+    },
+    "locked": "Answered before the interruption"
   }
 }

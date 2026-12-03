@@ -11,7 +11,7 @@ import {
 } from "@/lib/api/public-assessment-take"
 
 vi.mock("@/lib/api", () => ({
-  apiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+  apiClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), request: vi.fn() },
 }))
 
 const RAW = {
@@ -90,7 +90,7 @@ describe("public-assessment-take", () => {
 
   it("llama a los endpoints anónimos con el token en la ruta", async () => {
     vi.mocked(apiClient.get).mockResolvedValue(RAW)
-    vi.mocked(apiClient.post).mockResolvedValue({
+    vi.mocked(apiClient.request).mockResolvedValue({
       sessionId: "s1",
       attemptNumber: 1,
       startedAtUtc: "x",
@@ -101,7 +101,11 @@ describe("public-assessment-take", () => {
     await getPublicTake("a/b")
     expect(apiClient.get).toHaveBeenCalledWith("/api/assessments/take/a%2Fb")
     const session = await startPublicTake("tok")
-    expect(apiClient.post).toHaveBeenCalledWith("/api/assessments/take/tok/start", {})
+    // T2799: el start viaja por request para poder llevar X-Take-Device.
+    expect(apiClient.request).toHaveBeenCalledWith(
+      "/api/assessments/take/tok/start",
+      expect.objectContaining({ method: "POST", body: "{}" }),
+    )
     expect(session.deadlineAtUtc).toBe("2026-11-26T22:30:00Z")
     await savePublicTakeAnswer("tok", "q1", "single_choice", "o1")
     expect(apiClient.put).toHaveBeenCalledWith("/api/assessments/take/tok/answers/q1", {
@@ -109,6 +113,37 @@ describe("public-assessment-take", () => {
     })
     await submitPublicTake("tok")
     expect(apiClient.post).toHaveBeenLastCalledWith("/api/assessments/take/tok/submit", {})
+  })
+
+  it("T2799: manda X-Take-Device en el start y no revienta sin almacenamiento", async () => {
+    vi.mocked(apiClient.request).mockResolvedValue({ sessionId: "s1" })
+    window.localStorage.setItem("take-device-id", "dev-1")
+    await startPublicTake("tok")
+    expect(vi.mocked(apiClient.request).mock.calls[0][1]).toMatchObject({
+      headers: { "X-Take-Device": "dev-1" },
+    })
+    window.localStorage.removeItem("take-device-id")
+  })
+
+  it("T2799: lee canResume, isResumed y las respuestas bloqueadas", () => {
+    const take = normalizePublicTake({
+      ...RAW,
+      canResume: true,
+      isResumed: true,
+      answers: [
+        { versionQuestionId: "q2", answerJson: '{"optionIds":["o3"]}', isLocked: true },
+        { versionQuestionId: "q3", answerJson: '{"text":"hola"}', isLocked: false },
+      ],
+    })!
+    expect(take.canResume).toBe(true)
+    expect(take.isResumed).toBe(true)
+    expect(take.lockedIds).toEqual(["q2"])
+    expect(normalizePublicTake(RAW)!.canResume).toBe(false)
+    expect(normalizePublicTake(RAW)!.lockedIds).toEqual([])
+  })
+
+  it("T2799: answer_locked es un code conocido", () => {
+    expect(getPublicTakeErrorCode({ status: 422, body: { code: "answer_locked" } })).toBe("answer_locked")
   })
 
   it("lee el code del error", () => {

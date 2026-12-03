@@ -233,3 +233,15 @@ export async function createAndLinkVacancyAssessment(
   }
   return result
 }
+
+/** Vincula una versión ya publicada a la vacante (`POST vacancies/{id}/assessments`). */
+export async function linkPublishedVersionToVacancy(
+  vacancyId: string,
+  assessmentTestVersionId: string,
+): Promise<VacancyAssessmentLink | null> {
+  const raw = await apiClient.post(
+    `${VACANCIES_PATH}/${encodeURIComponent(vacancyId.trim())}/assessments`,
+    { assessmentTestVersionId },
+  )
+  return normalizeVacancyAssessmentLink(raw)
+}

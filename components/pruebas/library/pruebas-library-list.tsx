@@ -530,7 +530,11 @@ export function PruebasLibraryList() {
           router.push(
             result?.linked
               ? `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}`
-              : `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar`,
+              : `${PRUEBAS_HOME_HREF}/evaluaciones/${testId}/editar${
+                  result?.linkVacancyId
+                    ? `?vincular=${encodeURIComponent(result.linkVacancyId)}`
+                    : ""
+                }`,
           )
         }}
       />

@@ -52,6 +52,10 @@ export type TrackingEventKind =
   | "answer_reviewed"
   | "scored"
   | "reviewed"
+  | "timed_out"
+  | "resume_granted"
+  | "resumed"
+  | "auto_submitted"
   | "unknown"
 
 /** Visible only when assignment.status === "completed". */

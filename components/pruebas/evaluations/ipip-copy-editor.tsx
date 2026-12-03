@@ -20,7 +20,9 @@ import {
 import {
   getAssessmentApiErrorCode,
   getAssessmentVersionSnapshot,
+  getAssessmentTestDetail,
   openAssessmentTestDraft,
+  publishAssessmentTest,
   resolveAssessmentErrorMessage,
   updateAssessmentTest,
   type AssessmentQuestionView,
@@ -33,7 +35,9 @@ import {
   DURATION_MAX,
   TITLE_MAX,
 } from "@/lib/pruebas/evaluation-editor"
+import { linkPublishedVersionToVacancy } from "@/lib/api/recruiter-vacancy-assessments"
 import { resolveCurrentVersion } from "@/lib/pruebas/evaluations"
+import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import { joinIpipInstructions } from "@/lib/pruebas/ipip"
 import {
   ipipCopyFormFromDetail,
@@ -72,13 +76,15 @@ type SnackbarState = { open: boolean; variant: "success" | "error"; message: str
 
 interface IpipCopyEditorProps {
   initialDetail: AssessmentTestDetailView
+  /** Al guardar: publica la copia y la vincula a esta vacante (viene de "Usar" en la biblioteca). */
+  linkVacancyId?: string
 }
 
 /**
  * Editor for a company copy of an IPIP form (T2857). Only texts, duration and
  * attempts change; questions and the official instructions stay fixed.
  */
-export function IpipCopyEditor({ initialDetail }: IpipCopyEditorProps) {
+export function IpipCopyEditor({ initialDetail, linkVacancyId }: IpipCopyEditorProps) {
   const t = useTranslations("PruebasPortal.ipipCopy")
   const tEval = useTranslations("PruebasPortal.evaluations")
   const router = useRouter()
@@ -102,6 +108,8 @@ export function IpipCopyEditor({ initialDetail }: IpipCopyEditorProps) {
     detail.currentQuestions,
   )
   const [isSaving, setIsSaving] = useState(false)
+  /** Versión ya publicada cuando falló la vinculación: el reintento no vuelve a editar. */
+  const [publishedVersionId, setPublishedVersionId] = useState<string | null>(null)
   const [isOpeningDraft, setIsOpeningDraft] = useState(false)
   const [showDiscard, setShowDiscard] = useState(false)
   /** One AI request at a time; each field asks, regenerates and fails on its own. */
@@ -188,8 +196,41 @@ export function IpipCopyEditor({ initialDetail }: IpipCopyEditorProps) {
     if (Object.keys(errors).length > 0) return
     setIsSaving(true)
     try {
-      await updateAssessmentTest(test.id, ipipCopyPatch(form, official))
-      setSaved(form)
+      if (!publishedVersionId) {
+        await updateAssessmentTest(test.id, ipipCopyPatch(form, official))
+        setSaved(form)
+      }
+      if (linkVacancyId && test.lifecycleStatus !== "published") {
+        // Dos pasos (no usar link-ipip: crearía otra copia): publicar y vincular la versión.
+        // Si vincular falla, la versión ya queda publicada: el reintento solo vuelve a vincular.
+        try {
+          let versionId = publishedVersionId
+          if (!versionId) {
+            const published = await publishAssessmentTest(test.id)
+            versionId =
+              published?.id ??
+              resolveLatestPublishedVersionId(
+                test.id,
+                (await getAssessmentTestDetail(test.id)).versions,
+              )
+            if (!versionId) throw new Error("version_missing")
+            setPublishedVersionId(versionId)
+          }
+          await linkPublishedVersionToVacancy(linkVacancyId, versionId)
+        } catch (error) {
+          const code = getAssessmentApiErrorCode(error)
+          const reason = resolveAssessmentErrorMessage(error, tEval)
+          showToast(
+            "error",
+            code === "ipip_already_linked"
+              ? t("errors.alreadyLinked")
+              : /active and open/i.test(reason)
+                ? t("errors.vacancyNotOpen")
+                : `${t("errors.publishLinkFailed")} ${reason}`,
+          )
+          return
+        }
+      }
       router.push(detailHref)
     } catch (error) {
       reportSaveError(error)
@@ -269,7 +310,7 @@ export function IpipCopyEditor({ initialDetail }: IpipCopyEditorProps) {
     router.push(detailHref)
   }
 
-  const formDisabled = isBusy || needsDraft
+  const formDisabled = isBusy || needsDraft || publishedVersionId !== null
   const canSuggest = !formDisabled && suggestingField === null
 
   const renderAiAssist = (field: SuggestionField, fieldLabel: string) => {
@@ -541,7 +582,11 @@ export function IpipCopyEditor({ initialDetail }: IpipCopyEditorProps) {
           disabled={isBusy || needsDraft}
           onClick={() => void handleSave()}
         >
-          {isSaving ? t("actions.saving") : t("actions.save")}
+          {isSaving
+            ? t("actions.saving")
+            : linkVacancyId && test.lifecycleStatus !== "published"
+              ? t("actions.saveAndPublish")
+              : t("actions.save")}
         </Button>
       </div>
 

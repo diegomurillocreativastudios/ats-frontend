@@ -78,11 +78,15 @@ export interface CandidateAssessmentAssignmentDetail
   instructions: string
   durationMinutes: number
   description: string
+  /** T2799: RRHH permitió retomar un intento cortado por tiempo. */
+  canResume?: boolean
 }
 
 export interface CandidateAssessmentSessionAnswer {
   questionId: string
   value: unknown
+  /** T2799: respondida antes de la interrupción; solo lectura. */
+  isLocked?: boolean
 }
 
 export interface CandidateAssessmentSession {
@@ -92,6 +96,8 @@ export interface CandidateAssessmentSession {
   startedAt: string
   deadlineAt: string
   status: CandidateSessionStatus
+  /** T2799: el intento es una reanudación. */
+  isResumed?: boolean
   answers: CandidateAssessmentSessionAnswer[]
   /** Server UTC time when the session was returned; base for the countdown. */
   serverNowUtc?: string | null
@@ -147,6 +153,15 @@ export function answersMapFromSession(
     map[answer.questionId] = answer.value
   }
   return map
+}
+
+/** T2799: ids de preguntas bloqueadas (respondidas antes de la interrupción). */
+export function lockedQuestionIds(
+  session: CandidateAssessmentSession | null | undefined,
+): Set<string> {
+  return new Set(
+    (session?.answers ?? []).filter((a) => a.isLocked === true).map((a) => a.questionId),
+  )
 }
 
 export function isCandidateSafeAnswerComplete(

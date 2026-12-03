@@ -1,4 +1,6 @@
 import { apiClient } from "@/lib/api"
+import { retryOnConflict } from "@/lib/candidato/retry-conflict"
+import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 import type { CandidateQuestionOption } from "@/lib/candidato/candidate-assessments"
 
 /**
@@ -53,9 +55,15 @@ export interface PublicTake {
   /** Segundos que quedan según el servidor (solo con intento abierto y límite de tiempo). */
   remainingSeconds: number | null
   canAnswer: boolean
+  /** T2799: RRHH permitió retomar un intento cortado por tiempo. */
+  canResume: boolean
+  /** T2799: el intento actual es una reanudación. */
+  isResumed: boolean
   questions: PublicTakeQuestion[]
   /** Respuestas guardadas, en el formato de valor del formulario. */
   answers: Record<string, unknown>
+  /** T2799: preguntas respondidas antes de la interrupción (solo lectura). */
+  lockedIds: string[]
 }
 
 export interface PublicTakeSession {
@@ -98,6 +106,7 @@ export type PublicTakeErrorCode =
   | "answer_invalid"
   | "rate_limited"
   | "unanswered_required"
+  | "answer_locked"
   | "unknown"
 
 const KNOWN_CODES = new Set<string>([
@@ -115,6 +124,7 @@ const KNOWN_CODES = new Set<string>([
   "not_writable",
   "answer_invalid",
   "unanswered_required",
+  "answer_locked",
 ])
 
 /** Nombres del enum del backend (PascalCase); se comparan sin distinguir mayúsculas. */
@@ -222,6 +232,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
   const kindById = new Map(questions.map((q) => [q.id, q.kind]))
 
   const answers: Record<string, unknown> = {}
+  const lockedIds: string[] = []
   for (const item of Array.isArray(r.answers) ? r.answers : []) {
     const a = rec(item)
     const qid = a ? str(a, "versionQuestionId") : null
@@ -230,6 +241,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     if (!qid || !kind || !json) continue
     const value = answerValueFromJson(kind, json)
     if (value !== undefined) answers[qid] = value
+    if (a?.isLocked === true) lockedIds.push(qid)
   }
 
   const sessionStatus = lookup(
@@ -248,8 +260,11 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     serverNowUtc: str(r, "serverNowUtc"),
     remainingSeconds: num(r, "remainingSeconds"),
     canAnswer: r.canAnswer === true,
+    canResume: r.canResume === true,
+    isResumed: r.isResumed === true,
     questions,
     answers,
+    lockedIds,
   }
 }
 
@@ -270,7 +285,15 @@ export async function getPublicTake(token: string): Promise<PublicTake> {
 }
 
 export async function startPublicTake(token: string): Promise<PublicTakeSession> {
-  const r = rec(await apiClient.post(takePath(token, "/start"), {})) ?? {}
+  // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
+  const r =
+    rec(
+      await apiClient.request(takePath(token, "/start"), {
+        method: "POST",
+        body: JSON.stringify({}),
+        headers: takeDeviceHeaders(),
+      }),
+    ) ?? {}
   return {
     sessionId: str(r, "sessionId") ?? "",
     deadlineAtUtc: str(r, "deadlineAtUtc"),
@@ -293,7 +316,7 @@ export async function savePublicTakeAnswer(
 }
 
 export async function submitPublicTake(token: string): Promise<void> {
-  await apiClient.post(takePath(token, "/submit"), {})
+  await retryOnConflict(() => apiClient.post(takePath(token, "/submit"), {}))
 }
 
 /** `code` del error del backend (nunca el `message`). */

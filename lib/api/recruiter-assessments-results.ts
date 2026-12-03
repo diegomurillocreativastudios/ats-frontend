@@ -25,6 +25,13 @@ export const COMPARISON_ORDER_OPTIONS: readonly ComparisonOrderBy[] = [
   "date_desc",
 ]
 
+import {
+  normalizeIntegrityLevel,
+  normalizeIntegritySummary,
+  type IntegrityLevel,
+  type IntegritySummary,
+} from "@/lib/pruebas/integrity"
+
 export type ComparisonItemStatus = "scored" | "pending_review"
 
 export interface ResultsComparisonSummary {
@@ -51,6 +58,8 @@ export interface ResultsComparisonItem {
   provisional: boolean
   status: ComparisonItemStatus
   bestSubmittedAt: string | null
+  /** T2799: riesgo de integridad del mejor intento; informativo. */
+  integrityLevel: IntegrityLevel | null
 }
 
 export interface ResultsComparison {
@@ -154,6 +163,10 @@ export interface PsychometricAiSummary {
   profileVersion: number | null
   /** T2798: true = the profile changed after the summary was generated. */
   profileOutdated: boolean
+  /** T2799: AI note about test integrity (language of the test; shown as is). */
+  integrityNote: string | null
+  /** T2799: level the summary took into account; null = generated before this feature. */
+  integrityLevel: IntegrityLevel | null
 }
 
 export interface AssignmentResultSession {
@@ -171,6 +184,9 @@ export interface AssignmentResultSession {
   aiSummary: PsychometricAiSummary | null
   /** T2798: comparison with the vacancy's expected profile; null = not applicable. */
   profileFit: ProfileFit | null
+  /** T2799: riesgo de integridad del intento (chip + motivos). */
+  integrityLevel: IntegrityLevel | null
+  integrity: IntegritySummary | null
 }
 
 export interface AssignmentResult {
@@ -312,6 +328,7 @@ export function normalizeResultsComparisonItem(
     provisional,
     status,
     bestSubmittedAt: pickString(record, ["bestSubmittedAt", "BestSubmittedAt"]),
+    integrityLevel: normalizeIntegrityLevel(record.integrityLevel ?? record.IntegrityLevel),
   }
 }
 
@@ -507,6 +524,8 @@ export function normalizeAiSummary(raw: unknown): PsychometricAiSummary | null {
     ]),
     profileOutdated:
       pickBoolean(record, ["profileOutdated", "ProfileOutdated"]) ?? false,
+    integrityNote: pickString(record, ["integrityNote", "IntegrityNote"]),
+    integrityLevel: normalizeIntegrityLevel(record.integrityLevel ?? record.IntegrityLevel),
   }
 }
 
@@ -544,6 +563,10 @@ export function normalizeAssignmentResult(
         ),
         aiSummary: normalizeAiSummary(record.aiSummary ?? record.AiSummary),
         profileFit: normalizeProfileFit(record.profileFit ?? record.ProfileFit),
+        integrityLevel: normalizeIntegrityLevel(
+          record.integrityLevel ?? record.IntegrityLevel,
+        ),
+        integrity: normalizeIntegritySummary(record.integrity ?? record.Integrity),
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
@@ -633,6 +656,8 @@ export interface PsychometricRespondentItem {
   hasAiSummary: boolean
   /** T2798: counts only; null = not applicable. Never used to sort. */
   profileFit: ProfileFitCounts | null
+  /** T2799: riesgo de integridad; informativo. */
+  integrityLevel: IntegrityLevel | null
 }
 
 export interface PsychometricRespondents {
@@ -698,6 +723,7 @@ export function normalizePsychometricRespondentItem(
     profileFit: normalizeProfileFitCounts(
       record.profileFit ?? record.ProfileFit,
     ),
+    integrityLevel: normalizeIntegrityLevel(record.integrityLevel ?? record.IntegrityLevel),
   }
 }
 

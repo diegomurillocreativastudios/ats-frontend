@@ -1,5 +1,6 @@
 "use client"
 
+import { IntegrityChip, IntegrityPanel } from "@/components/pruebas/shared/integrity-risk"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -206,6 +207,11 @@ export function PruebasResultsDetailModal({
                   </span>
                 ) : null}
               </header>
+              {session.integrity ? (
+                <IntegrityPanel integrity={session.integrity} />
+              ) : session.integrityLevel ? (
+                <IntegrityChip level={session.integrityLevel} />
+              ) : null}
               {assignmentId ? (
                 <PsychometricInterpretation
                   assignmentId={assignmentId}

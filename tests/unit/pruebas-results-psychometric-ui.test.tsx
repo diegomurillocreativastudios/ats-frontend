@@ -57,9 +57,9 @@ const respondents = (
   page: 1,
   pageSize: 20,
   items: [
-    { candidateProfileId: "c1", applicationId: "a1", assignmentId: "as1", sessionId: "s1", candidateName: "Ana Pérez", attempts: 1, lastSubmittedAt: "2026-11-30T17:42:10Z", status: "scored", validityStatus: "caution", hasAiSummary: false, profileFit: null },
-    { candidateProfileId: "c2", applicationId: "a2", assignmentId: "as2", sessionId: "s2", candidateName: "Luis Gómez", attempts: 2, lastSubmittedAt: "2026-11-29T10:05:00Z", status: "scored", validityStatus: "reliable", hasAiSummary: true, profileFit: null },
-    { candidateProfileId: "c3", applicationId: "a3", assignmentId: "as3", sessionId: "s3", candidateName: "Eva Ríos", attempts: 1, lastSubmittedAt: null, status: "pending_review", validityStatus: null, hasAiSummary: false, profileFit: null },
+    { candidateProfileId: "c1", applicationId: "a1", assignmentId: "as1", sessionId: "s1", candidateName: "Ana Pérez", attempts: 1, lastSubmittedAt: "2026-11-30T17:42:10Z", status: "scored", validityStatus: "caution", hasAiSummary: false, profileFit: null, integrityLevel: "medium" },
+    { candidateProfileId: "c2", applicationId: "a2", assignmentId: "as2", sessionId: "s2", candidateName: "Luis Gómez", attempts: 2, lastSubmittedAt: "2026-11-29T10:05:00Z", status: "scored", validityStatus: "reliable", hasAiSummary: true, profileFit: null, integrityLevel: "low" },
+    { candidateProfileId: "c3", applicationId: "a3", assignmentId: "as3", sessionId: "s3", candidateName: "Eva Ríos", attempts: 1, lastSubmittedAt: null, status: "pending_review", validityStatus: null, hasAiSummary: false, profileFit: null, integrityLevel: null },
   ],
   ...over,
 })

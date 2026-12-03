@@ -82,6 +82,7 @@ const comparison = (over: Partial<ResultsComparison> = {}): ResultsComparison =>
       provisional: false,
       status: "scored",
       bestSubmittedAt: "2026-11-12T15:04:05Z",
+      integrityLevel: "high",
     },
     {
       candidateProfileId: "c2",
@@ -97,6 +98,7 @@ const comparison = (over: Partial<ResultsComparison> = {}): ResultsComparison =>
       provisional: true,
       status: "pending_review",
       bestSubmittedAt: "2026-11-10T10:00:00Z",
+      integrityLevel: null,
     },
   ],
   ...over,

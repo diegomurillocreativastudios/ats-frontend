@@ -1,5 +1,7 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { retryOnConflict } from "@/lib/candidato/retry-conflict"
+import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 import type {
   CandidateAssessmentAssignmentDetail,
   CandidateAssessmentAssignmentSummary,
@@ -28,6 +30,7 @@ export type CandidateAssessmentErrorCode =
   | "application_closed"
   | "retry_not_authorized"
   | "unanswered_required"
+  | "answer_locked"
 
 const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "not_found",
@@ -41,6 +44,7 @@ const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "application_closed",
   "retry_not_authorized",
   "unanswered_required",
+  "answer_locked",
 ])
 
 const STATUS_FROM_API: Record<string, CandidateAssignmentStatus> = {
@@ -195,6 +199,7 @@ export function normalizeCandidateAssessmentAssignmentDetail(
       0,
     ),
     description: pickString(record, ["description", "Description"]) ?? "",
+    canResume: record.canResume === true || record.CanResume === true,
   }
 }
 
@@ -288,7 +293,8 @@ function normalizeSessionAnswer(
       : "Value" in record
         ? record.Value
         : undefined
-  return { questionId, value }
+  const isLocked = record.isLocked === true || record.IsLocked === true
+  return isLocked ? { questionId, value, isLocked } : { questionId, value }
 }
 
 export function normalizeCandidateAssessmentSession(
@@ -319,6 +325,7 @@ export function normalizeCandidateAssessmentSession(
     startedAt,
     deadlineAt,
     status,
+    isResumed: record.isResumed === true || record.IsResumed === true,
     answers,
     serverNowUtc: pickString(record, ["serverNowUtc", "ServerNowUtc"]),
     remainingSeconds: pickOptionalNumber(record, ["remainingSeconds", "RemainingSeconds"]),
@@ -453,9 +460,10 @@ export async function getMyAssessmentTake(
 export async function startOrResumeMyAssessmentSession(
   assignmentId: string,
 ): Promise<CandidateAssessmentSession> {
-  const raw = await apiClient.post(
+  // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
+  const raw = await apiClient.request(
     `${ASSIGNMENTS_PATH}/${encodeURIComponent(assignmentId)}/sessions`,
-    {},
+    { method: "POST", body: JSON.stringify({}), headers: takeDeviceHeaders() },
   )
   const session = normalizeCandidateAssessmentSession(raw)
   if (!session) {
@@ -486,9 +494,8 @@ export async function saveMyAssessmentSessionAnswers(
 export async function submitMyAssessmentSession(
   sessionId: string,
 ): Promise<CandidateAssessmentSession | null> {
-  const raw = await apiClient.post(
-    `${SESSIONS_PATH}/${encodeURIComponent(sessionId)}/submit`,
-    {},
+  const raw = await retryOnConflict(() =>
+    apiClient.post(`${SESSIONS_PATH}/${encodeURIComponent(sessionId)}/submit`, {}),
   )
   const nested = asRecord(raw)
   const unwrapped =
