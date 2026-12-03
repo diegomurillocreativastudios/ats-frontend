@@ -1539,7 +1539,8 @@
         "remind": "Recordar",
         "cancel": "Cancelar",
         "extend": "Ampliar plazo",
-        "retry": "Autorizar reintento"
+        "retry": "Autorizar reintento",
+        "resume": "Permitir retomar"
       },
       "detail": {
         "title": "Seguimiento de {name}",
@@ -1617,7 +1618,11 @@
           "attempt_authorized": "Intento autorizado",
           "answer_reviewed": "Respuesta revisada",
           "scored": "Evaluación calificada",
-          "unknown": "Evento registrado"
+          "unknown": "Evento registrado",
+          "timed_out": "Se agotó el tiempo",
+          "resume_granted": "RRHH permitió retomar",
+          "resumed": "El candidato retomó",
+          "auto_submitted": "Enviada automáticamente"
         }
       },
       "confirm": {
@@ -1661,6 +1666,40 @@
         "retry": "Reintentar",
         "filterEmptyTitle": "Sin coincidencias",
         "filterEmptyDescription": "Ninguna asignación cumple los filtros. Ajusta o limpia los filtros."
+      },
+      "resume": {
+        "title": "Permitir retomar",
+        "loading": "Cargando…",
+        "cancel": "Cancelar",
+        "close": "Cerrar",
+        "confirm": "Permitir retomar",
+        "retry": "Reintentar",
+        "pending": "Le faltaron {pending} de {total} preguntas.",
+        "minutes": "Minutos para continuar",
+        "minutesHelp": "Recomendado: {suggested} min (proporcional a los {duration} min de la prueba)",
+        "sendEmail": "Enviar el enlace por correo",
+        "reasons": {
+          "not_timed_out": "El intento no se cortó por tiempo",
+          "no_pending_questions": "No le quedan preguntas por responder",
+          "resume_limit_reached": "Ya se usó la reanudación permitida para este intento",
+          "resume_pending": "Ya tiene una reanudación pendiente",
+          "application_closed": "La postulación o la vacante está cerrada",
+          "no_time_limit": "La prueba no tiene límite de tiempo",
+          "no_attempt": "El candidato aún no ha iniciado la prueba",
+          "unknown": "No se puede retomar este intento"
+        },
+        "errors": {
+          "load": "No se pudo cargar la información de la reanudación.",
+          "generic": "No se pudo permitir retomar. Inténtalo de nuevo."
+        },
+        "done": {
+          "emailed": "Se solicitó el envío del enlace al correo del candidato. También puedes copiarlo:",
+          "noEmail": "Reanudación concedida. Copia el enlace y compártelo con el candidato:",
+          "linkLabel": "Enlace para retomar",
+          "copy": "Copiar",
+          "copied": "Copiado",
+          "oldLink": "El enlace anterior dejó de funcionar."
+        }
       }
     },
     "review": {
@@ -2162,7 +2201,8 @@
           },
           "generatingAnalyzing": "Analizando los rasgos…",
           "generatingWriting": "Redactando el resumen…",
-          "generatingSlow": "Está tardando más de lo normal. Sigue en curso, no cierres esta ventana."
+          "generatingSlow": "Está tardando más de lo normal. Sigue en curso, no cierres esta ventana.",
+          "integrityNote": "Integridad de la prueba"
         },
         "legacyNote": "Este resultado no incluye interpretación: se calificó antes de que estuviera disponible."
       },
@@ -2679,18 +2719,50 @@
         "durationBelowMinimum": "La duración mínima es {min} minutos.",
         "durationTooLong": "La duración máxima es {max} minutos.",
         "attemptsInvalid": "Los intentos deben estar entre {min} y {max}.",
-        "officialRequired": "Las instrucciones deben incluir el bloque oficial. Recarga la página e inténtalo de nuevo."
+        "officialRequired": "Las instrucciones deben incluir el bloque oficial. Recarga la página e inténtalo de nuevo.",
+        "publishLinkFailed": "Se guardaron los cambios, pero no se pudo publicar y vincular la prueba. Inténtalo de nuevo.",
+        "alreadyLinked": "Esa prueba ya está vinculada a la vacante.",
+        "vacancyNotOpen": "La prueba quedó publicada, pero la vacante no está activa y abierta, así que no se pudo vincular. Ábrela o elige otra y vincúlala desde Vinculaciones."
       },
       "actions": {
         "cancel": "Cancelar",
         "save": "Guardar cambios",
-        "saving": "Guardando…"
+        "saving": "Guardando…",
+        "saveAndPublish": "Guardar y publicar"
       },
       "discard": {
         "title": "¿Descartar cambios?",
         "description": "Los cambios sin guardar se perderán.",
         "confirm": "Descartar",
         "cancel": "Seguir editando"
+      }
+    },
+    "integrity": {
+      "heading": "Riesgo de integridad",
+      "hint": "Informativo: no afecta el puntaje",
+      "none": "Sin señales relevantes",
+      "footer": "Estas señales son informativas y no afectan el puntaje. Un cambio de dispositivo o una ausencia larga pueden deberse a un corte de luz o de internet.",
+      "level": {
+        "low": "Riesgo bajo",
+        "medium": "Riesgo medio",
+        "high": "Riesgo alto"
+      },
+      "severity": {
+        "info": "informativo",
+        "medium": "medio",
+        "high": "alto"
+      },
+      "reasons": {
+        "tab_hidden": "Salió de la pestaña {count, plural, one {# vez} other {# veces}}",
+        "tab_hidden_time": "Salió de la pestaña {count, plural, one {# vez} other {# veces}} ({duration} en total)",
+        "paste": "Pegó contenido {count, plural, one {# vez} other {# veces}}",
+        "copy": "Copió contenido {count, plural, one {# vez} other {# veces}}",
+        "cut": "Cortó contenido {count, plural, one {# vez} other {# veces}}",
+        "device_changed": "Cambió de dispositivo durante la prueba",
+        "parallel_tab": "Abrió la prueba en otra pestaña",
+        "resumed_by_recruiter": "El intento se retomó con permiso de RRHH",
+        "seen_before_cut": "Vio {count, plural, one {# pregunta} other {# preguntas}} antes del corte por tiempo",
+        "auto_submitted_at_deadline": "Se envió automáticamente al agotarse el tiempo"
       }
     }
   },
@@ -5796,7 +5868,12 @@
         "resent": "Prueba reenviada a {name}. El enlace anterior ya no funciona."
       },
       "viewResults": "Ver resultados",
-      "viewResultsAria": "Ver resultados de {test}"
+      "viewResultsAria": "Ver resultados de {test}",
+      "timedOut": "Cortada por tiempo",
+      "allowResume": "Permitir retomar",
+      "resumePending": "Reanudación concedida, esperando al candidato",
+      "allowResumeAria": "Permitir retomar {test}",
+      "autoSubmitted": "Enviada automáticamente al terminar el tiempo"
     }
   },
   "AdminPortal": {
@@ -7669,6 +7746,11 @@
       "retry": "Reintentar",
       "submitBlocked": "Hay respuestas sin guardar. Revisa tu conexión e inténtalo de nuevo.",
       "answerRejected": "No pudimos guardar esta respuesta. Vuelve a responderla."
-    }
+    },
+    "resume": {
+      "notice": "Tu prueba se interrumpió por tiempo. Puedes continuar con las preguntas que te faltaron; las que ya respondiste no se pueden cambiar.",
+      "button": "Continuar"
+    },
+    "locked": "Respondida antes de la interrupción"
   }
 }

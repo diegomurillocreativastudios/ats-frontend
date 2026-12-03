@@ -1539,7 +1539,8 @@
         "remind": "Erinnern",
         "cancel": "Abbrechen",
         "extend": "Frist verlängern",
-        "retry": "Wiederholung erlauben"
+        "retry": "Wiederholung erlauben",
+        "resume": "Fortsetzen erlauben"
       },
       "detail": {
         "title": "Nachverfolgung von {name}",
@@ -1617,7 +1618,11 @@
           "attempt_authorized": "Versuch genehmigt",
           "answer_reviewed": "Antwort geprüft",
           "scored": "Bewertung bewertet",
-          "unknown": "Ereignis erfasst"
+          "unknown": "Ereignis erfasst",
+          "timed_out": "Die Zeit ist abgelaufen",
+          "resume_granted": "Personalabteilung hat Fortsetzen erlaubt",
+          "resumed": "Die Person hat fortgesetzt",
+          "auto_submitted": "Automatisch abgegeben"
         }
       },
       "confirm": {
@@ -1661,6 +1666,40 @@
         "retry": "Erneut versuchen",
         "filterEmptyTitle": "Keine Treffer",
         "filterEmptyDescription": "Keine Zuweisung entspricht den Filtern. Passe die Filter an oder setze sie zurück."
+      },
+      "resume": {
+        "title": "Fortsetzen erlauben",
+        "loading": "Wird geladen…",
+        "cancel": "Abbrechen",
+        "close": "Schließen",
+        "confirm": "Fortsetzen erlauben",
+        "retry": "Erneut versuchen",
+        "pending": "Es fehlten {pending} von {total} Fragen.",
+        "minutes": "Minuten zum Fortfahren",
+        "minutesHelp": "Empfohlen: {suggested} Min. (proportional zu den {duration} Min. des Tests)",
+        "sendEmail": "Link per E-Mail senden",
+        "reasons": {
+          "not_timed_out": "Der Versuch wurde nicht wegen Zeitablaufs beendet",
+          "no_pending_questions": "Es sind keine Fragen mehr offen",
+          "resume_limit_reached": "Die erlaubte Fortsetzung wurde für diesen Versuch bereits genutzt",
+          "resume_pending": "Es gibt bereits eine ausstehende Fortsetzung",
+          "application_closed": "Die Bewerbung oder die Stelle ist geschlossen",
+          "no_time_limit": "Der Test hat kein Zeitlimit",
+          "no_attempt": "Die Person hat den Test noch nicht begonnen",
+          "unknown": "Dieser Versuch kann nicht fortgesetzt werden"
+        },
+        "errors": {
+          "load": "Die Informationen zur Fortsetzung konnten nicht geladen werden.",
+          "generic": "Die Fortsetzung konnte nicht erlaubt werden. Versuche es erneut."
+        },
+        "done": {
+          "emailed": "Der Versand des Links per E-Mail wurde angefordert. Du kannst ihn auch kopieren:",
+          "noEmail": "Fortsetzung erlaubt. Kopiere den Link und teile ihn mit der Person:",
+          "linkLabel": "Link zum Fortsetzen",
+          "copy": "Kopieren",
+          "copied": "Kopiert",
+          "oldLink": "Der vorherige Link funktioniert nicht mehr."
+        }
       }
     },
     "review": {
@@ -2162,7 +2201,8 @@
           },
           "generatingAnalyzing": "Eigenschaften werden analysiert…",
           "generatingWriting": "Zusammenfassung wird verfasst…",
-          "generatingSlow": "Das dauert länger als üblich. Der Vorgang läuft noch, bitte schließen Sie dieses Fenster nicht."
+          "generatingSlow": "Das dauert länger als üblich. Der Vorgang läuft noch, bitte schließen Sie dieses Fenster nicht.",
+          "integrityNote": "Integrität des Tests"
         },
         "legacyNote": "Dieses Ergebnis enthält keine Interpretation: Es wurde bewertet, bevor sie verfügbar war."
       },
@@ -2669,18 +2709,50 @@
         "durationBelowMinimum": "Die Mindestdauer beträgt {min} Minuten.",
         "durationTooLong": "Die Höchstdauer beträgt {max} Minuten.",
         "attemptsInvalid": "Die Versuche müssen zwischen {min} und {max} liegen.",
-        "officialRequired": "Die Anweisungen müssen den offiziellen Block enthalten. Lade die Seite neu und versuche es erneut."
+        "officialRequired": "Die Anweisungen müssen den offiziellen Block enthalten. Lade die Seite neu und versuche es erneut.",
+        "publishLinkFailed": "Die Änderungen wurden gespeichert, aber der Test konnte nicht veröffentlicht und verknüpft werden. Versuche es erneut.",
+        "alreadyLinked": "Dieser Test ist bereits mit der Vakanz verknüpft.",
+        "vacancyNotOpen": "Der Test wurde veröffentlicht, aber die Vakanz ist nicht aktiv und offen, daher konnte er nicht verknüpft werden. Öffne sie oder wähle eine andere und verknüpfe ihn unter Verknüpfungen."
       },
       "actions": {
         "cancel": "Abbrechen",
         "save": "Änderungen speichern",
-        "saving": "Wird gespeichert…"
+        "saving": "Wird gespeichert…",
+        "saveAndPublish": "Speichern und veröffentlichen"
       },
       "discard": {
         "title": "Änderungen verwerfen?",
         "description": "Nicht gespeicherte Änderungen gehen verloren.",
         "confirm": "Verwerfen",
         "cancel": "Weiter bearbeiten"
+      }
+    },
+    "integrity": {
+      "heading": "Integritätsrisiko",
+      "hint": "Nur zur Information: beeinflusst die Punktzahl nicht",
+      "none": "Keine relevanten Signale",
+      "footer": "Diese Signale dienen nur der Information und beeinflussen die Punktzahl nicht. Ein Gerätewechsel oder eine lange Abwesenheit kann an einem Strom- oder Internetausfall liegen.",
+      "level": {
+        "low": "Geringes Risiko",
+        "medium": "Mittleres Risiko",
+        "high": "Hohes Risiko"
+      },
+      "severity": {
+        "info": "informativ",
+        "medium": "mittel",
+        "high": "hoch"
+      },
+      "reasons": {
+        "tab_hidden": "Hat den Tab {count, plural, one {# Mal} other {# Mal}} verlassen",
+        "tab_hidden_time": "Hat den Tab {count, plural, one {# Mal} other {# Mal}} verlassen (insgesamt {duration})",
+        "paste": "Hat Inhalte {count, plural, one {# Mal} other {# Mal}} eingefügt",
+        "copy": "Hat Inhalte {count, plural, one {# Mal} other {# Mal}} kopiert",
+        "cut": "Hat Inhalte {count, plural, one {# Mal} other {# Mal}} ausgeschnitten",
+        "device_changed": "Hat während des Tests das Gerät gewechselt",
+        "parallel_tab": "Hat den Test in einem anderen Tab geöffnet",
+        "resumed_by_recruiter": "Der Versuch wurde mit Erlaubnis der Personalabteilung fortgesetzt",
+        "seen_before_cut": "Hat {count, plural, one {# Frage} other {# Fragen}} vor dem Zeitablauf angesehen",
+        "auto_submitted_at_deadline": "Beim Zeitablauf automatisch abgegeben"
       }
     }
   },
@@ -5786,7 +5858,12 @@
         "resent": "Test resent to {name}. The previous link no longer works."
       },
       "viewResults": "Ergebnisse ansehen",
-      "viewResultsAria": "Ergebnisse für {test} ansehen"
+      "viewResultsAria": "Ergebnisse für {test} ansehen",
+      "timedOut": "Wegen Zeitablaufs beendet",
+      "allowResume": "Fortsetzen erlauben",
+      "resumePending": "Fortsetzung erlaubt, wartet auf die Person",
+      "allowResumeAria": "Fortsetzen erlauben für {test}",
+      "autoSubmitted": "Beim Zeitablauf automatisch abgegeben"
     }
   },
   "AdminPortal": {
@@ -7659,6 +7736,11 @@
       "retry": "Erneut versuchen",
       "submitBlocked": "Einige Antworten sind noch nicht gespeichert. Prüfe deine Verbindung und versuche es erneut.",
       "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
-    }
+    },
+    "resume": {
+      "notice": "Dein Test wurde wegen Zeitablaufs unterbrochen. Du kannst mit den offenen Fragen fortfahren; bereits beantwortete Fragen lassen sich nicht mehr ändern.",
+      "button": "Fortfahren"
+    },
+    "locked": "Vor der Unterbrechung beantwortet"
   }
 }
