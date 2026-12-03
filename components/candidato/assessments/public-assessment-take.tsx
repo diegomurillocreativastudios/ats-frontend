@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import {
   AlertCircle,
@@ -31,6 +31,7 @@ import {
   useUnansweredSummary,
 } from "@/components/candidato/assessments/take-shared"
 import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
+import { useIntegrityTracking } from "@/components/candidato/assessments/use-integrity-tracking"
 import {
   getPublicTake,
   getPublicTakeErrorCode,
@@ -43,6 +44,7 @@ import {
 } from "@/lib/api/public-assessment-take"
 import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
 import { isCandidateSafeAnswerComplete } from "@/lib/candidato/candidate-assessments"
+import { publicIntegrityEndpoint } from "@/lib/candidato/integrity-events"
 import {
   TAKE_TIMER_URGENT_MS,
   TAKE_TIMER_WARNING_MS,
@@ -69,7 +71,7 @@ const CLOSING_CODES = new Set<PublicTakeErrorCode>([
 ])
 
 /** Respuesta rechazada por el servidor al autoguardar: se revierte esa pregunta (T2853 CA-8). */
-const REJECTED_ANSWER_CODES = new Set<string>(["answer_invalid", "question_invalid"])
+const REJECTED_ANSWER_CODES = new Set<string>(["answer_invalid", "question_invalid", "answer_locked"])
 
 /**
  * Toma anónima de una prueba desde el enlace del correo (`/assessments/take/{token}`).
@@ -102,6 +104,10 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const lastSentId = useRef<string | null>(null)
   const confirmedRef = useRef<Record<string, unknown>>({})
   confirmedRef.current = confirmed
+  // T2799: preguntas respondidas antes de la interrupción; solo lectura.
+  const lockedIds = useMemo(() => new Set(take?.lockedIds ?? []), [take])
+  const lockedRef = useRef<Set<string>>(lockedIds)
+  lockedRef.current = lockedIds
 
   // La toma se cerró (gate): ninguna navegación posterior debe sobrescribirlo.
   const closed = useRef(false)
@@ -130,7 +136,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       const done: string[] = []
       for (const item of pending) {
         const question = questionsRef.current.find((x) => x.id === item.id)
-        if (!question) continue
+        if (!question || lockedRef.current.has(item.id)) continue
         lastSentId.current = item.id
         await savePublicTakeAnswer(token, item.id, question.kind, item.value)
         setConfirmed((prev) => ({ ...prev, [item.id]: item.value }))
@@ -144,7 +150,8 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       const id = lastSentId.current
       if (id && (REJECTED_ANSWER_CODES.has(code) || REJECTED_ANSWER_CODES.has(String(rawCode)))) {
         setAnswers((prev) => ({ ...prev, [id]: confirmedRef.current[id] }))
-        setRejectedId(id)
+        // T2799: una respuesta bloqueada se restaura sin avisar como error de guardado.
+        if (code !== "answer_locked" && String(rawCode) !== "answer_locked") setRejectedId(id)
         return { reject: [id] }
       }
       closeWith(CLOSING_CODES.has(code) ? code : "unknown")
@@ -161,6 +168,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         setTake(data)
         setAnswers(data.answers)
         setConfirmed(data.answers)
+        // T2799: con permiso de RRHH para retomar, el intento cortado por tiempo no es una pantalla final.
+        if (data.canResume) {
+          setPhase("welcome")
+          return
+        }
         if (data.assignmentStatus === "completed" || data.sessionStatus === "submitted") {
           closeWith("assessment_completed")
           return
@@ -212,15 +224,34 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       (autosave.pendingCount > 0 || autosave.status === "saving"),
   )
   useFocusPrompt(current?.id, phase === "taking")
+  // T2799: señales de integridad; el candidato no ve nada de esto.
+  const integrity = useIntegrityTracking({
+    enabled: (phase === "taking" || phase === "confirm") && take != null,
+    endpoint: publicIntegrityEndpoint(token),
+    assignmentId: take?.assignmentId ?? "",
+    currentQuestionId: phase === "taking" ? (current?.id ?? null) : null,
+  })
 
   const handleStart = async () => {
     setIsBusy(true)
     setSaveError(null)
     try {
+      const wasResume = take?.canResume === true
       const session = await startPublicTake(token)
       const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
       if (end != null) setDeadline(end)
-      setIndex(firstUnansweredIndex(questions, confirmed))
+      let nextConfirmed = confirmed
+      let nextQuestions = questions
+      if (wasResume) {
+        // T2799: el start no trae respuestas; se vuelve a pedir la toma para tener isLocked/isResumed.
+        const fresh = await getPublicTake(token)
+        setTake(fresh)
+        setAnswers(fresh.answers)
+        setConfirmed(fresh.answers)
+        nextConfirmed = fresh.answers
+        nextQuestions = fresh.questions
+      }
+      setIndex(firstUnansweredIndex(nextQuestions, nextConfirmed))
       setPhase("taking")
     } catch (error) {
       handleError(error)
@@ -279,6 +310,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         setSaveError(tTake("autosave.submitBlocked"))
         return
       }
+      await integrity.flush()
       await submitPublicTake(token)
       setPhase("done")
     } catch (error) {
@@ -386,7 +418,14 @@ export function PublicAssessmentTake({ token }: { token: string }) {
               <p className="whitespace-pre-line font-sans text-sm text-foreground">{take.instructions}</p>
             </div>
           ) : null}
-          {hasQuestions && take.durationMinutes ? (
+          {take.canResume ? (
+            <p
+              role="status"
+              className="rounded-lg border border-orange-300 bg-orange-50 p-4 font-sans text-sm text-orange-950"
+            >
+              {tTake("resume.notice")}
+            </p>
+          ) : hasQuestions && take.durationMinutes ? (
             <p className="font-sans text-sm text-muted-foreground">{t("welcome.timerNotice")}</p>
           ) : null}
           {saveError ? (
@@ -395,7 +434,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
           {hasQuestions ? (
             <div>
               <Button onClick={() => void handleStart()} loading={isBusy} disabled={isBusy} className="min-h-11 w-full px-6 sm:w-auto">
-                {isResume ? t("welcome.resume") : t("welcome.start")}
+                {take.canResume ? tTake("resume.button") : isResume ? t("welcome.resume") : t("welcome.start")}
               </Button>
             </div>
           ) : (
@@ -454,9 +493,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
             const saved = confirmed[current.id]
             autosave.markChanged(current.id, isCandidateSafeAnswerComplete(current, value) ? value : saved, saved)
           }}
-          disabled={isBusy}
+          disabled={isBusy || lockedIds.has(current.id)}
           describedBy={questionError ? TAKE_ERROR_ID : undefined}
         />
+        {lockedIds.has(current.id) ? (
+          <p className="mt-2 inline-flex items-center gap-1.5 font-sans text-sm text-muted-foreground">
+            <Lock className="size-3.5" aria-hidden />
+            {tTake("locked")}
+          </p>
+        ) : null}
       </div>
       {questionError ? (
         <p id={TAKE_ERROR_ID} role="alert" className="font-sans text-sm text-destructive">{questionError}</p>
