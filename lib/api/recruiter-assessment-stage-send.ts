@@ -27,6 +27,12 @@ export interface AssessmentOption {
   action: AssessmentOptionAction
   autoAssigned: boolean
   expiresAtUtc: string | null
+  /** T2799: el último intento se cerró por tiempo (sigue en true con una reanudación pendiente). */
+  lastAttemptTimedOut: boolean
+  /** T2799: RRHH puede conceder la reanudación ahora. */
+  canResume: boolean
+  /** T2799: motivo cuando `lastAttemptTimedOut` y no `canResume` (p. ej. "resume_pending"). */
+  resumeReason: string | null
 }
 
 export interface AssessmentPrompt {
@@ -102,6 +108,9 @@ export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null
     action: action as AssessmentOptionAction,
     autoAssigned: (r.autoAssigned ?? r.AutoAssigned) === true,
     expiresAtUtc: str(r, "expiresAtUtc", "ExpiresAtUtc"),
+    lastAttemptTimedOut: (r.lastAttemptTimedOut ?? r.LastAttemptTimedOut) === true,
+    canResume: (r.canResume ?? r.CanResume) === true,
+    resumeReason: str(r, "resumeReason", "ResumeReason"),
   }
 }
 

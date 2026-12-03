@@ -4,6 +4,14 @@ import {
   QUERY_FETCH_ALL_PAGE_SIZE,
   fetchAllHeaderPagedList,
 } from "@/lib/api/query-paging"
+import {
+  normalizeIntegrityLevel,
+  normalizeResumeGrant,
+  normalizeResumeOptions,
+  type IntegrityLevel,
+  type ResumeGrant,
+  type ResumeOptions,
+} from "@/lib/pruebas/integrity"
 import type {
   AssignmentStatus,
   TrackingEventKind,
@@ -41,6 +49,10 @@ export interface AssessmentTrackingAssignment {
   attemptsUsed: number
   gradingStatus: AssessmentTrackingGradingStatus | null
   applicationClosed: boolean
+  /** T2799: el último intento se cortó por tiempo (habilita "Permitir retomar"). */
+  lastAttemptTimedOut: boolean
+  /** T2799: `null` si el candidato aún no ha enviado ningún intento. */
+  integrityLevel: IntegrityLevel | null
   events: AssessmentTrackingEvent[]
 }
 
@@ -55,6 +67,7 @@ const TRACKING_ERROR_CODES = new Set([
   "application_closed",
   "invalid_expires_at",
   "forbidden",
+  "resume_not_allowed",
 ])
 
 const STATUS_FROM_API: Record<string, AssessmentTrackingStatus> = {
@@ -92,6 +105,10 @@ const EVENT_KIND_FROM_API: Record<string, TrackingEventKind> = {
   answer_reviewed: "answer_reviewed",
   scored: "scored",
   reviewed: "reviewed",
+  timed_out: "timed_out",
+  resume_granted: "resume_granted",
+  resumed: "resumed",
+  auto_submitted: "auto_submitted",
 }
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -296,6 +313,9 @@ export function normalizeAssessmentTrackingAssignment(
         "isApplicationClosed",
         "IsApplicationClosed",
       ]) ?? false,
+    lastAttemptTimedOut:
+      pickBoolean(record, ["lastAttemptTimedOut", "LastAttemptTimedOut"]) ?? false,
+    integrityLevel: normalizeIntegrityLevel(record.integrityLevel ?? record.IntegrityLevel),
     events,
   }
 }
@@ -408,4 +428,34 @@ export async function retryAssessmentAssignment(
   assignmentId: string,
 ): Promise<AssessmentTrackingAssignment> {
   return postTrackingAction(assignmentId, "retry")
+}
+
+/** T2799: condiciones para permitir que el candidato retome un intento cortado por tiempo. */
+export async function getAssessmentResumeOptions(
+  assignmentId: string,
+): Promise<ResumeOptions> {
+  const raw = await apiClient.get(
+    `${ASSIGNMENTS_PATH}/${encodeURIComponent(assignmentId)}/resume-options`,
+  )
+  const options = normalizeResumeOptions(raw)
+  if (!options) throw new Error("Respuesta de opciones de reanudación inválida")
+  return options
+}
+
+/**
+ * T2799: concede la reanudación. El enlace anterior deja de funcionar.
+ * Un 409 `resume_not_allowed` (p. ej. otra persona ya la concedió) se resuelve volviendo a
+ * pedir `resume-options` y mostrando el texto según su `reason`.
+ */
+export async function grantAssessmentResume(
+  assignmentId: string,
+  input: { minutes: number; sendEmail: boolean },
+): Promise<ResumeGrant> {
+  const raw = await apiClient.post(
+    `${ASSIGNMENTS_PATH}/${encodeURIComponent(assignmentId)}/resume`,
+    input,
+  )
+  const grant = normalizeResumeGrant(raw)
+  if (!grant) throw new Error("Respuesta de reanudación inválida")
+  return grant
 }

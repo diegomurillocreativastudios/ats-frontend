@@ -4,6 +4,7 @@ import {
   assignAssessmentToStage,
   fetchAssessmentOptions,
   getSendErrorCode,
+  normalizeAssessmentOption,
   regenerateAssignmentAccessLink,
   sendStageAssessment,
   setVacancyAssessmentAutoAssign,
@@ -71,5 +72,18 @@ describe("recruiter-assessment-stage-send", () => {
     const r = await publishAssessmentTestLinked("t1")
     expect(vi.mocked(apiClient.post).mock.calls[0][0]).toMatch(/\/t1\/publish\?linkToVacancy=true$/)
     expect(r.vacancyLinkId).toBe("a9")
+  })
+})
+
+describe("T2799 opciones: retomar", () => {
+  const base = { linkId: "l1", testTitle: "Ética", state: "completed", action: "none", assignmentId: "as1" }
+
+  it("lee lastAttemptTimedOut, canResume y resumeReason", () => {
+    const o = normalizeAssessmentOption({ ...base, lastAttemptTimedOut: true, canResume: false, resumeReason: "resume_pending" })
+    expect(o).toMatchObject({ lastAttemptTimedOut: true, canResume: false, resumeReason: "resume_pending" })
+  })
+
+  it("sin los campos nuevos quedan en false/null", () => {
+    expect(normalizeAssessmentOption(base)).toMatchObject({ lastAttemptTimedOut: false, canResume: false, resumeReason: null })
   })
 })

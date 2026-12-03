@@ -1,5 +1,6 @@
 import { isExpiresAtValid } from "@/lib/pruebas/assignments"
 import { isApplicationFinal } from "@/lib/pruebas/eligibility"
+import type { IntegrityLevel } from "@/lib/pruebas/integrity"
 import type {
   AssignmentStatus,
   MockApplication,
@@ -41,6 +42,10 @@ export interface TrackingListRow {
   isApplicationClosed: boolean
   applicationClosedReason: "inactive" | "final" | null
   actions: readonly TrackingAction[]
+  /** T2799: habilita "Permitir retomar". */
+  lastAttemptTimedOut: boolean
+  /** T2799: `null` si aún no hay intento enviado. */
+  integrityLevel: IntegrityLevel | null
   events: MockTrackingEvent[]
 }
 
@@ -61,6 +66,8 @@ export interface TrackingAssignmentSource {
   attemptsUsed: number
   gradingStatus: TrackingQualificationLabel | null
   applicationClosed: boolean
+  lastAttemptTimedOut?: boolean
+  integrityLevel?: IntegrityLevel | null
   events: readonly { type: TrackingEventKind; at: string }[]
 }
 
@@ -117,6 +124,8 @@ export function toTrackingListRow(
     isApplicationClosed,
     applicationClosedReason: isApplicationClosed ? "final" : null,
     actions,
+    lastAttemptTimedOut: dto.lastAttemptTimedOut === true,
+    integrityLevel: dto.integrityLevel ?? null,
     events,
   }
 }
@@ -318,6 +327,8 @@ export function buildTrackingRows(input: {
         isApplicationClosed: closed.closed,
         applicationClosedReason: closed.reason,
         actions,
+        lastAttemptTimedOut: false,
+        integrityLevel: null,
         events,
       }
     })
