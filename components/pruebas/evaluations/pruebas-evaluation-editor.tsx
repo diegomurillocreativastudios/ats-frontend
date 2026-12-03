@@ -157,6 +157,8 @@ interface PruebasEvaluationEditorProps {
    * llamada atómica en vez de dejar un borrador sin vincular.
    */
   vacancyId?: string
+  /** Copia IPIP recién creada desde la biblioteca: al guardar se publica y se vincula a esta vacante. */
+  linkVacancyId?: string
   onRequestClose?: () => void
   onPersisted?: (notice: EvaluationPersistNotice) => void
 }
@@ -213,6 +215,7 @@ export function PruebasEvaluationEditor({
   testId: initialTestId,
   presentation = "page",
   vacancyId,
+  linkVacancyId,
   onRequestClose,
   onPersisted,
 }: PruebasEvaluationEditorProps) {
@@ -955,7 +958,7 @@ export function PruebasEvaluationEditor({
   }
 
   if (ipipDetail) {
-    return <IpipCopyEditor initialDetail={ipipDetail} />
+    return <IpipCopyEditor initialDetail={ipipDetail} linkVacancyId={linkVacancyId} />
   }
 
   if (bootError === "not_found" || (mode === "edit" && !initialTestId)) {

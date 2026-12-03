@@ -14,15 +14,13 @@ import {
   resolveTemplateErrorMessage,
   applyAssessmentTemplate,
 } from "@/lib/api/recruiter-assessments-templates"
-import { linkIpipAssessment } from "@/lib/api/recruiter-assessment-wizard"
 import { publishAssessmentTestLinked } from "@/lib/api/recruiter-assessments-tests"
 import type { AssessmentTestView } from "@/lib/api/recruiter-assessments-tests"
 import {
   listRecruiterCompanies,
-  resolveVacancyCompanyId,
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies"
-import { listRecruiterVacanciesPage } from "@/lib/api/recruiter-vacancies"
+import { getAssessmentLinksCatalog } from "@/lib/api/recruiter-assessments-links"
 import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 
 interface UseTemplateModalProps {
@@ -30,9 +28,13 @@ interface UseTemplateModalProps {
   onClose: () => void
   /**
    * Receives the id of the new copy. `linked` is true when it was already
-   * published and linked to the chosen vacancy (IPIP forms).
+   * published and linked. `linkVacancyId` is set for IPIP copies: they open
+   * the editor and publish + link to that vacancy when saved.
    */
-  onUsed: (newTestId: string, result?: { linked: boolean }) => void
+  onUsed: (
+    newTestId: string,
+    result?: { linked: boolean; linkVacancyId?: string },
+  ) => void
 }
 
 interface VacancyOption {
@@ -105,12 +107,24 @@ export function UseTemplateModal({
     let cancelled = false
     setVacanciesFailed(false)
     setIsLoadingVacancies(true)
-    listRecruiterVacanciesPage({
-      pageSize: 100,
-      ...(companyId ? { companyId } : {}),
-    })
+    // Mismo catálogo que Vinculaciones: solo vacantes activas y abiertas (`linkable`),
+    // porque publicar y vincular a una cerrada la rechaza el backend.
+    getAssessmentLinksCatalog()
       .then((result) => {
-        if (!cancelled) setVacancies(readVacancyOptions(result.items))
+        if (cancelled) return
+        setVacancies(
+          result.vacancies
+            .filter(
+              (vacancy) =>
+                vacancy.linkable && (!companyId || vacancy.companyId === companyId),
+            )
+            .map((vacancy) => ({
+              id: vacancy.id,
+              title: vacancy.title,
+              companyId: vacancy.companyId,
+            }))
+            .sort((a, b) => a.title.localeCompare(b.title)),
+        )
       })
       .catch(() => {
         if (cancelled) return
@@ -131,24 +145,22 @@ export function UseTemplateModal({
     setIsSubmitting(true)
     setError(null)
     try {
-      // IPIP + vacancy: the vacancy route copies, publishes and links in one
-      // call and answers 409 ipip_already_linked instead of duplicating.
-      if (vacancyId && isIpipCatalogTemplate(template)) {
-        const linked = await linkIpipAssessment(vacancyId, template.id)
-        onUsed(linked.testId, { linked: true })
-        return
-      }
       const detail = await applyAssessmentTemplate(template.id, {
         ownerCompanyId: companyId,
         vacancyId,
         title,
       })
-      if (vacancyId) {
+      if (vacancyId && !isIpipCatalogTemplate(template)) {
         try {
           await publishAssessmentTestLinked(detail.test.id)
         } catch {
           /* La copia ya existe como borrador: se abre en el editor para publicarla/vincularla ahí. */
         }
+      }
+      // IPIP + vacancy: the copy stays a draft; the editor publishes and links it on save.
+      if (vacancyId && isIpipCatalogTemplate(template)) {
+        onUsed(detail.test.id, { linked: false, linkVacancyId: vacancyId })
+        return
       }
       onUsed(detail.test.id)
     } catch (caught) {
@@ -287,15 +299,4 @@ export function UseTemplateModal({
       </form>
     </Modal>
   )
-}
-
-function readVacancyOptions(items: unknown[]): VacancyOption[] {
-  return items.flatMap((item) => {
-    if (typeof item !== "object" || item === null) return []
-    const record = item as Record<string, unknown>
-    const id = String(record.id ?? "").trim()
-    if (!id) return []
-    const title = String(record.title ?? record.name ?? id).trim()
-    return [{ id, title, companyId: resolveVacancyCompanyId(record) }]
-  })
 }

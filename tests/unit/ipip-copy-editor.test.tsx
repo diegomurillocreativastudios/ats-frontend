@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { IpipCopyEditor } from "@/components/pruebas/evaluations/ipip-copy-editor"
 import * as ai from "@/lib/api/recruiter-assessment-ai-suggestions"
+import * as vacancyLinks from "@/lib/api/recruiter-vacancy-assessments"
 import * as tests from "@/lib/api/recruiter-assessments-tests"
 import type { AssessmentTestDetailView } from "@/lib/api/recruiter-assessments-tests"
 import { renderWithIntl } from "../helpers/render-with-intl"
@@ -23,6 +24,7 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async (importOriginal) => {
   return {
     ...actual,
     updateAssessmentTest: vi.fn(),
+    publishAssessmentTest: vi.fn(),
     openAssessmentTestDraft: vi.fn(),
     getAssessmentVersionSnapshot: vi.fn(),
   }
@@ -33,7 +35,13 @@ vi.mock("@/lib/api/recruiter-assessment-ai-suggestions", async (importOriginal) 
   return { ...actual, requestAssessmentAiSuggestion: vi.fn() }
 })
 
+vi.mock("@/lib/api/recruiter-vacancy-assessments", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/recruiter-vacancy-assessments")>()
+  return { ...actual, linkPublishedVersionToVacancy: vi.fn() }
+})
+
 const testsMocked = vi.mocked(tests)
+const vacancyApi = vi.mocked(vacancyLinks)
 const aiMocked = vi.mocked(ai)
 
 const OFFICIAL = "Lee cada frase y responde con sinceridad."
@@ -246,3 +254,37 @@ describe("IpipCopyEditor (T2857)", () => {
     await waitFor(() => expect(screen.getByLabelText("Introducción")).not.toBeDisabled())
   })
 })
+
+describe("IpipCopyEditor: publicar y vincular al guardar (viene de la biblioteca)", () => {
+  it("guarda, publica y vincula la versión a la vacante", async () => {
+    testsMocked.publishAssessmentTest.mockResolvedValue({ id: "ver-pub" } as never)
+    vacancyApi.linkPublishedVersionToVacancy.mockResolvedValue(null)
+    renderWithIntl(<IpipCopyEditor initialDetail={detail()} linkVacancyId="vac-9" />)
+
+    fireEvent.change(screen.getByLabelText("Duración (minutos)"), { target: { value: "20" } })
+    fireEvent.click(screen.getByRole("button", { name: /guardar y publicar/i }))
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/portal-pruebas/evaluaciones/t-1"))
+    expect(testsMocked.updateAssessmentTest.mock.calls[0]?.[1]).not.toHaveProperty("questions")
+    expect(testsMocked.publishAssessmentTest).toHaveBeenCalledWith("t-1")
+    expect(vacancyApi.linkPublishedVersionToVacancy).toHaveBeenCalledWith("vac-9", "ver-pub")
+  })
+
+  it("si falla la publicación avisa y no navega", async () => {
+    testsMocked.publishAssessmentTest.mockRejectedValue(apiError(500, {}))
+    renderWithIntl(<IpipCopyEditor initialDetail={detail()} linkVacancyId="vac-9" />)
+
+    fireEvent.click(screen.getByRole("button", { name: /guardar y publicar/i }))
+
+    expect(await screen.findByText(/no se pudo publicar y vincular/i)).toBeInTheDocument()
+    expect(vacancyApi.linkPublishedVersionToVacancy).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it("sin vacante conserva el botón y el flujo de siempre", () => {
+    renderWithIntl(<IpipCopyEditor initialDetail={detail()} />)
+    expect(screen.getByRole("button", { name: /guardar cambios/i })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /guardar y publicar/i })).not.toBeInTheDocument()
+  })
+})
+
