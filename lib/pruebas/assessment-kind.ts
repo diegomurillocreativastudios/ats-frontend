@@ -5,6 +5,11 @@ import type { AssessmentKind } from "@/lib/pruebas/types"
  */
 export const PORTAL_ASSESSMENT_KIND = "technical" satisfies AssessmentKind
 
+/** `assessmentKind` del back (toma y asignación); `null` si falta o es desconocido. */
+export function normalizeAssessmentKind(value: unknown): AssessmentKind | null {
+  return value === "technical" || value === "psychometric" ? value : null
+}
+
 export function isPortalAssessmentKind(kind: AssessmentKind): boolean {
   return kind === PORTAL_ASSESSMENT_KIND
 }

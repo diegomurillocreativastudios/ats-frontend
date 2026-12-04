@@ -7,6 +7,7 @@ import {
   createIntegrityQueue,
   integrityChannelName,
 } from "@/lib/candidato/integrity-events"
+import { describePaste, describeSelection } from "@/lib/candidato/integrity-clipboard"
 
 interface Options {
   /** Solo con intento abierto (start exitoso) y hasta que se envía o se acaba el tiempo. */
@@ -16,6 +17,11 @@ interface Options {
   assignmentId: string
   /** Pregunta en pantalla; `null` si el candidato no está viendo ninguna (p. ej. confirmación). */
   currentQuestionId: string | null
+  /**
+   * T2799 fase 2: solo en pruebas técnicas se capturan los campos nuevos (pestaña por pregunta,
+   * origen, longitud y extracto). En las demás pruebas todo queda como antes de la fase 2.
+   */
+  isTechnical: boolean
 }
 
 export interface IntegrityTracking {
@@ -24,14 +30,15 @@ export interface IntegrityTracking {
 }
 
 /**
- * T2799: captura y envía señales de integridad. No muestra nada al candidato.
- * El texto copiado o pegado nunca se lee.
+ * T2799: captura y envía señales de integridad. No muestra nada al candidato ni impide nada.
+ * De copiar/cortar solo se mide la longitud; del pegado en la respuesta se envía un extracto.
  */
 export function useIntegrityTracking({
   enabled,
   endpoint,
   assignmentId,
   currentQuestionId,
+  isTechnical,
 }: Options): IntegrityTracking {
   const queue = useMemo(() => createIntegrityQueue(createBffIntegritySender(endpoint)), [endpoint])
   const questionRef = useRef<{ id: string; since: number } | null>(null)
@@ -62,17 +69,40 @@ export function useIntegrityTracking({
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
         hiddenAt = Date.now()
-        queue.push({ type: "tab_hidden" })
+        queue.push(
+          isTechnical
+            ? { type: "tab_hidden", versionQuestionId: questionRef.current?.id }
+            : { type: "tab_hidden" },
+        )
         // Al ocultarse puede ser el último momento en que la página corre.
         void queue.flush({ keepalive: true })
       } else if (hiddenAt != null) {
-        queue.push({ type: "tab_visible", durationMs: Math.max(0, Date.now() - hiddenAt) })
+        const durationMs = Math.max(0, Date.now() - hiddenAt)
+        queue.push(
+          isTechnical
+            ? { type: "tab_visible", versionQuestionId: questionRef.current?.id, durationMs }
+            : { type: "tab_visible", durationMs },
+        )
         hiddenAt = null
       }
     }
     const onClipboard = (event: ClipboardEvent) => {
       const type = event.type as "copy" | "paste" | "cut"
-      queue.push({ type, versionQuestionId: questionRef.current?.id })
+      const versionQuestionId = questionRef.current?.id
+      if (!isTechnical) {
+        queue.push({ type, versionQuestionId })
+        return
+      }
+      try {
+        queue.push(
+          type === "paste"
+            ? { type, versionQuestionId, ...describePaste(event) }
+            : { type, versionQuestionId, ...describeSelection(document) },
+        )
+      } catch {
+        // Una señal informativa nunca debe romper la toma.
+        queue.push({ type, versionQuestionId })
+      }
     }
     const onPageHide = () => {
       leaveQuestion()
@@ -119,7 +149,7 @@ export function useIntegrityTracking({
       // La toma terminó o se desmontó: lo pendiente sale una última vez.
       void queue.flush({ keepalive: true })
     }
-  }, [enabled, assignmentId, queue, leaveQuestion])
+  }, [enabled, assignmentId, queue, leaveQuestion, isTechnical])
 
   const flush = useCallback(async () => {
     leaveQuestion()

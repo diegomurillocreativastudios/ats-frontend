@@ -75,6 +75,7 @@ export function CandidateQuestionForm({
     >
       <p
         id={questionPromptId(question.id)}
+        data-integrity-zone="question"
         tabIndex={-1}
         className="font-sans text-base font-medium text-foreground focus:outline-none"
       >
@@ -85,6 +86,7 @@ export function CandidateQuestionForm({
         <div
           role="radiogroup"
           aria-label={t("optionsAria")}
+          data-integrity-zone="question"
           aria-describedby={describedBy}
           className="flex flex-col gap-2"
         >
@@ -119,6 +121,7 @@ export function CandidateQuestionForm({
         <div
           role="group"
           aria-label={t("optionsAria")}
+          data-integrity-zone="question"
           aria-describedby={describedBy}
           className="flex flex-col gap-2"
         >
@@ -162,6 +165,7 @@ export function CandidateQuestionForm({
         <div
           role="radiogroup"
           aria-label={t("trueFalseAria")}
+          data-integrity-zone="question"
           aria-describedby={describedBy}
           className="flex flex-wrap gap-2"
         >
@@ -214,6 +218,7 @@ export function CandidateQuestionForm({
           <input
             id={`numeric-${question.id}`}
             type="number"
+            data-integrity-zone="answer"
             disabled={disabled}
             aria-describedby={describedBy}
             className={`${CONTROL} w-full max-w-xs`}
@@ -242,6 +247,7 @@ export function CandidateQuestionForm({
           <input
             id={`short-${question.id}`}
             type="text"
+            data-integrity-zone="answer"
             maxLength={SHORT_TEXT_MAX}
             autoComplete="off"
             disabled={disabled}
@@ -273,6 +279,7 @@ export function CandidateQuestionForm({
           <textarea
             id={`open-${question.id}`}
             rows={4}
+            data-integrity-zone="answer"
             disabled={disabled}
             aria-describedby={describedBy}
             className={`${CONTROL} w-full py-2`}
