@@ -11,6 +11,8 @@ import PageLoader from "@/components/ui/PageLoader"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import {
+  AI_GRADING_REFRESH_MS,
+  isAiGradingActive,
   listReviewQueue,
   resolveReviewErrorMessage,
   type ReviewQueueItem,
@@ -40,6 +42,25 @@ function filtersHaveValues(filters: QueueFilters): boolean {
   return Boolean(filters.query.trim() || filters.vacancyId)
 }
 
+/** T2855: estado de la calificación con IA del intento; nada si no hubo IA. */
+function AiGradingBadge({ status }: { status: ReviewQueueItem["aiGradingStatus"] }) {
+  const t = useTranslations("PruebasPortal.review.ai.queue")
+  if (!status) return null
+  return (
+    <span
+      data-testid="review-ai-status"
+      data-ai-grading={status}
+      className={`mt-1 block w-fit rounded-full border px-2 py-0.5 font-sans text-xs font-medium ${
+        status === "failed"
+          ? "border-amber-300 bg-amber-50 text-amber-900"
+          : "border-border bg-muted text-foreground"
+      }`}
+    >
+      {t(status)}
+    </span>
+  )
+}
+
 export function PruebasReviewQueueScreen() {
   const t = useTranslations("PruebasPortal.review")
   const locale = useLocale()
@@ -65,10 +86,13 @@ export function PruebasReviewQueueScreen() {
 
   const vacancyId = filters.vacancyId
 
-  const load = useCallback(async () => {
+  /** `silent`: refresco de fondo (IA trabajando); no parpadea el cargando ni muestra errores. */
+  const load = useCallback(async (silent = false) => {
     const seq = ++requestSeq.current
-    setIsLoading(true)
-    setLoadError(null)
+    if (!silent) {
+      setIsLoading(true)
+      setLoadError(null)
+    }
     try {
       const result = await listReviewQueue({
         search: debouncedQuery,
@@ -86,18 +110,26 @@ export function PruebasReviewQueueScreen() {
         return next
       })
     } catch (error) {
-      if (seq !== requestSeq.current) return
+      if (seq !== requestSeq.current || silent) return
       setRows([])
       setTotalCount(0)
       setLoadError(resolveReviewErrorMessage(error, t("errors.generic")))
     } finally {
-      if (seq === requestSeq.current) setIsLoading(false)
+      if (seq === requestSeq.current && !silent) setIsLoading(false)
     }
   }, [debouncedQuery, vacancyId, t])
 
   useEffect(() => {
     void load()
   }, [load])
+
+  // T2855: mientras la IA califica, la cola se refresca sola (cada 10–15 s).
+  const hasAiWorking = rows.some((row) => isAiGradingActive(row.aiGradingStatus))
+  useEffect(() => {
+    if (!hasAiWorking) return
+    const timer = setInterval(() => void load(true), AI_GRADING_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [hasAiWorking, load])
 
   const vacancyList = useMemo(
     () =>
@@ -286,6 +318,7 @@ export function PruebasReviewQueueScreen() {
                     </td>
                     <td className="px-4 py-3 font-sans text-sm text-foreground">
                       {row.gradedCount}/{row.openCount}
+                      <AiGradingBadge status={row.aiGradingStatus} />
                     </td>
                     <td className="px-4 py-3 font-sans text-sm text-foreground">
                       {row.submittedAtUtc
@@ -337,6 +370,7 @@ export function PruebasReviewQueueScreen() {
                 </div>
                 <p className="font-sans text-sm text-foreground">
                   {t("table.openQuestions")}: {row.gradedCount}/{row.openCount}
+                  <AiGradingBadge status={row.aiGradingStatus} />
                 </p>
                 {lockedBy(row) ? (
                   <p
