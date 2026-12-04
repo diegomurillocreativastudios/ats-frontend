@@ -1703,6 +1703,43 @@
       }
     },
     "review": {
+      "ai": {
+        "heading": "KI-Bewertung",
+        "forRecruiters": "Nur für HR: Die Person sieht das nie.",
+        "queue": {
+          "queued": "Für die KI eingereiht",
+          "running": "KI bewertet…",
+          "completed": "Mit KI bewertet",
+          "failed": "Die KI konnte nicht alles bewerten"
+        },
+        "status": {
+          "accepted": "Von der KI akzeptiert",
+          "needs_review": "Ihre Prüfung erforderlich",
+          "not_graded": "Nicht von der KI bewertet"
+        },
+        "suggests": "Schlägt {points} von {max} Punkten vor",
+        "suggestsNoMax": "Schlägt {points} Punkte vor",
+        "confidence": "Sicherheit {percent} %",
+        "reasons": {
+          "empty_answer": "Die Antwort ist leer.",
+          "low_confidence": "Die KI ist bei dieser Bewertung unsicher.",
+          "model_flagged": "Die KI hat diese Antwort zur Prüfung markiert.",
+          "ai_unavailable": "Die KI war nicht verfügbar.",
+          "ai_invalid_response": "Die KI hat eine ungültige Antwort geliefert.",
+          "missing_rubric": "Die Frage hat keine Bewertungsrubrik.",
+          "disabled": "Die KI-Bewertung ist deaktiviert."
+        },
+        "justification": "Begründung",
+        "criteria": "Kriterien",
+        "met": {
+          "met": "Erfüllt",
+          "partial": "Teilweise erfüllt",
+          "not_met": "Nicht erfüllt"
+        },
+        "countsNote": "Diese Bewertung zählt bereits. Wenn Sie Punkte eingeben, wird sie zu Ihrer manuellen Bewertung.",
+        "manualNote": "Ihre manuelle Bewertung ersetzt den KI-Vorschlag.",
+        "use": "Vorschlag übernehmen ({points})"
+      },
       "title": "Manuelle Bewertung",
       "description": "Bewerten Sie die offenen Antworten eingereichter Versuche.",
       "pendingCount": "{count, plural, one {# ausstehend} other {# ausstehend}}",
@@ -2027,6 +2064,49 @@
       }
     },
     "resultsComparison": {
+      "technicalSummary": {
+        "title": "KI-Zusammenfassung für HR",
+        "aiLabel": "KI-generiert, bitte prüfen",
+        "empty": "Erstellen Sie eine Zusammenfassung dieses Ergebnisses als Unterstützung für das Interview.",
+        "generate": "KI-Zusammenfassung erstellen",
+        "generating": "Zusammenfassung wird erstellt… das kann einige Sekunden dauern",
+        "regenerate": "Neu erstellen",
+        "regenerateConfirm": "Es wird eine neue Zusammenfassung erstellt, die die aktuelle ersetzt. Fortfahren?",
+        "confirm": "Fortfahren",
+        "cancel": "Abbrechen",
+        "retry": "Erneut versuchen",
+        "finishReview": "Schließen Sie die Prüfung ab, um die Zusammenfassung zu erstellen",
+        "overview": "Zusammenfassung",
+        "explore": "Im Interview zu prüfende Kompetenzen",
+        "strengths": "Stärken",
+        "questions": "Technische Fragen für das Interview",
+        "footer": "Von der KI aus dem Ergebnis erstellte Zusammenfassung. Prüfen Sie sie vor jeder Entscheidung. Sie ändert weder die Punktzahl noch den Status der Person.",
+        "generatedAt": "Erstellt am {date}",
+        "errors": {
+          "not_found": "Der Test wurde nicht gefunden oder Sie haben keinen Zugriff.",
+          "conflict": "Das Ergebnis ist noch nicht final. Schließen Sie die Prüfung ab, um die Zusammenfassung zu erstellen.",
+          "ai_failed": "Die KI konnte die Zusammenfassung nicht schreiben. Versuchen Sie es erneut.",
+          "generic": "Die Zusammenfassung konnte nicht erstellt werden. Versuchen Sie es erneut."
+        },
+        "integrity": {
+          "title": "Integrität",
+          "disclaimer": "Die Signale dienen nur der Information und belegen allein nicht, wie der Test beantwortet wurde.",
+          "timelineButton": "Detaillierten Verlauf ansehen",
+          "flagged": "Markiert",
+          "table": {
+            "caption": "Integritätssignale pro Frage",
+            "question": "Frage",
+            "questionNumber": "Frage {order}",
+            "points": "Punkte",
+            "away": "Zeit außerhalb",
+            "copies": "Kopiert",
+            "pastes": "Eingefügt",
+            "pastedShare": "% eingefügt",
+            "awayValue": "{count, plural, one {# Mal} other {# Mal}} · {duration}",
+            "pastesValue": "{count, plural, one {# Mal} other {# Mal}} ({chars} Zeichen)"
+          }
+        }
+      },
       "title": "Ergebnisse",
       "description": "Vergleiche die Ergebnisse der Kandidaten bei einem technischen oder psychometrischen Test.",
       "filters": {
@@ -2728,6 +2808,36 @@
       }
     },
     "integrity": {
+      "timeline": {
+        "button": "Details ansehen",
+        "title": "Integritätsverlauf",
+        "intro": "Was bei jeder Frage und zu welcher Uhrzeit passiert ist. Nur zur Information, ohne Einfluss auf die Punktzahl.",
+        "attempt": "Versuch {number}",
+        "loading": "Verlauf wird geladen…",
+        "error": "Der Verlauf konnte nicht geladen werden.",
+        "notFound": "Der Versuch wurde nicht gefunden oder Sie haben keinen Zugriff.",
+        "technicalOnly": "Der Verlauf ist nur für technische Tests verfügbar.",
+        "retry": "Erneut versuchen",
+        "general": "Allgemein",
+        "noSignals": "Keine Signale",
+        "question": "Frage {order}",
+        "pastedShare": "{percent} % der endgültigen Antwort stimmen mit dem Eingefügten überein",
+        "events": {
+          "away": "Hat den Test für {seconds} s verlassen",
+          "awayNoReturn": "Hat den Test verlassen und ist nicht zurückgekehrt",
+          "viewed": "War {seconds} s bei der Frage",
+          "copy_question": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} aus der Frage kopiert",
+          "copy_answer": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} aus der eigenen Antwort kopiert",
+          "copy_other": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} von anderer Stelle kopiert",
+          "cut_question": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} aus der Frage ausgeschnitten",
+          "cut_answer": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} aus der eigenen Antwort ausgeschnitten",
+          "cut_other": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} von anderer Stelle ausgeschnitten",
+          "paste_answer": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} in die Antwort eingefügt",
+          "paste_other": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} außerhalb der Antwort eingefügt",
+          "parallel_tab": "Hat den Test in einem anderen Tab geöffnet",
+          "device_changed": "Hat auf einem anderen Gerät fortgesetzt"
+        }
+      },
       "heading": "Integritätsrisiko",
       "hint": "Nur zur Information: beeinflusst die Punktzahl nicht",
       "none": "Keine relevanten Signale",
@@ -7737,6 +7847,7 @@
       "submitBlocked": "Einige Antworten sind noch nicht gespeichert. Prüfe deine Verbindung und versuche es erneut.",
       "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
     },
+    "integrityNotice": "Während des Tests wird Ihre Aktivität erfasst (Verlassen der Seite, Kopieren und Einfügen).",
     "resume": {
       "notice": "Dein Test wurde wegen Zeitablaufs unterbrochen. Du kannst mit den offenen Fragen fortfahren; bereits beantwortete Fragen lassen sich nicht mehr ändern.",
       "button": "Fortfahren"

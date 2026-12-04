@@ -1703,6 +1703,43 @@
       }
     },
     "review": {
+      "ai": {
+        "heading": "Valutazione con IA",
+        "forRecruiters": "Solo per HR: il candidato non la vede mai.",
+        "queue": {
+          "queued": "In coda per l'IA",
+          "running": "Valutazione con IA…",
+          "completed": "Valutata con IA",
+          "failed": "L'IA non ha potuto valutare tutto"
+        },
+        "status": {
+          "accepted": "Accettata dall'IA",
+          "needs_review": "Richiede la tua revisione",
+          "not_graded": "Non valutata dall'IA"
+        },
+        "suggests": "Suggerisce {points} su {max} punti",
+        "suggestsNoMax": "Suggerisce {points} punti",
+        "confidence": "Affidabilità {percent} %",
+        "reasons": {
+          "empty_answer": "La risposta è vuota.",
+          "low_confidence": "L'IA non è sicura di questo punteggio.",
+          "model_flagged": "L'IA ha segnalato questa risposta per la revisione.",
+          "ai_unavailable": "L'IA non era disponibile.",
+          "ai_invalid_response": "L'IA ha restituito una risposta non valida.",
+          "missing_rubric": "La domanda non ha una rubrica.",
+          "disabled": "La valutazione con IA è disattivata."
+        },
+        "justification": "Motivazione",
+        "criteria": "Criteri",
+        "met": {
+          "met": "Soddisfatto",
+          "partial": "Parzialmente soddisfatto",
+          "not_met": "Non soddisfatto"
+        },
+        "countsNote": "Questo punteggio conta già. Se inserisci dei punti, diventa il tuo punteggio manuale.",
+        "manualNote": "Il tuo punteggio manuale sostituisce il suggerimento dell'IA.",
+        "use": "Usa il suggerimento ({points})"
+      },
       "title": "Revisione manuale",
       "description": "Valuta le risposte aperte dei tentativi inviati.",
       "pendingCount": "{count, plural, one {# in attesa} other {# in attesa}}",
@@ -2027,6 +2064,49 @@
       }
     },
     "resultsComparison": {
+      "technicalSummary": {
+        "title": "Riepilogo IA per HR",
+        "aiLabel": "Generato dall'IA, da verificare",
+        "empty": "Genera un riepilogo di questo risultato a supporto del colloquio.",
+        "generate": "Genera riepilogo IA",
+        "generating": "Generazione del riepilogo… può richiedere alcuni secondi",
+        "regenerate": "Rigenera",
+        "regenerateConfirm": "Verrà generato un nuovo riepilogo che sostituirà quello attuale. Continuare?",
+        "confirm": "Continua",
+        "cancel": "Annulla",
+        "retry": "Riprova",
+        "finishReview": "Termina la revisione per generare il riepilogo",
+        "overview": "Riepilogo",
+        "explore": "Competenze da verificare nel colloquio",
+        "strengths": "Punti di forza",
+        "questions": "Domande tecniche per il colloquio",
+        "footer": "Riepilogo generato dall'IA a partire dal risultato. Verificalo prima di prendere qualsiasi decisione. Non modifica il punteggio né lo stato del candidato.",
+        "generatedAt": "Generato il {date}",
+        "errors": {
+          "not_found": "La valutazione non è stata trovata o non hai accesso.",
+          "conflict": "Il risultato non è ancora definitivo. Termina la revisione per generare il riepilogo.",
+          "ai_failed": "L'IA non è riuscita a scrivere il riepilogo. Riprova.",
+          "generic": "Impossibile generare il riepilogo. Riprova."
+        },
+        "integrity": {
+          "title": "Integrità",
+          "disclaimer": "I segnali sono informativi e da soli non provano come è stato svolto il test.",
+          "timelineButton": "Vedi cronologia dettagliata",
+          "flagged": "Segnalata",
+          "table": {
+            "caption": "Segnali di integrità per domanda",
+            "question": "Domanda",
+            "questionNumber": "Domanda {order}",
+            "points": "Punti",
+            "away": "Tempo fuori",
+            "copies": "Copiati",
+            "pastes": "Incollati",
+            "pastedShare": "% incollato",
+            "awayValue": "{count, plural, one {# volta} other {# volte}} · {duration}",
+            "pastesValue": "{count, plural, one {# volta} other {# volte}} ({chars} car.)"
+          }
+        }
+      },
       "title": "Risultati",
       "description": "Confronta i risultati dei candidati in un test tecnico o psicometrico.",
       "filters": {
@@ -2728,6 +2808,36 @@
       }
     },
     "integrity": {
+      "timeline": {
+        "button": "Vedi dettaglio",
+        "title": "Cronologia di integrità",
+        "intro": "Cosa è successo a ogni domanda e a che ora. Solo informativo, non influisce sul punteggio.",
+        "attempt": "Tentativo {number}",
+        "loading": "Caricamento della cronologia…",
+        "error": "Impossibile caricare la cronologia.",
+        "notFound": "Il tentativo non è stato trovato o non hai accesso.",
+        "technicalOnly": "La cronologia è disponibile solo per i test tecnici.",
+        "retry": "Riprova",
+        "general": "Generale",
+        "noSignals": "Nessun segnale",
+        "question": "Domanda {order}",
+        "pastedShare": "Il {percent} % della risposta finale coincide con ciò che ha incollato",
+        "events": {
+          "away": "Ha lasciato il test per {seconds} s",
+          "awayNoReturn": "Ha lasciato il test e non è tornato",
+          "viewed": "È rimasto {seconds} s sulla domanda",
+          "copy_question": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} dalla domanda",
+          "copy_answer": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} dalla propria risposta",
+          "copy_other": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} da altrove",
+          "cut_question": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} dalla domanda",
+          "cut_answer": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} dalla propria risposta",
+          "cut_other": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} da altrove",
+          "paste_answer": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} nella risposta",
+          "paste_other": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} fuori dalla risposta",
+          "parallel_tab": "Ha aperto il test in un'altra scheda",
+          "device_changed": "Ha continuato da un altro dispositivo"
+        }
+      },
       "heading": "Rischio di integrità",
       "hint": "Solo a scopo informativo: non influisce sul punteggio",
       "none": "Nessun segnale rilevante",
@@ -7737,6 +7847,7 @@
       "submitBlocked": "Alcune risposte non sono ancora salvate. Controlla la connessione e riprova.",
       "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
     },
+    "integrityNotice": "Durante il test viene registrata l'attività (uscite dalla pagina, copia e incolla).",
     "resume": {
       "notice": "Il test è stato interrotto per scadenza del tempo. Puoi continuare con le domande mancanti; quelle già risposte non possono essere modificate.",
       "button": "Continua"
