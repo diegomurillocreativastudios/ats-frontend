@@ -31,6 +31,10 @@ import {
   type IntegrityLevel,
   type IntegritySummary,
 } from "@/lib/pruebas/integrity"
+import {
+  normalizeIntegrityTimeline,
+  type IntegrityTimeline,
+} from "@/lib/pruebas/integrity-timeline"
 
 export type ComparisonItemStatus = "scored" | "pending_review"
 
@@ -809,3 +813,34 @@ export function resolveResultsComparisonErrorMessage(
   }
   return genericMessage
 }
+
+/** T2799 fase 2: línea de tiempo de integridad. Sin `sessionId` el back devuelve el último intento. */
+export async function fetchIntegrityTimeline(
+  assignmentId: string,
+  sessionId?: string | null,
+): Promise<IntegrityTimeline> {
+  const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ""
+  const raw = await apiClient.get(
+    `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/integrity-timeline${query}`,
+  )
+  const timeline = normalizeIntegrityTimeline(raw)
+  if (!timeline) throw new Error("Respuesta de línea de tiempo inválida")
+  return timeline
+}
+
+export type IntegrityTimelineErrorKind = "not_found" | "technical_only" | "generic"
+
+/**
+ * 404 `not_found`: la asignación o el intento no existen, o no hay acceso a la empresa.
+ * 409 `integrity_timeline_technical_only`: la prueba no es técnica.
+ */
+export function classifyIntegrityTimelineError(error: unknown): IntegrityTimelineErrorKind {
+  const status =
+    typeof error === "object" && error !== null && "status" in error
+      ? (error as ApiClientError).status
+      : null
+  if (status === 404) return "not_found"
+  if (status === 409) return "technical_only"
+  return "generic"
+}
+

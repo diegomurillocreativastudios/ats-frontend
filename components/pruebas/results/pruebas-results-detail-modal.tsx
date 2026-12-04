@@ -1,6 +1,7 @@
 "use client"
 
 import { IntegrityChip, IntegrityPanel } from "@/components/pruebas/shared/integrity-risk"
+import { IntegrityTimelineToggle } from "@/components/pruebas/results/integrity-timeline"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -211,6 +212,12 @@ export function PruebasResultsDetailModal({
                 <IntegrityPanel integrity={session.integrity} />
               ) : session.integrityLevel ? (
                 <IntegrityChip level={session.integrityLevel} />
+              ) : null}
+              {assignmentId && kind === "technical" && (session.integrity || session.integrityLevel) ? (
+                <IntegrityTimelineToggle
+                  assignmentId={assignmentId}
+                  sessionId={session.sessionId}
+                />
               ) : null}
               {assignmentId ? (
                 <PsychometricInterpretation
