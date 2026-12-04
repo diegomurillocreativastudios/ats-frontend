@@ -1703,6 +1703,43 @@
       }
     },
     "review": {
+      "ai": {
+        "heading": "Calificación con IA",
+        "forRecruiters": "Solo para RRHH: el candidato nunca lo ve.",
+        "queue": {
+          "queued": "En cola para la IA",
+          "running": "Calificando con IA…",
+          "completed": "Calificada con IA",
+          "failed": "La IA no pudo calificar todo"
+        },
+        "status": {
+          "accepted": "Aceptada por la IA",
+          "needs_review": "Requiere tu revisión",
+          "not_graded": "La IA no calificó"
+        },
+        "suggests": "Sugiere {points} de {max} puntos",
+        "suggestsNoMax": "Sugiere {points} puntos",
+        "confidence": "Confianza {percent} %",
+        "reasons": {
+          "empty_answer": "La respuesta está vacía.",
+          "low_confidence": "La IA no está segura de esta nota.",
+          "model_flagged": "La IA marcó esta respuesta para revisión.",
+          "ai_unavailable": "La IA no estuvo disponible.",
+          "ai_invalid_response": "La IA devolvió una respuesta no válida.",
+          "missing_rubric": "La pregunta no tiene rúbrica.",
+          "disabled": "La calificación con IA está desactivada."
+        },
+        "justification": "Justificación",
+        "criteria": "Criterios",
+        "met": {
+          "met": "Cumple",
+          "partial": "Cumple en parte",
+          "not_met": "No cumple"
+        },
+        "countsNote": "Esta nota ya cuenta. Si escribes puntos, pasa a ser tu nota manual.",
+        "manualNote": "Tu nota manual reemplaza la sugerencia de la IA.",
+        "use": "Usar sugerencia ({points})"
+      },
       "title": "Revisión manual",
       "description": "Califica las respuestas abiertas de los intentos enviados.",
       "pendingCount": "{count, plural, one {# pendiente} other {# pendientes}}",
@@ -2027,6 +2064,49 @@
       }
     },
     "resultsComparison": {
+      "technicalSummary": {
+        "title": "Resumen con IA para RRHH",
+        "aiLabel": "Generado por IA, revisar",
+        "empty": "Genera un resumen de este resultado como apoyo para la entrevista.",
+        "generate": "Generar resumen con IA",
+        "generating": "Generando resumen… puede tardar unos segundos",
+        "regenerate": "Regenerar",
+        "regenerateConfirm": "Se generará un nuevo resumen y reemplazará el actual. ¿Continuar?",
+        "confirm": "Continuar",
+        "cancel": "Cancelar",
+        "retry": "Reintentar",
+        "finishReview": "Termina la revisión para generar el resumen",
+        "overview": "Resumen",
+        "explore": "Competencias a verificar en la entrevista",
+        "strengths": "Fortalezas",
+        "questions": "Preguntas técnicas para la entrevista",
+        "footer": "Resumen generado por IA a partir del resultado. Revísalo antes de tomar cualquier decisión. No cambia la nota ni el estado del candidato.",
+        "generatedAt": "Generado el {date}",
+        "errors": {
+          "not_found": "No se encontró la evaluación o no tienes acceso.",
+          "conflict": "El resultado aún no es final. Termina la revisión para generar el resumen.",
+          "ai_failed": "La IA no pudo escribir el resumen. Intenta de nuevo.",
+          "generic": "No se pudo generar el resumen. Intenta de nuevo."
+        },
+        "integrity": {
+          "title": "Integridad",
+          "disclaimer": "Las señales son informativas y no prueban por sí solas cómo se respondió.",
+          "timelineButton": "Ver línea de tiempo detallada",
+          "flagged": "Marcada",
+          "table": {
+            "caption": "Señales de integridad por pregunta",
+            "question": "Pregunta",
+            "questionNumber": "Pregunta {order}",
+            "points": "Puntos",
+            "away": "Tiempo fuera",
+            "copies": "Copiados",
+            "pastes": "Pegados",
+            "pastedShare": "% pegado",
+            "awayValue": "{count, plural, one {# vez} other {# veces}} · {duration}",
+            "pastesValue": "{count, plural, one {# vez} other {# veces}} ({chars} car.)"
+          }
+        }
+      },
       "title": "Resultados",
       "description": "Compara el desempeño de los candidatos en una prueba técnica o psicométrica.",
       "filters": {
@@ -2738,6 +2818,36 @@
       }
     },
     "integrity": {
+      "timeline": {
+        "button": "Ver detalle",
+        "title": "Línea de tiempo de integridad",
+        "intro": "Qué pasó en cada pregunta y a qué hora. Es informativo y no afecta el puntaje.",
+        "attempt": "Intento {number}",
+        "loading": "Cargando línea de tiempo…",
+        "error": "No se pudo cargar la línea de tiempo.",
+        "notFound": "No se encontró el intento o no tienes acceso.",
+        "technicalOnly": "La línea de tiempo solo está disponible para pruebas técnicas.",
+        "retry": "Reintentar",
+        "general": "Generales",
+        "noSignals": "Sin señales",
+        "question": "Pregunta {order}",
+        "pastedShare": "El {percent} % de su respuesta final coincide con lo que pegó",
+        "events": {
+          "away": "Salió de la prueba {seconds} s",
+          "awayNoReturn": "Salió de la prueba y no volvió",
+          "viewed": "Estuvo {seconds} s en la pregunta",
+          "copy_question": "Copió {chars, plural, one {# carácter} other {# caracteres}} del enunciado",
+          "copy_answer": "Copió {chars, plural, one {# carácter} other {# caracteres}} de su respuesta",
+          "copy_other": "Copió {chars, plural, one {# carácter} other {# caracteres}} de otra parte",
+          "cut_question": "Cortó {chars, plural, one {# carácter} other {# caracteres}} del enunciado",
+          "cut_answer": "Cortó {chars, plural, one {# carácter} other {# caracteres}} de su respuesta",
+          "cut_other": "Cortó {chars, plural, one {# carácter} other {# caracteres}} de otra parte",
+          "paste_answer": "Pegó {chars, plural, one {# carácter} other {# caracteres}} en su respuesta",
+          "paste_other": "Pegó {chars, plural, one {# carácter} other {# caracteres}} fuera de la respuesta",
+          "parallel_tab": "Abrió la prueba en otra pestaña",
+          "device_changed": "Continuó desde otro dispositivo"
+        }
+      },
       "heading": "Riesgo de integridad",
       "hint": "Informativo: no afecta el puntaje",
       "none": "Sin señales relevantes",
@@ -7747,6 +7857,7 @@
       "submitBlocked": "Hay respuestas sin guardar. Revisa tu conexión e inténtalo de nuevo.",
       "answerRejected": "No pudimos guardar esta respuesta. Vuelve a responderla."
     },
+    "integrityNotice": "Durante la prueba se registra la actividad (salidas de la página, copiar y pegar).",
     "resume": {
       "notice": "Tu prueba se interrumpió por tiempo. Puedes continuar con las preguntas que te faltaron; las que ya respondiste no se pueden cambiar.",
       "button": "Continuar"

@@ -1,3 +1,5 @@
+import { normalizeAssessmentKind } from "@/lib/pruebas/assessment-kind"
+import type { AssessmentKind } from "@/lib/pruebas/types"
 import { apiClient } from "@/lib/api"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
@@ -55,6 +57,8 @@ export interface PublicTake {
   /** Segundos que quedan según el servidor (solo con intento abierto y límite de tiempo). */
   remainingSeconds: number | null
   canAnswer: boolean
+  /** T2799 fase 2: solo las técnicas capturan la actividad por pregunta. */
+  assessmentKind?: AssessmentKind | null
   /** T2799: RRHH permitió retomar un intento cortado por tiempo. */
   canResume: boolean
   /** T2799: el intento actual es una reanudación. */
@@ -260,6 +264,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     serverNowUtc: str(r, "serverNowUtc"),
     remainingSeconds: num(r, "remainingSeconds"),
     canAnswer: r.canAnswer === true,
+    assessmentKind: normalizeAssessmentKind(r.assessmentKind),
     canResume: r.canResume === true,
     isResumed: r.isResumed === true,
     questions,

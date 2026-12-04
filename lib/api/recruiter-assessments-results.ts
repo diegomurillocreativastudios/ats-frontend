@@ -31,6 +31,10 @@ import {
   type IntegrityLevel,
   type IntegritySummary,
 } from "@/lib/pruebas/integrity"
+import {
+  normalizeIntegrityTimeline,
+  type IntegrityTimeline,
+} from "@/lib/pruebas/integrity-timeline"
 
 export type ComparisonItemStatus = "scored" | "pending_review"
 
@@ -147,7 +151,31 @@ export interface PsychometricAlignmentPoint {
   text: string
 }
 
+/** T2799 fase 3: señales de integridad de una pregunta (solo preguntas con señales). */
+export interface TechnicalIntegrityQuestion {
+  /** Número de pregunta (desde 1). */
+  order: number
+  /** Enunciado, ya recortado por el back. Texto plano. */
+  prompt: string
+  earned: number | null
+  max: number | null
+  awayCount: number
+  awaySeconds: number
+  /** Veces que copió o cortó. */
+  copies: number
+  pastes: number
+  pastedChars: number
+  /** 0–1: parte de la respuesta final que coincide con lo pegado. */
+  pastedShare: number
+  /** Supera los umbrales del back (≥ 50 % pegado o ≥ 30 s fuera). */
+  flagged: boolean
+}
+
 export interface PsychometricAiSummary {
+  /** T2799 fase 3: `technical` se pinta distinto; ausente = IPIP. */
+  kind?: "technical" | "psychometric"
+  /** Solo técnicas; vacío si no hay nada que reportar. */
+  integrityQuestions?: TechnicalIntegrityQuestion[]
   isAiGenerated: boolean
   validityStatus: "reliable" | "caution"
   /** Paragraphs separated by a blank line. */
@@ -187,6 +215,11 @@ export interface AssignmentResultSession {
   /** T2799: riesgo de integridad del intento (chip + motivos). */
   integrityLevel: IntegrityLevel | null
   integrity: IntegritySummary | null
+  /**
+   * T2799 fase 3: `globalResult.status` del intento. Solo las técnicas lo traen (`null` = no aplica).
+   * `final` = sin respuestas pendientes de revisión: ya se puede generar el resumen con IA.
+   */
+  globalStatus?: "final" | "provisional" | "failed" | null
 }
 
 export interface AssignmentResult {
@@ -468,6 +501,32 @@ export function normalizeInterpretation(
   }
 }
 
+function normalizeTechnicalIntegrityQuestion(raw: unknown): TechnicalIntegrityQuestion | null {
+  const q = asRecord(raw)
+  if (!q) return null
+  const order = pickNumberOrNull(q, ["order", "Order"])
+  if (order == null) return null
+  const count = (keys: string[]) => Math.max(0, pickNumberOrNull(q, keys) ?? 0)
+  return {
+    order,
+    prompt: pickString(q, ["prompt", "Prompt"]) ?? "",
+    earned: pickNumberOrNull(q, ["earned", "Earned"]),
+    max: pickNumberOrNull(q, ["max", "Max"]),
+    awayCount: count(["awayCount", "AwayCount"]),
+    awaySeconds: count(["awaySeconds", "AwaySeconds"]),
+    copies: count(["copies", "Copies"]),
+    pastes: count(["pastes", "Pastes"]),
+    pastedChars: count(["pastedChars", "PastedChars"]),
+    pastedShare: Math.min(1, count(["pastedShare", "PastedShare"])),
+    flagged: pickBoolean(q, ["flagged", "Flagged"]) ?? false,
+  }
+}
+
+function normalizeGlobalStatus(raw: unknown): "final" | "provisional" | "failed" | null {
+  const status = asRecord(raw)?.status
+  return status === "final" || status === "provisional" || status === "failed" ? status : null
+}
+
 export function normalizeAiSummary(raw: unknown): PsychometricAiSummary | null {
   const record = asRecord(raw)
   if (!record) return null
@@ -498,6 +557,10 @@ export function normalizeAiSummary(raw: unknown): PsychometricAiSummary | null {
     })
     .filter((p): p is PsychometricAlignmentPoint => p != null)
   return {
+    kind: pickString(record, ["kind", "Kind"]) === "technical" ? "technical" : "psychometric",
+    integrityQuestions: pickArray(record, ["integrityQuestions", "IntegrityQuestions"])
+      .map(normalizeTechnicalIntegrityQuestion)
+      .filter((q): q is TechnicalIntegrityQuestion => q != null),
     isAiGenerated: true,
     validityStatus:
       pickString(record, ["validityStatus", "ValidityStatus"]) === "caution"
@@ -567,6 +630,7 @@ export function normalizeAssignmentResult(
           record.integrityLevel ?? record.IntegrityLevel,
         ),
         integrity: normalizeIntegritySummary(record.integrity ?? record.Integrity),
+        globalStatus: normalizeGlobalStatus(record.globalResult ?? record.GlobalResult),
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
@@ -809,3 +873,34 @@ export function resolveResultsComparisonErrorMessage(
   }
   return genericMessage
 }
+
+/** T2799 fase 2: línea de tiempo de integridad. Sin `sessionId` el back devuelve el último intento. */
+export async function fetchIntegrityTimeline(
+  assignmentId: string,
+  sessionId?: string | null,
+): Promise<IntegrityTimeline> {
+  const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ""
+  const raw = await apiClient.get(
+    `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/integrity-timeline${query}`,
+  )
+  const timeline = normalizeIntegrityTimeline(raw)
+  if (!timeline) throw new Error("Respuesta de línea de tiempo inválida")
+  return timeline
+}
+
+export type IntegrityTimelineErrorKind = "not_found" | "technical_only" | "generic"
+
+/**
+ * 404 `not_found`: la asignación o el intento no existen, o no hay acceso a la empresa.
+ * 409 `integrity_timeline_technical_only`: la prueba no es técnica.
+ */
+export function classifyIntegrityTimelineError(error: unknown): IntegrityTimelineErrorKind {
+  const status =
+    typeof error === "object" && error !== null && "status" in error
+      ? (error as ApiClientError).status
+      : null
+  if (status === 404) return "not_found"
+  if (status === 409) return "technical_only"
+  return "generic"
+}
+

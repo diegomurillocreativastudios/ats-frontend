@@ -230,6 +230,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     endpoint: publicIntegrityEndpoint(token),
     assignmentId: take?.assignmentId ?? "",
     currentQuestionId: phase === "taking" ? (current?.id ?? null) : null,
+    isTechnical: take?.assessmentKind === "technical",
   })
 
   const handleStart = async () => {
@@ -417,6 +418,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
               <h2 className="mb-1 font-sans text-sm font-semibold text-foreground">{t("welcome.instructions")}</h2>
               <p className="whitespace-pre-line font-sans text-sm text-foreground">{take.instructions}</p>
             </div>
+          ) : null}
+          {take.assessmentKind === "technical" ? (
+            <p data-testid="integrity-notice" className="font-sans text-sm text-muted-foreground">
+              {tTake("integrityNotice")}
+            </p>
           ) : null}
           {take.canResume ? (
             <p

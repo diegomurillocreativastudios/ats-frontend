@@ -1,3 +1,4 @@
+import { normalizeAssessmentKind } from "@/lib/pruebas/assessment-kind"
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
@@ -179,6 +180,9 @@ export function normalizeCandidateAssessmentAssignmentSummary(
       1,
     ),
     attemptsUsed: pickNumber(record, ["attemptsUsed", "AttemptsUsed"], 0),
+    assessmentKind: normalizeAssessmentKind(
+      pickString(record, ["assessmentKind", "AssessmentKind"]),
+    ),
   }
 }
 

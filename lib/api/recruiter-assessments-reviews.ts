@@ -20,6 +20,18 @@ export interface ReviewLastSaved {
   atUtc: string
 }
 
+/** T2855: estado de la calificación con IA de un intento; `null` = no hubo IA. */
+export type AiGradingStatus = "queued" | "running" | "completed" | "failed"
+
+const AI_GRADING_STATUSES: ReadonlySet<string> = new Set(["queued", "running", "completed", "failed"])
+
+/** Mientras la IA trabaja conviene refrescar la cola (cada 10–15 s). */
+export const AI_GRADING_REFRESH_MS = 12_000
+
+export function isAiGradingActive(status: AiGradingStatus | null | undefined): boolean {
+  return status === "queued" || status === "running"
+}
+
 export interface ReviewQueueItem {
   sessionId: string
   candidateName: string
@@ -32,11 +44,39 @@ export interface ReviewQueueItem {
   openCount: number
   gradedCount: number
   submittedAtUtc: string | null
+  /** T2855. */
+  aiGradingStatus?: AiGradingStatus | null
   lock: ReviewLock | null
   lastSaved: ReviewLastSaved | null
 }
 
 export type ReviewStatus = "pending" | "finalized"
+
+/**
+ * T2855: sugerencia de la IA para una respuesta abierta. Solo para RRHH, nunca para el candidato.
+ * `accepted`: ya cuenta como calificada. `needs_review` / `not_graded`: RRHH pone la nota.
+ */
+export type AiSuggestionStatus = "accepted" | "needs_review" | "not_graded"
+export type AiCriterionMet = "met" | "partial" | "not_met"
+
+export interface ReviewAiCriterion {
+  criterion: string
+  met: AiCriterionMet
+}
+
+export interface ReviewAiSuggestion {
+  status: AiSuggestionStatus
+  /** Con `accepted`: `empty_answer` o `null`; `needs_review`: `low_confidence` o `model_flagged`; etc. */
+  reason: string | null
+  /** Puntos sugeridos (0..maxPoints); `null` si `not_graded`. */
+  points: number | null
+  /** Texto de la IA, máx. 600 caracteres. */
+  justification: string | null
+  /** 0–1. */
+  confidence: number | null
+  criteria: ReviewAiCriterion[]
+  gradedAtUtc: string | null
+}
 
 export interface ReviewAnswer {
   answerId: string
@@ -50,6 +90,8 @@ export interface ReviewAnswer {
   checked: boolean
   reviewed: boolean
   graded: boolean
+  /** T2855: `null` = la respuesta no pasó por IA. */
+  aiSuggestion?: ReviewAiSuggestion | null
 }
 
 export interface ReviewDetail {
@@ -142,9 +184,50 @@ export function normalizeReviewQueueItem(raw: unknown): ReviewQueueItem | null {
     openCount: pickNumber(record, "openCount") ?? 0,
     gradedCount: pickNumber(record, "gradedCount") ?? 0,
     submittedAtUtc: pickString(record, ["submittedAtUtc"]),
+    aiGradingStatus: normalizeAiGradingStatus(record.aiGradingStatus),
     lock: normalizeLock(record.lock),
     lastSaved: normalizeLastSaved(record.lastSaved),
   }
+}
+
+export function normalizeAiGradingStatus(value: unknown): AiGradingStatus | null {
+  return typeof value === "string" && AI_GRADING_STATUSES.has(value) ? (value as AiGradingStatus) : null
+}
+
+const CRITERION_MET: ReadonlySet<string> = new Set(["met", "partial", "not_met"])
+
+/** Un estado desconocido se trata como `not_graded`: nunca cuenta como calificada por la IA. */
+export function normalizeAiSuggestion(raw: unknown): ReviewAiSuggestion | null {
+  const record = asRecord(raw)
+  if (!record) return null
+  const status: AiSuggestionStatus =
+    record.status === "accepted" || record.status === "needs_review" ? record.status : "not_graded"
+  const criteria: ReviewAiCriterion[] = []
+  for (const item of Array.isArray(record.criteria) ? record.criteria : []) {
+    const c = asRecord(item)
+    const criterion = c ? pickString(c, ["criterion"]) : null
+    if (!c || !criterion) continue
+    criteria.push({
+      criterion,
+      met: typeof c.met === "string" && CRITERION_MET.has(c.met) ? (c.met as AiCriterionMet) : "not_met",
+    })
+  }
+  const confidence = pickNumber(record, "confidence")
+  return {
+    status,
+    reason: pickString(record, ["reason"]),
+    points: status === "not_graded" ? null : pickNumber(record, "points"),
+    justification: typeof record.justification === "string" && record.justification.trim() ? record.justification : null,
+    confidence: confidence == null ? null : Math.min(1, Math.max(0, confidence)),
+    criteria,
+    gradedAtUtc: pickString(record, ["gradedAtUtc"]),
+  }
+}
+
+/** Un criterio es una línea corta; si no lo es, se recorta con elipsis. */
+export function truncateCriterion(text: string, max = 160): string {
+  const clean = text.trim()
+  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean
 }
 
 function normalizeAnswer(raw: unknown): ReviewAnswer | null {
@@ -164,6 +247,7 @@ function normalizeAnswer(raw: unknown): ReviewAnswer | null {
     checked: record.checked === true,
     reviewed: record.reviewed === true,
     graded: record.graded === true,
+    aiSuggestion: normalizeAiSuggestion(record.aiSuggestion),
   }
 }
 

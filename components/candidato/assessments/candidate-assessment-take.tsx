@@ -369,6 +369,7 @@ export function CandidateAssessmentTake({
     endpoint: candidateIntegrityEndpoint(assignmentId),
     assignmentId,
     currentQuestionId: isConfirmOpen ? null : (currentQuestion?.id ?? null),
+    isTechnical: payload?.assignment.assessmentKind === "technical",
   })
 
   const handleStart = async () => {
@@ -612,6 +613,15 @@ export function CandidateAssessmentTake({
               className="rounded-2xl border border-orange-300 bg-orange-50 px-5 py-4 font-sans text-sm leading-6 text-orange-950"
             >
               {tTake("resume.notice")}
+            </p>
+          ) : null}
+
+          {payload.assignment.assessmentKind === "technical" ? (
+            <p
+              data-testid="integrity-notice"
+              className="rounded-2xl border border-border bg-muted/40 px-5 py-4 font-sans text-sm leading-6 text-foreground"
+            >
+              {tTake("integrityNotice")}
             </p>
           ) : null}
 

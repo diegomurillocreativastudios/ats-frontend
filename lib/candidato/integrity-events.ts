@@ -6,7 +6,7 @@ import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 
 /**
  * T2799: señales de integridad de la toma. Son informativas: nunca bloquean la prueba ni
- * muestran errores al candidato, y jamás llevan el texto copiado o pegado.
+ * muestran errores al candidato. Solo el pegado dentro de la respuesta lleva un extracto de texto.
  */
 export type IntegrityEventType =
   | "tab_hidden"
@@ -24,10 +24,31 @@ export interface IntegrityEvent {
   occurredAtUtc?: string
   /** `tab_visible`: tiempo oculta. `question_viewed`: tiempo en la pregunta. */
   durationMs?: number
+  /** copy/cut: de dónde salió lo seleccionado. */
+  source?: "question" | "answer" | "other"
+  /** paste: dónde se pegó. */
+  target?: "answer" | "other"
+  /** copy/cut/paste: longitud real del texto. */
+  chars?: number
+  /** paste con `target = "answer"`: extracto (máx. `INTEGRITY_PASTE_TEXT_MAX`). */
+  text?: string
 }
 
 export const INTEGRITY_FLUSH_INTERVAL_MS = 10_000
 export const INTEGRITY_BATCH_MAX = 50
+/** Tope por lote (caracteres JSON): `fetch` con `keepalive` admite ~64 KB en total. */
+export const INTEGRITY_BATCH_MAX_CHARS = 40_000
+
+function takeBatch(pending: IntegrityEvent[]): number {
+  let size = 0
+  let count = 0
+  for (const event of pending.slice(0, INTEGRITY_BATCH_MAX)) {
+    size += JSON.stringify(event).length
+    if (count > 0 && size > INTEGRITY_BATCH_MAX_CHARS) break
+    count += 1
+  }
+  return count
+}
 
 export type IntegritySender = (
   events: IntegrityEvent[],
@@ -50,8 +71,9 @@ export function createIntegrityQueue(send: IntegritySender): IntegrityQueue {
 
   async function drain(keepalive: boolean): Promise<void> {
     while (pending.length > 0) {
-      const batch = pending.slice(0, INTEGRITY_BATCH_MAX)
-      pending = pending.slice(INTEGRITY_BATCH_MAX)
+      const count = takeBatch(pending)
+      const batch = pending.slice(0, count)
+      pending = pending.slice(count)
       try {
         await send(batch, { keepalive })
       } catch {

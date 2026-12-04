@@ -1,4 +1,4 @@
-import type { QuestionKind } from "@/lib/pruebas/types"
+import type { AssessmentKind, QuestionKind } from "@/lib/pruebas/types"
 
 export type CandidateAssignmentStatus =
   | "pending"
@@ -71,6 +71,8 @@ export interface CandidateAssessmentAssignmentSummary {
   expiresAt: string
   allowedAttempts: number
   attemptsUsed: number
+  /** T2799 fase 2: solo las técnicas llevan la línea de tiempo de integridad. */
+  assessmentKind?: AssessmentKind | null
 }
 
 export interface CandidateAssessmentAssignmentDetail

@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
+import { AiSuggestionBlock } from "@/components/pruebas/review/ai-suggestion-block"
 import { PruebasReviewDetailSkeleton } from "@/components/pruebas/review/pruebas-review-detail-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
@@ -193,7 +194,9 @@ export function PruebasReviewDetailScreen() {
     return detail.answers.filter((answer) => {
       const draft = drafts[answer.answerId]
       if (!draft) return false
-      return isPsychometric ? draft.checked : draft.pointsRaw.trim() !== ""
+      if (isPsychometric) return draft.checked
+      // T2855: una respuesta aceptada por la IA ya cuenta como calificada hasta que se ponga nota manual.
+      return draft.pointsRaw.trim() !== "" || answer.aiSuggestion?.status === "accepted"
     }).length
   }, [detail, drafts, isReadOnly, isPsychometric])
 
@@ -511,6 +514,18 @@ export function PruebasReviewDetailScreen() {
                     </p>
                   ) : null}
                 </div>
+              ) : null}
+
+              {!isPsychometric && answer.aiSuggestion ? (
+                <AiSuggestionBlock
+                  answerId={id}
+                  suggestion={answer.aiSuggestion}
+                  maxPoints={answer.maxPoints}
+                  hasHumanPoints={draft.pointsRaw.trim() !== ""}
+                  humanPointsRaw={draft.pointsRaw}
+                  isReadOnly={isReadOnly}
+                  onUse={(points) => updateDraft(id, { pointsRaw: String(points) })}
+                />
               ) : null}
 
               {isPsychometric ? (
