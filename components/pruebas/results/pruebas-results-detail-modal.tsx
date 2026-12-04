@@ -2,6 +2,7 @@
 
 import { IntegrityChip, IntegrityPanel } from "@/components/pruebas/shared/integrity-risk"
 import { IntegrityTimelineToggle } from "@/components/pruebas/results/integrity-timeline"
+import { TechnicalAiSummary } from "@/components/pruebas/results/technical-ai-summary"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -217,6 +218,18 @@ export function PruebasResultsDetailModal({
                 <IntegrityTimelineToggle
                   assignmentId={assignmentId}
                   sessionId={session.sessionId}
+                />
+              ) : null}
+              {assignmentId &&
+              (kind === "technical" ||
+                session.aiSummary?.kind === "technical" ||
+                // Sin el tipo de prueba (p. ej. desde la etapa de evaluación): solo las técnicas traen globalResult.
+                (kind == null && session.globalStatus != null)) ? (
+                <TechnicalAiSummary
+                  assignmentId={assignmentId}
+                  session={session}
+                  canGenerateSummary={session.attemptNumber === latestAttempt}
+                  onSummaryChange={handleSummaryChange}
                 />
               ) : null}
               {assignmentId ? (

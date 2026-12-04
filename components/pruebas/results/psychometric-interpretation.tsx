@@ -234,7 +234,7 @@ function AlignmentIcon({ kind }: { kind: "strength" | "explore" }) {
   )
 }
 
-function AlignmentGroup({
+export function AlignmentGroup({
   title,
   kind,
   points,
