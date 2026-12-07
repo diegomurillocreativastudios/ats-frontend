@@ -1,4 +1,5 @@
-import { apiClient, type ApiClientError } from "@/lib/api"
+import { apiClient, resolveBffUrl, type ApiClientError } from "@/lib/api"
+import { normalizeWebcamSnapshotList, type WebcamSnapshotList } from "@/lib/pruebas/webcam-snapshots"
 import {
   normalizeProfileFit,
   normalizeProfileFitCounts,
@@ -904,3 +905,38 @@ export function classifyIntegrityTimelineError(error: unknown): IntegrityTimelin
   return "generic"
 }
 
+const webcamPath = (assignmentId: string) =>
+  `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/webcam-snapshots`
+
+/** Fotos de la cámara de un intento; sin `sessionId` devuelve el último intento. */
+export async function fetchWebcamSnapshots(
+  assignmentId: string,
+  sessionId?: string | null,
+): Promise<WebcamSnapshotList> {
+  const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ""
+  const list = normalizeWebcamSnapshotList(await apiClient.get(`${webcamPath(assignmentId)}${query}`))
+  if (!list) throw new Error("Respuesta de fotos de cámara inválida")
+  return list
+}
+
+/**
+ * Imagen de una foto como `Blob` (la respuesta es `image/*` con `no-store`). Va por el BFF con la
+ * sesión del reclutador: una `<img src>` directa no llevaría la autenticación.
+ */
+export async function fetchWebcamSnapshotBlob(
+  assignmentId: string,
+  snapshotId: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const response = await fetch(resolveBffUrl(`${webcamPath(assignmentId)}/${encodeURIComponent(snapshotId)}`), {
+    method: "GET",
+    credentials: "include",
+    signal,
+  })
+  if (!response.ok) {
+    const error = new Error(`Foto no disponible (${response.status})`) as ApiClientError
+    error.status = response.status
+    throw error
+  }
+  return response.blob()
+}

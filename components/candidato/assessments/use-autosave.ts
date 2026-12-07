@@ -22,7 +22,7 @@ export type AutosaveStatus = "idle" | "saving" | "saved" | "offline" | "error"
 export type AutosavePending = { id: string; value: unknown }
 
 /** Qué hacer ante un error que no se reintenta (T2853 §5.3). */
-export type AutosaveBusinessAction = "close" | { reject: string[] }
+export type AutosaveBusinessAction = "close" | "keep" | { reject: string[] }
 
 export interface UseAutosaveOptions {
   /** Guarda las respuestas pendientes y devuelve los IDs que el servidor confirmó. */
@@ -181,6 +181,12 @@ export function useAutosave({ save, onBusinessError, enabled }: UseAutosaveOptio
           clearTimer(retryTimer)
           syncCount()
           setSafeStatus("idle")
+          return
+        }
+        if (action === "keep") {
+          // Lo respondido no se pierde: queda en la cola y se reintenta (p. ej. tras subir la foto).
+          setSafeStatus("error")
+          scheduleRetry(error)
           return
         }
         for (const id of action.reject) pending.current.delete(id)

@@ -2835,7 +2835,10 @@
           "paste_answer": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} in die Antwort eingefügt",
           "paste_other": "Hat {chars, plural, one {# Zeichen} other {# Zeichen}} außerhalb der Antwort eingefügt",
           "parallel_tab": "Hat den Test in einem anderen Tab geöffnet",
-          "device_changed": "Hat auf einem anderen Gerät fortgesetzt"
+          "device_changed": "Hat auf einem anderen Gerät fortgesetzt",
+          "webcam_snapshot": "Foto",
+          "camera_lost": "Die Kamera wurde ausgeschaltet",
+          "camera_restored": "Die Kamera war nach {seconds} s wieder da"
         }
       },
       "heading": "Integritätsrisiko",
@@ -2863,6 +2866,39 @@
         "resumed_by_recruiter": "Der Versuch wurde mit Erlaubnis der Personalabteilung fortgesetzt",
         "seen_before_cut": "Hat {count, plural, one {# Frage} other {# Fragen}} vor dem Zeitablauf angesehen",
         "auto_submitted_at_deadline": "Beim Zeitablauf automatisch abgegeben"
+      }
+    },
+    "webcam": {
+      "title": "Kamera",
+      "note": "Es wird nur gezählt, wie viele Personen auf jedem Foto zu sehen sind. Ob es dieselbe Person ist, entscheidet das Auswahlteam.",
+      "summaryPhotos": "{count, plural, one {# Foto} other {# Fotos}}",
+      "summaryNoFace": "{count} ohne Person",
+      "summaryMultiple": "{count} mit mehr als einer Person",
+      "summaryConsent": "Einwilligung akzeptiert am {date} ({version})",
+      "filterLabel": "Fotofilter",
+      "filterAll": "Alle",
+      "filterAlerts": "Nur Warnungen",
+      "noAlerts": "Es gibt keine Fotos mit Warnungen.",
+      "loading": "Kamerafotos werden geladen…",
+      "error": "Die Kamerafotos konnten nicht geladen werden.",
+      "notFound": "Der Versuch wurde nicht gefunden oder du hast keinen Zugriff.",
+      "retry": "Erneut versuchen",
+      "unavailable": "Foto nicht verfügbar",
+      "unanalyzed": "Nicht analysiert",
+      "faces": {
+        "one": "1 Person",
+        "none": "Keine Person",
+        "many": "{count} Personen"
+      },
+      "question": "Frage {order}",
+      "photo": "Foto",
+      "open": "Foto von {time} öffnen",
+      "viewer": {
+        "title": "Kamerafoto",
+        "position": "Foto {current} von {total}",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "close": "Schließen"
       }
     }
   },
@@ -7852,6 +7888,50 @@
       "notice": "Dein Test wurde wegen Zeitablaufs unterbrochen. Du kannst mit den offenen Fragen fortfahren; bereits beantwortete Fragen lassen sich nicht mehr ändern.",
       "button": "Fortfahren"
     },
-    "locked": "Vor der Unterbrechung beantwortet"
+    "locked": "Vor der Unterbrechung beantwortet",
+    "webcam": {
+      "title": "Nutzung deiner Kamera während des Tests",
+      "resumeTitle": "Aktiviere deine Kamera, um den Test fortzusetzen",
+      "resumeNotice": "Dein Test ist weiterhin geöffnet und die Zeit läuft weiter.",
+      "intro": "Um zu bestätigen, dass du den Test allein absolvierst, werden während der Prüfung regelmäßig Fotos mit deiner Kamera aufgenommen.",
+      "noFaceRecognition": "Es wird nur geprüft, ob eine Person vor der Kamera ist. Es wird keine Gesichtserkennung verwendet und dein Gesicht wird nicht mit anderen Bildern verglichen.",
+      "visibility": "Die Fotos kann nur das Auswahlteam von {company} für diese Stelle sehen.",
+      "companyFallback": "dem Unternehmen",
+      "storage": "Sie werden privat als Teil der Akte deines Auswahlverfahrens gespeichert.",
+      "arco": "Du kannst deine ARCO-Rechte gemäß der <link>Datenschutzerklärung</link> ausüben.",
+      "needCamera": "Für diesen Test brauchst du eine funktionierende Kamera.",
+      "consent": "Ich habe die Nutzung meiner Kamera während dieses Tests gelesen und akzeptiere sie.",
+      "consentVersion": "Version des Hinweises: {version}",
+      "start": "Kamera aktivieren und starten",
+      "resumeStart": "Kamera aktivieren und fortfahren",
+      "startWithoutCamera": "Ohne Kamera starten",
+      "waitingPermission": "Warte auf die Kameraberechtigung…",
+      "preparing": "Deine Kamera wird vorbereitet…",
+      "retry": "Erneut versuchen",
+      "consentChanged": "Der Kamerahinweis hat sich geändert. Lies ihn und akzeptiere ihn erneut.",
+      "previewLabel": "Vorschau deiner Kamera",
+      "active": "Kamera aktiv",
+      "errors": {
+        "denied": "Du hast den Kamerazugriff nicht erlaubt. Klicke in der Adressleiste auf das Kamerasymbol, wähle \"Zulassen\" und klicke auf Erneut versuchen.",
+        "notFound": "Wir haben auf diesem Gerät keine Kamera gefunden. Schließe eine Kamera an und klicke auf Erneut versuchen.",
+        "inUse": "Eine andere Anwendung verwendet die Kamera. Schließe sie und klicke auf Erneut versuchen.",
+        "unsupported": "Dein Browser erlaubt die Kameranutzung auf dieser Seite nicht. Öffne den Test in einer aktuellen Version von Chrome, Edge, Firefox oder Safari.",
+        "unknown": "Wir konnten deine Kamera nicht aktivieren. Klicke auf Erneut versuchen.",
+        "optional": "Wir konnten deine Kamera nicht aktivieren. Du kannst den Test ohne sie beginnen.",
+        "firstSnapshot": "Wir konnten das erste Foto nicht senden. Prüfe deine Verbindung und klicke auf Erneut versuchen.",
+        "covered": "Deine Kamera scheint verdeckt zu sein oder zu dunkel. Decke sie auf oder sorge für Licht und klicke auf Erneut versuchen.",
+        "previewDark": "Deine Kamera zeigt ein schwarzes Bild: Sie scheint verdeckt oder zu dunkel zu sein. Decke sie auf oder sorge für Licht, um beginnen zu können."
+      },
+      "lost": {
+        "title": "Aktiviere deine Kamera erneut, um fortzufahren",
+        "description": "Die Kamera wurde ausgeschaltet. Die Testzeit läuft weiter.",
+        "button": "Kamera erneut aktivieren"
+      },
+      "covered": {
+        "title": "Deine Kamera scheint verdeckt zu sein",
+        "description": "Decke sie auf oder sorge für Licht, um fortzufahren. Die Testzeit läuft weiter.",
+        "button": "Kamera prüfen"
+      }
+    }
   }
 }

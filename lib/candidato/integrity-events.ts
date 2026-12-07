@@ -16,6 +16,8 @@ export type IntegrityEventType =
   | "cut"
   | "question_viewed"
   | "parallel_tab"
+  | "camera_lost"
+  | "camera_restored"
 
 export interface IntegrityEvent {
   type: IntegrityEventType

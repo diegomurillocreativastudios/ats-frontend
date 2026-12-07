@@ -1,4 +1,5 @@
 import type { AssessmentKind, QuestionKind } from "@/lib/pruebas/types"
+import type { WebcamTakeSettings } from "@/lib/candidato/webcam"
 
 export type CandidateAssignmentStatus =
   | "pending"
@@ -111,6 +112,8 @@ export interface CandidateAssessmentTakePayload {
   assignment: CandidateAssessmentAssignmentDetail
   questions: CandidateSafeQuestion[]
   session: CandidateAssessmentSession | null
+  /** Webcam: `null` = sin cámara (flujo de siempre). */
+  webcam: WebcamTakeSettings | null
 }
 
 export interface CandidateVacancyGroup {

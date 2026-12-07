@@ -131,7 +131,7 @@ describe("CandidateAssessmentTake T2799: retomar", () => {
     renderTake()
     fireEvent.click(await screen.findByTestId("candidate-assessment-start"))
     expect(await screen.findByText("Segunda")).toBeInTheDocument()
-    expect(startSession).toHaveBeenCalledWith("as1")
+    expect(startSession).toHaveBeenCalledWith("as1", null)
     expect(screen.getByText("Respondidas 1 de 2")).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole("button", { name: /anterior/i }))

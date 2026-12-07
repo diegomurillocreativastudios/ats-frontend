@@ -32,6 +32,12 @@ import {
 } from "@/components/candidato/assessments/take-shared"
 import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
 import { useIntegrityTracking } from "@/components/candidato/assessments/use-integrity-tracking"
+import { useWebcam } from "@/components/candidato/assessments/use-webcam"
+import {
+  WebcamConsentPanel,
+  WebcamCornerPreview,
+  WebcamLostOverlay,
+} from "@/components/candidato/assessments/webcam-ui"
 import {
   getPublicTake,
   getPublicTakeErrorCode,
@@ -45,6 +51,7 @@ import {
 import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
 import { isCandidateSafeAnswerComplete } from "@/lib/candidato/candidate-assessments"
 import { publicIntegrityEndpoint } from "@/lib/candidato/integrity-events"
+import { buildWebcamConsent, publicWebcamEndpoint, webcamErrorCode } from "@/lib/candidato/webcam"
 import {
   TAKE_TIMER_URGENT_MS,
   TAKE_TIMER_WARNING_MS,
@@ -97,6 +104,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   // Pregunta cuya respuesta rechazó el servidor (T2853 CA-8); el aviso vive con ella.
   const [rejectedId, setRejectedId] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // Webcam: consentimiento, primera foto y reinicio tras un cambio de versión del aviso.
+  const [webcamAccepted, setWebcamAccepted] = useState(false)
+  const [isPreparing, setIsPreparing] = useState(false)
+  const [firstPhotoIssue, setFirstPhotoIssue] = useState<"failed" | "dark" | null>(null)
+  const [consentChanged, setConsentChanged] = useState(false)
+  // El backend apagó la webcam a mitad de camino (`webcam_disabled`): se sigue sin cámara.
+  const [webcamOff, setWebcamOff] = useState(false)
+  const attemptStarted = useRef(false)
+  const snapshotNowRef = useRef<() => Promise<unknown>>(async () => null)
   const submitting = useRef(false)
   const deadlineFlushed = useRef(false)
   const flushRef = useRef<() => Promise<boolean>>(async () => true)
@@ -148,6 +164,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       const code = getPublicTakeErrorCode(error)
       const rawCode = (error as { body?: { code?: unknown } } | null)?.body?.code
       const id = lastSentId.current
+      if (code === "webcam_snapshot_required") {
+        // La respuesta no se pierde: se sube una foto y la cola reintenta sola.
+        void snapshotNowRef.current()
+        return "keep"
+      }
       if (id && (REJECTED_ANSWER_CODES.has(code) || REJECTED_ANSWER_CODES.has(String(rawCode)))) {
         setAnswers((prev) => ({ ...prev, [id]: confirmedRef.current[id] }))
         // T2799: una respuesta bloqueada se restaura sin avisar como error de guardado.
@@ -232,15 +253,59 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     currentQuestionId: phase === "taking" ? (current?.id ?? null) : null,
     isTechnical: take?.assessmentKind === "technical",
   })
+  const webcamSettings = webcamOff ? null : (take?.webcam ?? null)
+  const webcam = useWebcam({
+    settings: webcamSettings,
+    endpoint: publicWebcamEndpoint(token),
+    active: phase === "taking" || phase === "confirm",
+    currentQuestionId: phase === "taking" ? (current?.id ?? null) : null,
+    pushSignal: integrity.push,
+    onAttemptClosed: () => closeWith("time_up"),
+    onDisabled: () => setWebcamOff(true),
+  })
+  snapshotNowRef.current = webcam.takeSnapshotNow
+  const stopWebcam = webcam.stop
+  // Al enviar, agotarse el tiempo o cerrarse la toma, la cámara se apaga.
+  useEffect(() => {
+    if (phase === "done" || phase === "gate") stopWebcam()
+  }, [phase, stopWebcam])
 
-  const handleStart = async () => {
+  /** El aviso de la cámara cambió (409): se recarga el payload y se pide aceptar de nuevo. */
+  const handleConsentChanged = async () => {
+    setWebcamAccepted(false)
+    setConsentChanged(true)
+    try {
+      setTake(await getPublicTake(token))
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
+  const handleStart = async (withCamera = webcamSettings != null) => {
     setIsBusy(true)
     setSaveError(null)
+    setConsentChanged(false)
     try {
       const wasResume = take?.canResume === true
-      const session = await startPublicTake(token)
-      const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
-      if (end != null) setDeadline(end)
+      if (!attemptStarted.current) {
+        const consent = withCamera && webcamSettings ? buildWebcamConsent(webcamSettings) : null
+        const session = await startPublicTake(token, consent)
+        attemptStarted.current = true
+        const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
+        if (end != null) setDeadline(end)
+      }
+      if (withCamera && webcamSettings) {
+        // La primera foto habilita la prueba: hasta que se guarde, no se muestran preguntas.
+        setIsPreparing(true)
+        const saved = await webcam.takeFirstSnapshot()
+        setIsPreparing(false)
+        if (closed.current) return
+        if (saved !== "saved") {
+          setFirstPhotoIssue(saved)
+          return
+        }
+        setFirstPhotoIssue(null)
+      }
       let nextConfirmed = confirmed
       let nextQuestions = questions
       if (wasResume) {
@@ -255,9 +320,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       setIndex(firstUnansweredIndex(nextQuestions, nextConfirmed))
       setPhase("taking")
     } catch (error) {
+      if (webcamErrorCode(error) === "webcam_consent_required") {
+        attemptStarted.current = false
+        await handleConsentChanged()
+        return
+      }
       handleError(error)
     } finally {
       setIsBusy(false)
+      setIsPreparing(false)
     }
   }
 
@@ -312,7 +383,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
         return
       }
       await integrity.flush()
-      await submitPublicTake(token)
+      try {
+        await submitPublicTake(token)
+      } catch (error) {
+        // Sin ninguna foto guardada el servidor no deja enviar: se sube una y se reintenta una vez.
+        if (webcamErrorCode(error) !== "webcam_snapshot_required") throw error
+        const receipt = await webcam.takeSnapshotNow()
+        if (!receipt?.accepted) throw error
+        await submitPublicTake(token)
+      }
       setPhase("done")
     } catch (error) {
       if (getPublicTakeErrorCode(error) === "unanswered_required") {
@@ -329,6 +408,15 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       setIsBusy(false)
     }
   }
+
+  // Vista previa en una esquina y capa de "reactiva tu cámara" durante la prueba.
+  const webcamFloating =
+    webcamSettings && (phase === "taking" || phase === "confirm") ? (
+      <>
+        {webcam.cameraStatus === "ready" && !webcam.isLost ? <WebcamCornerPreview controls={webcam} /> : null}
+        {webcam.isLost || webcam.isCovered ? <WebcamLostOverlay controls={webcam} /> : null}
+      </>
+    ) : null
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(iso))
@@ -437,7 +525,21 @@ export function PublicAssessmentTake({ token }: { token: string }) {
           {saveError ? (
             <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
           ) : null}
-          {hasQuestions ? (
+          {hasQuestions && webcamSettings ? (
+            <WebcamConsentPanel
+              settings={webcamSettings}
+              controls={webcam}
+              accepted={webcamAccepted}
+              onAcceptedChange={setWebcamAccepted}
+              isResume={isResume}
+              isPreparing={isPreparing}
+              firstPhotoIssue={firstPhotoIssue}
+              consentChanged={consentChanged}
+              isBusy={isBusy}
+              onStart={() => void handleStart(true)}
+              onStartWithoutCamera={() => void handleStart(false)}
+            />
+          ) : hasQuestions ? (
             <div>
               <Button onClick={() => void handleStart()} loading={isBusy} disabled={isBusy} className="min-h-11 w-full px-6 sm:w-auto">
                 {take.canResume ? tTake("resume.button") : isResume ? t("welcome.resume") : t("welcome.start")}
@@ -455,7 +557,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
 
   if (phase === "confirm") {
     return (
-      <Chrome meta={timer}>
+      <Chrome meta={timer} floating={webcamFloating}>
         <section className={`${CARD} take-enter gap-4`}>
           <h1 className="font-display text-xl font-bold text-foreground">{t("confirm.title")}</h1>
           <p className="font-sans text-base font-medium text-foreground">{unansweredSummary}</p>
@@ -482,7 +584,7 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     saveError ?? (rejectedId === current.id ? tTake("autosave.answerRejected") : null)
 
   return (
-    <Chrome meta={timer}>
+    <Chrome meta={timer} floating={webcamFloating}>
       <TakeProgressHeader questions={questions} index={index} confirmed={confirmed} />
       <div
         key={current.id}
@@ -566,7 +668,16 @@ function formatRemaining(ms: number): string {
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`
 }
 
-function Chrome({ children, meta }: { children: ReactNode; meta?: ReactNode }) {
+function Chrome({
+  children,
+  meta,
+  floating,
+}: {
+  children: ReactNode
+  meta?: ReactNode
+  /** Capas fijas sobre la página (vista previa de la cámara y aviso de cámara apagada). */
+  floating?: ReactNode
+}) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <header className="sticky top-0 z-10 border-b border-border bg-card/95 backdrop-blur-sm">
@@ -580,6 +691,7 @@ function Chrome({ children, meta }: { children: ReactNode; meta?: ReactNode }) {
           {children}
         </div>
       </main>
+      {floating}
     </div>
   )
 }

@@ -2835,7 +2835,10 @@
           "paste_answer": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} nella risposta",
           "paste_other": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} fuori dalla risposta",
           "parallel_tab": "Ha aperto il test in un'altra scheda",
-          "device_changed": "Ha continuato da un altro dispositivo"
+          "device_changed": "Ha continuato da un altro dispositivo",
+          "webcam_snapshot": "Foto",
+          "camera_lost": "La fotocamera si è spenta",
+          "camera_restored": "La fotocamera è tornata dopo {seconds} s"
         }
       },
       "heading": "Rischio di integrità",
@@ -2863,6 +2866,39 @@
         "resumed_by_recruiter": "Il tentativo è stato ripreso con il permesso delle risorse umane",
         "seen_before_cut": "Ha visto {count, plural, one {# domanda} other {# domande}} prima dello scadere del tempo",
         "auto_submitted_at_deadline": "Inviata automaticamente allo scadere del tempo"
+      }
+    },
+    "webcam": {
+      "title": "Fotocamera",
+      "note": "Si conta soltanto quante persone compaiono in ogni foto. Confermare che sia la stessa persona spetta al team di selezione.",
+      "summaryPhotos": "{count, plural, one {# foto} other {# foto}}",
+      "summaryNoFace": "{count} senza persone",
+      "summaryMultiple": "{count} con più di una persona",
+      "summaryConsent": "Consenso accettato il {date} ({version})",
+      "filterLabel": "Filtro delle foto",
+      "filterAll": "Tutte",
+      "filterAlerts": "Solo avvisi",
+      "noAlerts": "Non ci sono foto con avvisi.",
+      "loading": "Caricamento delle foto della fotocamera…",
+      "error": "Impossibile caricare le foto della fotocamera.",
+      "notFound": "Tentativo non trovato o accesso non consentito.",
+      "retry": "Riprova",
+      "unavailable": "Foto non disponibile",
+      "unanalyzed": "Non analizzata",
+      "faces": {
+        "one": "1 persona",
+        "none": "Nessuna persona",
+        "many": "{count} persone"
+      },
+      "question": "Domanda {order}",
+      "photo": "Foto",
+      "open": "Apri la foto delle {time}",
+      "viewer": {
+        "title": "Foto della fotocamera",
+        "position": "Foto {current} di {total}",
+        "previous": "Precedente",
+        "next": "Successiva",
+        "close": "Chiudi"
       }
     }
   },
@@ -7852,6 +7888,50 @@
       "notice": "Il test è stato interrotto per scadenza del tempo. Puoi continuare con le domande mancanti; quelle già risposte non possono essere modificate.",
       "button": "Continua"
     },
-    "locked": "Risposta data prima dell'interruzione"
+    "locked": "Risposta data prima dell'interruzione",
+    "webcam": {
+      "title": "Uso della tua fotocamera durante il test",
+      "resumeTitle": "Attiva la fotocamera per continuare il test",
+      "resumeNotice": "Il tuo test è ancora aperto e il tempo continua a scorrere.",
+      "intro": "Per confermare che svolgi il test da solo, durante la valutazione verranno scattate foto periodiche con la tua fotocamera.",
+      "noFaceRecognition": "Si verifica soltanto che ci sia una persona davanti alla fotocamera. Non viene usato il riconoscimento facciale né il tuo volto viene confrontato con altre immagini.",
+      "visibility": "Solo il team di selezione di {company} potrà vedere le foto, per questa posizione.",
+      "companyFallback": "l'azienda",
+      "storage": "Vengono conservate in modo privato come parte del fascicolo del tuo processo di selezione.",
+      "arco": "Puoi esercitare i tuoi diritti ARCO secondo l'<link>informativa sulla privacy</link>.",
+      "needCamera": "Hai bisogno di una fotocamera funzionante per svolgere questo test.",
+      "consent": "Ho letto e accetto l'uso della mia fotocamera durante questo test.",
+      "consentVersion": "Versione dell'informativa: {version}",
+      "start": "Attiva la fotocamera e inizia",
+      "resumeStart": "Attiva la fotocamera e continua",
+      "startWithoutCamera": "Inizia senza fotocamera",
+      "waitingPermission": "In attesa dell'autorizzazione della fotocamera…",
+      "preparing": "Preparazione della fotocamera…",
+      "retry": "Riprova",
+      "consentChanged": "L'informativa sull'uso della fotocamera è cambiata. Leggila e accettala di nuovo.",
+      "previewLabel": "Anteprima della tua fotocamera",
+      "active": "Fotocamera attiva",
+      "errors": {
+        "denied": "Non hai consentito l'uso della fotocamera. Fai clic sull'icona della fotocamera nella barra degli indirizzi, scegli \"Consenti\" e premi Riprova.",
+        "notFound": "Non abbiamo trovato una fotocamera su questo dispositivo. Collegane una e premi Riprova.",
+        "inUse": "Un'altra applicazione sta usando la fotocamera. Chiudila e premi Riprova.",
+        "unsupported": "Il tuo browser non consente l'uso della fotocamera in questa pagina. Apri il test in una versione recente di Chrome, Edge, Firefox o Safari.",
+        "unknown": "Non siamo riusciti ad attivare la fotocamera. Premi Riprova.",
+        "optional": "Non siamo riusciti ad attivare la fotocamera. Puoi iniziare il test senza.",
+        "firstSnapshot": "Non siamo riusciti a inviare la prima foto. Controlla la connessione e premi Riprova.",
+        "covered": "La fotocamera sembra coperta o senza luce. Scoprila o illumina l'ambiente e premi Riprova.",
+        "previewDark": "La fotocamera appare nera: sembra coperta o senza luce. Scoprila o illumina l'ambiente per poter iniziare."
+      },
+      "lost": {
+        "title": "Riattiva la fotocamera per continuare",
+        "description": "La fotocamera si è spenta. Il tempo del test continua a scorrere.",
+        "button": "Riattiva la fotocamera"
+      },
+      "covered": {
+        "title": "La fotocamera sembra coperta",
+        "description": "Scoprila o illumina l'ambiente per continuare. Il tempo del test continua a scorrere.",
+        "button": "Controlla la fotocamera"
+      }
+    }
   }
 }

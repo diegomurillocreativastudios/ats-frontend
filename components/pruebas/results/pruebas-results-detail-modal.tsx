@@ -2,6 +2,7 @@
 
 import { IntegrityChip, IntegrityPanel } from "@/components/pruebas/shared/integrity-risk"
 import { IntegrityTimelineToggle } from "@/components/pruebas/results/integrity-timeline"
+import { WebcamSection } from "@/components/pruebas/results/webcam-section"
 import { TechnicalAiSummary } from "@/components/pruebas/results/technical-ai-summary"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
@@ -214,6 +215,7 @@ export function PruebasResultsDetailModal({
               ) : session.integrityLevel ? (
                 <IntegrityChip level={session.integrityLevel} />
               ) : null}
+              {assignmentId ? <WebcamSection assignmentId={assignmentId} sessionId={session.sessionId} /> : null}
               {assignmentId && kind === "technical" && (session.integrity || session.integrityLevel) ? (
                 <IntegrityTimelineToggle
                   assignmentId={assignmentId}
