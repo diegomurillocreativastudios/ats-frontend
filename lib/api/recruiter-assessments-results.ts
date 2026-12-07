@@ -1,4 +1,5 @@
 import { apiClient, resolveBffUrl, type ApiClientError } from "@/lib/api"
+import { normalizeAiSuggestion, type ReviewAiSuggestion } from "@/lib/api/recruiter-assessments-reviews"
 import { normalizeWebcamSnapshotList, type WebcamSnapshotList } from "@/lib/pruebas/webcam-snapshots"
 import {
   normalizeProfileFit,
@@ -94,8 +95,14 @@ export interface AssignmentOpenAnswer {
   prompt: string
   text: string
   maxPoints: number
+  /** Puntos que puso una persona. */
   manualPoints: number | null
+  /** Lo calificó una persona. */
   reviewed: boolean
+  /** Cuenta como calificada: una persona la calificó o la IA la aceptó (la que manda el badge). */
+  graded: boolean
+  /** Sugerencia de la IA (solo RRHH); `null` si la respuesta no pasó por IA. */
+  aiSuggestion: ReviewAiSuggestion | null
 }
 
 export type AssignmentSessionScoring = "scored" | "pending_review" | "other"
@@ -427,14 +434,17 @@ export function normalizeAssignmentOpenAnswer(
   const answerId = pickString(record, ["answerId", "AnswerId"])
   if (!answerId) return null
   const manualPoints = pickNumberOrNull(record, ["manualPoints", "ManualPoints"])
+  const reviewed = pickBoolean(record, ["reviewed", "Reviewed"]) ?? manualPoints != null
   return {
     answerId,
     prompt: pickString(record, ["prompt", "Prompt"]) ?? "",
     text: pickString(record, ["text", "Text"]) ?? "",
     maxPoints: pickNumberOrNull(record, ["maxPoints", "MaxPoints"]) ?? 0,
     manualPoints,
-    reviewed:
-      pickBoolean(record, ["reviewed", "Reviewed"]) ?? manualPoints != null,
+    reviewed,
+    // `graded` manda el badge. Sin ese campo (backend anterior) se usa lo de siempre.
+    graded: pickBoolean(record, ["graded", "Graded"]) ?? reviewed,
+    aiSuggestion: normalizeAiSuggestion(record.aiSuggestion ?? record.AiSuggestion),
   }
 }
 
@@ -904,6 +914,7 @@ export function classifyIntegrityTimelineError(error: unknown): IntegrityTimelin
   if (status === 409) return "technical_only"
   return "generic"
 }
+
 
 const webcamPath = (assignmentId: string) =>
   `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/webcam-snapshots`

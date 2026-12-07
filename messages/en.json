@@ -2231,6 +2231,7 @@
         "reviewed": "Graded",
         "notReviewed": "Not graded",
         "awardedPoints": "Points awarded: {points} / {max}",
+        "aiAwardedPoints": "AI points: {points} / {max}",
         "goToReview": "Go to Review to grade"
       },
       "interpretation": {

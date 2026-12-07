@@ -2231,6 +2231,7 @@
         "reviewed": "Calificada",
         "notReviewed": "Sin calificar",
         "awardedPoints": "Puntos otorgados: {points} / {max}",
+        "aiAwardedPoints": "Puntos de la IA: {points} / {max}",
         "goToReview": "Ir a Revisión para calificar"
       },
       "interpretation": {

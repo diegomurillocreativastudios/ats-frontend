@@ -2231,6 +2231,7 @@
         "reviewed": "Bewertet",
         "notReviewed": "Nicht bewertet",
         "awardedPoints": "Vergebene Punkte: {points} / {max}",
+        "aiAwardedPoints": "KI-Punkte: {points} / {max}",
         "goToReview": "Zur Prüfung, um zu bewerten"
       },
       "interpretation": {
