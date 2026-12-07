@@ -10,6 +10,7 @@ import {
   getWizardDraft,
   getWizardErrorCode,
   getWizardFieldErrors,
+  getWizardGenerationRun,
   getWizardSummary,
   linkIpipAssessment,
   publishWizardDraft,
@@ -196,6 +197,20 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     await confirmWizardDraft("d-1", "abc123")
     expect(post).toHaveBeenCalledWith("/api/recruiter/assessment-wizard/drafts/d-1/confirm", { configHash: "abc123" })
     expect(getWizardErrorCode(apiError(409, { code: "wizard_summary_stale" }))).toBe("wizard_summary_stale")
+  })
+})
+
+describe("recruiter-assessment-wizard generation run", () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it("ConfirmExposesGenerationRunIdAndRunIsNormalized", async () => {
+    post.mockResolvedValueOnce({ draft: { ...DRAFT }, generationRunId: "run-1" })
+    expect((await confirmWizardDraft("d-1")).generationRunId).toBe("run-1")
+
+    get.mockResolvedValueOnce({ id: "run-1", status: "Failed", error: { code: "generation_timeout", message: "x" } })
+    const run = await getWizardGenerationRun("run-1")
+    expect(get).toHaveBeenCalledWith("/api/recruiter/assessments/generations/run-1")
+    expect(run).toMatchObject({ status: "Failed", error: { code: "generation_timeout", message: "x" } })
   })
 })
 

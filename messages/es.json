@@ -2451,6 +2451,8 @@
         "previewLoading": "Cargando vista previa de preguntas…",
         "previewError": "No pudimos cargar la vista previa de preguntas.",
         "previewEmpty": "Esta evaluación aún no tiene preguntas.",
+        "generating": "Generando la prueba con IA…",
+        "generatingHint": "Puede tardar unos segundos. Puedes quedarte en esta pantalla; el botón de publicar se habilitará cuando termine.",
         "questionCount": "{count} preguntas",
         "points": "{points} pts",
         "acceptedAnswers": "Respuestas aceptadas:",
@@ -2481,6 +2483,7 @@
       "errors": {
         "generation_unavailable": "La generación con IA aún no está disponible. Tu borrador está guardado; vuelve a intentarlo más tarde.",
         "generation_failed": "No se pudo generar la evaluación. Tu borrador está guardado; inténtalo de nuevo.",
+        "generation_daily_limit_reached": "Alcanzaste el límite diario de generaciones con IA. Tu borrador está guardado; inténtalo de nuevo mañana.",
         "wizard_not_confirmed": "Primero genera la evaluación.",
         "not_found": "Este borrador no existe o ya no está disponible.",
         "publish": "No se pudo publicar la evaluación.",

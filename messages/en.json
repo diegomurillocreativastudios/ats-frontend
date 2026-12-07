@@ -2451,6 +2451,8 @@
         "previewLoading": "Loading question preview…",
         "previewError": "We could not load the question preview.",
         "previewEmpty": "This assessment has no questions yet.",
+        "generating": "Generating the assessment with AI…",
+        "generatingHint": "This can take a few seconds. You can stay on this screen; publishing will be enabled when it finishes.",
         "questionCount": "{count} questions",
         "points": "{points} pts",
         "acceptedAnswers": "Accepted answers:",
@@ -2481,6 +2483,7 @@
       "errors": {
         "generation_unavailable": "AI generation is not available yet. Your draft is saved; try again later.",
         "generation_failed": "The assessment could not be generated. Your draft is saved; try again.",
+        "generation_daily_limit_reached": "You reached the daily AI generation limit. Your draft is saved; try again tomorrow.",
         "wizard_not_confirmed": "Generate the assessment first.",
         "not_found": "This draft does not exist or is no longer available.",
         "publish": "The assessment could not be published.",
