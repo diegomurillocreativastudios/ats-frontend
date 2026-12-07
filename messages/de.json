@@ -2512,6 +2512,16 @@
         "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben."
       }
     },
+    "durationEstimate": {
+      "estimatedLabel": "Geschätzte Dauer:",
+      "minutesValue": "~{minutes} Min.",
+      "configuredAndMax": "Konfiguriertes Limit: {configured} Min. · max. {max} Min.",
+      "maxOnly": "Maximal erlaubt: {max} Min.",
+      "warnings": {
+        "exceeds_configured_duration": "Die geschätzte Zeit (~{estimated} Min.) überschreitet die konfigurierte Dauer ({configured} Min.). Du kannst fortfahren, Fragen anpassen oder das Limit erhöhen.",
+        "exceeds_max_duration": "Die geschätzte Zeit (~{estimated} Min.) überschreitet das erlaubte Maximum ({max} Min.)."
+      }
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",

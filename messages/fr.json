@@ -2512,6 +2512,16 @@
         "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %."
       }
     },
+    "durationEstimate": {
+      "estimatedLabel": "Durée estimée :",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Limite configurée : {configured} min · max. {max} min",
+      "maxOnly": "Maximum autorisé : {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Le temps estimé (~{estimated} min) dépasse la durée configurée ({configured} min). Vous pouvez continuer, ajuster les questions ou augmenter la limite.",
+        "exceeds_max_duration": "Le temps estimé (~{estimated} min) dépasse le maximum autorisé ({max} min)."
+      }
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
