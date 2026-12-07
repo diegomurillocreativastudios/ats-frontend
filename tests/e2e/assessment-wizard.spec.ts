@@ -235,8 +235,9 @@ test.describe("Wizard de evaluaciones con IA desde la vacante (ATS-PR-003)", () 
         await competencyRows.first().getByRole("button", { name: /quitar|remove/i }).click()
       }
       await page.getByRole("button", { name: /agregar competencia|add competency/i }).click()
-      await page.getByLabel(/competencia 1|competency 1/i).fill("SQL")
-      await page.getByLabel(/peso de sql|weight of sql/i).fill("100")
+      // Role + anchored name: getByLabel(/competencia 1/) also matches weight + remove.
+      await page.getByRole("textbox", { name: /^(competencia|competency) 1$/i }).fill("SQL")
+      await page.getByRole("spinbutton", { name: /^(peso de|weight of) sql$/i }).fill("100")
     }
     await expect(weightsOk).toBeVisible()
 
