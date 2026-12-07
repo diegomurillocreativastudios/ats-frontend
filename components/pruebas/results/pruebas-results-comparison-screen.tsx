@@ -8,7 +8,7 @@ import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type
 import { PruebasResultsComparisonChart } from "@/components/pruebas/results/pruebas-results-comparison-chart"
 import { PruebasResultsComparisonTable } from "@/components/pruebas/results/pruebas-results-comparison-table"
 import { PruebasResultsPsychometricPanel } from "@/components/pruebas/results/pruebas-results-psychometric-panel"
-import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
+import { PruebasResultsDetailPanel } from "@/components/pruebas/results/pruebas-results-detail-panel"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -149,6 +149,7 @@ export function PruebasResultsComparisonScreen() {
 
   // Each selector clears the ones that depend on it.
   function handleTestChange(next: string) {
+    setDetailItem(null)
     setTestId(next || null)
     setVacancyId(null)
     setVersionId(null)
@@ -156,6 +157,7 @@ export function PruebasResultsComparisonScreen() {
   }
 
   function handleVacancyChange(next: string) {
+    setDetailItem(null)
     setVacancyId(next || null)
     // Default to the most recent version linked to that vacancy.
     setVersionId(versionOptionsForVacancy(links, next || null)[0]?.id ?? null)
@@ -163,6 +165,7 @@ export function PruebasResultsComparisonScreen() {
   }
 
   function handleVersionChange(next: string) {
+    setDetailItem(null)
     setVersionId(next || null)
     setPicked([])
   }
@@ -575,19 +578,22 @@ export function PruebasResultsComparisonScreen() {
                 key={queryKey ?? "none"}
                 items={comparison.items}
                 onOpen={setDetailItem}
+                activeAssignmentId={detailItem?.assignmentId ?? null}
               />
+              {detailItem ? (
+                <PruebasResultsDetailPanel
+                  assignmentId={detailItem.assignmentId}
+                  candidateName={detailItem.candidateName}
+                  kind={selectedTest?.kind ?? null}
+                  testTitle={selectedTest?.title ?? null}
+                  onClose={() => setDetailItem(null)}
+                />
+              ) : null}
             </>
           )}
         </div>
       ) : null}
 
-      <PruebasResultsDetailModal
-        assignmentId={detailItem?.assignmentId ?? null}
-        candidateName={detailItem?.candidateName ?? ""}
-        kind={selectedTest?.kind ?? null}
-        testTitle={selectedTest?.title ?? null}
-        onClose={() => setDetailItem(null)}
-      />
     </div>
   )
 }

@@ -32,11 +32,14 @@ const STATUS_STYLES = {
 export interface PruebasResultsComparisonTableProps {
   items: readonly ResultsComparisonItem[]
   onOpen: (item: ResultsComparisonItem) => void
+  /** Fila cuyo resultado está abierto debajo de la tabla. */
+  activeAssignmentId?: string | null
 }
 
 export function PruebasResultsComparisonTable({
   items,
   onOpen,
+  activeAssignmentId = null,
 }: PruebasResultsComparisonTableProps) {
   const t = useTranslations("PruebasPortal.resultsComparison.table")
   const tPage = useTranslations("PruebasPortal.resultsComparison.pagination")
@@ -130,9 +133,10 @@ export function PruebasResultsComparisonTable({
             {pageRows.map((item) => (
               <tr
                 key={item.candidateProfileId}
-                className="cursor-pointer border-b border-border last:border-b-0 hover:bg-muted/30"
+                className={`cursor-pointer border-b border-border last:border-b-0 hover:bg-muted/30 ${item.assignmentId === activeAssignmentId ? "bg-muted/50" : ""}`}
                 data-testid="results-comparison-row"
                 data-assignment-id={item.assignmentId}
+                aria-current={item.assignmentId === activeAssignmentId ? "true" : undefined}
                 onClick={() => onOpen(item)}
               >
                 <td className="px-4 py-3">

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasResultsComparisonScreen } from "@/components/pruebas/results/pruebas-results-comparison-screen"
@@ -150,6 +150,22 @@ describe("psychometric results", () => {
     await pickPsychometric()
     fireEvent.click(await screen.findByRole("button", { name: "Luis Gómez" }))
     await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as2"))
+  })
+
+  // Spec docs/results-inline-integrity.md · CA-9.
+  it("CA9_PsychometricRow_OpensInlinePanel_NoDialog", async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    renderScreen()
+    await pickPsychometric()
+    fireEvent.click(await screen.findByRole("button", { name: "Luis Gómez" }))
+    const panel = await screen.findByTestId("results-detail-panel")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    const heading = within(panel).getByRole("heading", { name: "Resultado de Luis Gómez" })
+    await waitFor(() => expect(heading).toHaveFocus())
+    const before = fetchRespondents.mock.calls.length
+    fireEvent.click(within(panel).getByRole("button", { name: "Cerrar" }))
+    expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
+    await waitFor(() => expect(fetchRespondents.mock.calls.length).toBeGreaterThan(before))
   })
 
   it("explains a pre-interpretation result instead of an empty card", async () => {

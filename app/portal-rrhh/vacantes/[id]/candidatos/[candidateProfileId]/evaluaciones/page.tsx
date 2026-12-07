@@ -121,6 +121,7 @@ export default function VacancyCandidateEvaluationsPage() {
 
   const applicationIdFromQuery = searchParams?.get("applicationId") ?? ""
   const isDemoMode = searchParams?.get("demo") === "1"
+  const assignmentIdFromQuery = searchParams?.get("assignmentId") ?? null
 
   const resolved = useResolvedRecruiterVacancyPath(pathSegment, {
     pathSuffix: candidateProfileId
@@ -187,6 +188,7 @@ export default function VacancyCandidateEvaluationsPage() {
             vacancyTitle={vacancySummary.title}
             matchScorePercent={isDemoMode ? 82.5 : null}
             technicalSheetHref={technicalSheetHref}
+            initialAssignmentId={assignmentIdFromQuery}
             loadAssessments={
               isDemoMode
                 ? async () => ({ ...DEMO_SUITE, applicationId })

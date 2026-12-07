@@ -5,7 +5,7 @@ import { ProfileFitCountsLabel } from "@/components/pruebas/results/psychometric
 import { useEffect, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 
-import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
+import { PruebasResultsDetailPanel } from "@/components/pruebas/results/pruebas-results-detail-panel"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -350,17 +350,19 @@ export function PruebasResultsPsychometricPanel({
         </div>
       ) : null}
 
-      <PruebasResultsDetailModal
-        assignmentId={openItem?.assignmentId ?? null}
-        candidateName={openItem?.candidateName ?? ""}
-        kind="psychometric"
-        testTitle={testTitle}
-        onClose={() => {
-          setOpenItem(null)
-          // A summary may have been generated: refresh `hasAiSummary`.
-          setReloadToken((token) => token + 1)
-        }}
-      />
+      {openItem ? (
+        <PruebasResultsDetailPanel
+          assignmentId={openItem.assignmentId}
+          candidateName={openItem.candidateName}
+          kind="psychometric"
+          testTitle={testTitle}
+          onClose={() => {
+            setOpenItem(null)
+            // A summary may have been generated: refresh `hasAiSummary`.
+            setReloadToken((token) => token + 1)
+          }}
+        />
+      ) : null}
     </div>
   )
 }

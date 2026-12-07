@@ -12,7 +12,6 @@ import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { PsychometricInterpretation } from "@/components/pruebas/results/psychometric-interpretation"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
-import Modal from "@/components/ui/Modal"
 import {
   fetchAssignmentResult,
   resolveResultsComparisonErrorMessage,
@@ -23,16 +22,6 @@ import {
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import type { AssessmentKind } from "@/lib/pruebas/types"
 import { fractionToPercent } from "@/lib/pruebas/results-comparison"
-
-export interface PruebasResultsDetailModalProps {
-  assignmentId: string | null
-  candidateName: string
-  /** Type of the selected test, shown as a pill so the result reads in context. */
-  kind?: AssessmentKind | null
-  /** Name of the test, shown as the title of each attempt card. */
-  testTitle?: string | null
-  onClose: () => void
-}
 
 /**
  * Results only shows. Grading happens in Review (one link per attempt, below
@@ -289,25 +278,5 @@ export function AssignmentResultSessions({
           )
         })}
       </div>
-  )
-}
-
-export function PruebasResultsDetailModal({
-  assignmentId,
-  candidateName,
-  kind = null,
-  testTitle = null,
-  onClose,
-}: PruebasResultsDetailModalProps) {
-  const t = useTranslations("PruebasPortal.resultsComparison.detail")
-  return (
-    <Modal
-      isOpen={assignmentId != null}
-      onClose={onClose}
-      title={t("title", { name: candidateName })}
-      size="lg"
-    >
-      <AssignmentResultSessions assignmentId={assignmentId} kind={kind} testTitle={testTitle} />
-    </Modal>
   )
 }

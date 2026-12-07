@@ -938,6 +938,8 @@ const KanbanCard = ({
           <AssessmentStageOpenButton
             applicationId={applicationId}
             candidateName={displayName}
+            vacancyId={vacancyId}
+            candidateProfileId={sheetCandidateProfileId}
           />
         ) : null}
 
@@ -1532,6 +1534,7 @@ function VacanteDetallePage() {
   const [loadingMoveStage, setLoadingMoveStage] = useState(false);
   const [pendingStageMove, setPendingStageMove] = useState(null);
   const [assessmentPrompt, setAssessmentPrompt] = useState<AssessmentPrompt | null>(null);
+  const [assessmentPromptProfileId, setAssessmentPromptProfileId] = useState<string | null>(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
   const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
@@ -3134,6 +3137,7 @@ function VacanteDetallePage() {
         stageId,
         newStage,
         fromStage: currentStage,
+        candidateProfileId: applicant?.candidateProfileId ?? null,
         displayName: pickApplicantDisplayName(
           applicant,
           applicantIndex >= 0 ? applicantIndex : 0
@@ -3161,7 +3165,7 @@ function VacanteDetallePage() {
 
   const handleConfirmPendingStageMove = useCallback(async () => {
     if (!pendingStageMove || loadingMoveStage) return;
-    const { candidateId, applicationId, stageId, newStage } = pendingStageMove;
+    const { candidateId, applicationId, stageId, newStage, candidateProfileId } = pendingStageMove;
 
     setCandidateStageOverrides((prev) => ({ ...prev, [candidateId]: newStage }));
     setLoadingMoveStage(true);
@@ -3174,7 +3178,10 @@ function VacanteDetallePage() {
         (moveResponse as { assessmentPrompt?: unknown } | null)?.assessmentPrompt,
         applicationId
       );
-      if (prompt) setAssessmentPrompt(prompt);
+      if (prompt) {
+        setAssessmentPromptProfileId(candidateProfileId ?? null);
+        setAssessmentPrompt(prompt);
+      }
       setSnackbar({
         open: true,
         variant: "success",
@@ -5948,6 +5955,8 @@ function VacanteDetallePage() {
         <AssessmentStageSendDialog
           prompt={assessmentPrompt}
           onClose={() => setAssessmentPrompt(null)}
+          vacancyId={vacancyId}
+          candidateProfileId={assessmentPromptProfileId}
         />
       ) : null}
 

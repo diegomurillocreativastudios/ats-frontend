@@ -1,16 +1,17 @@
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasResultsComparisonScreen } from "@/components/pruebas/results/pruebas-results-comparison-screen"
 import esMessages from "@/messages/es.json"
 import type { ResultsComparison } from "@/lib/api/recruiter-assessments-results"
 
-const { listTests, listLinks, fetchComparison } = vi.hoisted(() => ({
+const { listTests, listLinks, fetchComparison, fetchResult } = vi.hoisted(() => ({
   listTests: vi.fn(),
   listLinks: vi.fn(),
   fetchComparison: vi.fn(),
+  fetchResult: vi.fn(),
 }))
 
 vi.mock("@/lib/api/recruiter-assessments-tests", () => ({
@@ -23,7 +24,7 @@ vi.mock("@/lib/api/recruiter-assessments-results", async () => {
   const actual = await vi.importActual<
     typeof import("@/lib/api/recruiter-assessments-results")
   >("@/lib/api/recruiter-assessments-results")
-  return { ...actual, fetchResultsComparison: fetchComparison }
+  return { ...actual, fetchResultsComparison: fetchComparison, fetchAssignmentResult: fetchResult }
 })
 // Recharts needs real layout; the chart gets its own manual verification.
 vi.mock("@/components/pruebas/results/pruebas-results-comparison-chart", () => ({
@@ -34,6 +35,15 @@ vi.mock("@/components/pruebas/results/pruebas-results-comparison-chart", () => (
       ))}
     </ul>
   ),
+}))
+vi.mock("@/components/pruebas/results/webcam-section", () => ({
+  WebcamSection: () => <div data-testid="webcam-section" />,
+}))
+vi.mock("@/components/pruebas/results/integrity-timeline", () => ({
+  IntegrityTimelineToggle: () => <div data-testid="integrity-timeline-toggle" />,
+}))
+vi.mock("@/components/pruebas/results/technical-ai-summary", () => ({
+  TechnicalAiSummary: () => <div data-testid="technical-ai-summary" />,
 }))
 vi.mock("@/hooks/use-is-below-lg", () => ({ useIsBelowLg: () => false }))
 
@@ -132,6 +142,28 @@ beforeEach(() => {
     link({ id: "2", testVersionId: "ver-1", versionNumber: 1, active: false }),
   ])
   fetchComparison.mockResolvedValue(comparison())
+  fetchResult.mockReset()
+  fetchResult.mockImplementation(async (assignmentId: string) => ({
+    assignmentId,
+    sessions: [
+      {
+        sessionId: `ses-${assignmentId}`,
+        attemptNumber: 1,
+        scoringStatus: "scored",
+        rawScore: 46,
+        maxScore: 50,
+        normalizedScore: 0.92,
+        openAnswers: [],
+        interpretation: null,
+        aiSummary: null,
+        profileFit: null,
+        integrityLevel: "high",
+        integrity: { level: "high", reasons: [] },
+        globalStatus: "final",
+      },
+    ],
+  }))
+  Element.prototype.scrollIntoView = vi.fn()
 })
 
 describe("PruebasResultsComparisonScreen", () => {
@@ -302,5 +334,79 @@ describe("PruebasResultsComparisonScreen", () => {
       .getByTestId("results-comparison-chart")
       .querySelectorAll("li")
     expect([...chartNames].map((n) => n.textContent)).toEqual(["Ana Perez", "Beto Ruiz"])
+  })
+})
+
+// Spec docs/results-inline-integrity.md · CA-3..CA-7.
+describe("PruebasResultsComparisonScreen · detalle en línea", () => {
+  async function openRow(index: number) {
+    await waitFor(() =>
+      expect(screen.getAllByTestId("results-comparison-row")).toHaveLength(2),
+    )
+    const row = screen.getAllByTestId("results-comparison-row")[index]
+    fireEvent.click(within(row).getByRole("button"))
+    return row
+  }
+
+  it("CA3_RowClick_OpensInlinePanel_NoDialog", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await openRow(0)
+    const panel = await screen.findByTestId("results-detail-panel")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(within(panel).getByRole("heading", { name: "Resultado de Ana Perez" })).toBeInTheDocument()
+    // Debajo de la tabla.
+    const table = screen.getAllByTestId("results-comparison-row")[0]
+    expect(table.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it("CA4_InlinePanel_ShowsSessionIntegrityAndWebcam", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await openRow(0)
+    const panel = await screen.findByTestId("results-detail-panel")
+    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as1"))
+    expect(await within(panel).findByTestId("integrity-panel")).toBeInTheDocument()
+    expect(within(panel).getByTestId("webcam-section")).toBeInTheDocument()
+    expect(within(panel).getByTestId("integrity-timeline-toggle")).toBeInTheDocument()
+    expect(within(panel).getByText("Técnica")).toBeInTheDocument()
+  })
+
+  it("CA5_OtherRowSwitches_CloseHides", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await openRow(0)
+    await screen.findByTestId("results-detail-panel")
+    await openRow(1)
+    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as2"))
+    expect(
+      within(screen.getByTestId("results-detail-panel")).getByRole("heading", { name: "Resultado de Beto Ruiz" }),
+    ).toBeInTheDocument()
+    fireEvent.click(within(screen.getByTestId("results-detail-panel")).getByRole("button", { name: "Cerrar" }))
+    expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
+  })
+
+  it("CA6_OpenPanel_FocusesTitle_MarksRow", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await openRow(0)
+    const panel = await screen.findByTestId("results-detail-panel")
+    const heading = within(panel).getByRole("heading", { name: "Resultado de Ana Perez" })
+    await waitFor(() => expect(heading).toHaveFocus())
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
+    const rows = screen.getAllByTestId("results-comparison-row")
+    expect(rows[0]).toHaveAttribute("aria-current", "true")
+    expect(rows[1]).not.toHaveAttribute("aria-current")
+  })
+
+  it("CA7_SelectionChange_ClosesPanel", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await openRow(0)
+    await screen.findByTestId("results-detail-panel")
+    fireEvent.change(screen.getByTestId("results-comparison-test"), {
+      target: { value: "test-psy" },
+    })
+    expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
   })
 })
