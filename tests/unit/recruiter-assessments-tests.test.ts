@@ -13,6 +13,7 @@ import {
   normalizeAssessmentTestsList,
   normalizeAssessmentVersion,
   normalizeVersionSnapshot,
+  publishAssessmentTest,
   resolveAssessmentErrorMessage,
   updateAssessmentTest,
 } from "@/lib/api/recruiter-assessments-tests"
@@ -595,6 +596,23 @@ describe("createAssessmentTest", () => {
         kind: "technical",
       }),
     ).rejects.toThrow("Respuesta de creación inválida")
+  })
+})
+
+describe("publishAssessmentTest", () => {
+  it("returns the latest published version id, not the test id (also with no time limit)", async () => {
+    vi.mocked(apiClient.post).mockResolvedValueOnce({
+      id: "test-1",
+      title: "IPIP",
+      kind: "psychometric",
+      versions: [
+        { id: "ver-1", versionNumber: 1, isPublished: true, durationMinutes: 20 },
+        { id: "ver-2", versionNumber: 2, isPublished: true, durationMinutes: null },
+        { id: "ver-3", versionNumber: 3, isPublished: false, durationMinutes: 30 },
+      ],
+    })
+    const version = await publishAssessmentTest("test-1")
+    expect(version?.id).toBe("ver-2")
   })
 })
 

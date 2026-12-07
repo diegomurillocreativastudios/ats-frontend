@@ -190,14 +190,14 @@ export function PsychometricTestRecommendation({
           return (
             <li key={test.testId} className="rounded-xl border border-border bg-white p-4">
               <label
-                className={`flex items-start gap-3 font-sans text-sm ${selectable ? "cursor-pointer" : "cursor-not-allowed"}`}
+                className={`relative flex items-start gap-3 font-sans text-sm ${selectable ? "cursor-pointer" : "cursor-not-allowed"}`}
               >
                 <input
                   type="checkbox"
                   checked={selectable && state.selected}
                   disabled={!selectable}
                   onChange={(event) => patch(test.testId, { selected: event.target.checked }, test)}
-                  className="peer sr-only"
+                  className="peer sr-only left-0 top-0"
                 />
                 <SelectionMark checked={selectable && state.selected} disabled={!selectable} />
                 <span className="flex min-w-0 flex-col gap-1">

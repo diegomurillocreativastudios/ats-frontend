@@ -88,7 +88,18 @@ export interface WizardDraft {
 
 export interface WizardConfirmResult {
   draft: WizardDraft
+  /** Vacío mientras la generación asíncrona no termina. */
   testId: string
+  generationRunId: string | null
+}
+
+export type WizardGenerationStatus = "Queued" | "Running" | "Succeeded" | "Failed"
+
+export interface WizardGenerationRun {
+  id: string
+  status: WizardGenerationStatus
+  assessmentTestId: string | null
+  error: { code: string | null; message: string | null } | null
 }
 
 export interface WizardPublishResult {
@@ -132,6 +143,8 @@ export type WizardErrorCode =
   | "wizard_summary_stale"
   | "generation_failed"
   | "generation_unavailable"
+  | "generation_daily_limit_reached"
+  | "generation_timeout"
   | "ipip_unavailable"
   | "ipip_already_linked"
   | "not_found"
@@ -416,10 +429,31 @@ export async function getWizardSummary(draftId: string): Promise<WizardSummary> 
   return normalizeWizardSummary(await apiClient.get(`${draftPath(draftId)}/summary`))
 }
 
+/**
+ * `confirm` responde 202: la generación con IA es asíncrona. La prueba (`testId`) aún no existe;
+ * hay que esperar `generationRunId` con `getWizardGenerationRun` antes de publicar.
+ */
 export async function confirmWizardDraft(draftId: string, configHash?: string | null): Promise<WizardConfirmResult> {
   const body = configHash ? { configHash } : {}
-  const raw = await apiClient.post(`${draftPath(draftId)}/confirm`, body)
-  return { draft: normalizeWizardDraft(asRecord(raw).draft), testId: testIdOf(raw) }
+  const raw = asRecord(await apiClient.post(`${draftPath(draftId)}/confirm`, body))
+  const draft = normalizeWizardDraft(raw.draft)
+  return {
+    draft,
+    testId: testIdOf(raw),
+    generationRunId: str(raw.generationRunId) ?? draft.generationRunId,
+  }
+}
+
+export async function getWizardGenerationRun(runId: string): Promise<WizardGenerationRun> {
+  const raw = asRecord(await apiClient.get(`${RECRUITER_PATH}/assessments/generations/${encodeURIComponent(runId)}`))
+  const status = str(raw.status)
+  const error = asRecord(raw.error)
+  return {
+    id: str(raw.id) ?? runId,
+    status: status === "Running" || status === "Succeeded" || status === "Failed" ? status : "Queued",
+    assessmentTestId: str(raw.assessmentTestId),
+    error: str(error.code) || str(error.message) ? { code: str(error.code), message: str(error.message) } : null,
+  }
 }
 
 export async function publishWizardDraft(

@@ -21,6 +21,7 @@ vi.mock("@/lib/api/recruiter-assessment-wizard", async (importOriginal) => {
     saveWizardDraft: vi.fn(),
     completeWizardStep: vi.fn(),
     confirmWizardDraft: vi.fn(),
+    getWizardGenerationRun: vi.fn(),
     publishWizardDraft: vi.fn(),
     regenerateWizardQuestion: vi.fn(),
   }
@@ -241,6 +242,58 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
 
     expect(await screen.findByText(/la generación con ia aún no está disponible/i)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: /generar evaluación/i })).toBeEnabled()
+  })
+
+  it("GenerationIsAwaitedBeforePublishIsEnabled", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.confirmWizardDraft.mockResolvedValue({
+      draft: draft({ status: "InProgress", currentStep: 3, generationRunId: "run-1" }),
+      testId: "",
+      generationRunId: "run-1",
+    })
+    mocked.getWizardGenerationRun.mockResolvedValue({ id: "run-1", status: "Running", assessmentTestId: null, error: null })
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /generar evaluación/i }))
+
+    expect(await screen.findByText(/generando la prueba con ia/i)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /aprobar y publicar/i })).toBeDisabled()
+
+    mocked.getWizardGenerationRun.mockResolvedValue({ id: "run-1", status: "Succeeded", assessmentTestId: "t-1", error: null })
+    await waitFor(() => expect(screen.getByRole("button", { name: /aprobar y publicar/i })).toBeEnabled(), { timeout: 6000 })
+    expect(testsMocked.getAssessmentTestDetail).toHaveBeenCalledWith("t-1")
+  }, 10000)
+
+  it("FailedGenerationShowsErrorAndRetriesConfirm", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.confirmWizardDraft.mockResolvedValue({
+      draft: draft({ currentStep: 3, generationRunId: "run-1" }),
+      testId: "",
+      generationRunId: "run-1",
+    })
+    mocked.getWizardGenerationRun.mockResolvedValue({
+      id: "run-1",
+      status: "Failed",
+      assessmentTestId: null,
+      error: { code: "generation_timeout", message: "La generación tardó demasiado." },
+    })
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /generar evaluación/i }))
+    expect(await screen.findByText("La generación tardó demasiado.")).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /aprobar y publicar/i })).toBeDisabled()
+
+    fireEvent.click(screen.getByRole("button", { name: /reintentar/i }))
+    await waitFor(() => expect(mocked.confirmWizardDraft).toHaveBeenCalledTimes(2))
+  })
+
+  it("DailyLimitOnConfirmIsExplained", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 3 }))
+    mocked.confirmWizardDraft.mockRejectedValue(apiError(429, { code: "generation_daily_limit_reached" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /generar evaluación/i }))
+    expect(await screen.findByText(/límite diario/i)).toBeInTheDocument()
   })
 
   it("CAF8_PublishWithTemplateMovesToApplication", async () => {

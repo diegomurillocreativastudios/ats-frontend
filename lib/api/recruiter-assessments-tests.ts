@@ -1123,6 +1123,32 @@ export async function publishAssessmentTest(
   testId: string,
 ): Promise<AssessmentVersionView | null> {
   const raw = await apiClient.post(testPath(testId, "/publish"), {})
+  const record = asRecord(raw)
+  // La respuesta es la prueba con `versions`: su `id` es el de la prueba, no el de la versión.
+  // Hay que tomar la versión publicada más reciente (sin depender de durationMinutes, que puede ser null).
+  const versionsRaw = record
+    ? Array.isArray(record.versions)
+      ? record.versions
+      : Array.isArray(record.Versions)
+        ? record.Versions
+        : null
+    : null
+  if (versionsRaw) {
+    // `isPublished` manda sobre la fecha: el backend puede no enviar `publishedAtUtc`.
+    const published = versionsRaw
+      .filter((item) => {
+        const row = asRecord(item)
+        return (
+          row !== null &&
+          (pickBoolean(row, ["isPublished", "published"]) ??
+            Boolean(pickString(row, ["publishedAtUtc", "publishedAt"])))
+        )
+      })
+      .map((item) => normalizeAssessmentVersion(item, testId))
+      .filter((item): item is AssessmentVersionView => item != null)
+      .sort((a, b) => b.versionNumber - a.versionNumber)
+    return published[0] ?? null
+  }
   return normalizeAssessmentVersion(raw, testId)
 }
 

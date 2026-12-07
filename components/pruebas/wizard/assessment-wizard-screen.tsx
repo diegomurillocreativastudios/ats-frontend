@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
-import { Check, ChevronDown, Info, Plus, X } from "lucide-react"
+import { Check, ChevronDown, Info, Loader2, Plus, X } from "lucide-react"
 
 import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
 import { DurationEstimateBanner } from "@/components/pruebas/shared/duration-estimate-banner"
@@ -18,6 +18,7 @@ import {
   getWizardDraft,
   getWizardErrorCode,
   getWizardFieldErrors,
+  getWizardGenerationRun,
   getWizardPrefill,
   getWizardSummary,
   publishWizardDraft,
@@ -64,8 +65,11 @@ const QUESTION_KIND_TO_TYPE: Record<string, WizardQuestionType> = {
   open_text: "OpenText",
 }
 const OFFLINE_RETRY_MS = 4000
+const GENERATION_POLL_MS = 2500
+const GENERATION_MAX_POLL_ERRORS = 5
 
 type SaveState = "idle" | "saving" | "saved" | "offline"
+type GenerationUiStatus = "idle" | "running" | "failed"
 
 export interface AssessmentWizardScreenProps {
   vacancyId: string
@@ -109,6 +113,11 @@ export function AssessmentWizardScreen({
   const [summaryLoading, setSummaryLoading] = useState(false)
   const [summaryError, setSummaryError] = useState(false)
 
+  const [generationRunId, setGenerationRunId] = useState<string | null>(null)
+  const [generationStatus, setGenerationStatus] = useState<GenerationUiStatus>("idle")
+  const [generationError, setGenerationError] = useState<string | null>(null)
+
+  const publishing = useRef(false)
   const dirty = useRef(false)
   const configRef = useRef<WizardConfig | null>(null)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -145,7 +154,18 @@ export function AssessmentWizardScreen({
       setSource(prefill)
       setDraft(loaded)
       setConfig(initialConfig)
-      setStep(initialStepForDraft(loaded))
+      const generationPending =
+        loaded.generationRunId !== null &&
+        loaded.assessmentTestId === null &&
+        (loaded.status === "InProgress" || loaded.status === "Confirmed")
+      if (generationPending) {
+        // Retomar la espera de una generación que quedó en curso al salir del asistente.
+        setGenerationRunId(loaded.generationRunId)
+        setGenerationStatus("running")
+        setStep("review")
+      } else {
+        setStep(initialStepForDraft(loaded))
+      }
       setTemplateTitle(initialConfig.context.name ?? "")
     } catch (error) {
       setBootError(getWizardErrorCode(error) === "not_found" ? t("errors.not_found") : t("errors.load"))
@@ -292,27 +312,93 @@ export function AssessmentWizardScreen({
     }
   }, [step, draft?.id, loadSummary])
 
-  const generate = async () => {
+  const currentDraftId = draft?.id ?? null
+
+  // La generación con IA es asíncrona: hasta que el run termine en Succeeded no se puede publicar.
+  useEffect(() => {
+    if (!currentDraftId || !generationRunId || generationStatus !== "running") return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | null = null
+    let consecutiveErrors = 0
+
+    const fail = (message: string) => {
+      setGenerationError(message)
+      setGenerationStatus("failed")
+    }
+
+    const poll = async () => {
+      try {
+        const run = await getWizardGenerationRun(generationRunId)
+        if (cancelled) return
+        consecutiveErrors = 0
+        if (run.status === "Succeeded") {
+          const testId = run.assessmentTestId ?? (await getWizardDraft(currentDraftId)).assessmentTestId
+          if (cancelled) return
+          setDraft((previous) =>
+            previous ? { ...previous, status: "Confirmed", assessmentTestId: testId ?? previous.assessmentTestId } : previous,
+          )
+          setGenerationRunId(null)
+          setGenerationStatus("idle")
+          return
+        }
+        if (run.status === "Failed") {
+          fail(run.error?.message || t("errors.generation_failed"))
+          return
+        }
+      } catch {
+        if (cancelled) return
+        consecutiveErrors += 1
+        if (consecutiveErrors >= GENERATION_MAX_POLL_ERRORS) {
+          fail(t("errors.generation_failed"))
+          return
+        }
+      }
+      timer = setTimeout(() => void poll(), GENERATION_POLL_MS)
+    }
+
+    void poll()
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+    }
+  }, [currentDraftId, generationRunId, generationStatus, t])
+
+  const startGeneration = async (configHash?: string | null) => {
     if (!draft) return
     setAlert(null)
     setBusy(true)
     try {
       await flushSave()
-      const result = await confirmWizardDraft(draft.id, summary?.configHash)
+      const result = await confirmWizardDraft(draft.id, configHash)
       setDraft(result.draft)
       setStep("review")
+      setGenerationError(null)
+      if (result.draft.assessmentTestId || !result.generationRunId) {
+        setGenerationRunId(null)
+        setGenerationStatus("idle")
+      } else {
+        setGenerationRunId(result.generationRunId)
+        setGenerationStatus("running")
+      }
     } catch (error) {
       const code = getWizardErrorCode(error)
       if (code === "wizard_summary_stale") {
         setAlert(t("errors.wizard_summary_stale"))
         await loadSummary(draft.id)
+      } else if (code === "generation_unavailable") {
+        setAlert(t("errors.generation_unavailable"))
+      } else if (code === "generation_daily_limit_reached") {
+        setAlert(t("errors.generation_daily_limit_reached"))
       } else {
-        setAlert(code === "generation_unavailable" ? t("errors.generation_unavailable") : t("errors.generation_failed"))
+        setAlert(t("errors.generation_failed"))
       }
     } finally {
       setBusy(false)
     }
   }
+
+  const generate = () => startGeneration(summary?.configHash)
+  const retryGeneration = () => startGeneration()
 
   const loadReviewDetail = useCallback(async (testId: string) => {
     setReviewLoading(true)
@@ -348,7 +434,8 @@ export function AssessmentWizardScreen({
   }
 
   const publish = async () => {
-    if (!draft) return
+    if (!draft || publishing.current || generationStatus !== "idle" || !draft.assessmentTestId) return
+    publishing.current = true
     setAlert(null)
     setBusy(true)
     try {
@@ -362,6 +449,7 @@ export function AssessmentWizardScreen({
       const messages = getWizardFieldErrors(error).map((item) => item.message)
       setAlert(messages.length > 0 ? `${t("errors.publish")} ${messages.join(" ")}` : t("errors.publish"))
     } finally {
+      publishing.current = false
       setBusy(false)
     }
   }
@@ -440,6 +528,10 @@ export function AssessmentWizardScreen({
           ) : step === "review" ? (
             <ReviewStep
               busy={busy}
+              generationStatus={generationStatus}
+              generationError={generationError}
+              hasTest={Boolean(draft.assessmentTestId)}
+              onRetryGeneration={retryGeneration}
               requestedCount={config?.configuration.questionCount ?? null}
               detail={reviewDetail}
               loadingPreview={reviewLoading}
@@ -761,11 +853,11 @@ function ConfigurationStep({
             return (
               <label
                 key={type}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-sans text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vo-purple ${
+                className={`relative inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 font-sans text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-vo-purple ${
                   checked ? "border-vo-purple bg-muted font-medium text-emerald-900" : "border-border text-foreground hover:bg-muted/60"
                 }`}
               >
-                <input type="checkbox" className="sr-only" checked={checked} onChange={() => toggleType(type)} />
+                <input type="checkbox" className="sr-only left-0 top-0" checked={checked} onChange={() => toggleType(type)} />
                 {checked ? <Check className="size-3.5" aria-hidden /> : null}
                 {t(`questionTypes.${type}`)}
               </label>
@@ -873,6 +965,10 @@ function keyFor(name: string, index: number) {
 
 function ReviewStep({
   busy,
+  generationStatus,
+  generationError,
+  hasTest,
+  onRetryGeneration,
   detail,
   requestedCount,
   loadingPreview,
@@ -888,6 +984,10 @@ function ReviewStep({
   onPublish,
 }: {
   busy: boolean
+  generationStatus: GenerationUiStatus
+  generationError: string | null
+  hasTest: boolean
+  onRetryGeneration: () => void
   detail: AssessmentTestDetailView | null
   requestedCount: number | null
   loadingPreview: boolean
@@ -920,7 +1020,24 @@ function ReviewStep({
     <>
       <StepHeading title={t("review.heading")} lead={t("review.lead")} />
 
-      {loadingPreview && !detail ? (
+      {generationStatus === "running" ? (
+        <div role="status" className="flex items-start gap-3 rounded-xl border border-border bg-muted/40 p-5 font-sans text-sm">
+          <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-emerald-800 motion-reduce:animate-none" aria-hidden />
+          <div>
+            <p className="font-medium text-foreground">{t("review.generating")}</p>
+            <p className="mt-1 text-muted-foreground">{t("review.generatingHint")}</p>
+          </div>
+        </div>
+      ) : generationStatus === "failed" ? (
+        <ErrorState
+          title={generationError ?? t("errors.generation_failed")}
+          action={
+            <Button variant="outline" onClick={onRetryGeneration} loading={busy} disabled={busy}>
+              {t("errors.retry")}
+            </Button>
+          }
+        />
+      ) : loadingPreview && !detail ? (
         <div aria-label={t("review.previewLoading")}>
           <LoadingSkeleton variant="list" rows={3} />
         </div>
@@ -936,7 +1053,7 @@ function ReviewStep({
       ) : questions.length === 0 ? (
         <div className="rounded-xl border border-border bg-muted/40 p-5 font-sans text-sm text-muted-foreground">
           <p>{t("review.previewEmpty")}</p>
-          <Button variant="outline" className="mt-3" onClick={onEditQuestions}>
+          <Button variant="outline" className="mt-3" onClick={onEditQuestions} disabled={!hasTest}>
             {t("review.editQuestions")}
           </Button>
         </div>
@@ -1089,7 +1206,11 @@ function ReviewStep({
         ) : null}
       </div>
       <div className="mt-7">
-        <Button onClick={onPublish} loading={busy} disabled={busy || regeneratingQuestionId !== null}>
+        <Button
+          onClick={onPublish}
+          loading={busy}
+          disabled={busy || regeneratingQuestionId !== null || generationStatus !== "idle" || !hasTest}
+        >
           {t("review.publish")}
         </Button>
       </div>
