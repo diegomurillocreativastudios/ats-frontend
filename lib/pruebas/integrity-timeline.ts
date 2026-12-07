@@ -12,6 +12,9 @@ export type TimelineEventType =
   | "paste"
   | "parallel_tab"
   | "device_changed"
+  | "webcam_snapshot"
+  | "camera_lost"
+  | "camera_restored"
 
 export interface TimelineEvent {
   type: TimelineEventType
@@ -23,6 +26,10 @@ export interface TimelineEvent {
   chars: number | null
   /** Extracto (máx. 500) solo en pegados dentro de la respuesta de una prueba técnica. */
   excerpt: string | null
+  /** webcam_snapshot: id de la foto (se pide como imagen autenticada). */
+  snapshotId: string | null
+  /** webcam_snapshot: personas contadas; `null` = sin analizar. */
+  faces: number | null
 }
 
 export interface TimelineQuestion {
@@ -52,6 +59,9 @@ const EVENT_TYPES: ReadonlySet<string> = new Set([
   "paste",
   "parallel_tab",
   "device_changed",
+  "webcam_snapshot",
+  "camera_lost",
+  "camera_restored",
 ])
 
 function rec(value: unknown): Record<string, unknown> | null {
@@ -80,6 +90,8 @@ function normalizeEvent(raw: unknown): TimelineEvent | null {
     target: oneOf(r.target, ["answer", "other"]),
     chars: num(r.chars),
     excerpt: typeof r.excerpt === "string" && r.excerpt.trim() ? r.excerpt : null,
+    snapshotId: typeof r.snapshotId === "string" && r.snapshotId ? r.snapshotId : null,
+    faces: num(r.faces),
   }
 }
 

@@ -4,6 +4,7 @@ import { apiClient } from "@/lib/api"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 import type { CandidateQuestionOption } from "@/lib/candidato/candidate-assessments"
+import { normalizeWebcamSettings, startBody, type WebcamConsent, type WebcamTakeSettings } from "@/lib/candidato/webcam"
 
 /**
  * T2785: toma anónima de una prueba por el token del enlace del correo.
@@ -68,6 +69,8 @@ export interface PublicTake {
   answers: Record<string, unknown>
   /** T2799: preguntas respondidas antes de la interrupción (solo lectura). */
   lockedIds: string[]
+  /** Webcam: `null` = sin cámara (flujo de siempre). */
+  webcam: WebcamTakeSettings | null
 }
 
 export interface PublicTakeSession {
@@ -111,9 +114,13 @@ export type PublicTakeErrorCode =
   | "rate_limited"
   | "unanswered_required"
   | "answer_locked"
+  | "webcam_consent_required"
+  | "webcam_snapshot_required"
   | "unknown"
 
 const KNOWN_CODES = new Set<string>([
+  "webcam_consent_required",
+  "webcam_snapshot_required",
   "link_invalid",
   "assessment_expired",
   "assessment_completed",
@@ -270,6 +277,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     questions,
     answers,
     lockedIds,
+    webcam: normalizeWebcamSettings(r.webcam),
   }
 }
 
@@ -289,13 +297,16 @@ export async function getPublicTake(token: string): Promise<PublicTake> {
   return take
 }
 
-export async function startPublicTake(token: string): Promise<PublicTakeSession> {
+export async function startPublicTake(
+  token: string,
+  consent: WebcamConsent | null = null,
+): Promise<PublicTakeSession> {
   // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
   const r =
     rec(
       await apiClient.request(takePath(token, "/start"), {
         method: "POST",
-        body: JSON.stringify({}),
+        body: startBody(consent),
         headers: takeDeviceHeaders(),
       }),
     ) ?? {}

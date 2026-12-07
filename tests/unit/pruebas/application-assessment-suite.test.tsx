@@ -1,8 +1,11 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { NextIntlClientProvider } from "next-intl"
+import { describe, expect, it, vi } from "vitest"
 
 import { ApplicationAssessmentSuiteView } from "@/components/rrhh/application-assessment-suite-view"
 import type { ApplicationAssessmentsResponse } from "@/lib/api/recruiter-application-assessments"
+import * as results from "@/lib/api/recruiter-assessments-results"
+import esMessages from "@/messages/es.json"
 
 const SUITE_FIXTURE: ApplicationAssessmentsResponse = {
   applicationId: "app-1",
@@ -83,14 +86,21 @@ const SUITE_FIXTURE: ApplicationAssessmentsResponse = {
 
 describe("ApplicationAssessmentSuiteView", () => {
   it("renders all suite tabs and switches between multiple technical and psychometric tests", async () => {
+    // La psicométrica muestra su resultado en la misma vista: se pide al endpoint de resultados.
+    const fetchResult = vi.spyOn(results, "fetchAssignmentResult").mockResolvedValue({
+      assignmentId: "asg-psy-1",
+      sessions: [],
+    } as unknown as Awaited<ReturnType<typeof results.fetchAssignmentResult>>)
     render(
-      <ApplicationAssessmentSuiteView
-        applicationId="app-1"
-        candidateName="Lucía Paredes"
-        vacancyTitle="Senior Backend"
-        matchScorePercent={79.5}
-        loadAssessments={async () => SUITE_FIXTURE}
-      />,
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <ApplicationAssessmentSuiteView
+          applicationId="app-1"
+          candidateName="Lucía Paredes"
+          vacancyTitle="Senior Backend"
+          matchScorePercent={79.5}
+          loadAssessments={async () => SUITE_FIXTURE}
+        />
+      </NextIntlClientProvider>,
     )
 
     await waitFor(() =>
@@ -120,5 +130,7 @@ describe("ApplicationAssessmentSuiteView", () => {
 
     fireEvent.click(screen.getByTestId("suite-tab-asg-psy-1"))
     expect(screen.getByTestId("suite-psychometric-panel")).toBeInTheDocument()
+    expect(screen.getByTestId("suite-psychometric-result")).toBeInTheDocument()
+    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("asg-psy-1"))
   })
 })

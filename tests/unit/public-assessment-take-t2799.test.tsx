@@ -91,7 +91,7 @@ describe("PublicAssessmentTake T2799: retomar", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Continuar" }))
     // La primera pregunta sin responder es la 2; la 1 cuenta como respondida y se salta.
     expect(await screen.findByText("Segunda")).toBeInTheDocument()
-    expect(api.startPublicTake).toHaveBeenCalledWith("tok")
+    expect(api.startPublicTake).toHaveBeenCalledWith("tok", null)
     expect(api.getPublicTake).toHaveBeenCalledTimes(2)
     expect(screen.getByText("Respondidas 1 de 2")).toBeInTheDocument()
   })

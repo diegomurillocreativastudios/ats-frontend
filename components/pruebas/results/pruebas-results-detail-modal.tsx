@@ -2,6 +2,7 @@
 
 import { IntegrityChip, IntegrityPanel } from "@/components/pruebas/shared/integrity-risk"
 import { IntegrityTimelineToggle } from "@/components/pruebas/results/integrity-timeline"
+import { WebcamSection } from "@/components/pruebas/results/webcam-section"
 import { TechnicalAiSummary } from "@/components/pruebas/results/technical-ai-summary"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
@@ -51,19 +52,30 @@ function OpenAnswerRow({ answer }: { answer: AssignmentOpenAnswer }) {
         </p>
         <span
           data-testid="results-comparison-answer-status"
-          data-reviewed={answer.reviewed}
+          data-reviewed={answer.graded}
           className={`inline-flex w-fit shrink-0 items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${
-            answer.reviewed
+            answer.graded
               ? "border-emerald-300 bg-emerald-50 text-emerald-900"
               : "border-amber-300 bg-amber-50 text-amber-800"
           }`}
         >
-          {answer.reviewed ? t("reviewed") : t("notReviewed")}
+          {answer.graded ? t("reviewed") : t("notReviewed")}
         </span>
       </div>
       <p className="whitespace-pre-wrap rounded-md border border-slate-200 bg-slate-50 p-3 font-sans text-sm text-foreground">
         {answer.text || t("noAnswerText")}
       </p>
+      {!answer.reviewed && answer.aiSuggestion?.status === "accepted" && answer.aiSuggestion.points != null ? (
+        <p
+          className="font-sans text-sm text-foreground"
+          data-testid="results-comparison-answer-ai-points"
+        >
+          {t("aiAwardedPoints", {
+            points: answer.aiSuggestion.points,
+            max: answer.maxPoints,
+          })}
+        </p>
+      ) : null}
       {answer.reviewed && answer.manualPoints != null ? (
         <p
           className="font-sans text-sm text-foreground"
@@ -79,13 +91,22 @@ function OpenAnswerRow({ answer }: { answer: AssignmentOpenAnswer }) {
   )
 }
 
-export function PruebasResultsDetailModal({
+/**
+ * Resultado de un assignment (intentos, integridad, cámara, interpretación). Lo usan el modal de
+ * resultados y la vista de evaluaciones de una postulación.
+ */
+export function AssignmentResultSessions({
   assignmentId,
-  candidateName,
   kind = null,
   testTitle = null,
-  onClose,
-}: PruebasResultsDetailModalProps) {
+  hideKindBadge = false,
+}: {
+  assignmentId: string | null
+  kind?: AssessmentKind | null
+  testTitle?: string | null
+  /** Cuando el contexto ya dice el tipo de prueba (p. ej. la pestaña de la suite). */
+  hideKindBadge?: boolean
+}) {
   const t = useTranslations("PruebasPortal.resultsComparison.detail")
   const tErrors = useTranslations("PruebasPortal.resultsComparison.errors")
   const tKind = useTranslations("PruebasPortal.results.kind")
@@ -138,14 +159,8 @@ export function PruebasResultsDetailModal({
   )
 
   return (
-    <Modal
-      isOpen={assignmentId != null}
-      onClose={onClose}
-      title={t("title", { name: candidateName })}
-      size="lg"
-    >
       <div className="flex flex-col gap-4" data-testid="results-comparison-detail">
-        {kind ? (
+        {kind && !hideKindBadge ? (
           <AssessmentTypeBadge kind={kind} label={tKind(kind)} />
         ) : null}
         {isLoading ? <LoadingSkeleton rows={3} /> : null}
@@ -214,6 +229,7 @@ export function PruebasResultsDetailModal({
               ) : session.integrityLevel ? (
                 <IntegrityChip level={session.integrityLevel} />
               ) : null}
+              {assignmentId ? <WebcamSection assignmentId={assignmentId} sessionId={session.sessionId} /> : null}
               {assignmentId && kind === "technical" && (session.integrity || session.integrityLevel) ? (
                 <IntegrityTimelineToggle
                   assignmentId={assignmentId}
@@ -260,7 +276,7 @@ export function PruebasResultsDetailModal({
                   ))}
                 </ul>
               )}
-              {session.openAnswers.some((answer) => !answer.reviewed) ? (
+              {session.openAnswers.some((answer) => !answer.graded) ? (
                 <Link
                   href={`${PRUEBAS_HOME_HREF}/revision/${encodeURIComponent(session.sessionId)}`}
                   className="inline-flex min-h-11 w-fit items-center font-sans text-sm font-medium text-slate-700 underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
@@ -273,6 +289,25 @@ export function PruebasResultsDetailModal({
           )
         })}
       </div>
+  )
+}
+
+export function PruebasResultsDetailModal({
+  assignmentId,
+  candidateName,
+  kind = null,
+  testTitle = null,
+  onClose,
+}: PruebasResultsDetailModalProps) {
+  const t = useTranslations("PruebasPortal.resultsComparison.detail")
+  return (
+    <Modal
+      isOpen={assignmentId != null}
+      onClose={onClose}
+      title={t("title", { name: candidateName })}
+      size="lg"
+    >
+      <AssignmentResultSessions assignmentId={assignmentId} kind={kind} testTitle={testTitle} />
     </Modal>
   )
 }

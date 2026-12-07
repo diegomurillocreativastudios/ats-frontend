@@ -1,4 +1,6 @@
-import { apiClient, type ApiClientError } from "@/lib/api"
+import { apiClient, resolveBffUrl, type ApiClientError } from "@/lib/api"
+import { normalizeAiSuggestion, type ReviewAiSuggestion } from "@/lib/api/recruiter-assessments-reviews"
+import { normalizeWebcamSnapshotList, type WebcamSnapshotList } from "@/lib/pruebas/webcam-snapshots"
 import {
   normalizeProfileFit,
   normalizeProfileFitCounts,
@@ -93,8 +95,14 @@ export interface AssignmentOpenAnswer {
   prompt: string
   text: string
   maxPoints: number
+  /** Puntos que puso una persona. */
   manualPoints: number | null
+  /** Lo calificó una persona. */
   reviewed: boolean
+  /** Cuenta como calificada: una persona la calificó o la IA la aceptó (la que manda el badge). */
+  graded: boolean
+  /** Sugerencia de la IA (solo RRHH); `null` si la respuesta no pasó por IA. */
+  aiSuggestion: ReviewAiSuggestion | null
 }
 
 export type AssignmentSessionScoring = "scored" | "pending_review" | "other"
@@ -426,14 +434,17 @@ export function normalizeAssignmentOpenAnswer(
   const answerId = pickString(record, ["answerId", "AnswerId"])
   if (!answerId) return null
   const manualPoints = pickNumberOrNull(record, ["manualPoints", "ManualPoints"])
+  const reviewed = pickBoolean(record, ["reviewed", "Reviewed"]) ?? manualPoints != null
   return {
     answerId,
     prompt: pickString(record, ["prompt", "Prompt"]) ?? "",
     text: pickString(record, ["text", "Text"]) ?? "",
     maxPoints: pickNumberOrNull(record, ["maxPoints", "MaxPoints"]) ?? 0,
     manualPoints,
-    reviewed:
-      pickBoolean(record, ["reviewed", "Reviewed"]) ?? manualPoints != null,
+    reviewed,
+    // `graded` manda el badge. Sin ese campo (backend anterior) se usa lo de siempre.
+    graded: pickBoolean(record, ["graded", "Graded"]) ?? reviewed,
+    aiSuggestion: normalizeAiSuggestion(record.aiSuggestion ?? record.AiSuggestion),
   }
 }
 
@@ -904,3 +915,39 @@ export function classifyIntegrityTimelineError(error: unknown): IntegrityTimelin
   return "generic"
 }
 
+
+const webcamPath = (assignmentId: string) =>
+  `${ASSESSMENTS_PATH}/assignments/${encodeURIComponent(assignmentId)}/webcam-snapshots`
+
+/** Fotos de la cámara de un intento; sin `sessionId` devuelve el último intento. */
+export async function fetchWebcamSnapshots(
+  assignmentId: string,
+  sessionId?: string | null,
+): Promise<WebcamSnapshotList> {
+  const query = sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ""
+  const list = normalizeWebcamSnapshotList(await apiClient.get(`${webcamPath(assignmentId)}${query}`))
+  if (!list) throw new Error("Respuesta de fotos de cámara inválida")
+  return list
+}
+
+/**
+ * Imagen de una foto como `Blob` (la respuesta es `image/*` con `no-store`). Va por el BFF con la
+ * sesión del reclutador: una `<img src>` directa no llevaría la autenticación.
+ */
+export async function fetchWebcamSnapshotBlob(
+  assignmentId: string,
+  snapshotId: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  const response = await fetch(resolveBffUrl(`${webcamPath(assignmentId)}/${encodeURIComponent(snapshotId)}`), {
+    method: "GET",
+    credentials: "include",
+    signal,
+  })
+  if (!response.ok) {
+    const error = new Error(`Foto no disponible (${response.status})`) as ApiClientError
+    error.status = response.status
+    throw error
+  }
+  return response.blob()
+}

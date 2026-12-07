@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { AssessmentGlobalResultReport } from "@/components/pruebas/results/assessment-global-result-report"
+import { AssignmentResultSessions } from "@/components/pruebas/results/pruebas-results-detail-modal"
 import {
   fetchApplicationAssessments,
   type ApplicationAssessmentsResponse,
@@ -289,6 +290,15 @@ export function ApplicationAssessmentSuiteView({
               Ver perfil de dimensiones
               <ExternalLink className="h-4 w-4" aria-hidden />
             </Link>
+          </div>
+          {/* Resultado completo aquí mismo: dimensiones, interpretación, integridad y cámara. */}
+          <div className="mt-5" data-testid="suite-psychometric-result">
+            <AssignmentResultSessions
+              assignmentId={selected.assignmentId}
+              kind="psychometric"
+              testTitle={selected.assessmentTitle}
+              hideKindBadge
+            />
           </div>
         </section>
       ) : (

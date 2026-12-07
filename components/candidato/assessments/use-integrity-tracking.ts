@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react"
 import {
   INTEGRITY_FLUSH_INTERVAL_MS,
+  type IntegrityEvent,
   createBffIntegritySender,
   createIntegrityQueue,
   integrityChannelName,
@@ -27,6 +28,8 @@ interface Options {
 export interface IntegrityTracking {
   /** Envía ya lo pendiente (antes de `submit`). Nunca falla. */
   flush: () => Promise<void>
+  /** Encola una señal (p. ej. `camera_lost`); sale en el siguiente lote. */
+  push: (event: IntegrityEvent) => void
 }
 
 /**
@@ -156,5 +159,7 @@ export function useIntegrityTracking({
     await queue.flush()
   }, [queue, leaveQuestion])
 
-  return { flush }
+  const push = useCallback((event: IntegrityEvent) => queue.push(event), [queue])
+
+  return { flush, push }
 }

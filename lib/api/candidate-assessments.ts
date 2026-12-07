@@ -3,6 +3,7 @@ import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
+import { normalizeWebcamSettings, startBody, type WebcamConsent } from "@/lib/candidato/webcam"
 import type {
   CandidateAssessmentAssignmentDetail,
   CandidateAssessmentAssignmentSummary,
@@ -32,6 +33,8 @@ export type CandidateAssessmentErrorCode =
   | "retry_not_authorized"
   | "unanswered_required"
   | "answer_locked"
+  | "webcam_consent_required"
+  | "webcam_snapshot_required"
 
 const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "not_found",
@@ -46,6 +49,8 @@ const KNOWN_ERROR_CODES = new Set<CandidateAssessmentErrorCode>([
   "retry_not_authorized",
   "unanswered_required",
   "answer_locked",
+  "webcam_consent_required",
+  "webcam_snapshot_required",
 ])
 
 const STATUS_FROM_API: Record<string, CandidateAssignmentStatus> = {
@@ -384,7 +389,12 @@ export function normalizeCandidateAssessmentTakePayload(
   const sessionRaw = record.session ?? record.Session
   const session =
     sessionRaw == null ? null : normalizeCandidateAssessmentSession(sessionRaw)
-  return { assignment, questions, session }
+  return {
+    assignment,
+    questions,
+    session,
+    webcam: normalizeWebcamSettings(record.webcam ?? record.Webcam),
+  }
 }
 
 export function getCandidateAssessmentErrorCode(
@@ -463,11 +473,12 @@ export async function getMyAssessmentTake(
 
 export async function startOrResumeMyAssessmentSession(
   assignmentId: string,
+  consent: WebcamConsent | null = null,
 ): Promise<CandidateAssessmentSession> {
   // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
   const raw = await apiClient.request(
     `${ASSIGNMENTS_PATH}/${encodeURIComponent(assignmentId)}/sessions`,
-    { method: "POST", body: JSON.stringify({}), headers: takeDeviceHeaders() },
+    { method: "POST", body: startBody(consent), headers: takeDeviceHeaders() },
   )
   const session = normalizeCandidateAssessmentSession(raw)
   if (!session) {

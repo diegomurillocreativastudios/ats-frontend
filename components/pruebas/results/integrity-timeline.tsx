@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { FacesBadge, SnapshotThumb, SnapshotViewer } from "@/components/pruebas/results/webcam-section"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import {
   classifyIntegrityTimelineError,
@@ -105,6 +106,16 @@ function IntegrityTimelineBody({ assignmentId, sessionId }: { assignmentId: stri
 
 function TimelineContent({ timeline }: { timeline: IntegrityTimelineData }) {
   const t = useTranslations("PruebasPortal.integrity.timeline")
+  const [viewing, setViewing] = useState<string | null>(null)
+
+  // Fotos de la línea de tiempo (en orden) para el visor, que navega entre ellas.
+  const photos = [...timeline.questions.flatMap((q) => q.events.map((e) => ({ e, order: q.order }))), ...timeline.outsideQuestions.map((e) => ({ e, order: null }))]
+    .filter(({ e }) => e.type === "webcam_snapshot" && e.snapshotId)
+    .map(({ e, order }) => ({ id: e.snapshotId as string, atUtc: e.atUtc, faces: e.faces, questionOrder: order }))
+    .sort((a, b) => Date.parse(a.atUtc) - Date.parse(b.atUtc))
+  const viewingIndex = viewing ? photos.findIndex((p) => p.id === viewing) : -1
+  const openPhoto = (id: string) => setViewing(id)
+
   return (
     <section
       aria-label={t("title")}
@@ -134,7 +145,7 @@ function TimelineContent({ timeline }: { timeline: IntegrityTimelineData }) {
                   {t("pastedShare", { percent })}
                 </p>
               ) : null}
-              <EventList events={question.events} />
+              <EventList events={question.events} assignmentId={timeline.assignmentId} onOpenPhoto={openPhoto} />
             </li>
           )
         })}
@@ -145,14 +156,29 @@ function TimelineContent({ timeline }: { timeline: IntegrityTimelineData }) {
           className="flex flex-col gap-2 rounded-lg border border-border bg-background p-3"
         >
           <h4 className="font-sans text-sm font-semibold text-foreground">{t("general")}</h4>
-          <EventList events={timeline.outsideQuestions} />
+          <EventList events={timeline.outsideQuestions} assignmentId={timeline.assignmentId} onOpenPhoto={openPhoto} />
         </section>
       ) : null}
+      <SnapshotViewer
+        assignmentId={timeline.assignmentId}
+        items={photos}
+        index={viewingIndex >= 0 ? viewingIndex : null}
+        onIndexChange={(i) => setViewing(photos[i]?.id ?? null)}
+        onClose={() => setViewing(null)}
+      />
     </section>
   )
 }
 
-function EventList({ events }: { events: TimelineEvent[] }) {
+function EventList({
+  events,
+  assignmentId,
+  onOpenPhoto,
+}: {
+  events: TimelineEvent[]
+  assignmentId: string
+  onOpenPhoto: (snapshotId: string) => void
+}) {
   const t = useTranslations("PruebasPortal.integrity.timeline")
   if (events.length === 0) {
     return <p className="font-sans text-sm text-muted-foreground">{t("noSignals")}</p>
@@ -160,13 +186,21 @@ function EventList({ events }: { events: TimelineEvent[] }) {
   return (
     <ul className="flex flex-col gap-2">
       {events.map((event, index) => (
-        <EventRow key={`${event.type}-${event.atUtc}-${index}`} event={event} />
+        <EventRow key={`${event.type}-${event.atUtc}-${index}`} event={event} assignmentId={assignmentId} onOpenPhoto={onOpenPhoto} />
       ))}
     </ul>
   )
 }
 
-function EventRow({ event }: { event: TimelineEvent }) {
+function EventRow({
+  event,
+  assignmentId,
+  onOpenPhoto,
+}: {
+  event: TimelineEvent
+  assignmentId: string
+  onOpenPhoto: (snapshotId: string) => void
+}) {
   const t = useTranslations("PruebasPortal.integrity.timeline")
   const locale = useLocale()
   return (
@@ -176,6 +210,17 @@ function EventRow({ event }: { event: TimelineEvent }) {
       </time>
       <div className="flex min-w-0 flex-col gap-1">
         <span>{eventText(event, t)}</span>
+        {event.type === "webcam_snapshot" ? (
+          event.snapshotId ? (
+            <SnapshotThumb
+              assignmentId={assignmentId}
+              snapshot={{ id: event.snapshotId, atUtc: event.atUtc, faces: event.faces }}
+              onOpen={() => onOpenPhoto(event.snapshotId as string)}
+            />
+          ) : (
+            <FacesBadge faces={event.faces} />
+          )
+        ) : null}
         {event.type === "paste" && event.excerpt ? (
           <blockquote className="max-h-32 overflow-y-auto whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-xs text-muted-foreground">
             {event.excerpt}
@@ -206,5 +251,11 @@ function eventText(event: TimelineEvent, t: Translate): string {
       return t("events.parallel_tab")
     case "device_changed":
       return t("events.device_changed")
+    case "webcam_snapshot":
+      return t("events.webcam_snapshot")
+    case "camera_lost":
+      return t("events.camera_lost")
+    case "camera_restored":
+      return t("events.camera_restored", { seconds: Math.round(event.durationSeconds ?? 0) })
   }
 }

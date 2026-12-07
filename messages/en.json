@@ -2231,6 +2231,7 @@
         "reviewed": "Graded",
         "notReviewed": "Not graded",
         "awardedPoints": "Points awarded: {points} / {max}",
+        "aiAwardedPoints": "AI points: {points} / {max}",
         "goToReview": "Go to Review to grade"
       },
       "interpretation": {
@@ -2845,7 +2846,10 @@
           "paste_answer": "Pasted {chars, plural, one {# character} other {# characters}} into their answer",
           "paste_other": "Pasted {chars, plural, one {# character} other {# characters}} outside the answer",
           "parallel_tab": "Opened the test in another tab",
-          "device_changed": "Continued from another device"
+          "device_changed": "Continued from another device",
+          "webcam_snapshot": "Photo",
+          "camera_lost": "The camera turned off",
+          "camera_restored": "The camera came back after {seconds} s"
         }
       },
       "heading": "Integrity risk",
@@ -2873,6 +2877,39 @@
         "resumed_by_recruiter": "The attempt was resumed with HR permission",
         "seen_before_cut": "Viewed {count, plural, one {# question} other {# questions}} before the time cut-off",
         "auto_submitted_at_deadline": "Submitted automatically when time ran out"
+      }
+    },
+    "webcam": {
+      "title": "Camera",
+      "note": "We only count how many people appear in each photo. Confirming that it is the same person is up to the selection team.",
+      "summaryPhotos": "{count, plural, one {# photo} other {# photos}}",
+      "summaryNoFace": "{count} with no person",
+      "summaryMultiple": "{count} with more than one person",
+      "summaryConsent": "Consent accepted on {date} ({version})",
+      "filterLabel": "Photo filter",
+      "filterAll": "All",
+      "filterAlerts": "Alerts only",
+      "noAlerts": "There are no photos with alerts.",
+      "loading": "Loading camera photos…",
+      "error": "Could not load the camera photos.",
+      "notFound": "The attempt was not found or you do not have access.",
+      "retry": "Try again",
+      "unavailable": "Photo not available",
+      "unanalyzed": "Not analyzed",
+      "faces": {
+        "one": "1 person",
+        "none": "No person",
+        "many": "{count} people"
+      },
+      "question": "Question {order}",
+      "photo": "Photo",
+      "open": "Open photo from {time}",
+      "viewer": {
+        "title": "Camera photo",
+        "position": "Photo {current} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "close": "Close"
       }
     }
   },
@@ -7862,6 +7899,50 @@
       "notice": "Your test was interrupted because time ran out. You can continue with the questions you missed; the ones you already answered can't be changed.",
       "button": "Continue"
     },
-    "locked": "Answered before the interruption"
+    "locked": "Answered before the interruption",
+    "webcam": {
+      "title": "Use of your camera during the test",
+      "resumeTitle": "Turn on your camera to continue the test",
+      "resumeNotice": "Your test is still open and the time keeps running.",
+      "intro": "To confirm that you take the test on your own, your camera will take periodic photos during the assessment.",
+      "noFaceRecognition": "We only check that there is one person in front of the camera. Facial recognition is not used and your face is not compared with other images.",
+      "visibility": "Only the {company} selection team can see the photos, and only for this vacancy.",
+      "companyFallback": "the company",
+      "storage": "They are stored privately as part of your selection process record.",
+      "arco": "You can exercise your ARCO rights according to the <link>privacy notice</link>.",
+      "needCamera": "You need a working camera to take this test.",
+      "consent": "I have read and accept the use of my camera during this test.",
+      "consentVersion": "Notice version: {version}",
+      "start": "Turn on camera and start",
+      "resumeStart": "Turn on camera and continue",
+      "startWithoutCamera": "Start without camera",
+      "waitingPermission": "Waiting for camera permission…",
+      "preparing": "Preparing your camera…",
+      "retry": "Try again",
+      "consentChanged": "The camera notice has changed. Read it and accept it again.",
+      "previewLabel": "Preview of your camera",
+      "active": "Camera on",
+      "errors": {
+        "denied": "You did not allow camera access. Click the camera icon in the address bar, choose \"Allow\" and press Try again.",
+        "notFound": "We could not find a camera on this device. Connect a camera and press Try again.",
+        "inUse": "Another application is using the camera. Close it and press Try again.",
+        "unsupported": "Your browser does not allow camera use on this page. Open the test in a recent version of Chrome, Edge, Firefox or Safari.",
+        "unknown": "We could not turn on your camera. Press Try again.",
+        "optional": "We could not turn on your camera. You can start the test without it.",
+        "firstSnapshot": "We could not send the first photo. Check your connection and press Try again.",
+        "covered": "Your camera seems to be covered or has no light. Uncover it or light the room and press Try again.",
+        "previewDark": "Your camera looks black: it seems to be covered or has no light. Uncover it or light the room to be able to start."
+      },
+      "lost": {
+        "title": "Turn your camera back on to continue",
+        "description": "The camera turned off. The test time keeps running.",
+        "button": "Turn camera back on"
+      },
+      "covered": {
+        "title": "Your camera seems to be covered",
+        "description": "Uncover it or light the room to continue. The test time keeps running.",
+        "button": "Check camera"
+      }
+    }
   }
 }
