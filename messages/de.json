@@ -1929,7 +1929,7 @@
         "errorTitle": "Ergebnisse konnten nicht geladen werden",
         "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
         "retry": "Erneut versuchen",
-        "notFoundTitle": "Ergebnis nicht verfügbar",
+        "notFoundTitle": "Ergebnis nicht gefunden",
         "notFoundDescription": "Diese Zuweisung existiert nicht oder ist in der Demo noch nicht abgeschlossen."
       }
     },

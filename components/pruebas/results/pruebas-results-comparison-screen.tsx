@@ -2,17 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import { PruebasResultsCandidatePicker, type PickedCandidate } from "@/components/pruebas/results/pruebas-results-candidate-picker"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
 import { PruebasResultsComparisonChart } from "@/components/pruebas/results/pruebas-results-comparison-chart"
 import { PruebasResultsComparisonTable } from "@/components/pruebas/results/pruebas-results-comparison-table"
 import { PruebasResultsPsychometricPanel } from "@/components/pruebas/results/pruebas-results-psychometric-panel"
-import { PruebasResultsDetailPanel } from "@/components/pruebas/results/pruebas-results-detail-panel"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
+import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import {
   listAssessmentTestLinks,
@@ -59,19 +60,27 @@ export function PruebasResultsComparisonScreen() {
   const t = useTranslations("PruebasPortal.resultsComparison")
   const tKind = useTranslations("PruebasPortal.results.kind")
   const format = useFormatter()
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  // CA-6: la selección vive en la URL (?test=&vacancy=&version=) para volver desde la página del resultado.
+  const initialSelection = useRef({
+    test: searchParams?.get("test") || null,
+    vacancy: searchParams?.get("vacancy") || null,
+    version: searchParams?.get("version") || null,
+  })
 
   // Step 1: test
   const [tests, setTests] = useState<AssessmentTestView[]>([])
   const [testsLoading, setTestsLoading] = useState(true)
   const [testsError, setTestsError] = useState<string | null>(null)
-  const [testId, setTestId] = useState<string | null>(null)
+  const [testId, setTestId] = useState<string | null>(initialSelection.current.test)
 
   // Step 2: vacancy and version
   const [links, setLinks] = useState<AssessmentLinkRow[]>([])
   const [linksLoading, setLinksLoading] = useState(false)
   const [linksError, setLinksError] = useState<string | null>(null)
-  const [vacancyId, setVacancyId] = useState<string | null>(null)
-  const [versionId, setVersionId] = useState<string | null>(null)
+  const [vacancyId, setVacancyId] = useState<string | null>(initialSelection.current.vacancy)
+  const [versionId, setVersionId] = useState<string | null>(initialSelection.current.version)
 
   // Step 3: candidates
   const [mode, setMode] = useState<ComparisonMode>("all")
@@ -85,7 +94,6 @@ export function PruebasResultsComparisonScreen() {
   const [fetchError, setFetchError] = useState<string | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
 
-  const [detailItem, setDetailItem] = useState<ResultsComparisonItem | null>(null)
 
   const loadTests = useCallback(async () => {
     setTestsLoading(true)
@@ -149,7 +157,6 @@ export function PruebasResultsComparisonScreen() {
 
   // Each selector clears the ones that depend on it.
   function handleTestChange(next: string) {
-    setDetailItem(null)
     setTestId(next || null)
     setVacancyId(null)
     setVersionId(null)
@@ -157,7 +164,6 @@ export function PruebasResultsComparisonScreen() {
   }
 
   function handleVacancyChange(next: string) {
-    setDetailItem(null)
     setVacancyId(next || null)
     // Default to the most recent version linked to that vacancy.
     setVersionId(versionOptionsForVacancy(links, next || null)[0]?.id ?? null)
@@ -165,10 +171,49 @@ export function PruebasResultsComparisonScreen() {
   }
 
   function handleVersionChange(next: string) {
-    setDetailItem(null)
     setVersionId(next || null)
     setPicked([])
   }
+
+  // CA-6: una prueba, vacante o versión de la URL que ya no existe se ignora.
+  useEffect(() => {
+    if (testsLoading || !testId) return
+    if (!tests.some((test) => test.id === testId)) {
+      setTestId(null)
+      setVacancyId(null)
+      setVersionId(null)
+    }
+  }, [tests, testsLoading, testId])
+
+  useEffect(() => {
+    if (linksLoading || links.length === 0 || !vacancyId) return
+    if (!vacancyOptions.some((v) => v.id === vacancyId)) {
+      setVacancyId(null)
+      setVersionId(null)
+      return
+    }
+    if (!versionId || !versionOptions.some((v) => v.id === versionId)) {
+      setVersionId(versionOptions[0]?.id ?? null)
+    }
+  }, [links, linksLoading, vacancyId, versionId, vacancyOptions, versionOptions])
+
+  useEffect(() => {
+    const params = new URLSearchParams()
+    if (testId) params.set("test", testId)
+    if (vacancyId) params.set("vacancy", vacancyId)
+    if (versionId) params.set("version", versionId)
+    const next = params.toString()
+    if (next === (searchParams?.toString() ?? "")) return
+    const href = next ? `${PRUEBAS_HOME_HREF}/resultados?${next}` : `${PRUEBAS_HOME_HREF}/resultados`
+    router.replace(href, { scroll: false })
+  }, [testId, vacancyId, versionId, router, searchParams])
+
+  const openResult = useCallback(
+    (assignmentId: string) => {
+      router.push(`${PRUEBAS_HOME_HREF}/resultados/${encodeURIComponent(assignmentId)}`)
+    },
+    [router],
+  )
 
   const topValue = parseTopValue(topInput)
   const topInvalid = mode === "top" && topValue == null
@@ -176,6 +221,9 @@ export function PruebasResultsComparisonScreen() {
   const query = useMemo<ResultsComparisonQuery | null>(() => {
     // Personality tests have their own endpoint and panel (no ranking).
     if (!testId || !vacancyId || !versionId || isPsychometric) return null
+    // Valores de la URL que no existen (CA-6) no disparan consultas.
+    if (!vacancyOptions.some((v) => v.id === vacancyId)) return null
+    if (!versionOptions.some((v) => v.id === versionId)) return null
     const candidate: Partial<ResultsComparisonQuery> = {
       vacancyId,
       testId,
@@ -186,7 +234,7 @@ export function PruebasResultsComparisonScreen() {
       orderBy,
     }
     return isResultsComparisonQueryReady(candidate) ? candidate : null
-  }, [testId, vacancyId, versionId, isPsychometric, mode, picked, topValue, orderBy])
+  }, [testId, vacancyId, versionId, isPsychometric, vacancyOptions, versionOptions, mode, picked, topValue, orderBy])
 
   const queryKey = query ? JSON.stringify(query) : null
   const latestRequest = useRef(0)
@@ -524,6 +572,7 @@ export function PruebasResultsComparisonScreen() {
           testId={testId}
           testVersionId={versionId}
           testTitle={selectedTest?.title ?? null}
+          onOpen={openResult}
         />
       ) : null}
 
@@ -577,18 +626,8 @@ export function PruebasResultsComparisonScreen() {
                 // grading (same query) keeps the page and the sort.
                 key={queryKey ?? "none"}
                 items={comparison.items}
-                onOpen={setDetailItem}
-                activeAssignmentId={detailItem?.assignmentId ?? null}
+                onOpen={(item) => openResult(item.assignmentId)}
               />
-              {detailItem ? (
-                <PruebasResultsDetailPanel
-                  assignmentId={detailItem.assignmentId}
-                  candidateName={detailItem.candidateName}
-                  kind={selectedTest?.kind ?? null}
-                  testTitle={selectedTest?.title ?? null}
-                  onClose={() => setDetailItem(null)}
-                />
-              ) : null}
             </>
           )}
         </div>

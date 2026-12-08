@@ -37,6 +37,16 @@ vi.mock("@/lib/api/recruiter-assessments-results", async () => {
     fetchAssignmentResult: fetchResult,
   }
 })
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  params: new URLSearchParams(),
+}))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, replace: nav.replace }),
+  useSearchParams: () => nav.params,
+  usePathname: () => "/portal-pruebas/resultados",
+}))
 vi.mock("@/hooks/use-is-below-lg", () => ({ useIsBelowLg: () => false }))
 
 function renderScreen() {
@@ -80,6 +90,9 @@ async function pickPsychometric() {
 }
 
 beforeEach(() => {
+  nav.push.mockReset()
+  nav.replace.mockReset()
+  nav.params = new URLSearchParams()
   listTests.mockReset()
   listLinks.mockReset()
   fetchComparison.mockReset()
@@ -145,75 +158,15 @@ describe("psychometric results", () => {
     expect(screen.getByTestId("psychometric-count")).toHaveTextContent("3 candidatos")
   })
 
-  it("opens the detail with the assignmentId of the clicked row", async () => {
-    renderScreen()
-    await pickPsychometric()
-    fireEvent.click(await screen.findByRole("button", { name: "Luis Gómez" }))
-    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as2"))
-  })
-
   // Spec docs/results-inline-integrity.md · CA-9.
-  it("CA9_PsychometricRow_OpensInlinePanel_NoDialog", async () => {
-    Element.prototype.scrollIntoView = vi.fn()
+  it("CA9_PsychometricRow_NavigatesToResultPage", async () => {
     renderScreen()
     await pickPsychometric()
     fireEvent.click(await screen.findByRole("button", { name: "Luis Gómez" }))
-    const panel = await screen.findByTestId("results-detail-panel")
+    expect(nav.push).toHaveBeenCalledWith("/portal-pruebas/resultados/as2")
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    const heading = within(panel).getByRole("heading", { name: "Resultado de Luis Gómez" })
-    await waitFor(() => expect(heading).toHaveFocus())
-    const before = fetchRespondents.mock.calls.length
-    fireEvent.click(within(panel).getByRole("button", { name: "Cerrar" }))
     expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
-    await waitFor(() => expect(fetchRespondents.mock.calls.length).toBeGreaterThan(before))
-  })
-
-  it("explains a pre-interpretation result instead of an empty card", async () => {
-    fetchResult.mockResolvedValue({
-      assignmentId: "as1",
-      sessions: [
-        { sessionId: "s1", attemptNumber: 1, scoringStatus: "scored", rawScore: null, maxScore: null, normalizedScore: null, openAnswers: [], interpretation: null, aiSummary: null },
-      ],
-    })
-    renderScreen()
-    await pickPsychometric()
-    fireEvent.click(await screen.findByRole("button", { name: "Ana Pérez" }))
-    expect(await screen.findByTestId("results-comparison-legacy-note")).toHaveTextContent(
-      "Este resultado no incluye interpretación",
-    )
-    expect(screen.queryByTestId("psychometric-generate")).not.toBeInTheDocument()
-  })
-
-  it("only shows open answers: no grading inputs, pending ones link to Review", async () => {
-    fetchResult.mockResolvedValue({
-      assignmentId: "as1",
-      sessions: [
-        {
-          sessionId: "sess-9",
-          attemptNumber: 1,
-          scoringStatus: "pending_review",
-          rawScore: null,
-          maxScore: null,
-          normalizedScore: null,
-          openAnswers: [
-            { answerId: "a1", prompt: "Pregunta uno", text: "Respuesta uno", maxPoints: 5, manualPoints: null, reviewed: false },
-            { answerId: "a2", prompt: "Pregunta dos", text: "Respuesta dos", maxPoints: 5, manualPoints: 4, reviewed: true },
-          ],
-          interpretation: null,
-          aiSummary: null,
-        },
-      ],
-    })
-    renderScreen()
-    await pickPsychometric()
-    fireEvent.click(await screen.findByRole("button", { name: "Ana Pérez" }))
-    expect(await screen.findByText("Respuesta uno")).toBeInTheDocument()
-    expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Calificar|Actualizar/ })).not.toBeInTheDocument()
-    const link = screen.getByTestId("results-comparison-go-review")
-    expect(link).toHaveAttribute("href", "/portal-pruebas/revision/sess-9")
-    expect(screen.getAllByTestId("results-comparison-go-review")).toHaveLength(1)
-    expect(screen.getByTestId("results-comparison-answer-points")).toHaveTextContent("Puntos otorgados: 4 / 5")
+    expect(fetchResult).not.toHaveBeenCalled()
   })
 
   it("refetches when the order changes and goes back to page 1", async () => {

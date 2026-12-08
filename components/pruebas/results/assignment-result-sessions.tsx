@@ -89,8 +89,11 @@ export function AssignmentResultSessions({
   kind = null,
   testTitle = null,
   hideKindBadge = false,
+  preloaded = null,
 }: {
   assignmentId: string | null
+  /** Resultado ya cargado por la página: no se vuelve a pedir. */
+  preloaded?: AssignmentResult | null
   kind?: AssessmentKind | null
   testTitle?: string | null
   /** Cuando el contexto ya dice el tipo de prueba (p. ej. la pestaña de la suite). */
@@ -103,7 +106,7 @@ export function AssignmentResultSessions({
     "PruebasPortal.resultsComparison.interpretation",
   )
 
-  const [result, setResult] = useState<AssignmentResult | null>(null)
+  const [result, setResult] = useState<AssignmentResult | null>(preloaded)
   const [isLoading, setIsLoading] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
 
@@ -126,8 +129,12 @@ export function AssignmentResultSessions({
   )
 
   useEffect(() => {
+    if (preloaded) {
+      setResult(preloaded)
+      return
+    }
     if (assignmentId) void load(assignmentId)
-  }, [assignmentId, load])
+  }, [assignmentId, load, preloaded])
 
   const handleSummaryChange = useCallback(
     (sessionId: string, aiSummary: PsychometricAiSummary) => {

@@ -5,7 +5,6 @@ import { ProfileFitCountsLabel } from "@/components/pruebas/results/psychometric
 import { useEffect, useRef, useState } from "react"
 import { useFormatter, useTranslations } from "next-intl"
 
-import { PruebasResultsDetailPanel } from "@/components/pruebas/results/pruebas-results-detail-panel"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -46,13 +45,15 @@ export interface PruebasResultsPsychometricPanelProps {
   testId: string
   testVersionId: string
   testTitle?: string | null
+  /** Abre la página del resultado (CA-9). */
+  onOpen: (assignmentId: string) => void
 }
 
 export function PruebasResultsPsychometricPanel({
   vacancyId,
   testId,
   testVersionId,
-  testTitle = null,
+  onOpen,
 }: PruebasResultsPsychometricPanelProps) {
   const t = useTranslations("PruebasPortal.resultsComparison.psychometric")
   const tPage = useTranslations("PruebasPortal.resultsComparison.pagination")
@@ -71,9 +72,6 @@ export function PruebasResultsPsychometricPanel({
   const [data, setData] = useState<PsychometricRespondents | null>(null)
   const [isFetching, setIsFetching] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [openItem, setOpenItem] = useState<PsychometricRespondentItem | null>(
-    null,
-  )
   const latestRequest = useRef(0)
 
   // A different selection starts again on page 1.
@@ -270,14 +268,14 @@ export function PruebasResultsPsychometricPanel({
                       className="cursor-pointer border-b border-border last:border-b-0 hover:bg-muted/30"
                       data-testid="psychometric-row"
                       data-assignment-id={item.assignmentId}
-                      onClick={() => setOpenItem(item)}
+                      onClick={() => onOpen(item.assignmentId)}
                     >
                       <td className="px-4 py-3">
                         <button
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation()
-                            setOpenItem(item)
+                            onOpen(item.assignmentId)
                           }}
                           className="min-h-11 text-left font-sans text-sm font-medium text-foreground underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
                         >
@@ -350,19 +348,6 @@ export function PruebasResultsPsychometricPanel({
         </div>
       ) : null}
 
-      {openItem ? (
-        <PruebasResultsDetailPanel
-          assignmentId={openItem.assignmentId}
-          candidateName={openItem.candidateName}
-          kind="psychometric"
-          testTitle={testTitle}
-          onClose={() => {
-            setOpenItem(null)
-            // A summary may have been generated: refresh `hasAiSummary`.
-            setReloadToken((token) => token + 1)
-          }}
-        />
-      ) : null}
     </div>
   )
 }

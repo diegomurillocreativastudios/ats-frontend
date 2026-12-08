@@ -45,6 +45,16 @@ vi.mock("@/components/pruebas/results/integrity-timeline", () => ({
 vi.mock("@/components/pruebas/results/technical-ai-summary", () => ({
   TechnicalAiSummary: () => <div data-testid="technical-ai-summary" />,
 }))
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  params: new URLSearchParams(),
+}))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, replace: nav.replace }),
+  useSearchParams: () => nav.params,
+  usePathname: () => "/portal-pruebas/resultados",
+}))
 vi.mock("@/hooks/use-is-below-lg", () => ({ useIsBelowLg: () => false }))
 
 function renderScreen(ui: ReactNode) {
@@ -130,6 +140,9 @@ async function pickFilters() {
 }
 
 beforeEach(() => {
+  nav.push.mockReset()
+  nav.replace.mockReset()
+  nav.params = new URLSearchParams()
   listTests.mockReset()
   listLinks.mockReset()
   fetchComparison.mockReset()
@@ -337,76 +350,49 @@ describe("PruebasResultsComparisonScreen", () => {
   })
 })
 
-// Spec docs/results-inline-integrity.md · CA-3..CA-7.
-describe("PruebasResultsComparisonScreen · detalle en línea", () => {
-  async function openRow(index: number) {
+// Spec docs/results-inline-integrity.md · CA-3, CA-6.
+describe("PruebasResultsComparisonScreen · página del resultado y URL", () => {
+  it("CA3_RowClick_NavigatesToResultPage", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
     await waitFor(() =>
       expect(screen.getAllByTestId("results-comparison-row")).toHaveLength(2),
     )
-    const row = screen.getAllByTestId("results-comparison-row")[index]
+    const row = screen.getAllByTestId("results-comparison-row")[0]
     fireEvent.click(within(row).getByRole("button"))
-    return row
-  }
-
-  it("CA3_RowClick_OpensInlinePanel_NoDialog", async () => {
-    renderScreen(<PruebasResultsComparisonScreen />)
-    await pickFilters()
-    await openRow(0)
-    const panel = await screen.findByTestId("results-detail-panel")
+    expect(nav.push).toHaveBeenCalledWith("/portal-pruebas/resultados/as1")
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
-    expect(within(panel).getByRole("heading", { name: "Resultado de Ana Perez" })).toBeInTheDocument()
-    // Debajo de la tabla.
-    const table = screen.getAllByTestId("results-comparison-row")[0]
-    expect(table.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it("CA4_InlinePanel_ShowsSessionIntegrityAndWebcam", async () => {
-    renderScreen(<PruebasResultsComparisonScreen />)
-    await pickFilters()
-    await openRow(0)
-    const panel = await screen.findByTestId("results-detail-panel")
-    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as1"))
-    expect(await within(panel).findByTestId("integrity-panel")).toBeInTheDocument()
-    expect(within(panel).getByTestId("webcam-section")).toBeInTheDocument()
-    expect(within(panel).getByTestId("integrity-timeline-toggle")).toBeInTheDocument()
-    expect(within(panel).getByText("Técnica")).toBeInTheDocument()
-  })
-
-  it("CA5_OtherRowSwitches_CloseHides", async () => {
-    renderScreen(<PruebasResultsComparisonScreen />)
-    await pickFilters()
-    await openRow(0)
-    await screen.findByTestId("results-detail-panel")
-    await openRow(1)
-    await waitFor(() => expect(fetchResult).toHaveBeenCalledWith("as2"))
-    expect(
-      within(screen.getByTestId("results-detail-panel")).getByRole("heading", { name: "Resultado de Beto Ruiz" }),
-    ).toBeInTheDocument()
-    fireEvent.click(within(screen.getByTestId("results-detail-panel")).getByRole("button", { name: "Cerrar" }))
     expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
   })
 
-  it("CA6_OpenPanel_FocusesTitle_MarksRow", async () => {
+  it("CA6_SelectionWrittenToUrl", async () => {
     renderScreen(<PruebasResultsComparisonScreen />)
     await pickFilters()
-    await openRow(0)
-    const panel = await screen.findByTestId("results-detail-panel")
-    const heading = within(panel).getByRole("heading", { name: "Resultado de Ana Perez" })
-    await waitFor(() => expect(heading).toHaveFocus())
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
-    const rows = screen.getAllByTestId("results-comparison-row")
-    expect(rows[0]).toHaveAttribute("aria-current", "true")
-    expect(rows[1]).not.toHaveAttribute("aria-current")
+    await waitFor(() => expect(fetchComparison).toHaveBeenCalled())
+    const last = nav.replace.mock.calls.at(-1)?.[0] as string
+    const url = new URL(last, "http://x.test")
+    expect(url.pathname).toBe("/portal-pruebas/resultados")
+    expect(url.searchParams.get("test")).toBe("test-1")
+    expect(url.searchParams.get("vacancy")).toBe("vac-1")
+    expect(url.searchParams.get("version")).toBe("ver-2")
   })
 
-  it("CA7_SelectionChange_ClosesPanel", async () => {
+  it("CA6_SelectionRestoredFromUrl", async () => {
+    nav.params = new URLSearchParams({ test: "test-1", vacancy: "vac-1", version: "ver-1" })
     renderScreen(<PruebasResultsComparisonScreen />)
-    await pickFilters()
-    await openRow(0)
-    await screen.findByTestId("results-detail-panel")
-    fireEvent.change(screen.getByTestId("results-comparison-test"), {
-      target: { value: "test-psy" },
-    })
-    expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
+    await waitFor(() => expect(fetchComparison).toHaveBeenCalled())
+    expect(fetchComparison.mock.calls.at(-1)?.[0]).toMatchObject({ testVersionId: "ver-1" })
+    expect(screen.getByTestId("results-comparison-test")).toHaveValue("test-1")
+    expect(screen.getByTestId("results-comparison-vacancy")).toHaveValue("vac-1")
+  })
+
+  it("CA6_UnknownUrlValuesAreIgnored", async () => {
+    nav.params = new URLSearchParams({ test: "nope", vacancy: "nope", version: "nope" })
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await waitFor(() =>
+      expect(screen.getByTestId("results-comparison-test")).not.toBeDisabled(),
+    )
+    expect(screen.getByTestId("results-comparison-test")).toHaveValue("")
+    expect(fetchComparison).not.toHaveBeenCalled()
   })
 })
