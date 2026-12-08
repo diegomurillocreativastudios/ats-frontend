@@ -1929,7 +1929,7 @@
         "errorTitle": "Impossibile caricare i risultati",
         "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova",
-        "notFoundTitle": "Risultato non disponibile",
+        "notFoundTitle": "Risultato non trovato",
         "notFoundDescription": "Questa assegnazione non esiste o non è ancora completata nella dimostrazione."
       }
     },

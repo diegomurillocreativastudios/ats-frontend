@@ -1929,7 +1929,7 @@
         "errorTitle": "Impossible de charger les résultats",
         "errorDescription": "Le service simulé a renvoyé une erreur. Réessayez.",
         "retry": "Réessayer",
-        "notFoundTitle": "Résultat indisponible",
+        "notFoundTitle": "Résultat introuvable",
         "notFoundDescription": "Cette affectation n’existe pas ou n’est pas encore terminée dans la démonstration."
       }
     },

@@ -1929,7 +1929,7 @@
         "errorTitle": "Could not load results",
         "errorDescription": "The simulated service returned an error. Try again.",
         "retry": "Retry",
-        "notFoundTitle": "Result unavailable",
+        "notFoundTitle": "Result not found",
         "notFoundDescription": "This assignment does not exist or is not completed in the demo."
       }
     },

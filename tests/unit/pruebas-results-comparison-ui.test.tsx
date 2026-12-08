@@ -1,16 +1,17 @@
 import type { ReactNode } from "react"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasResultsComparisonScreen } from "@/components/pruebas/results/pruebas-results-comparison-screen"
 import esMessages from "@/messages/es.json"
 import type { ResultsComparison } from "@/lib/api/recruiter-assessments-results"
 
-const { listTests, listLinks, fetchComparison } = vi.hoisted(() => ({
+const { listTests, listLinks, fetchComparison, fetchResult } = vi.hoisted(() => ({
   listTests: vi.fn(),
   listLinks: vi.fn(),
   fetchComparison: vi.fn(),
+  fetchResult: vi.fn(),
 }))
 
 vi.mock("@/lib/api/recruiter-assessments-tests", () => ({
@@ -23,7 +24,7 @@ vi.mock("@/lib/api/recruiter-assessments-results", async () => {
   const actual = await vi.importActual<
     typeof import("@/lib/api/recruiter-assessments-results")
   >("@/lib/api/recruiter-assessments-results")
-  return { ...actual, fetchResultsComparison: fetchComparison }
+  return { ...actual, fetchResultsComparison: fetchComparison, fetchAssignmentResult: fetchResult }
 })
 // Recharts needs real layout; the chart gets its own manual verification.
 vi.mock("@/components/pruebas/results/pruebas-results-comparison-chart", () => ({
@@ -34,6 +35,25 @@ vi.mock("@/components/pruebas/results/pruebas-results-comparison-chart", () => (
       ))}
     </ul>
   ),
+}))
+vi.mock("@/components/pruebas/results/webcam-section", () => ({
+  WebcamSection: () => <div data-testid="webcam-section" />,
+}))
+vi.mock("@/components/pruebas/results/integrity-timeline", () => ({
+  IntegrityTimelineToggle: () => <div data-testid="integrity-timeline-toggle" />,
+}))
+vi.mock("@/components/pruebas/results/technical-ai-summary", () => ({
+  TechnicalAiSummary: () => <div data-testid="technical-ai-summary" />,
+}))
+const nav = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  params: new URLSearchParams(),
+}))
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: nav.push, replace: nav.replace }),
+  useSearchParams: () => nav.params,
+  usePathname: () => "/portal-pruebas/resultados",
 }))
 vi.mock("@/hooks/use-is-below-lg", () => ({ useIsBelowLg: () => false }))
 
@@ -120,6 +140,9 @@ async function pickFilters() {
 }
 
 beforeEach(() => {
+  nav.push.mockReset()
+  nav.replace.mockReset()
+  nav.params = new URLSearchParams()
   listTests.mockReset()
   listLinks.mockReset()
   fetchComparison.mockReset()
@@ -132,6 +155,28 @@ beforeEach(() => {
     link({ id: "2", testVersionId: "ver-1", versionNumber: 1, active: false }),
   ])
   fetchComparison.mockResolvedValue(comparison())
+  fetchResult.mockReset()
+  fetchResult.mockImplementation(async (assignmentId: string) => ({
+    assignmentId,
+    sessions: [
+      {
+        sessionId: `ses-${assignmentId}`,
+        attemptNumber: 1,
+        scoringStatus: "scored",
+        rawScore: 46,
+        maxScore: 50,
+        normalizedScore: 0.92,
+        openAnswers: [],
+        interpretation: null,
+        aiSummary: null,
+        profileFit: null,
+        integrityLevel: "high",
+        integrity: { level: "high", reasons: [] },
+        globalStatus: "final",
+      },
+    ],
+  }))
+  Element.prototype.scrollIntoView = vi.fn()
 })
 
 describe("PruebasResultsComparisonScreen", () => {
@@ -302,5 +347,52 @@ describe("PruebasResultsComparisonScreen", () => {
       .getByTestId("results-comparison-chart")
       .querySelectorAll("li")
     expect([...chartNames].map((n) => n.textContent)).toEqual(["Ana Perez", "Beto Ruiz"])
+  })
+})
+
+// Spec docs/results-inline-integrity.md · CA-3, CA-6.
+describe("PruebasResultsComparisonScreen · página del resultado y URL", () => {
+  it("CA3_RowClick_NavigatesToResultPage", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await waitFor(() =>
+      expect(screen.getAllByTestId("results-comparison-row")).toHaveLength(2),
+    )
+    const row = screen.getAllByTestId("results-comparison-row")[0]
+    fireEvent.click(within(row).getByRole("button"))
+    expect(nav.push).toHaveBeenCalledWith("/portal-pruebas/resultados/as1")
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(screen.queryByTestId("results-detail-panel")).not.toBeInTheDocument()
+  })
+
+  it("CA6_SelectionWrittenToUrl", async () => {
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await pickFilters()
+    await waitFor(() => expect(fetchComparison).toHaveBeenCalled())
+    const last = nav.replace.mock.calls.at(-1)?.[0] as string
+    const url = new URL(last, "http://x.test")
+    expect(url.pathname).toBe("/portal-pruebas/resultados")
+    expect(url.searchParams.get("test")).toBe("test-1")
+    expect(url.searchParams.get("vacancy")).toBe("vac-1")
+    expect(url.searchParams.get("version")).toBe("ver-2")
+  })
+
+  it("CA6_SelectionRestoredFromUrl", async () => {
+    nav.params = new URLSearchParams({ test: "test-1", vacancy: "vac-1", version: "ver-1" })
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await waitFor(() => expect(fetchComparison).toHaveBeenCalled())
+    expect(fetchComparison.mock.calls.at(-1)?.[0]).toMatchObject({ testVersionId: "ver-1" })
+    expect(screen.getByTestId("results-comparison-test")).toHaveValue("test-1")
+    expect(screen.getByTestId("results-comparison-vacancy")).toHaveValue("vac-1")
+  })
+
+  it("CA6_UnknownUrlValuesAreIgnored", async () => {
+    nav.params = new URLSearchParams({ test: "nope", vacancy: "nope", version: "nope" })
+    renderScreen(<PruebasResultsComparisonScreen />)
+    await waitFor(() =>
+      expect(screen.getByTestId("results-comparison-test")).not.toBeDisabled(),
+    )
+    expect(screen.getByTestId("results-comparison-test")).toHaveValue("")
+    expect(fetchComparison).not.toHaveBeenCalled()
   })
 })

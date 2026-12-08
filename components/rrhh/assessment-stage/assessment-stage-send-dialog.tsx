@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { PruebasResultsDetailModal } from "@/components/pruebas/results/pruebas-results-detail-modal"
+import Link from "next/link"
 import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import Modal from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
@@ -16,6 +16,7 @@ import {
   type AssessmentPrompt,
 } from "@/lib/api/recruiter-assessment-stage-send"
 import { KNOWN_RESUME_REASONS } from "@/lib/pruebas/integrity"
+import { buildApplicationSuitePath } from "@/lib/rrhh/application-suite-path"
 
 /**
  * Una prueba terminada con asignación tiene resultado que mostrar. Un intento vencido que el
@@ -40,9 +41,14 @@ function localInputToUtcIso(value: string): string | undefined {
 export function AssessmentStageSendDialog({
   prompt: initial,
   onClose,
+  vacancyId = null,
+  candidateProfileId = null,
 }: {
   prompt: AssessmentPrompt
   onClose: () => void
+  /** Para enlazar "Ver resultados" a la suite; sin ellos el enlace no se muestra. */
+  vacancyId?: string | null
+  candidateProfileId?: string | null
 }) {
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
   const tResume = useTranslations("PruebasPortal.tracking.resume")
@@ -56,8 +62,6 @@ export function AssessmentStageSendDialog({
   >({})
   const [copied, setCopied] = useState<string | null>(null)
   const [notices, setNotices] = useState<Record<string, "sent" | "resent">>({})
-  /** Prueba cuyo resultado se está viendo (mismo modal que la pantalla Resultados del portal de pruebas). */
-  const [resultsFor, setResultsFor] = useState<AssessmentOption | null>(null)
   /** T2799: asignación para la que se está permitiendo retomar. */
   const [resumeFor, setResumeFor] = useState<AssessmentOption | null>(null)
 
@@ -231,15 +235,14 @@ export function AssessmentStageSendDialog({
                     {actionLabel(o)}
                   </Button>
                 ) : null}
-                {hasResults(o) ? (
-                  <Button
-                    type="button"
-                    variant="outline"
+                {hasResults(o) && o.assignmentId && vacancyId && candidateProfileId ? (
+                  <Link
+                    href={buildApplicationSuitePath(vacancyId, candidateProfileId, prompt.applicationId, o.assignmentId)}
                     aria-label={t("viewResultsAria", { test: o.testTitle })}
-                    onClick={() => setResultsFor(o)}
+                    className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
                   >
                     {t("viewResults")}
-                  </Button>
+                  </Link>
                 ) : null}
                 {o.canResume && o.assignmentId ? (
                   <Button
@@ -330,12 +333,6 @@ export function AssessmentStageSendDialog({
         candidateName={prompt.candidateName}
         onClose={() => setResumeFor(null)}
         onGranted={() => void refreshOptions()}
-      />
-      <PruebasResultsDetailModal
-        assignmentId={resultsFor?.assignmentId ?? null}
-        candidateName={prompt.candidateName}
-        testTitle={resultsFor?.testTitle ?? null}
-        onClose={() => setResultsFor(null)}
       />
     </Modal>
   )
