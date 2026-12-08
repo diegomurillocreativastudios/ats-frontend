@@ -4113,7 +4113,9 @@
         "backToCandidates": "Torna ai candidati",
         "backToCandidatesAria": "Torna ai candidati",
         "interviews": "Colloqui",
-        "interviewsAria": "Vedi i colloqui di questo candidato"
+        "interviewsAria": "Vedi i colloqui di questo candidato",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Vai alla sezione del profilo",
@@ -6024,6 +6026,40 @@
       "resumePending": "Ripresa concessa, in attesa del candidato",
       "allowResumeAria": "Consenti la ripresa di {test}",
       "autoSubmitted": "Inviata automaticamente allo scadere del tempo"
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
     }
   },
   "AdminPortal": {

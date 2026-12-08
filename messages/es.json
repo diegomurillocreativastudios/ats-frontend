@@ -4113,7 +4113,9 @@
         "backToCandidates": "Volver a candidatos",
         "backToCandidatesAria": "Volver a candidatos",
         "interviews": "Entrevistas",
-        "interviewsAria": "Ver entrevistas de este candidato"
+        "interviewsAria": "Ver entrevistas de este candidato",
+        "history": "Historial",
+        "historyAria": "Ver historial de aplicaciones de este candidato"
       },
       "nav": {
         "aria": "Ir a sección del perfil",
@@ -6024,6 +6026,40 @@
       "resumePending": "Reanudación concedida, esperando al candidato",
       "allowResumeAria": "Permitir retomar {test}",
       "autoSubmitted": "Enviada automáticamente al terminar el tiempo"
+    },
+    "candidateApplicationHistory": {
+      "title": "Historial de aplicaciones",
+      "description": "Vacantes a las que ha aplicado este candidato, de la más reciente a la más antigua.",
+      "breadcrumb": "Historial",
+      "count": "{count, plural, one {# aplicación} other {# aplicaciones}}",
+      "empty": "Este candidato no ha aplicado a ninguna vacante",
+      "error": "No se pudo cargar el historial de aplicaciones",
+      "notFound": "No se encontró el candidato o no tienes acceso",
+      "retry": "Reintentar",
+      "vacancy": "Vacante",
+      "company": "Empresa",
+      "stage": "Etapa",
+      "status": "Estado",
+      "match": "Match",
+      "source": "Origen",
+      "appliedAt": "Fecha",
+      "matchValue": "{value} %",
+      "updatedAt": "Actualizado: {date}",
+      "hiredOn": "Contratado el {date}",
+      "wasHiredOn": "Fue contratado el {date}",
+      "badge": {
+        "hired": "Contratado",
+        "withdrawn": "Retirado",
+        "discarded": "Descartado",
+        "currentVacancy": "Vacante actual"
+      },
+      "sourceRecruiter": "Reclutador",
+      "sourcePersonal": "Aplicó él mismo",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referido",
+      "sourceJobBoard": "Bolsa de empleo",
+      "sourceOther": "Otro",
+      "profile": "Perfil"
     }
   },
   "AdminPortal": {
