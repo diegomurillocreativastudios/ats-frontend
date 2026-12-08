@@ -8,6 +8,7 @@ import { ArrowLeft, CalendarDays, History, UserX } from "lucide-react"
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
 import { RecruiterCandidateProfileView } from "@/components/rrhh/recruiter-candidate-profile-view"
 import Snackbar from "@/components/ui/Snackbar"
+import { CandidateAssessmentsSection } from "@/components/rrhh/candidate-assessments/candidate-assessments-section"
 import {
   mapRecruiterCandidateSaveError,
   useRecruiterCandidateProfile,
@@ -193,6 +194,7 @@ export default function CandidatoDetallePage() {
               void refetch()
             }}
           />
+          {candidateId ? <CandidateAssessmentsSection candidateId={candidateId} /> : null}
         </>
       )}
     </>
