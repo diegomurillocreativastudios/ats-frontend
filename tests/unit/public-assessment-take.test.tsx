@@ -211,11 +211,23 @@ describe("PublicAssessmentTake · T2850", () => {
     const prevTz = process.env.TZ
     process.env.TZ = "America/El_Salvador"
     try {
-      vi.mocked(api.getPublicTake).mockResolvedValue(take({ expiresAtUtc: "2026-12-10T22:22:47Z" }))
+      const iso = "2026-12-10T22:22:47Z"
+      vi.mocked(api.getPublicTake).mockResolvedValue(take({ expiresAtUtc: iso }))
       renderTake()
-      // 22:22 UTC = 16:22 en El Salvador (GMT-6), aunque el proveedor de i18n diga UTC.
-      expect(await screen.findByText(/10 de diciembre de 2026, 16:22/)).toBeTruthy()
-      expect(screen.queryByText(/22:22/)).toBeNull()
+      const when = new Date(iso)
+      const format = (timeZone?: string) =>
+        new Intl.DateTimeFormat("es", {
+          dateStyle: "long",
+          timeStyle: "short",
+          ...(timeZone ? { timeZone } : {}),
+        }).format(when)
+      // El texto cambia entre ICU de macOS ("a las") y el de Linux (coma).
+      // 22:22 UTC = 16:22 en El Salvador, aunque el proveedor de i18n diga UTC.
+      const local = format()
+      const utc = format("UTC")
+      expect(local).not.toBe(utc)
+      expect(await screen.findByText(local, { exact: false })).toBeTruthy()
+      expect(screen.queryByText(utc, { exact: false })).toBeNull()
     } finally {
       if (prevTz === undefined) delete process.env.TZ
       else process.env.TZ = prevTz
