@@ -4,7 +4,9 @@ import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
+import { InvitationDeliveryBadge } from "@/components/pruebas/shared/invitation-delivery-badge"
 import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
+import { InvitationLanguageSelect } from "@/components/rrhh/assessment-stage/invitation-language-select"
 import Modal from "@/components/ui/Modal"
 import { Button } from "@/components/ui/Button"
 import {
@@ -16,6 +18,10 @@ import {
   type AssessmentPrompt,
 } from "@/lib/api/recruiter-assessment-stage-send"
 import { KNOWN_RESUME_REASONS } from "@/lib/pruebas/integrity"
+import {
+  DEFAULT_INVITATION_LANGUAGE,
+  type InvitationLanguage,
+} from "@/lib/pruebas/invitation-delivery"
 import { buildApplicationSuitePath } from "@/lib/rrhh/application-suite-path"
 
 /**
@@ -64,6 +70,8 @@ export function AssessmentStageSendDialog({
   const [notices, setNotices] = useState<Record<string, "sent" | "resent">>({})
   /** T2799: asignación para la que se está permitiendo retomar. */
   const [resumeFor, setResumeFor] = useState<AssessmentOption | null>(null)
+  /** T2850 CA-2: idioma del correo para enviar y reenviar. */
+  const [language, setLanguage] = useState<InvitationLanguage>(DEFAULT_INVITATION_LANGUAGE)
 
   const setError = useCallback((id: string, msg: string | null) => {
     setErrors((p) => {
@@ -96,6 +104,7 @@ export function AssessmentStageSendDialog({
           prompt.applicationId,
           opt.linkId,
           expiresAtUtc,
+          language,
         )
         if (res.takeUrl) {
           const url = res.takeUrl
@@ -118,7 +127,7 @@ export function AssessmentStageSendDialog({
         setBusyId(null)
       }
     },
-    [dates, prompt.applicationId, setError, t],
+    [dates, language, prompt.applicationId, setError, t],
   )
 
   const copy = async (linkId: string) => {
@@ -202,6 +211,16 @@ export function AssessmentStageSendDialog({
       }
     >
       <p className="mb-4 text-sm text-muted-foreground">{t("description")}</p>
+      {prompt.options.some((o) => o.action !== "none") ? (
+        <div className="mb-4">
+          <InvitationLanguageSelect
+            id="stage-send-language"
+            value={language}
+            onChange={setLanguage}
+            disabled={busyId !== null}
+          />
+        </div>
+      ) : null}
       <ul className="space-y-3">
         {prompt.options.map((o) => {
           const link = links[o.linkId]
@@ -216,6 +235,7 @@ export function AssessmentStageSendDialog({
                     {t(`states.${o.state}`)}
                     {o.autoAssigned ? ` · ${t("autoAssigned")}` : ""}
                   </p>
+                  <InvitationDeliveryBadge invitation={o.invitation} className="mt-1" />
                   {o.lastAttemptTimedOut ? (
                     <span
                       data-testid="stage-timed-out-badge"

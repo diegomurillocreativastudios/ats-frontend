@@ -2914,6 +2914,31 @@
         "next": "Next",
         "close": "Close"
       }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Sent",
+        "opened": "Opened",
+        "link_copied": "Link copied",
+        "failed": "Could not send",
+        "skipped": "Skipped"
+      },
+      "reasons": {
+        "provider_error": "The email service rejected the message",
+        "template_missing": "The email template is missing",
+        "config_missing": "The public assessment link is not configured",
+        "email_missing": "The candidate has no email address",
+        "notifications_disabled": "Automatic emails are turned off",
+        "unknown": "The email could not be sent"
+      },
+      "tooltip": {
+        "sent": "Sent",
+        "linkIssued": "Link issued",
+        "opened": "Opened",
+        "reason": "Reason",
+        "reminders": "{count, plural, one {# reminder sent} other {# reminders sent}}",
+        "openedHint": "Some email filters open links automatically; treat this as a hint."
+      }
     }
   },
   "CandidatePortal": {
@@ -5983,7 +6008,8 @@
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
         "forbidden": "You don't have permission to send tests.",
-        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again."
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6026,7 +6052,15 @@
       "allowResume": "Allow resume",
       "resumePending": "Resume granted, waiting for the candidate",
       "allowResumeAria": "Allow resume for {test}",
-      "autoSubmitted": "Submitted automatically when time ran out"
+      "autoSubmitted": "Submitted automatically when time ran out",
+      "language": {
+        "label": "Email language",
+        "hint": "The email and its reminders will be sent in this language.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6165,7 +6199,8 @@
         "link_inactive": "This assessment's link to the vacancy is inactive.",
         "test_not_published": "The assessment is not published.",
         "vacancy_closed": "The vacancy is closed.",
-        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again."
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
       }
     }
   },

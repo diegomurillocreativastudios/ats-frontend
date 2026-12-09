@@ -2914,6 +2914,31 @@
         "next": "Weiter",
         "close": "Schließen"
       }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Gesendet",
+        "opened": "Geöffnet",
+        "link_copied": "Link kopiert",
+        "failed": "Senden fehlgeschlagen",
+        "skipped": "Übersprungen"
+      },
+      "reasons": {
+        "provider_error": "Der E-Mail-Dienst hat die Nachricht abgelehnt",
+        "template_missing": "Die E-Mail-Vorlage fehlt",
+        "config_missing": "Der öffentliche Testlink ist nicht konfiguriert",
+        "email_missing": "Für die Person ist keine E-Mail-Adresse hinterlegt",
+        "notifications_disabled": "Automatische E-Mails sind deaktiviert",
+        "unknown": "Die E-Mail konnte nicht gesendet werden"
+      },
+      "tooltip": {
+        "sent": "Gesendet",
+        "linkIssued": "Link erstellt",
+        "opened": "Geöffnet",
+        "reason": "Grund",
+        "reminders": "{count, plural, one {# Erinnerung gesendet} other {# Erinnerungen gesendet}}",
+        "openedHint": "Manche E-Mail-Filter öffnen Links automatisch; nur als Hinweis verstehen."
+      }
     }
   },
   "CandidatePortal": {
@@ -5983,7 +6008,8 @@
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
         "forbidden": "You don't have permission to send tests.",
-        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut."
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
+        "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6026,7 +6052,15 @@
       "allowResume": "Fortsetzen erlauben",
       "resumePending": "Fortsetzung erlaubt, wartet auf die Person",
       "allowResumeAria": "Fortsetzen erlauben für {test}",
-      "autoSubmitted": "Beim Zeitablauf automatisch abgegeben"
+      "autoSubmitted": "Beim Zeitablauf automatisch abgegeben",
+      "language": {
+        "label": "Sprache der E-Mail",
+        "hint": "Die E-Mail und ihre Erinnerungen werden in dieser Sprache gesendet.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6165,7 +6199,8 @@
         "link_inactive": "Die Verknüpfung dieses Tests ist inaktiv.",
         "test_not_published": "Der Test ist nicht veröffentlicht.",
         "vacancy_closed": "Die Stelle ist geschlossen.",
-        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut."
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
+        "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
       }
     }
   },

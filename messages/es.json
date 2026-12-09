@@ -2914,6 +2914,31 @@
         "next": "Siguiente",
         "close": "Cerrar"
       }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Enviada",
+        "opened": "Abierta",
+        "link_copied": "Enlace copiado",
+        "failed": "No se pudo enviar",
+        "skipped": "Omitido"
+      },
+      "reasons": {
+        "provider_error": "El servicio de correo rechazó el envío",
+        "template_missing": "Falta la plantilla del correo",
+        "config_missing": "Falta configurar el enlace público de las pruebas",
+        "email_missing": "El candidato no tiene correo registrado",
+        "notifications_disabled": "Los correos automáticos están desactivados",
+        "unknown": "No se pudo enviar el correo"
+      },
+      "tooltip": {
+        "sent": "Enviada",
+        "linkIssued": "Enlace generado",
+        "opened": "Abierta",
+        "reason": "Motivo",
+        "reminders": "{count, plural, one {# recordatorio enviado} other {# recordatorios enviados}}",
+        "openedHint": "Algunos filtros de correo abren los enlaces de forma automática; tómalo como referencia."
+      }
     }
   },
   "CandidatePortal": {
@@ -5983,7 +6008,8 @@
         "not_found": "No se encontró la postulación.",
         "link_missing": "La prueba vinculada ya no existe en esta vacante.",
         "forbidden": "No tienes permiso para enviar pruebas.",
-        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo."
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
+        "invalid_language": "Elige Español o English como idioma del correo."
       },
       "autoAssignToggle": "Enviar automáticamente al entrar a la etapa de pruebas",
       "autoAssignFailed": "No se pudo cambiar el envío automático.",
@@ -6026,7 +6052,15 @@
       "allowResume": "Permitir retomar",
       "resumePending": "Reanudación concedida, esperando al candidato",
       "allowResumeAria": "Permitir retomar {test}",
-      "autoSubmitted": "Enviada automáticamente al terminar el tiempo"
+      "autoSubmitted": "Enviada automáticamente al terminar el tiempo",
+      "language": {
+        "label": "Idioma del correo",
+        "hint": "El correo y sus recordatorios saldrán en este idioma.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Historial de aplicaciones",
@@ -6165,7 +6199,8 @@
         "link_inactive": "La vinculación de esta prueba está inactiva.",
         "test_not_published": "La prueba no está publicada.",
         "vacancy_closed": "La vacante está cerrada.",
-        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo."
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
+        "invalid_language": "Elige Español o English como idioma del correo."
       }
     }
   },

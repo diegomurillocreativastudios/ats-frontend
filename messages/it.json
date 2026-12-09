@@ -2914,6 +2914,31 @@
         "next": "Successiva",
         "close": "Chiudi"
       }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Inviata",
+        "opened": "Aperta",
+        "link_copied": "Link copiato",
+        "failed": "Invio non riuscito",
+        "skipped": "Saltato"
+      },
+      "reasons": {
+        "provider_error": "Il servizio email ha rifiutato l’invio",
+        "template_missing": "Manca il modello dell’email",
+        "config_missing": "Il link pubblico dei test non è configurato",
+        "email_missing": "Il candidato non ha un indirizzo email",
+        "notifications_disabled": "Le email automatiche sono disattivate",
+        "unknown": "Non è stato possibile inviare l’email"
+      },
+      "tooltip": {
+        "sent": "Inviata",
+        "linkIssued": "Link generato",
+        "opened": "Aperta",
+        "reason": "Motivo",
+        "reminders": "{count, plural, one {# promemoria inviato} other {# promemoria inviati}}",
+        "openedHint": "Alcuni filtri email aprono i link in automatico; consideralo indicativo."
+      }
     }
   },
   "CandidatePortal": {
@@ -5983,7 +6008,8 @@
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
         "forbidden": "You don't have permission to send tests.",
-        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova."
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6026,7 +6052,15 @@
       "allowResume": "Consenti la ripresa",
       "resumePending": "Ripresa concessa, in attesa del candidato",
       "allowResumeAria": "Consenti la ripresa di {test}",
-      "autoSubmitted": "Inviata automaticamente allo scadere del tempo"
+      "autoSubmitted": "Inviata automaticamente allo scadere del tempo",
+      "language": {
+        "label": "Lingua dell’email",
+        "hint": "L’email e i suoi promemoria saranno inviati in questa lingua.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6165,7 +6199,8 @@
         "link_inactive": "Il collegamento di questo test è inattivo.",
         "test_not_published": "Il test non è pubblicato.",
         "vacancy_closed": "La posizione è chiusa.",
-        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova."
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
       }
     }
   },

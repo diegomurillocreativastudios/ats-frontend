@@ -2914,6 +2914,31 @@
         "next": "Suivante",
         "close": "Fermer"
       }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Envoyée",
+        "opened": "Ouverte",
+        "link_copied": "Lien copié",
+        "failed": "Échec de l’envoi",
+        "skipped": "Ignoré"
+      },
+      "reasons": {
+        "provider_error": "Le service de messagerie a refusé l’envoi",
+        "template_missing": "Le modèle d’e-mail est manquant",
+        "config_missing": "Le lien public des tests n’est pas configuré",
+        "email_missing": "Le candidat n’a pas d’adresse e-mail",
+        "notifications_disabled": "Les e-mails automatiques sont désactivés",
+        "unknown": "L’e-mail n’a pas pu être envoyé"
+      },
+      "tooltip": {
+        "sent": "Envoyée",
+        "linkIssued": "Lien généré",
+        "opened": "Ouverte",
+        "reason": "Motif",
+        "reminders": "{count, plural, one {# rappel envoyé} other {# rappels envoyés}}",
+        "openedHint": "Certains filtres de messagerie ouvrent les liens automatiquement ; à titre indicatif."
+      }
     }
   },
   "CandidatePortal": {
@@ -5983,7 +6008,8 @@
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
         "forbidden": "You don't have permission to send tests.",
-        "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez."
+        "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez.",
+        "invalid_language": "Choisissez Español ou English comme langue de l’e-mail."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6026,7 +6052,15 @@
       "allowResume": "Autoriser la reprise",
       "resumePending": "Reprise accordée, en attente du candidat",
       "allowResumeAria": "Autoriser la reprise de {test}",
-      "autoSubmitted": "Envoyée automatiquement à la fin du temps"
+      "autoSubmitted": "Envoyée automatiquement à la fin du temps",
+      "language": {
+        "label": "Langue de l’e-mail",
+        "hint": "L’e-mail et ses rappels seront envoyés dans cette langue.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6165,7 +6199,8 @@
         "link_inactive": "Le lien de ce test avec l'offre est inactif.",
         "test_not_published": "Le test n'est pas publié.",
         "vacancy_closed": "L'offre est fermée.",
-        "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez."
+        "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez.",
+        "invalid_language": "Choisissez Español ou English comme langue de l’e-mail."
       }
     }
   },

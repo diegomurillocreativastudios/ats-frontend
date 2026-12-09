@@ -1,6 +1,7 @@
 import { isExpiresAtValid } from "@/lib/pruebas/assignments"
 import { isApplicationFinal } from "@/lib/pruebas/eligibility"
 import type { IntegrityLevel } from "@/lib/pruebas/integrity"
+import type { InvitationDelivery } from "@/lib/pruebas/invitation-delivery"
 import type {
   AssignmentStatus,
   MockApplication,
@@ -47,6 +48,8 @@ export interface TrackingListRow {
   /** T2799: `null` si aún no hay intento enviado. */
   integrityLevel: IntegrityLevel | null
   events: MockTrackingEvent[]
+  /** T2850: entrega de la invitación (badge). */
+  invitation: InvitationDelivery | null
 }
 
 /** Enriched tracking assignment from BFF (normalized). */
@@ -69,6 +72,7 @@ export interface TrackingAssignmentSource {
   lastAttemptTimedOut?: boolean
   integrityLevel?: IntegrityLevel | null
   events: readonly { type: TrackingEventKind; at: string }[]
+  invitation?: InvitationDelivery | null
 }
 
 /**
@@ -127,6 +131,7 @@ export function toTrackingListRow(
     lastAttemptTimedOut: dto.lastAttemptTimedOut === true,
     integrityLevel: dto.integrityLevel ?? null,
     events,
+    invitation: dto.invitation ?? null,
   }
 }
 
@@ -330,6 +335,7 @@ export function buildTrackingRows(input: {
         lastAttemptTimedOut: false,
         integrityLevel: null,
         events,
+        invitation: null,
       }
     })
     .sort((a, b) => {

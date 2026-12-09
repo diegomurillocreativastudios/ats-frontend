@@ -1,4 +1,9 @@
 import { apiClient } from "@/lib/api"
+import {
+  normalizeInvitationDelivery,
+  type InvitationDelivery,
+  type InvitationLanguage,
+} from "@/lib/pruebas/invitation-delivery"
 
 /**
  * T2785: envío de evaluaciones al mover una postulación a la "etapa de pruebas".
@@ -53,6 +58,8 @@ export interface AssessmentOption {
   cancelledAtUtc: string | null
   /** T2848: vacío si el backend no lo manda (la UI no deduce acciones). */
   availableActions: AssessmentOptionAvailableAction[]
+  /** T2850: entrega de la invitación; `null` si nunca se envió o el backend no lo manda. */
+  invitation?: InvitationDelivery | null
 }
 
 export interface AssessmentPrompt {
@@ -103,6 +110,7 @@ const SEND_ERROR_CODES = new Set<string>([
   "link_missing",
   "forbidden",
   "assignment_batch_rejected",
+  "invalid_language",
 ])
 
 function rec(v: unknown): Record<string, unknown> | null {
@@ -162,6 +170,7 @@ export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null
     allowedAttempts: int(r, "allowedAttempts", "AllowedAttempts"),
     cancelledAtUtc: str(r, "cancelledAtUtc", "CancelledAtUtc"),
     availableActions: availableActions(r),
+    invitation: normalizeInvitationDelivery(r.invitation ?? r.Invitation),
   }
 }
 
@@ -202,10 +211,15 @@ export async function sendStageAssessment(
   applicationId: string,
   linkId: string,
   expiresAtUtc?: string,
+  /** T2850 CA-2: idioma del correo; sin él el backend usa su idioma por defecto. */
+  language?: InvitationLanguage,
 ): Promise<SendAssessmentResult> {
   const raw = await apiClient.post(
     `${base(applicationId)}/${encodeURIComponent(linkId)}/send`,
-    expiresAtUtc ? { expiresAtUtc } : {},
+    {
+      ...(expiresAtUtc ? { expiresAtUtc } : {}),
+      ...(language ? { language } : {}),
+    },
   )
   const r = rec(raw) ?? {}
   return {
