@@ -520,10 +520,6 @@
         "title": "Calendario de entrevistas | Portal Admin",
         "description": "Vista general de entrevistas agendadas"
       },
-      "configuration": {
-        "title": "Configuracion",
-        "description": "Configuración general del portal de administración"
-      },
       "softSkills": {
         "title": "Habilidades blandas",
         "description": "Gestión del catálogo global de habilidades blandas para feedback de entrevista"
@@ -7007,11 +7003,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# entrevista} other {# entrevistas}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Configuración del portal admin",
-      "title": "Configuracion",
-      "description": "Esta vista queda lista para centralizar las configuraciones del portal admin."
     },
     "presentationReminders": {
       "page": {

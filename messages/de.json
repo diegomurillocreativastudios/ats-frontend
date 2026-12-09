@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Einstellungen",
-        "description": "Allgemeine Einstellungen des Administrationsportals"
-      },
       "softSkills": {
         "title": "Soft Skills",
         "description": "Verwaltung des globalen Katalogs von Soft Skills für Interview-Feedback"
@@ -7007,11 +7003,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Einstellungen des Admin-Portals",
-      "title": "Einstellungen",
-      "description": "Diese Ansicht ist bereit, die Einstellungen des Admin-Portals zu zentralisieren."
     },
     "presentationReminders": {
       "page": {

@@ -1,8 +1,3 @@
-export const ADMIN_SETTINGS_NAV_LINK = {
-  href: "/portal-admin/configuracion",
-  labelKey: "settings",
-} as const
-
 export const ADMIN_PORTAL_NAV_ITEMS = [
   {
     kind: "group",
@@ -84,7 +79,6 @@ const ADMIN_PORTAL_LEGACY_NAV_LINKS = [
 export type AdminPortalNavLabelKey =
   | (typeof ADMIN_PORTAL_NAV_ITEMS)[number]["labelKey"]
   | AdminPortalNavChild["labelKey"]
-  | (typeof ADMIN_SETTINGS_NAV_LINK)["labelKey"]
   | (typeof ADMIN_PORTAL_LEGACY_NAV_LINKS)[number]["labelKey"]
 
 interface AdminPortalHrefLink {
@@ -170,10 +164,6 @@ export function resolveAdminPortalBreadcrumbTrail(
     return []
   }
 
-  if (isAdminNavHrefActive(normalized, ADMIN_SETTINGS_NAV_LINK.href)) {
-    return [ADMIN_SETTINGS_NAV_LINK]
-  }
-
   for (const item of ADMIN_PORTAL_NAV_ITEMS) {
     if (item.kind === "link") {
       if (isAdminNavHrefActive(normalized, item.href)) {
@@ -225,7 +215,6 @@ export function resolveAdminPortalNavLabelKey(
 
   const allLinks: AdminPortalHrefLink[] = [
     ...ADMIN_PORTAL_NAV_LINKS,
-    ADMIN_SETTINGS_NAV_LINK,
     ...ADMIN_PORTAL_LEGACY_NAV_LINKS,
   ]
   const exact = allLinks.find((item) => normalized === item.href)

@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Impostazioni",
-        "description": "Impostazioni generali del portale di amministrazione"
-      },
       "softSkills": {
         "title": "Competenze trasversali",
         "description": "Gestione del catalogo globale delle competenze trasversali per il feedback del colloquio"
@@ -7007,11 +7003,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Impostazioni del portale admin",
-      "title": "Impostazioni",
-      "description": "Questa vista è pronta per centralizzare le impostazioni del portale admin."
     },
     "presentationReminders": {
       "page": {

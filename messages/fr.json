@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Paramètres",
-        "description": "Paramètres généraux du portail d'administration"
-      },
       "softSkills": {
         "title": "Compétences transversales",
         "description": "Gestion du catalogue global des compétences transversales pour le feedback d'entretien"
@@ -7007,11 +7003,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Paramètres du portail admin",
-      "title": "Paramètres",
-      "description": "Cette vue est prête à centraliser les paramètres du portail admin."
     },
     "presentationReminders": {
       "page": {

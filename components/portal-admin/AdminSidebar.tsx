@@ -34,10 +34,7 @@ import {
   type AdminPortalNavLabelKey,
 } from "@/lib/admin-portal-nav"
 
-const NAV_ICONS: Record<
-  Exclude<AdminPortalNavLabelKey, "settings">,
-  LucideIcon
-> = {
+const NAV_ICONS: Record<AdminPortalNavLabelKey, LucideIcon> = {
   administration: Shield,
   vacancies: Briefcase,
   stages: ClipboardList,
