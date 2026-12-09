@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Impostazioni",
-        "description": "Impostazioni generali del portale di amministrazione"
-      },
       "softSkills": {
         "title": "Competenze trasversali",
         "description": "Gestione del catalogo globale delle competenze trasversali per il feedback del colloquio"
@@ -5273,6 +5269,63 @@
         "emptyApplicants": "Non ci sono ancora candidati su questa posizione.",
         "kanbanBoardAria": "Contenitore della board Kanban",
         "kanbanStagesAria": "Fasi dei candidati",
+        "criteriaFilters": {
+          "regionLabel": "Filtri della bacheca",
+          "country": "Paese",
+          "anyCountry": "Qualsiasi paese",
+          "noResults": "Nessun risultato",
+          "openOptions": "Apri opzioni",
+          "minScore": "Punteggio minimo (%)",
+          "minYears": "Anni minimi di esperienza",
+          "languagesLabel": "Lingue",
+          "languagesPlaceholder": "Qualsiasi lingua",
+          "languagesSelected": "{count, plural, one {# lingua} other {# lingue}}",
+          "searchPlaceholder": "Cerca lingua",
+          "searchAria": "Cerca lingua",
+          "loading": "Caricamento…",
+          "selectVisible": "Seleziona visibili",
+          "clearSelection": "Cancella selezione",
+          "moreSelected": "+{count} altri",
+          "removeOption": "Rimuovi {label}",
+          "education": "Livello di istruzione minimo",
+          "anyEducation": "Qualsiasi livello",
+          "salaryNear": "Stipendio simile a quello della posizione",
+          "vacancyWithoutSalary": "La posizione non ha uno stipendio definito",
+          "activeSummary": "{count, plural, one {# criterio attivo} other {# criteri attivi}}. Le schede sono ordinate per criteri soddisfatti; nessuna viene nascosta.",
+          "hint": "Attiva dei criteri per ordinare le schede per corrispondenza.",
+          "clear": "Cancella filtri",
+          "loadFailed": "Impossibile applicare i filtri.",
+          "matchedTitle": "Soddisfa",
+          "missingTitle": "Non soddisfa",
+          "badgeAria": "Soddisfa {matched} criteri su {total}",
+          "criteria": {
+            "country": "Paese",
+            "salary": "Stipendio",
+            "score": "Punteggio",
+            "experience": "Esperienza",
+            "languages": "Lingue",
+            "education": "Istruzione"
+          },
+          "languages": {
+            "ingles": "Inglese",
+            "espanol": "Spagnolo",
+            "frances": "Francese",
+            "portugues": "Portoghese",
+            "aleman": "Tedesco",
+            "italiano": "Italiano",
+            "japones": "Giapponese",
+            "coreano": "Coreano",
+            "ruso": "Russo",
+            "arabe": "Arabo"
+          },
+          "educationLevels": {
+            "HighSchool": "Diploma",
+            "Technical": "Tecnico",
+            "University": "Universitario",
+            "Postgraduate": "Post-laurea / Master",
+            "Doctorate": "Dottorato"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -7008,11 +7061,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Impostazioni del portale admin",
-      "title": "Impostazioni",
-      "description": "Questa vista è pronta per centralizzare le impostazioni del portale admin."
-    },
     "presentationReminders": {
       "page": {
         "title": "Promemoria di presentazione",
@@ -7287,6 +7335,7 @@
         "emailRequired": "Inserisci la tua email.",
         "emailInvalid": "Inserisci un'email valida.",
         "phoneRequired": "Inserisci il tuo telefono.",
+        "phoneInvalid": "Inserisci un numero di telefono valido per il paese selezionato.",
         "documentTypeRequired": "Seleziona un tipo di documento.",
         "documentNumberRequired": "Inserisci il numero di documento.",
         "cvRequired": "Allega il tuo CV in PDF.",

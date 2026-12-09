@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl"
 
 import { PublicVacancyApplicationForm } from "@/components/public/PublicVacancyApplicationForm"
 import { resetPhoneCountriesCache } from "@/lib/phone-countries"
+import { getPhonePlaceholder } from "@/lib/phone-format"
 import enMessages from "@/messages/en.json"
 import esMessages from "@/messages/es.json"
 
@@ -229,13 +230,29 @@ describe("PublicVacancyApplicationForm", () => {
     expect(screen.getByLabelText("Número de documento *")).toBeInTheDocument()
   })
 
-  it("muestra placeholders genéricos en nombres, apellidos, correo y teléfono", async () => {
+  it("muestra placeholders genéricos en nombres, apellidos, correo y placeholder dinámico en teléfono", async () => {
     renderForm()
 
     expect(await screen.findByPlaceholderText("Ej. Ana")).toBeInTheDocument()
     expect(screen.getByPlaceholderText("Ej. Martínez")).toBeInTheDocument()
     expect(screen.getByPlaceholderText("correo@ejemplo.com")).toBeInTheDocument()
-    expect(screen.getByPlaceholderText("1234-5678")).toBeInTheDocument()
+    expect(
+      screen.getByPlaceholderText(getPhonePlaceholder("SV"))
+    ).toBeInTheDocument()
+  })
+
+  it("muestra error cuando la longitud del teléfono no corresponde al país seleccionado", async () => {
+    renderForm()
+
+    const phoneInput = await screen.findByLabelText("Teléfono *")
+    fireEvent.change(phoneInput, { target: { value: "7123" } })
+    fireEvent.click(screen.getByRole("button", { name: "Enviar postulación" }))
+
+    expect(
+      screen.getByText(
+        "Ingresa un número de teléfono válido para el país seleccionado."
+      )
+    ).toBeInTheDocument()
   })
 
   it("exige teléfono, tipo de documento, número de documento y pretensión salarial al enviar", async () => {

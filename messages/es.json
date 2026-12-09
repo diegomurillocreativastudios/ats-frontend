@@ -520,10 +520,6 @@
         "title": "Calendario de entrevistas | Portal Admin",
         "description": "Vista general de entrevistas agendadas"
       },
-      "configuration": {
-        "title": "Configuracion",
-        "description": "Configuración general del portal de administración"
-      },
       "softSkills": {
         "title": "Habilidades blandas",
         "description": "Gestión del catálogo global de habilidades blandas para feedback de entrevista"
@@ -5273,6 +5269,63 @@
         "emptyApplicants": "Aún no hay postulantes en esta vacante.",
         "kanbanBoardAria": "Contenedor del tablero Kanban",
         "kanbanStagesAria": "Etapas de candidatos",
+        "criteriaFilters": {
+          "regionLabel": "Filtros del tablero",
+          "country": "País",
+          "anyCountry": "Cualquier país",
+          "noResults": "Sin resultados",
+          "openOptions": "Abrir opciones",
+          "minScore": "Score mínimo (%)",
+          "minYears": "Años de experiencia mínimos",
+          "languagesLabel": "Idiomas",
+          "languagesPlaceholder": "Cualquier idioma",
+          "languagesSelected": "{count, plural, one {# idioma} other {# idiomas}}",
+          "searchPlaceholder": "Buscar idioma",
+          "searchAria": "Buscar idioma",
+          "loading": "Cargando…",
+          "selectVisible": "Seleccionar visibles",
+          "clearSelection": "Limpiar selección",
+          "moreSelected": "+{count} más",
+          "removeOption": "Quitar {label}",
+          "education": "Nivel educativo mínimo",
+          "anyEducation": "Cualquier nivel",
+          "salaryNear": "Salario similar al de la vacante",
+          "vacancyWithoutSalary": "La vacante no tiene salario definido",
+          "activeSummary": "{count, plural, one {# criterio activo} other {# criterios activos}}. Las tarjetas se ordenan por criterios cumplidos; ninguna se oculta.",
+          "hint": "Activa criterios para ordenar las tarjetas por coincidencia.",
+          "clear": "Limpiar filtros",
+          "loadFailed": "No se pudieron aplicar los filtros.",
+          "matchedTitle": "Cumple",
+          "missingTitle": "No cumple",
+          "badgeAria": "Cumple {matched} de {total} criterios",
+          "criteria": {
+            "country": "País",
+            "salary": "Salario",
+            "score": "Score",
+            "experience": "Experiencia",
+            "languages": "Idiomas",
+            "education": "Educación"
+          },
+          "languages": {
+            "ingles": "Inglés",
+            "espanol": "Español",
+            "frances": "Francés",
+            "portugues": "Portugués",
+            "aleman": "Alemán",
+            "italiano": "Italiano",
+            "japones": "Japonés",
+            "coreano": "Coreano",
+            "ruso": "Ruso",
+            "arabe": "Árabe"
+          },
+          "educationLevels": {
+            "HighSchool": "Bachillerato",
+            "Technical": "Técnico",
+            "University": "Universitario",
+            "Postgraduate": "Posgrado / Maestría",
+            "Doctorate": "Doctorado"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -7008,11 +7061,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Configuración del portal admin",
-      "title": "Configuracion",
-      "description": "Esta vista queda lista para centralizar las configuraciones del portal admin."
-    },
     "presentationReminders": {
       "page": {
         "title": "Recordatorios de presentación",
@@ -7287,6 +7335,7 @@
         "emailRequired": "Ingresa tu correo.",
         "emailInvalid": "Ingresa un correo válido.",
         "phoneRequired": "Ingresa tu teléfono.",
+        "phoneInvalid": "Ingresa un número de teléfono válido para el país seleccionado.",
         "documentTypeRequired": "Selecciona un tipo de documento.",
         "documentNumberRequired": "Ingresa tu número de documento.",
         "cvRequired": "Adjunta tu CV en PDF.",

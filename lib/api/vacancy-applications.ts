@@ -5,6 +5,10 @@ import {
   type HeaderPagedResult,
 } from "@/lib/api/query-paging"
 import { unwrapVacancyDetailPayload } from "@/lib/vacancies/normalize-vacancy-detail-from-api"
+import {
+  buildKanbanCriteriaSearchParams,
+  type KanbanCriteriaFilters,
+} from "@/lib/vacancies/kanban-criteria-filters"
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   if (typeof value === "object" && value !== null && !Array.isArray(value)) {
@@ -71,8 +75,13 @@ export async function resolveApplicationIdForCandidate(
   }
 }
 
-function applicationsPath(vacancyId: string): string {
-  return `/api/recruiter/vacancies/${encodeURIComponent(vacancyId)}/applications`
+function applicationsPath(
+  vacancyId: string,
+  criteria?: KanbanCriteriaFilters
+): string {
+  const base = `/api/recruiter/vacancies/${encodeURIComponent(vacancyId)}/applications`
+  const query = criteria ? buildKanbanCriteriaSearchParams(criteria).toString() : ""
+  return query ? `${base}?${query}` : base
 }
 
 export async function listVacancyApplications(
@@ -82,11 +91,16 @@ export async function listVacancyApplications(
   return fetchHeaderPagedList(applicationsPath(vacancyId), params)
 }
 
+/**
+ * Con criterios el backend devuelve todas las tarjetas ya ordenadas: se
+ * respeta el orden de llegada (las páginas se concatenan en secuencia).
+ */
 export async function listAllVacancyApplications(
-  vacancyId: string
+  vacancyId: string,
+  criteria?: KanbanCriteriaFilters
 ): Promise<unknown[]> {
   return fetchAllHeaderPagedList(
-    applicationsPath(vacancyId),
+    applicationsPath(vacancyId, criteria),
     QUERY_FETCH_ALL_PAGE_SIZE
   )
 }
@@ -179,10 +193,11 @@ export function mergeApplicationWithRichMatch(
  */
 export async function overlayVacancyApplicants(
   vacancyId: string,
-  vacancyPayload: unknown
+  vacancyPayload: unknown,
+  criteria?: KanbanCriteriaFilters
 ): Promise<unknown> {
   try {
-    const applications = await listAllVacancyApplications(vacancyId)
+    const applications = await listAllVacancyApplications(vacancyId, criteria)
     const root = unwrapVacancyDetailPayload(vacancyPayload)
     if (!root) return { applicants: applications }
 
@@ -195,4 +210,21 @@ export async function overlayVacancyApplicants(
   } catch {
     return vacancyPayload
   }
+}
+
+/**
+ * Re-pide solo las postulaciones (con criterios) y las funde con el análisis
+ * IA que ya tiene la vacante cargada. A diferencia de `overlayVacancyApplicants`,
+ * propaga el error (p. ej. 400 por un criterio inválido) para que la UI lo
+ * muestre sin borrar el tablero.
+ */
+export async function fetchFilteredApplicants(
+  vacancyId: string,
+  currentVacancy: unknown,
+  criteria: KanbanCriteriaFilters
+): Promise<Record<string, unknown>[]> {
+  const applications = await listAllVacancyApplications(vacancyId, criteria)
+  const root = asRecord(currentVacancy) ?? {}
+  const richIndex = indexRichVacancyMatchRows(root)
+  return applications.map((row) => mergeApplicationWithRichMatch(row, richIndex))
 }

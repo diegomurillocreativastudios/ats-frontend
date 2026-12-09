@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Einstellungen",
-        "description": "Allgemeine Einstellungen des Administrationsportals"
-      },
       "softSkills": {
         "title": "Soft Skills",
         "description": "Verwaltung des globalen Katalogs von Soft Skills für Interview-Feedback"
@@ -5273,6 +5269,63 @@
         "emptyApplicants": "Für diese Stelle gibt es noch keine Bewerber.",
         "kanbanBoardAria": "Kanban-Board-Container",
         "kanbanStagesAria": "Kandidatenphasen",
+        "criteriaFilters": {
+          "regionLabel": "Board-Filter",
+          "country": "Land",
+          "anyCountry": "Jedes Land",
+          "noResults": "Keine Ergebnisse",
+          "openOptions": "Optionen öffnen",
+          "minScore": "Mindest-Score (%)",
+          "minYears": "Mindestjahre Berufserfahrung",
+          "languagesLabel": "Sprachen",
+          "languagesPlaceholder": "Beliebige Sprache",
+          "languagesSelected": "{count, plural, one {# Sprache} other {# Sprachen}}",
+          "searchPlaceholder": "Sprache suchen",
+          "searchAria": "Sprache suchen",
+          "loading": "Wird geladen…",
+          "selectVisible": "Sichtbare auswählen",
+          "clearSelection": "Auswahl löschen",
+          "moreSelected": "+{count} weitere",
+          "removeOption": "{label} entfernen",
+          "education": "Mindestbildungsniveau",
+          "anyEducation": "Beliebiges Niveau",
+          "salaryNear": "Gehalt ähnlich dem der Stelle",
+          "vacancyWithoutSalary": "Für die Stelle ist kein Gehalt festgelegt",
+          "activeSummary": "{count, plural, one {# aktives Kriterium} other {# aktive Kriterien}}. Karten werden nach erfüllten Kriterien sortiert; keine wird ausgeblendet.",
+          "hint": "Aktiviere Kriterien, um Karten nach Übereinstimmung zu sortieren.",
+          "clear": "Filter zurücksetzen",
+          "loadFailed": "Die Filter konnten nicht angewendet werden.",
+          "matchedTitle": "Erfüllt",
+          "missingTitle": "Nicht erfüllt",
+          "badgeAria": "Erfüllt {matched} von {total} Kriterien",
+          "criteria": {
+            "country": "Land",
+            "salary": "Gehalt",
+            "score": "Score",
+            "experience": "Erfahrung",
+            "languages": "Sprachen",
+            "education": "Bildung"
+          },
+          "languages": {
+            "ingles": "Englisch",
+            "espanol": "Spanisch",
+            "frances": "Französisch",
+            "portugues": "Portugiesisch",
+            "aleman": "Deutsch",
+            "italiano": "Italienisch",
+            "japones": "Japanisch",
+            "coreano": "Koreanisch",
+            "ruso": "Russisch",
+            "arabe": "Arabisch"
+          },
+          "educationLevels": {
+            "HighSchool": "Schulabschluss",
+            "Technical": "Technische Ausbildung",
+            "University": "Hochschulabschluss",
+            "Postgraduate": "Postgraduiert / Master",
+            "Doctorate": "Promotion"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -7008,11 +7061,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Einstellungen des Admin-Portals",
-      "title": "Einstellungen",
-      "description": "Diese Ansicht ist bereit, die Einstellungen des Admin-Portals zu zentralisieren."
-    },
     "presentationReminders": {
       "page": {
         "title": "Präsentationserinnerungen",
@@ -7287,6 +7335,7 @@
         "emailRequired": "Geben Sie Ihre E-Mail ein.",
         "emailInvalid": "Geben Sie eine gültige E-Mail ein.",
         "phoneRequired": "Geben Sie Ihre Telefonnummer ein.",
+        "phoneInvalid": "Geben Sie eine gültige Telefonnummer für das ausgewählte Land ein.",
         "documentTypeRequired": "Wählen Sie einen Dokumenttyp.",
         "documentNumberRequired": "Geben Sie Ihre Dokumentnummer ein.",
         "cvRequired": "Fügen Sie Ihren Lebenslauf als PDF bei.",

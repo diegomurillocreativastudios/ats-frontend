@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Settings",
-        "description": "General settings of the administration portal"
-      },
       "softSkills": {
         "title": "Soft skills",
         "description": "Manage the global catalog of soft skills for interview feedback"
@@ -5273,6 +5269,63 @@
         "emptyApplicants": "There are no applicants on this vacancy yet.",
         "kanbanBoardAria": "Kanban board container",
         "kanbanStagesAria": "Applicant stages",
+        "criteriaFilters": {
+          "regionLabel": "Board filters",
+          "country": "Country",
+          "anyCountry": "Any country",
+          "noResults": "No results",
+          "openOptions": "Open options",
+          "minScore": "Minimum score (%)",
+          "minYears": "Minimum years of experience",
+          "languagesLabel": "Languages",
+          "languagesPlaceholder": "Any language",
+          "languagesSelected": "{count, plural, one {# language} other {# languages}}",
+          "searchPlaceholder": "Search language",
+          "searchAria": "Search language",
+          "loading": "Loading…",
+          "selectVisible": "Select visible",
+          "clearSelection": "Clear selection",
+          "moreSelected": "+{count} more",
+          "removeOption": "Remove {label}",
+          "education": "Minimum education level",
+          "anyEducation": "Any level",
+          "salaryNear": "Salary similar to the vacancy's",
+          "vacancyWithoutSalary": "The vacancy has no salary defined",
+          "activeSummary": "{count, plural, one {# active criterion} other {# active criteria}}. Cards are sorted by matched criteria; none are hidden.",
+          "hint": "Turn on criteria to sort cards by match.",
+          "clear": "Clear filters",
+          "loadFailed": "The filters could not be applied.",
+          "matchedTitle": "Meets",
+          "missingTitle": "Does not meet",
+          "badgeAria": "Meets {matched} of {total} criteria",
+          "criteria": {
+            "country": "Country",
+            "salary": "Salary",
+            "score": "Score",
+            "experience": "Experience",
+            "languages": "Languages",
+            "education": "Education"
+          },
+          "languages": {
+            "ingles": "English",
+            "espanol": "Spanish",
+            "frances": "French",
+            "portugues": "Portuguese",
+            "aleman": "German",
+            "italiano": "Italian",
+            "japones": "Japanese",
+            "coreano": "Korean",
+            "ruso": "Russian",
+            "arabe": "Arabic"
+          },
+          "educationLevels": {
+            "HighSchool": "High school",
+            "Technical": "Technical",
+            "University": "University",
+            "Postgraduate": "Postgraduate / Master's",
+            "Doctorate": "Doctorate"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -7008,11 +7061,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Admin portal settings",
-      "title": "Settings",
-      "description": "This view is ready to centralize the admin portal settings."
-    },
     "presentationReminders": {
       "page": {
         "title": "Presentation reminders",
@@ -7287,6 +7335,7 @@
         "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "phoneRequired": "Enter your phone number.",
+        "phoneInvalid": "Enter a valid phone number for the selected country.",
         "documentTypeRequired": "Select a document type.",
         "documentNumberRequired": "Enter your document number.",
         "cvRequired": "Attach your CV in PDF.",

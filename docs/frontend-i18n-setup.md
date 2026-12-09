@@ -1814,7 +1814,6 @@ siendo cookie-based (`NEXT_LOCALE`), sin prefijos ni `app/[locale]`.
 | `app/portal-admin/layout.tsx`                        | Server | `Metadata.adminPortal` (metadata) |
 | `app/portal-admin/empresas/page.tsx`                 | Server | `Metadata.adminPortal.companies` (metadata) |
 | `app/portal-admin/usuarios/page.tsx`                 | Server | `Metadata.adminPortal.users` (metadata) |
-| `app/portal-admin/configuracion/page.tsx`            | Server | `AdminPortal.configuration` + `Metadata.adminPortal.configuration` |
 | `components/portal-admin/AdminEmpresasContent.tsx`   | Client | `AdminPortal.companies`          |
 | `components/portal-admin/AdminUsuariosContent.tsx`   | Client | `AdminPortal.users`              |
 
@@ -1830,8 +1829,7 @@ correo requeridos, tipo/tamaño de logo), `aria-label`s y los **fallbacks** de
 toasts/snackbars controlados por frontend. La conjugación de conteos usa plural
 ICU (`{count, plural, one {# empresa} other {# empresas}}`).
 
-`PortalAdminConfiguracionPage` pasó a `async` y usa `getTranslations` (Server
-Component). La página índice `app/portal-admin/page.tsx` solo redirige a
+La página índice `app/portal-admin/page.tsx` solo redirige a
 `/portal-admin/usuarios` (no hay dashboard/hub propio).
 
 ### 16-M.2 Namespace `AdminPortal` (5 idiomas)
@@ -1852,8 +1850,7 @@ fuente de verdad), agrupado por sección real de UI:
     "count": {...}, "pagination": {...}, "emptyStates": {...},
     "actions": {...}, "createModal": {...}, "detail": {...},
     "removeRole": {...}, "errors": {...}, "validation": {...}, "toasts": {...}
-  },
-  "configuration": { "regionAria": "...", "title": "...", "description": "..." }
+  }
 }
 ```
 
@@ -1933,9 +1930,8 @@ el futuro se quiere localizar su label sin romper el filtrado.
 `tests/unit/admin-portal-i18n.test.tsx` (nuevo): `AdminEmpresasContent` y
 `AdminUsuariosContent` renderizan su UI estática (encabezado, botón crear, estado
 vacío) desde `next-intl` en `es`/`en` con las APIs admin mockeadas; verifica que
-los roles `Admin`/`Recruiter` permanecen **verbatim**; `PortalAdminConfiguracionPage`
-(Server Component) resuelve título/descripción en `es`/`en`; paridad del
-namespace `AdminPortal` (companies/users/configuration) y presencia de
+los roles `Admin`/`Recruiter` permanecen **verbatim**; paridad del
+namespace `AdminPortal` (companies/users/presentationReminders) y presencia de
 `Metadata.adminPortal` en los 5 idiomas; y conservación de placeholders canónicos
 (`Logo de {name}`, `Empresa creada. ID: {id}`).
 
