@@ -1,4 +1,5 @@
 import type { AssessmentKind, QuestionKind } from "@/lib/pruebas/types"
+import type { AssessmentConsentSettings } from "@/lib/candidato/consent"
 import type { WebcamTakeSettings } from "@/lib/candidato/webcam"
 
 export type CandidateAssignmentStatus =
@@ -114,6 +115,8 @@ export interface CandidateAssessmentTakePayload {
   session: CandidateAssessmentSession | null
   /** Webcam: `null` = sin cámara (flujo de siempre). */
   webcam: WebcamTakeSettings | null
+  /** T2800: consentimiento general; `null` = el backend no lo manda (no se pide). */
+  consent: AssessmentConsentSettings | null
 }
 
 export interface CandidateVacancyGroup {

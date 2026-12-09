@@ -2219,6 +2219,8 @@
       "detail": {
         "title": "Résultat de {name}",
         "attempt": "Tentative {number}",
+        "consentAccepted": "Consentement accepté le {date} ({version})",
+        "consentMissing": "Aucun consentement enregistré",
         "scoring": {
           "scored": "Noté",
           "pending_review": "À corriger",
@@ -7888,6 +7890,34 @@
       "answerRejected": "Nous n'avons pas pu enregistrer cette réponse. Veuillez y répondre à nouveau."
     },
     "integrityNotice": "Votre activité est enregistrée pendant le test (sorties de la page, copier et coller).",
+    "consent": {
+      "step": "Avant de commencer",
+      "title": "Consentement pour passer le test",
+      "purposeTitle": "À quoi sert ce test",
+      "purpose": "Ce test fait partie de votre processus de sélection. Ses résultats aident l'équipe de recrutement à évaluer votre candidature.",
+      "controlsTitle": "Ce qui est contrôlé pendant le test",
+      "controlsIntro": "Pendant le test, ces contrôles s'appliquent :",
+      "controls": {
+        "webcam": "Caméra : des photos sont prises régulièrement pour vérifier que c'est bien vous qui passez le test.",
+        "tab": "Onglet : les sorties de cette page sont enregistrées.",
+        "clipboard": "Copier-coller : la copie ou le collage de contenu est enregistré.",
+        "questionTime": "Temps par question : le temps que vous mettez à répondre à chacune est mesuré.",
+        "autosave": "Sauvegarde automatique : vos réponses sont enregistrées automatiquement au fil du test.",
+        "timeLimit": "Temps limite : vous disposez de {minutes} minutes et le chronomètre ne s'arrête pas une fois commencé."
+      },
+      "usageTitle": "Utilisation du résultat et confidentialité",
+      "usage": "Le résultat et les enregistrements du test ne sont vus que par l'équipe de recrutement de l'entreprise et sont conservés pendant la durée du processus de sélection.",
+      "privacy": "Vous pouvez exercer vos droits d'accès, de rectification, de suppression et d'opposition conformément à notre <link>politique de confidentialité</link>.",
+      "psychometricTitle": "À propos des questions",
+      "psychometric": "Il n'y a pas de bonnes ou de mauvaises réponses ; le résultat est indicatif.",
+      "checkbox": "J'ai lu et j'accepte les conditions de ce test.",
+      "version": "Version du texte : {version}",
+      "acceptStart": "Accepter et commencer",
+      "acceptContinue": "Accepter et continuer",
+      "continue": "Continuer",
+      "required": "Vous devez accepter les conditions pour passer le test.",
+      "changed": "Les conditions ont changé. Lisez-les et acceptez-les à nouveau pour continuer."
+    },
     "resume": {
       "notice": "Votre test a été interrompu faute de temps. Vous pouvez poursuivre avec les questions restantes ; celles déjà répondues ne peuvent plus être modifiées.",
       "button": "Continuer"

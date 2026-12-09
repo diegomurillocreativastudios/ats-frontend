@@ -6,7 +6,7 @@ import { WebcamSection } from "@/components/pruebas/results/webcam-section"
 import { TechnicalAiSummary } from "@/components/pruebas/results/technical-ai-summary"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
@@ -224,6 +224,10 @@ export function AssignmentResultSessions({
                   </span>
                 ) : null}
               </header>
+              <ConsentStatus
+                consentAtUtc={session.consentAtUtc ?? null}
+                consentTextVersion={session.consentTextVersion ?? null}
+              />
               {session.integrity ? (
                 <IntegrityPanel integrity={session.integrity} />
               ) : session.integrityLevel ? (
@@ -289,6 +293,33 @@ export function AssignmentResultSessions({
           )
         })}
       </div>
+  )
+}
+
+/** T2800: cuándo aceptó el consentimiento el candidato (hora local) o aviso de que no hay registro. */
+function ConsentStatus({
+  consentAtUtc,
+  consentTextVersion,
+}: {
+  consentAtUtc: string | null
+  consentTextVersion: string | null
+}) {
+  const t = useTranslations("PruebasPortal.resultsComparison.detail")
+  const locale = useLocale()
+  const at = consentAtUtc ? new Date(consentAtUtc) : null
+  const isAccepted = at != null && !Number.isNaN(at.getTime())
+  return (
+    <p
+      data-testid="results-comparison-consent"
+      className="font-sans text-xs text-muted-foreground"
+    >
+      {isAccepted
+        ? t("consentAccepted", {
+            date: new Intl.DateTimeFormat(locale, { dateStyle: "short", timeStyle: "short" }).format(at),
+            version: consentTextVersion ?? "",
+          })
+        : t("consentMissing")}
+    </p>
   )
 }
 

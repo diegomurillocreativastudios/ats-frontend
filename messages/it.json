@@ -2219,6 +2219,8 @@
       "detail": {
         "title": "Risultato di {name}",
         "attempt": "Tentativo {number}",
+        "consentAccepted": "Consenso accettato il {date} ({version})",
+        "consentMissing": "Nessun consenso registrato",
         "scoring": {
           "scored": "Valutato",
           "pending_review": "Da revisionare",
@@ -7888,6 +7890,34 @@
       "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
     },
     "integrityNotice": "Durante il test viene registrata l'attività (uscite dalla pagina, copia e incolla).",
+    "consent": {
+      "step": "Prima di iniziare",
+      "title": "Consenso per svolgere il test",
+      "purposeTitle": "A cosa serve questo test",
+      "purpose": "Questo test fa parte del tuo processo di selezione. I suoi risultati aiutano il team di selezione a valutare la tua candidatura.",
+      "controlsTitle": "Cosa viene controllato durante il test",
+      "controlsIntro": "Mentre lo svolgi si applicano questi controlli:",
+      "controls": {
+        "webcam": "Fotocamera: vengono scattate foto periodiche per verificare che sia tu a svolgere il test.",
+        "tab": "Scheda: vengono registrate le uscite da questa pagina.",
+        "clipboard": "Copia e incolla: viene registrato quando copi o incolli contenuti.",
+        "questionTime": "Tempo per domanda: viene misurato quanto impieghi a rispondere a ciascuna.",
+        "autosave": "Salvataggio automatico: le tue risposte vengono salvate da sole mentre procedi.",
+        "timeLimit": "Tempo limite: hai {minutes} minuti e il timer non si ferma una volta iniziato."
+      },
+      "usageTitle": "Uso del risultato e privacy",
+      "usage": "Il risultato e le registrazioni del test sono visibili solo al team di selezione dell'azienda e vengono conservati per la durata del processo di selezione.",
+      "privacy": "Puoi esercitare i tuoi diritti di accesso, rettifica, cancellazione e opposizione secondo la nostra <link>informativa sulla privacy</link>.",
+      "psychometricTitle": "Sulle domande",
+      "psychometric": "Non ci sono risposte giuste o sbagliate; il risultato è indicativo.",
+      "checkbox": "Ho letto e accetto le condizioni di questo test.",
+      "version": "Versione del testo: {version}",
+      "acceptStart": "Accetta e inizia",
+      "acceptContinue": "Accetta e continua",
+      "continue": "Continua",
+      "required": "Devi accettare le condizioni per svolgere il test.",
+      "changed": "Le condizioni sono cambiate. Leggile e accettale di nuovo per continuare."
+    },
     "resume": {
       "notice": "Il test è stato interrotto per scadenza del tempo. Puoi continuare con le domande mancanti; quelle già risposte non possono essere modificate.",
       "button": "Continua"

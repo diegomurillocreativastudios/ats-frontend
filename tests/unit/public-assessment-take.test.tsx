@@ -95,7 +95,7 @@ describe("PublicAssessmentTake", () => {
     renderTake()
     fireEvent.click(await screen.findByRole("button", { name: /comenzar/i }))
     expect(await screen.findByText("¿Uno o dos?")).toBeTruthy()
-    expect(api.startPublicTake).toHaveBeenCalledWith("tok", null)
+    expect(api.startPublicTake).toHaveBeenCalledWith("tok", null, null)
     fireEvent.click(screen.getByLabelText("Dos"))
     fireEvent.click(screen.getByRole("button", { name: /finalizar/i }))
     await waitFor(() =>

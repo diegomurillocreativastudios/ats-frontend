@@ -228,6 +228,9 @@ export interface AssignmentResultSession {
    * `final` = sin respuestas pendientes de revisión: ya se puede generar el resumen con IA.
    */
   globalStatus?: "final" | "provisional" | "failed" | null
+  /** T2800: cuándo aceptó el consentimiento el candidato; `null` = sin consentimiento registrado. */
+  consentAtUtc?: string | null
+  consentTextVersion?: string | null
 }
 
 export interface AssignmentResult {
@@ -642,6 +645,8 @@ export function normalizeAssignmentResult(
         ),
         integrity: normalizeIntegritySummary(record.integrity ?? record.Integrity),
         globalStatus: normalizeGlobalStatus(record.globalResult ?? record.GlobalResult),
+        consentAtUtc: pickString(record, ["consentAtUtc", "ConsentAtUtc"]),
+        consentTextVersion: pickString(record, ["consentTextVersion", "ConsentTextVersion"]),
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
