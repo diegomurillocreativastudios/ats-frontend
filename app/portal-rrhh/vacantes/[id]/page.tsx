@@ -104,11 +104,20 @@ import { VacancyDataProtectionLawsField } from "@/components/rrhh/VacancyDataPro
 import { RequirementsDisplay } from "@/components/rrhh/requirements-display"
 import { toRequirementStorageKey } from "@/lib/vacancies/format-requirement-key"
 import {
+  buildPublicVacancyAbsoluteUrl,
   buildRecruiterVacancyPath,
   isVacancyGuid,
   isVacancyPublicLinkShareable,
   readPublicSlug,
 } from "@/lib/vacancies/vacancy-public-path"
+import {
+  buildLinkedInShareUrl,
+  buildLinkedInVacancyPostText,
+} from "@/lib/vacancies/linkedin-vacancy-share"
+import {
+  PublishVacancyOnLinkedInButton,
+  type PublishVacancyOnLinkedInResult,
+} from "@/components/rrhh/publish-vacancy-on-linkedin-button"
 import { VacancyDelimitedText } from "@/components/rrhh/vacancy-delimited-text"
 import { VacancyDetailsCard } from "@/components/rrhh/vacancy-details-readout"
 import { VacancySalaryCard } from "@/components/rrhh/vacancy-salary-card"
@@ -2158,6 +2167,41 @@ function VacanteDetallePage() {
     [tDetail]
   );
 
+  const handlePublishOnLinkedInResult = useCallback(
+    ({ opened, copied }: PublishVacancyOnLinkedInResult) => {
+      if (opened && copied) {
+        setSnackbar({
+          open: true,
+          variant: "success",
+          message: tDetail("toasts.linkedInTextCopied"),
+        });
+        return;
+      }
+      if (opened && !copied) {
+        setSnackbar({
+          open: true,
+          variant: "error",
+          message: tDetail("toasts.linkedInOpenedCopyFailed"),
+        });
+        return;
+      }
+      if (!opened && copied) {
+        setSnackbar({
+          open: true,
+          variant: "error",
+          message: tDetail("toasts.linkedInPopupBlocked"),
+        });
+        return;
+      }
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message: tDetail("toasts.linkedInFailed"),
+      });
+    },
+    [tDetail]
+  );
+
   const applyClipboardToEditForm = useCallback((payload) => {
     setEditTitle(payload.title);
     setEditDescription(payload.description);
@@ -2801,6 +2845,38 @@ function VacanteDetallePage() {
 
   const statusConfig = vacancy ? getStatusConfig(vacancy.status, t) : getStatusConfig("activa", t);
   const canSharePublicLink = isVacancyPublicLinkShareable(vacancy);
+  const linkedInSharePayload = useMemo(() => {
+    if (!canSharePublicLink || !vacancy?.id) return null;
+    const publicUrl = buildPublicVacancyAbsoluteUrl({
+      id: String(vacancy.id),
+      publicSlug: readPublicSlug(vacancy),
+    });
+    const postText = buildLinkedInVacancyPostText({
+      title: vacancy.title,
+      companyName: vacancyCompanyDisplayName,
+      departmentLabel: getVacancyDepartmentLabel(vacancy),
+      modalityLabel: getVacancyModalityLabel(vacancy),
+      description: vacancy.description,
+      requirements: vacancy.requirements,
+      responsibilities: (vacancy as Record<string, unknown>).responsibilities,
+      details: vacancy.details,
+      advantages: vacancy.advantages,
+      benefits: (vacancy as Record<string, unknown>).benefits,
+      publicUrl,
+      labels: {
+        requirements: tDetail("linkedInPost.requirements"),
+        responsibilities: tDetail("linkedInPost.responsibilities"),
+        details: tDetail("linkedInPost.details"),
+        advantages: tDetail("linkedInPost.advantages"),
+        benefits: tDetail("linkedInPost.benefits"),
+        applyHere: tDetail("linkedInPost.applyHere"),
+      },
+    });
+    return {
+      postText,
+      shareUrl: buildLinkedInShareUrl(publicUrl),
+    };
+  }, [canSharePublicLink, vacancy, vacancyCompanyDisplayName, tDetail]);
   const vacancyIsPublished = readVacancyIsPublished(vacancy);
   /** Backend flag for drafts created with `Vacancies:CreateAsDraft`; legacy Draft rows stay `false`. */
   const isVacancyDraft =
@@ -4186,6 +4262,16 @@ function VacanteDetallePage() {
                                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
                               />
                             ) : null}
+                            {linkedInSharePayload ? (
+                              <PublishVacancyOnLinkedInButton
+                                postText={linkedInSharePayload.postText}
+                                shareUrl={linkedInSharePayload.shareUrl}
+                                label={tDetail("actions.publishLinkedIn")}
+                                ariaLabel={tDetail("actions.publishLinkedInAria")}
+                                onResult={handlePublishOnLinkedInResult}
+                                className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                              />
+                            ) : null}
                           </>
                         ) : (
                           <>
@@ -5300,6 +5386,16 @@ function VacanteDetallePage() {
                               copiedLabel={tDetail("toasts.linkCopied")}
                               copyFailedLabel={tDetail("toasts.linkCopyFailed")}
                               onCopyResult={handleCopyPublicLinkResult}
+                              className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                            />
+                          ) : null}
+                          {linkedInSharePayload ? (
+                            <PublishVacancyOnLinkedInButton
+                              postText={linkedInSharePayload.postText}
+                              shareUrl={linkedInSharePayload.shareUrl}
+                              label={tDetail("actions.publishLinkedIn")}
+                              ariaLabel={tDetail("actions.publishLinkedInAria")}
+                              onResult={handlePublishOnLinkedInResult}
                               className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
                             />
                           ) : null}

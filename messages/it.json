@@ -4804,6 +4804,8 @@
           "copyAria": "Copia questa posizione",
           "copyLink": "Copia link",
           "copyLinkAria": "Copia il link pubblico di questa posizione",
+          "publishLinkedIn": "Pubblica su LinkedIn",
+          "publishLinkedInAria": "Pubblica questa posizione su LinkedIn",
           "addRequirement": "Aggiungi",
           "addRequirementAria": "Aggiungi requisito",
           "companyChangeHint": "Cambiare il cliente non modifica lo stato della posizione né le candidature esistenti.",
@@ -4832,10 +4834,22 @@
           "copyFailed": "Impossibile copiare la posizione.",
           "linkCopied": "Link pubblico copiato.",
           "linkCopyFailed": "Impossibile copiare il link pubblico.",
+          "linkedInTextCopied": "Testo copiato. Incollalo nel post di LinkedIn.",
+          "linkedInOpenedCopyFailed": "LinkedIn si è aperto con il link, ma non è stato possibile copiare il testo.",
+          "linkedInPopupBlocked": "Testo copiato, ma il browser ha bloccato la scheda di LinkedIn. Apri LinkedIn manualmente e incollalo.",
+          "linkedInFailed": "Impossibile aprire LinkedIn o copiare il testo.",
           "published": "Posizione pubblicata sul portale delle opportunità.",
           "archived": "Posizione archiviata: non compare più sul portale delle opportunità.",
           "evaluationCreated": "Valutazione creata.",
           "evaluationLinked": "Valutazione creata e collegata alla posizione."
+        },
+        "linkedInPost": {
+          "requirements": "Profilo richiesto",
+          "responsibilities": "Responsabilità",
+          "details": "Dettagli",
+          "advantages": "Vantaggi",
+          "benefits": "Benefit",
+          "applyHere": "Candidati direttamente sul nostro portale:"
         },
         "readOnlyBanner": {
           "vacancy": {

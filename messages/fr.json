@@ -4804,6 +4804,8 @@
           "copyAria": "Copier ce poste",
           "copyLink": "Copier le lien",
           "copyLinkAria": "Copier le lien public de ce poste",
+          "publishLinkedIn": "Publier sur LinkedIn",
+          "publishLinkedInAria": "Publier cette offre sur LinkedIn",
           "addRequirement": "Ajouter",
           "addRequirementAria": "Ajouter une exigence",
           "companyChangeHint": "Changer le client ne modifie pas le statut du poste ni les candidatures existantes.",
@@ -4832,10 +4834,22 @@
           "copyFailed": "Impossible de copier le poste.",
           "linkCopied": "Lien public copié.",
           "linkCopyFailed": "Impossible de copier le lien public.",
+          "linkedInTextCopied": "Texte copié. Collez-le dans votre publication LinkedIn.",
+          "linkedInOpenedCopyFailed": "LinkedIn s'est ouvert avec le lien, mais le texte n'a pas pu être copié.",
+          "linkedInPopupBlocked": "Texte copié, mais le navigateur a bloqué l'onglet LinkedIn. Ouvrez LinkedIn manuellement et collez-le.",
+          "linkedInFailed": "Impossible d'ouvrir LinkedIn ni de copier le texte.",
           "published": "Offre publiée sur le portail des opportunités.",
           "archived": "Offre archivée : elle n'apparaît plus sur le portail des opportunités.",
           "evaluationCreated": "Évaluation créée.",
           "evaluationLinked": "Évaluation créée et associée à l’offre."
+        },
+        "linkedInPost": {
+          "requirements": "Profil recherché",
+          "responsibilities": "Responsabilités",
+          "details": "Détails",
+          "advantages": "Avantages",
+          "benefits": "Bénéfices",
+          "applyHere": "Postulez directement sur notre portail :"
         },
         "readOnlyBanner": {
           "vacancy": {

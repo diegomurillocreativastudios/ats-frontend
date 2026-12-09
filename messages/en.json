@@ -4804,6 +4804,8 @@
           "copyAria": "Copy this vacancy",
           "copyLink": "Copy link",
           "copyLinkAria": "Copy public link for this vacancy",
+          "publishLinkedIn": "Publish on LinkedIn",
+          "publishLinkedInAria": "Publish this vacancy on LinkedIn",
           "addRequirement": "Add",
           "addRequirementAria": "Add requirement",
           "companyChangeHint": "Changing the client does not modify the vacancy status or existing applications.",
@@ -4832,10 +4834,22 @@
           "copyFailed": "Could not copy the vacancy.",
           "linkCopied": "Public link copied.",
           "linkCopyFailed": "Could not copy the public link.",
+          "linkedInTextCopied": "Text copied. Paste it into your LinkedIn post.",
+          "linkedInOpenedCopyFailed": "LinkedIn opened with the link, but the text could not be copied.",
+          "linkedInPopupBlocked": "Text copied, but the browser blocked the LinkedIn tab. Open LinkedIn manually and paste it.",
+          "linkedInFailed": "Could not open LinkedIn or copy the text.",
           "published": "Vacancy published on the opportunities portal.",
           "archived": "Vacancy archived: it no longer appears on the opportunities portal.",
           "evaluationCreated": "Assessment created.",
           "evaluationLinked": "Assessment created and linked to the vacancy."
+        },
+        "linkedInPost": {
+          "requirements": "Required profile",
+          "responsibilities": "Responsibilities",
+          "details": "Details",
+          "advantages": "Advantages",
+          "benefits": "Benefits",
+          "applyHere": "Apply directly on our portal:"
         },
         "readOnlyBanner": {
           "vacancy": {

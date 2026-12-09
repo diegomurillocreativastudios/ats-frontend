@@ -4804,6 +4804,8 @@
           "copyAria": "Diese Stelle kopieren",
           "copyLink": "Link kopieren",
           "copyLinkAria": "Öffentlichen Link dieser Stelle kopieren",
+          "publishLinkedIn": "Auf LinkedIn veröffentlichen",
+          "publishLinkedInAria": "Diese Stelle auf LinkedIn veröffentlichen",
           "addRequirement": "Hinzufügen",
           "addRequirementAria": "Anforderung hinzufügen",
           "companyChangeHint": "Das Ändern des Kunden ändert weder den Stellenstatus noch bestehende Bewerbungen.",
@@ -4832,10 +4834,22 @@
           "copyFailed": "Die Stelle konnte nicht kopiert werden.",
           "linkCopied": "Öffentlicher Link kopiert.",
           "linkCopyFailed": "Der öffentliche Link konnte nicht kopiert werden.",
+          "linkedInTextCopied": "Text kopiert. Füge ihn in den LinkedIn-Beitrag ein.",
+          "linkedInOpenedCopyFailed": "LinkedIn wurde mit dem Link geöffnet, aber der Text konnte nicht kopiert werden.",
+          "linkedInPopupBlocked": "Text kopiert, aber der Browser hat den LinkedIn-Tab blockiert. Öffne LinkedIn manuell und füge ihn ein.",
+          "linkedInFailed": "LinkedIn konnte nicht geöffnet und der Text nicht kopiert werden.",
           "published": "Stelle im Stellenportal veröffentlicht.",
           "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal.",
           "evaluationCreated": "Bewertung erstellt.",
           "evaluationLinked": "Bewertung erstellt und mit der Stelle verknüpft."
+        },
+        "linkedInPost": {
+          "requirements": "Gesuchtes Profil",
+          "responsibilities": "Aufgaben",
+          "details": "Details",
+          "advantages": "Vorteile",
+          "benefits": "Leistungen",
+          "applyHere": "Jetzt direkt über unser Portal bewerben:"
         },
         "readOnlyBanner": {
           "vacancy": {
