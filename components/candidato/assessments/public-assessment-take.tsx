@@ -42,6 +42,7 @@ import {
   getPublicTake,
   getPublicTakeErrorCode,
   localDeadlineMs,
+  markPublicTakeOpened,
   savePublicTakeAnswer,
   startPublicTake,
   submitPublicTake,
@@ -180,6 +181,26 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     },
   })
   flushRef.current = autosave.flush
+
+  // T2850 CA-4: una sola llamada por montaje y token, cuando la página está visible.
+  // Best-effort: no bloquea ni muestra errores, y no se repite con las recargas del payload.
+  const openedSent = useRef<string | null>(null)
+  useEffect(() => {
+    if (openedSent.current === token) return
+    const notify = () => {
+      if (document.visibilityState !== "visible" || openedSent.current === token) return
+      openedSent.current = token
+      document.removeEventListener("visibilitychange", notify)
+      Promise.resolve()
+        .then(() => markPublicTakeOpened(token))
+        .catch(() => {
+          // Informativo: si falla no se reintenta ni se avisa al candidato.
+        })
+    }
+    notify()
+    document.addEventListener("visibilitychange", notify)
+    return () => document.removeEventListener("visibilitychange", notify)
+  }, [token])
 
   useEffect(() => {
     let cancelled = false

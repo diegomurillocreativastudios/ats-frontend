@@ -1930,7 +1930,7 @@
         "errorTitle": "Impossibile caricare i risultati",
         "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova",
-        "notFoundTitle": "Risultato non disponibile",
+        "notFoundTitle": "Risultato non trovato",
         "notFoundDescription": "Questa assegnazione non esiste o non è ancora completata nella dimostrazione."
       }
     },
@@ -2914,6 +2914,31 @@
         "previous": "Precedente",
         "next": "Successiva",
         "close": "Chiudi"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Inviata",
+        "opened": "Aperta",
+        "link_copied": "Link copiato",
+        "failed": "Invio non riuscito",
+        "skipped": "Saltato"
+      },
+      "reasons": {
+        "provider_error": "Il servizio email ha rifiutato l’invio",
+        "template_missing": "Manca il modello dell’email",
+        "config_missing": "Il link pubblico dei test non è configurato",
+        "email_missing": "Il candidato non ha un indirizzo email",
+        "notifications_disabled": "Le email automatiche sono disattivate",
+        "unknown": "Non è stato possibile inviare l’email"
+      },
+      "tooltip": {
+        "sent": "Inviata",
+        "linkIssued": "Link generato",
+        "opened": "Aperta",
+        "reason": "Motivo",
+        "reminders": "{count, plural, one {# promemoria inviato} other {# promemoria inviati}}",
+        "openedHint": "Alcuni filtri email aprono i link in automatico; consideralo indicativo."
       }
     }
   },
@@ -6040,7 +6065,9 @@
         "action_not_allowed": "This action is not allowed in the test's current state.",
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests."
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6083,7 +6110,15 @@
       "allowResume": "Consenti la ripresa",
       "resumePending": "Ripresa concessa, in attesa del candidato",
       "allowResumeAria": "Consenti la ripresa di {test}",
-      "autoSubmitted": "Inviata automaticamente allo scadere del tempo"
+      "autoSubmitted": "Inviata automaticamente allo scadere del tempo",
+      "language": {
+        "label": "Lingua dell’email",
+        "hint": "L’email e i suoi promemoria saranno inviati in questa lingua.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6118,6 +6153,113 @@
       "sourceJobBoard": "Job board",
       "sourceOther": "Other",
       "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Test",
+      "description": "Test delle posizioni a cui il candidato si è candidato. Puoi inviarli, annullarli o concedere un altro tentativo.",
+      "loading": "Caricamento dei test…",
+      "loadError": "Impossibile caricare i test del candidato.",
+      "retry": "Riprova",
+      "empty": "Questo candidato non ha test. I test si inviano da una posizione con test collegati.",
+      "appliedAt": "Candidatura del {date}",
+      "types": {
+        "technical": "Tecnico",
+        "psychometric": "Psicometrico",
+        "unknown": "Test"
+      },
+      "states": {
+        "not_sent": "Non inviato",
+        "pending": "Inviato, non iniziato",
+        "in_progress": "In corso",
+        "expired": "Scaduto",
+        "timed_out": "Tempo esaurito",
+        "completed": "Completato"
+      },
+      "attempts": "Tentativi: {used} / {allowed}",
+      "expiresAt": "Scadenza: {date}",
+      "cancelledAt": "Annullato il {date}",
+      "actions": {
+        "send": "Invia",
+        "resend": "Invia di nuovo",
+        "resendWithExpiry": "Invia con nuova data",
+        "cancel": "Annulla test",
+        "retry": "Concedi un altro tentativo",
+        "authorizeRetry": "Consenti tentativo successivo",
+        "copyLink": "Copia link",
+        "viewResult": "Vedi risultato"
+      },
+      "actionsAria": "Azioni per {test}",
+      "confirm": {
+        "back": "Indietro",
+        "send": {
+          "title": "Invia «{test}»",
+          "body": "Il candidato riceverà il test via email.",
+          "confirm": "Invia test"
+        },
+        "resend": {
+          "title": "Invia di nuovo «{test}»",
+          "body": "Il link precedente smetterà di funzionare.",
+          "confirm": "Invia di nuovo il test"
+        },
+        "resendWithExpiry": {
+          "title": "Invia di nuovo «{test}»",
+          "body": "Il test è scaduto. Scegli una nuova scadenza nella tua ora locale.",
+          "dateLabel": "Nuova scadenza",
+          "confirm": "Invia con questa data"
+        },
+        "cancel": {
+          "title": "Annulla «{test}»",
+          "body": "Il link del candidato smetterà di funzionare e non potrà continuare il test.",
+          "confirm": "Sì, annulla test"
+        },
+        "retry": {
+          "title": "Concedi un altro tentativo per «{test}»",
+          "body": "Il candidato avrà un tentativo in più e una nuova scadenza.",
+          "confirm": "Sì, concedi tentativo"
+        },
+        "copyLink": {
+          "title": "Copia link di «{test}»",
+          "body": "Viene generato un nuovo link e quello precedente sarà annullato.",
+          "confirm": "Genera e copia"
+        }
+      },
+      "notices": {
+        "sent": "Test inviato.",
+        "resent": "Test inviato di nuovo. Il link precedente non funziona più.",
+        "cancelled": "Test annullato.",
+        "retried": "Al candidato è stato concesso un altro tentativo.",
+        "authorized": "Il candidato può ora iniziare il tentativo successivo.",
+        "copied": "Link copiato negli appunti."
+      },
+      "manualCopyLabel": "Link del test",
+      "manualCopyHint": "Copia automatica non riuscita. Seleziona il link e copialo.",
+      "reasons": {
+        "stage_not_evaluation": "La candidatura non è nella fase dei test.",
+        "application_closed": "Il processo di questa candidatura è chiuso.",
+        "vacancy_closed": "La posizione è chiusa.",
+        "already_completed": "Il candidato ha già completato questo test.",
+        "timed_out": "Il tempo del test è scaduto.",
+        "action_not_allowed": "Non può essere inviato nello stato attuale.",
+        "duplicate_assignment": "Il candidato ha già questo test.",
+        "link_inactive": "Il collegamento di questo test è inattivo.",
+        "test_not_published": "Il test non è pubblicato.",
+        "unknown": "Non può essere inviato ora."
+      },
+      "errors": {
+        "generic": "Impossibile completare l'azione. Riprova.",
+        "authorizeRetryFailed": "Impossibile consentire il tentativo successivo. Ricarica e riprova.",
+        "takeUrlMissing": "Impossibile generare il link: l'URL pubblico dei test non è configurato.",
+        "action_not_allowed": "Questa azione non è consentita nello stato attuale del test.",
+        "invalid_expires_at": "La data non è valida: deve essere futura e non superare il massimo consentito.",
+        "expires_at_required": "Scegli una nuova scadenza.",
+        "application_closed": "Il processo di questa candidatura è chiuso.",
+        "stage_not_evaluation": "La candidatura non è nella fase dei test.",
+        "link_inactive": "Il collegamento di questo test è inattivo.",
+        "test_not_published": "Il test non è pubblicato.",
+        "vacancy_closed": "La posizione è chiusa.",
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
+      }
     }
   },
   "AdminPortal": {
