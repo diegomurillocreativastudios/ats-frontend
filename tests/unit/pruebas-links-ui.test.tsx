@@ -194,7 +194,7 @@ async function openSelectOptions(testId: string) {
 }
 
 describe("PruebasLinksScreen UI", () => {
-  it("shows excluded closed vacancy and technical rows only", async () => {
+  it("shows excluded closed vacancy and technical plus psychometric versions", async () => {
     renderWithIntl(<PruebasLinksScreen />)
 
     await waitFor(() => {
@@ -220,8 +220,8 @@ describe("PruebasLinksScreen UI", () => {
       screen.getByRole("option", { name: /Análisis de datos · v1/ }),
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole("option", { name: /Perfil de dimensiones/ }),
-    ).not.toBeInTheDocument()
+      screen.getByRole("option", { name: /Perfil de dimensiones/ }),
+    ).toBeInTheDocument()
 
     await waitFor(() => {
       expect(screen.getAllByTestId("link-row").length).toBeGreaterThan(0)
@@ -231,8 +231,7 @@ describe("PruebasLinksScreen UI", () => {
         .getAllByTestId("link-row")
         .map((row) => row.getAttribute("data-link-id")),
     )
-    expect(linkIds).toEqual(new Set(["link-active"]))
-    expect(linkIds.has("link-inactive")).toBe(false)
+    expect(linkIds).toEqual(new Set(["link-active", "link-inactive"]))
   })
 
   it("preselects version from query and shows duplicate_link", async () => {
@@ -289,11 +288,16 @@ describe("PruebasLinksScreen UI", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByRole("button", { name: "Desactivar" }).length,
+        screen.getAllByTestId("link-row").length,
       ).toBeGreaterThan(0)
     })
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Desactivar" })[0]!)
+    const activeRows = screen
+      .getAllByTestId("link-row")
+      .filter((row) => row.getAttribute("data-link-id") === "link-active")
+    fireEvent.click(
+      within(activeRows[0]!).getByRole("button", { name: "Desactivar" }),
+    )
     const deactivateDialog = await screen.findByRole("dialog", {
       name: "Desactivar vínculo",
     })
@@ -307,11 +311,22 @@ describe("PruebasLinksScreen UI", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByRole("button", { name: "Reactivar" }).length,
-      ).toBeGreaterThan(0)
+        screen
+          .getAllByTestId("link-row")
+          .some(
+            (row) =>
+              row.getAttribute("data-link-id") === "link-active" &&
+              within(row).queryByRole("button", { name: "Reactivar" }),
+          ),
+      ).toBe(true)
     })
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Reactivar" })[0]!)
+    const inactiveTechRows = screen
+      .getAllByTestId("link-row")
+      .filter((row) => row.getAttribute("data-link-id") === "link-active")
+    fireEvent.click(
+      within(inactiveTechRows[0]!).getByRole("button", { name: "Reactivar" }),
+    )
     const reactivateDialog = await screen.findByRole("dialog", {
       name: "Reactivar vínculo",
     })

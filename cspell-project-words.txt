@@ -18,6 +18,9 @@ Aplicantes
 aplicá
 autoaplicación
 arabe
+Autoguardado
+autoguardado
+autoguardar
 canonicalizador
 colombian
 costaricense
@@ -183,6 +186,7 @@ msword
 multipágina
 navbars
 necesitás
+neuroticismo
 noasist
 nora
 Normalised
@@ -223,11 +227,15 @@ presentacion
 proteccion
 Probá
 psico
+Psicométrica
+psicométrica
+psicométricas
 psicométrico
 puntaje
 puntajes
 querés
 Rasteriza
+rasteriza
 rasterizar
 Reacceptance
 reactjs
@@ -243,6 +251,7 @@ reenumerar
 registrate
 Registrate
 Reintentá
+reintenta
 remot
 renderable
 renderiza
@@ -286,6 +295,7 @@ serializables
 serializado
 Sesion
 sesion
+sobrescribirlo
 sofia
 Sofía
 Solicitá

@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Settings",
-        "description": "General settings of the administration portal"
-      },
       "softSkills": {
         "title": "Soft skills",
         "description": "Manage the global catalog of soft skills for interview feedback"
@@ -4113,7 +4109,9 @@
         "backToCandidates": "Back to applicants",
         "backToCandidatesAria": "Back to applicants",
         "interviews": "Interviews",
-        "interviewsAria": "View this applicant's interviews"
+        "interviewsAria": "View this applicant's interviews",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Go to profile section",
@@ -6081,6 +6079,40 @@
       "resumePending": "Resume granted, waiting for the candidate",
       "allowResumeAria": "Allow resume for {test}",
       "autoSubmitted": "Submitted automatically when time ran out"
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
     }
   },
   "AdminPortal": {
@@ -7028,11 +7060,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Admin portal settings",
-      "title": "Settings",
-      "description": "This view is ready to centralize the admin portal settings."
     },
     "presentationReminders": {
       "page": {

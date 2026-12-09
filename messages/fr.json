@@ -516,10 +516,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Paramètres",
-        "description": "Paramètres généraux du portail d'administration"
-      },
       "softSkills": {
         "title": "Compétences transversales",
         "description": "Gestion du catalogue global des compétences transversales pour le feedback d'entretien"
@@ -2512,6 +2508,16 @@
         "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %."
       }
     },
+    "durationEstimate": {
+      "estimatedLabel": "Durée estimée :",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Limite configurée : {configured} min · max. {max} min",
+      "maxOnly": "Maximum autorisé : {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Le temps estimé (~{estimated} min) dépasse la durée configurée ({configured} min). Vous pouvez continuer, ajuster les questions ou augmenter la limite.",
+        "exceeds_max_duration": "Le temps estimé (~{estimated} min) dépasse le maximum autorisé ({max} min)."
+      }
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
@@ -4103,7 +4109,9 @@
         "backToCandidates": "Retour aux candidats",
         "backToCandidatesAria": "Retour aux candidats",
         "interviews": "Entretiens",
-        "interviewsAria": "Voir les entretiens de ce candidat"
+        "interviewsAria": "Voir les entretiens de ce candidat",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Aller à la section du profil",
@@ -6071,6 +6079,40 @@
       "resumePending": "Reprise accordée, en attente du candidat",
       "allowResumeAria": "Autoriser la reprise de {test}",
       "autoSubmitted": "Envoyée automatiquement à la fin du temps"
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
     }
   },
   "AdminPortal": {
@@ -7018,11 +7060,6 @@
           "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
         }
       }
-    },
-    "configuration": {
-      "regionAria": "Paramètres du portail admin",
-      "title": "Paramètres",
-      "description": "Cette vue est prête à centraliser les paramètres du portail admin."
     },
     "presentationReminders": {
       "page": {
