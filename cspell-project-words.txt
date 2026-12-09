@@ -7,6 +7,7 @@ Administracion
 admon
 aeiouun
 Ajustá
+aleman
 Almeria
 alvaro
 america
@@ -16,6 +17,7 @@ Analisis
 Aplicantes
 aplicá
 autoaplicación
+arabe
 Autoguardado
 autoguardado
 autoguardar
@@ -23,6 +25,7 @@ canonicalizador
 colombian
 costaricense
 espanola
+frances
 GENTILIC
 guatemalan
 honduran
@@ -34,6 +37,7 @@ nicaraguense
 panamanian
 panamena
 panameno
+portugues
 reaceptar
 Appli
 Applican
@@ -250,6 +254,7 @@ Reintentá
 reintenta
 remot
 renderable
+renderiza
 renderizadas
 renderizado
 renderizar

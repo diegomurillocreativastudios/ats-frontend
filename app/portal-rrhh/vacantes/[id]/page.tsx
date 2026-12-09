@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -51,6 +51,20 @@ import {
 import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
+import { fetchFilteredApplicants } from "@/lib/api/vacancy-applications"
+import {
+  KanbanCriteriaBadge,
+  KanbanCriteriaFiltersContext,
+} from "@/components/rrhh/kanban-criteria/kanban-criteria-badge"
+import { KanbanCriteriaFilterBar } from "@/components/rrhh/kanban-criteria/kanban-criteria-filter-bar"
+import {
+  EMPTY_KANBAN_CRITERIA_FILTERS,
+  countActiveKanbanCriteria,
+  kanbanCriteriaKey,
+  readKanbanCriteriaFromUrl,
+  writeKanbanCriteriaToUrl,
+  type KanbanCriteriaFilters,
+} from "@/lib/vacancies/kanban-criteria-filters"
 import { unwrapListArray } from "@/lib/api/query-paging"
 import {
   extractStructuredApiErrorMessage,
@@ -826,6 +840,7 @@ const KanbanCard = ({
             {displayName}
           </p>
           <HiredCandidateBadge hired={readCandidateHired(match)} />
+          <KanbanCriteriaBadge match={match} />
           {showTechnicalSheetButton ? (
             <button
               type="button"
@@ -1435,7 +1450,22 @@ function VacanteDetallePage() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const focusedCandidateId = searchParams.get("candidato")?.trim() ?? "";
+  const searchParamsString = searchParams.toString();
+  /** Criterios del tablero: viven en la URL (`kf*`) para sobrevivir recargas y enlaces. */
+  const kanbanCriteria = useMemo(
+    () => readKanbanCriteriaFromUrl(new URLSearchParams(searchParamsString)),
+    [searchParamsString]
+  );
+  const kanbanCriteriaRef = useRef<KanbanCriteriaFilters>(kanbanCriteria);
+  kanbanCriteriaRef.current = kanbanCriteria;
+  const kanbanCriteriaKeyValue = kanbanCriteriaKey(kanbanCriteria);
+  /** Clave de criterios con la que se pidió por última vez el tablero. */
+  const appliedKanbanCriteriaKeyRef = useRef(kanbanCriteriaKeyValue);
+  const kanbanCriteriaRequestId = useRef(0);
+  const [kanbanCriteriaLoading, setKanbanCriteriaLoading] = useState(false);
+  const [kanbanCriteriaError, setKanbanCriteriaError] = useState<string | null>(null);
   const pathSegmentRaw = params?.id ?? null;
   const pathSegment = Array.isArray(pathSegmentRaw)
     ? pathSegmentRaw[0]
@@ -1772,7 +1802,11 @@ function VacanteDetallePage() {
       setFetchError(null);
     }
     try {
-      const resolved = await fetchRecruiterVacancyByPathSegment(pathSegment);
+      const requestedCriteriaKey = kanbanCriteriaKey(kanbanCriteriaRef.current);
+      const resolved = await fetchRecruiterVacancyByPathSegment(pathSegment, {
+        applicationCriteria: kanbanCriteriaRef.current,
+      });
+      appliedKanbanCriteriaKeyRef.current = requestedCriteriaKey;
       if (!resolved) {
         if (!silent) {
           setFetchError(tDetail("errors.loadFailed"));
@@ -2893,6 +2927,71 @@ function VacanteDetallePage() {
   const applicants = useMemo(
     () => (Array.isArray(vacancy?.applicants) ? vacancy.applicants : []),
     [vacancy?.applicants]
+  );
+
+  const vacancyHasSalary = useMemo(() => {
+    const record = (vacancy ?? {}) as Record<string, unknown>;
+    return [record.salary, record.minSalaryUsd, record.maxSalaryUsd].some(
+      (value) => value != null && String(value).trim() !== "" && Number(value) !== 0
+    );
+  }, [vacancy]);
+
+  const handleKanbanCriteriaChange = useCallback(
+    (next: KanbanCriteriaFilters) => {
+      const query = writeKanbanCriteriaToUrl(
+        new URLSearchParams(searchParamsString),
+        next
+      ).toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParamsString]
+  );
+
+  const handleClearKanbanCriteria = useCallback(() => {
+    handleKanbanCriteriaChange(EMPTY_KANBAN_CRITERIA_FILTERS);
+  }, [handleKanbanCriteriaChange]);
+
+  /* Re-pide solo las postulaciones al cambiar los criterios (page=1); un error no borra el tablero. */
+  useEffect(() => {
+    if (!vacancyId) return;
+    if (kanbanCriteriaKeyValue === appliedKanbanCriteriaKeyRef.current) return;
+    appliedKanbanCriteriaKeyRef.current = kanbanCriteriaKeyValue;
+    const requestId = ++kanbanCriteriaRequestId.current;
+    setKanbanCriteriaLoading(true);
+    setKanbanCriteriaError(null);
+    fetchFilteredApplicants(vacancyId, vacancy, kanbanCriteriaRef.current)
+      .then((nextApplicants) => {
+        if (requestId !== kanbanCriteriaRequestId.current) return;
+        setVacancy((prev) =>
+          prev && typeof prev === "object"
+            ? { ...prev, applicants: nextApplicants, Applicants: nextApplicants }
+            : prev
+        );
+      })
+      .catch((err: unknown) => {
+        if (requestId !== kanbanCriteriaRequestId.current) return;
+        setKanbanCriteriaError(
+          getApiErrorMessage(err) || tMatching("criteriaFilters.loadFailed")
+        );
+      })
+      .finally(() => {
+        if (requestId === kanbanCriteriaRequestId.current) {
+          setKanbanCriteriaLoading(false);
+        }
+      });
+    // `vacancy` solo aporta el análisis IA ya cargado; no debe re-disparar la petición.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kanbanCriteriaKeyValue, vacancyId, tMatching]);
+
+  const kanbanCriteriaFilterBar = (
+    <KanbanCriteriaFilterBar
+      filters={kanbanCriteria}
+      onChange={handleKanbanCriteriaChange}
+      onClear={handleClearKanbanCriteria}
+      vacancyHasSalary={vacancyHasSalary}
+      isLoading={kanbanCriteriaLoading}
+      errorMessage={kanbanCriteriaError}
+    />
   );
 
   /** Calculate if process can be finished based on the current kanban state. */
@@ -4736,6 +4835,8 @@ function VacanteDetallePage() {
                         iconClassName="h-5 w-5"
                       />
                       <MoveStageErrorBanner error={applicationStatusError} />
+                      {kanbanCriteriaFilterBar}
+                      <KanbanCriteriaFiltersContext.Provider value={kanbanCriteria}>
                       <div
                         className="rounded-xl border border-border bg-card p-6"
                         aria-label={tMatching("kanbanBoardAria")}
@@ -4796,6 +4897,7 @@ function VacanteDetallePage() {
                           </div>
                         )}
                       </div>
+                      </KanbanCriteriaFiltersContext.Provider>
                     </div>
                   </section>
                 </>
@@ -5857,6 +5959,8 @@ function VacanteDetallePage() {
                       iconClassName="h-4 w-4"
                     />
                     <MoveStageErrorBanner error={applicationStatusError} />
+                    {kanbanCriteriaFilterBar}
+                    <KanbanCriteriaFiltersContext.Provider value={kanbanCriteria}>
                     <div
                       className="rounded-xl border border-border bg-card p-5"
                       aria-label={tMatching("kanbanBoardAria")}
@@ -5917,6 +6021,7 @@ function VacanteDetallePage() {
                         </div>
                       )}
                     </div>
+                    </KanbanCriteriaFiltersContext.Provider>
                   </div>
                 </section>
               </>
