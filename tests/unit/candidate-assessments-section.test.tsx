@@ -179,7 +179,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.send.confirm }))
 
     await waitFor(() =>
-      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined),
+      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "es"),
     )
     await waitFor(() =>
       expect(within(screen.getByRole("listitem", { name: "Lógica" })).getByText(m.states.pending)).toBeInTheDocument(),
@@ -210,7 +210,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.resend.confirm }))
 
     await waitFor(() =>
-      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined),
+      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "es"),
     )
   })
 
@@ -237,6 +237,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
         "app-1",
         "l1",
         new Date("2027-01-10T10:00").toISOString(),
+        "es",
       ),
     )
     expect(await within(dialog).findByText(m.errors.invalid_expires_at)).toBeInTheDocument()
@@ -455,5 +456,64 @@ describe("CandidateAssessmentsSection (T2848)", () => {
     fireEvent.click(screen.getByRole("button", { name: m.retry }))
     expect(await row("Lógica")).toBeInTheDocument()
     expect(historyApi.getCandidateApplicationHistory).toHaveBeenCalledTimes(2)
+  })
+
+  // Spec docs/t2850-invitations.md · CA-2, CA-7 y CA-10 en la ficha (T2848).
+  describe("T2850 invitaciones", () => {
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+    const inv = (over: Record<string, unknown>) => ({
+      deliveryStatus: "sent",
+      failureReason: null,
+      lastSentAtUtc: hoursAgo(3),
+      lastLinkIssuedAtUtc: hoursAgo(3),
+      openedAtUtc: null,
+      remindersSent: 0,
+      ...over,
+    })
+
+    it("CA10_DeliveryBadgeInCandidateSection", async () => {
+      setupSingle([
+        opt({ linkId: "l1", testTitle: "Lógica", state: "pending", action: "resend", assignmentId: "a1", invitation: inv({ openedAtUtc: hoursAgo(2) }) }),
+        opt({ linkId: "l2", testTitle: "Inglés", state: "pending", action: "resend", assignmentId: "a2", invitation: inv({ lastSentAtUtc: hoursAgo(5), lastLinkIssuedAtUtc: hoursAgo(1) }) }),
+        opt({ linkId: "l3", testTitle: "Personalidad", invitation: null }),
+      ])
+      renderSection()
+
+      const logic = await row("Lógica")
+      expect(within(logic).getByText(m.states.pending)).toBeInTheDocument()
+      expect(within(logic).getByTestId("invitation-delivery-badge")).toHaveTextContent(/^Abierta · hace 2 horas$/)
+      expect(within(logic).getByTestId("invitation-delivery-badge").getAttribute("title")).toMatch(/Abierta:/)
+      expect(within(await row("Inglés")).getByTestId("invitation-delivery-badge")).toHaveTextContent(/^Enlace copiado · hace 1 hora$/)
+      expect(within(await row("Personalidad")).queryByTestId("invitation-delivery-badge")).toBeNull()
+    })
+
+    it("CA7_FailedShowsReasonAndResend", async () => {
+      setupSingle([
+        opt({ state: "pending", action: "resend", assignmentId: "a1", invitation: inv({ deliveryStatus: "failed", failureReason: "provider_error" }) }),
+      ])
+      renderSection()
+      const r = await row("Lógica")
+      expect(within(r).getByTestId("invitation-delivery-badge")).toHaveTextContent(/No se pudo enviar/)
+      expect(within(r).getByText("El servicio de correo rechazó el envío")).toBeInTheDocument()
+      expect(within(r).getByRole("button", { name: m.actions.resend })).toBeEnabled()
+    })
+
+    it("CA2_SendConfirmSendsSelectedLanguage", async () => {
+      setupSingle([opt({ state: "not_sent", action: "send" })])
+      vi.mocked(stageApi.sendStageAssessment).mockResolvedValue({
+        action: "send", assignmentId: "a1", status: "pending", expiresAtUtc: null, accessToken: null, takeUrl: null,
+      })
+      renderSection()
+      const r = await row("Lógica")
+      fireEvent.click(within(r).getByRole("button", { name: m.actions.send }))
+      const dialog = screen.getByRole("dialog")
+      const select = within(dialog).getByRole("combobox", { name: /idioma del correo/i }) as HTMLSelectElement
+      expect(select.value).toBe("es")
+      fireEvent.change(select, { target: { value: "en" } })
+      fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.send.confirm }))
+      await waitFor(() =>
+        expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "en"),
+      )
+    })
   })
 })

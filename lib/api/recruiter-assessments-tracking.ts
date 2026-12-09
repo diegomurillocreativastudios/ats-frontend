@@ -1,3 +1,7 @@
+import {
+  normalizeInvitationDelivery,
+  type InvitationDelivery,
+} from "@/lib/pruebas/invitation-delivery"
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
 import {
@@ -54,6 +58,8 @@ export interface AssessmentTrackingAssignment {
   /** T2799: `null` si el candidato aún no ha enviado ningún intento. */
   integrityLevel: IntegrityLevel | null
   events: AssessmentTrackingEvent[]
+  /** T2850: entrega de la invitación; `null`/ausente si nunca se envió o backend viejo. */
+  invitation?: InvitationDelivery | null
 }
 
 export interface ListAssessmentTrackingFilters {
@@ -317,6 +323,7 @@ export function normalizeAssessmentTrackingAssignment(
       pickBoolean(record, ["lastAttemptTimedOut", "LastAttemptTimedOut"]) ?? false,
     integrityLevel: normalizeIntegrityLevel(record.integrityLevel ?? record.IntegrityLevel),
     events,
+    invitation: normalizeInvitationDelivery(record.invitation ?? record.Invitation),
   }
 }
 
