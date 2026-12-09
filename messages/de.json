@@ -113,7 +113,8 @@
     "softSkills": "Soft Skills",
     "dataProtectionLaws": "Datenschutzgesetze",
     "vacancyTypes": "Vakanztypen",
-    "aiCostAudit": "KI-Kosten"
+    "aiCostAudit": "KI-Kosten",
+    "backgroundJobs": "Hintergrundjobs"
   },
   "Topbar": {
     "portalCandidate": "Kandidatenportal",
@@ -458,6 +459,10 @@
       "description": "Detailliertes Kandidatenprofil im HR-Portal"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Hintergrundjobs",
+        "description": "Fehlgeschlagene Hangfire-Jobs, die über das Admin-Portal erneut ausgeführt werden können"
+      },
       "title": "Admin-Portal",
       "description": "Verwaltung der Applican Tree-Plattform",
       "companies": {
@@ -6116,6 +6121,95 @@
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Hintergrundjobs",
+        "description": "Fehlgeschlagene Hangfire-Jobs, die auf Prüfung warten. Du kannst sie einzeln erneut ausführen."
+      },
+      "count": {
+        "summary": "{count, plural, one {# fehlgeschlagener Job} other {# fehlgeschlagene Jobs}}",
+        "historySummary": "{count, plural, one {# erfasster Wiederholungsversuch} other {# erfasste Wiederholungsversuche}}"
+      },
+      "tabs": {
+        "aria": "Bereiche für Hintergrundjobs",
+        "failed": "Fehlgeschlagen",
+        "history": "Wiederholungsverlauf"
+      },
+      "actions": {
+        "refresh": "Aktualisieren",
+        "retry": "Erneut versuchen",
+        "retryJob": "Job {jobId} erneut versuchen",
+        "showMore": "Mehr anzeigen",
+        "showLess": "Weniger anzeigen"
+      },
+      "table": {
+        "aria": "Fehlgeschlagene Hintergrundjobs",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Fehlgeschlagen am",
+        "exceptionType": "Fehlertyp",
+        "reason": "Grund",
+        "action": "Aktion"
+      },
+      "loading": "Hintergrundjobs werden geladen…",
+      "empty": {
+        "title": "Keine fehlgeschlagenen Hintergrundjobs",
+        "description": "Wenn ein Job fehlschlägt, erscheint er hier, damit du ihn erneut ausführen kannst."
+      },
+      "disabled": {
+        "title": "Hintergrundjobs sind in dieser Umgebung deaktiviert",
+        "description": "Diese Ansicht ist verfügbar, sobald Hintergrundjobs aktiviert sind."
+      },
+      "errors": {
+        "loadFailed": "Die Liste fehlgeschlagener Jobs konnte nicht geladen werden.",
+        "loadAria": "Fehler beim Laden der Hintergrundjobs",
+        "retryConflict": "Dieser Job wurde bereits erneut ausgeführt oder existiert nicht mehr. Die Liste wurde aktualisiert."
+      },
+      "toasts": {
+        "retried": "Job {jobId} wurde zur erneuten Ausführung eingereiht.",
+        "retryError": "Der Job konnte nicht erneut ausgeführt werden. Bitte versuche es erneut."
+      },
+      "pagination": {
+        "perPage": "Pro Seite",
+        "pageSizeAria": "Jobs pro Seite",
+        "regionAria": "Seitennavigation fehlgeschlagener Jobs",
+        "summary": "Seite {page} von {total}",
+        "prev": "Zurück",
+        "next": "Weiter"
+      },
+      "history": {
+        "loading": "Wiederholungsverlauf wird geladen…",
+        "fallbackActor": "Administrator",
+        "resolvedAt": "Behoben: {date}",
+        "empty": {
+          "title": "Noch keine Wiederholungen erfasst",
+          "description": "Wenn du einen fehlgeschlagenen Job erneut ausführst, erscheint der Protokolleintrag hier."
+        },
+        "errors": {
+          "loadFailed": "Der Wiederholungsverlauf konnte nicht geladen werden.",
+          "loadAria": "Fehler beim Laden des Wiederholungsverlaufs"
+        },
+        "table": {
+          "aria": "Wiederholungsverlauf der Hintergrundjobs",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Ursprünglicher Fehler",
+          "retriedBy": "Erneut ausgeführt von",
+          "retriedAt": "Wiederholt am",
+          "currentStatus": "Aktueller Status"
+        },
+        "status": {
+          "succeeded": "Behoben",
+          "inProgress": "In Bearbeitung",
+          "failed": "Erneut fehlgeschlagen",
+          "unknown": "Nicht in Warteschlange"
+        },
+        "pagination": {
+          "pageSizeAria": "Wiederholungen pro Seite",
+          "regionAria": "Seitennavigation des Wiederholungsverlaufs"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Unternehmen",

@@ -135,6 +135,11 @@ describe("admin portal nav", () => {
         "/portal-admin/administracion/recordatorios-presentacion",
       ),
     ).toBe("presentationReminders")
+    expect(
+      resolveAdminPortalNavLabelKey(
+        "/portal-admin/administracion/jobs-segundo-plano",
+      ),
+    ).toBe("backgroundJobs")
     expect(resolveAdminPortalNavLabelKey("/portal-admin/entrevistas/general")).toBe(
       "interviewsCalendar",
     )
@@ -186,6 +191,17 @@ describe("admin portal nav", () => {
       {
         href: "/portal-admin/administracion/recordatorios-presentacion",
         labelKey: "presentationReminders",
+      },
+    ])
+    expect(
+      resolveAdminPortalBreadcrumbTrail(
+        "/portal-admin/administracion/jobs-segundo-plano",
+      ),
+    ).toEqual([
+      { href: "/portal-admin/administracion", labelKey: "administration" },
+      {
+        href: "/portal-admin/administracion/jobs-segundo-plano",
+        labelKey: "backgroundJobs",
       },
     ])
     expect(

@@ -113,7 +113,8 @@
     "softSkills": "Compétences transversales",
     "dataProtectionLaws": "Lois de protection des données",
     "vacancyTypes": "Types de poste",
-    "aiCostAudit": "Coûts IA"
+    "aiCostAudit": "Coûts IA",
+    "backgroundJobs": "Tâches en arrière-plan"
   },
   "Topbar": {
     "portalCandidate": "Portail candidat",
@@ -458,6 +459,10 @@
       "description": "Profil détaillé du candidat dans le portail RH"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Tâches en arrière-plan",
+        "description": "Tâches Hangfire en échec pouvant être relancées depuis le portail d'administration"
+      },
       "title": "Portail Admin",
       "description": "Administration de la plateforme Applican Tree",
       "companies": {
@@ -6116,6 +6121,95 @@
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Tâches en arrière-plan",
+        "description": "Tâches Hangfire en échec en attente de révision. Vous pouvez les relancer une par une."
+      },
+      "count": {
+        "summary": "{count, plural, one {# tâche en échec} other {# tâches en échec}}",
+        "historySummary": "{count, plural, one {# relance enregistrée} other {# relances enregistrées}}"
+      },
+      "tabs": {
+        "aria": "Sections des tâches en arrière-plan",
+        "failed": "En échec",
+        "history": "Historique des relances"
+      },
+      "actions": {
+        "refresh": "Actualiser",
+        "retry": "Relancer",
+        "retryJob": "Relancer la tâche {jobId}",
+        "showMore": "Voir plus",
+        "showLess": "Voir moins"
+      },
+      "table": {
+        "aria": "Tâches en arrière-plan en échec",
+        "id": "ID",
+        "job": "Tâche",
+        "failedAt": "Date d'échec",
+        "exceptionType": "Type d'erreur",
+        "reason": "Motif",
+        "action": "Action"
+      },
+      "loading": "Chargement des tâches en arrière-plan…",
+      "empty": {
+        "title": "Aucune tâche en arrière-plan en échec",
+        "description": "Lorsqu'une tâche échoue, elle apparaîtra ici pour pouvoir être relancée."
+      },
+      "disabled": {
+        "title": "Les tâches en arrière-plan sont désactivées dans cet environnement",
+        "description": "Cette vue sera disponible lorsque les tâches en arrière-plan seront activées."
+      },
+      "errors": {
+        "loadFailed": "Impossible de charger la liste des tâches en échec.",
+        "loadAria": "Erreur de chargement des tâches en arrière-plan",
+        "retryConflict": "Cette tâche a déjà été relancée ou n'existe plus. La liste a été actualisée."
+      },
+      "toasts": {
+        "retried": "Tâche {jobId} mise en file pour relance.",
+        "retryError": "La tâche n'a pas pu être relancée. Veuillez réessayer."
+      },
+      "pagination": {
+        "perPage": "Par page",
+        "pageSizeAria": "Tâches par page",
+        "regionAria": "Pagination des tâches en échec",
+        "summary": "Page {page} sur {total}",
+        "prev": "Précédent",
+        "next": "Suivant"
+      },
+      "history": {
+        "loading": "Chargement de l'historique des relances…",
+        "fallbackActor": "Administrateur",
+        "resolvedAt": "Résolu : {date}",
+        "empty": {
+          "title": "Aucune relance enregistrée pour le moment",
+          "description": "Lorsque vous relancez une tâche en échec, son journal d'audit apparaîtra ici."
+        },
+        "errors": {
+          "loadFailed": "Impossible de charger l'historique des relances.",
+          "loadAria": "Erreur de chargement de l'historique des relances"
+        },
+        "table": {
+          "aria": "Historique des relances des tâches en arrière-plan",
+          "id": "ID",
+          "job": "Tâche",
+          "originalError": "Erreur d'origine",
+          "retriedBy": "Relancée par",
+          "retriedAt": "Date de relance",
+          "currentStatus": "Statut actuel"
+        },
+        "status": {
+          "succeeded": "Résolu",
+          "inProgress": "En cours",
+          "failed": "Échec à nouveau",
+          "unknown": "Hors file d'attente"
+        },
+        "pagination": {
+          "pageSizeAria": "Relances par page",
+          "regionAria": "Pagination de l'historique des relances"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Entreprises",

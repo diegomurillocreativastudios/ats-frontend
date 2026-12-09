@@ -24,6 +24,7 @@ alwaysApply: false
 - Errores junto al campo, con causa y siguiente paso. Conservar datos si falla el envío.
 - Confirmar o deshacer acciones destructivas.
 - Densidad alta en portales; más aire en páginas públicas.
+- En tablas, los controles de paginación (incluido el selector de elementos por página, indicador de página y botones Anterior/Siguiente) siempre deben ir al final del contenedor donde esté la tabla.
 
 # Accesibilidad
 

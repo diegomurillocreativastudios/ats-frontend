@@ -113,7 +113,8 @@
     "interviewStatuses": "Estados",
     "softSkills": "Habilidades blandas",
     "dataProtectionLaws": "Leyes de protección de datos",
-    "aiCostAudit": "Costos de IA"
+    "aiCostAudit": "Costos de IA",
+    "backgroundJobs": "Jobs en segundo plano"
   },
   "Topbar": {
     "portalCandidate": "Portal Candidato",
@@ -458,6 +459,10 @@
       "description": "Perfil detallado del candidato en el portal RRHH"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Jobs en segundo plano",
+        "description": "Tareas de Hangfire fallidas que se pueden reintentar desde el portal de administración"
+      },
       "title": "Portal Admin",
       "description": "Administración de la plataforma Applican Tree",
       "companies": {
@@ -6116,6 +6121,95 @@
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Jobs en segundo plano",
+        "description": "Tareas de Hangfire que fallaron y esperan revisión. Puedes reintentarlas una a una."
+      },
+      "count": {
+        "summary": "{count, plural, one {# tarea fallida} other {# tareas fallidas}}",
+        "historySummary": "{count, plural, one {# reintento registrado} other {# reintentos registrados}}"
+      },
+      "tabs": {
+        "aria": "Secciones de tareas en segundo plano",
+        "failed": "Fallidas",
+        "history": "Historial de reintentos"
+      },
+      "actions": {
+        "refresh": "Actualizar",
+        "retry": "Reintentar",
+        "retryJob": "Reintentar tarea {jobId}",
+        "showMore": "Ver más",
+        "showLess": "Ver menos"
+      },
+      "table": {
+        "aria": "Tareas fallidas en segundo plano",
+        "id": "ID",
+        "job": "Tarea",
+        "failedAt": "Fecha de fallo",
+        "exceptionType": "Tipo de error",
+        "reason": "Motivo",
+        "action": "Acción"
+      },
+      "loading": "Cargando tareas en segundo plano…",
+      "empty": {
+        "title": "No hay tareas fallidas en segundo plano",
+        "description": "Cuando una tarea falle aparecerá aquí para que puedas reintentarla."
+      },
+      "disabled": {
+        "title": "Las tareas en segundo plano están deshabilitadas en este ambiente",
+        "description": "Esta vista estará disponible cuando las tareas en segundo plano se activen."
+      },
+      "errors": {
+        "loadFailed": "No se pudo cargar la lista de tareas fallidas.",
+        "loadAria": "Error al cargar tareas en segundo plano",
+        "retryConflict": "Esta tarea ya fue reintentada o ya no existe. La lista se actualizó."
+      },
+      "toasts": {
+        "retried": "Tarea {jobId} en cola para reintento.",
+        "retryError": "No se pudo reintentar la tarea. Inténtalo de nuevo."
+      },
+      "pagination": {
+        "perPage": "Por página",
+        "pageSizeAria": "Tareas por página",
+        "regionAria": "Paginación de tareas fallidas",
+        "summary": "Página {page} de {total}",
+        "prev": "Anterior",
+        "next": "Siguiente"
+      },
+      "history": {
+        "loading": "Cargando historial de reintentos…",
+        "fallbackActor": "Administrador",
+        "resolvedAt": "Resuelto: {date}",
+        "empty": {
+          "title": "Aún no hay reintentos registrados",
+          "description": "Cuando reintentes una tarea fallida, su registro auditable aparecerá aquí."
+        },
+        "errors": {
+          "loadFailed": "No se pudo cargar el historial de reintentos.",
+          "loadAria": "Error al cargar historial de reintentos"
+        },
+        "table": {
+          "aria": "Historial de reintentos de tareas en segundo plano",
+          "id": "ID",
+          "job": "Tarea",
+          "originalError": "Error original",
+          "retriedBy": "Reintentado por",
+          "retriedAt": "Fecha de reintento",
+          "currentStatus": "Estado actual"
+        },
+        "status": {
+          "succeeded": "Resuelto",
+          "inProgress": "En proceso",
+          "failed": "Falló de nuevo",
+          "unknown": "Sin estado en cola"
+        },
+        "pagination": {
+          "pageSizeAria": "Reintentos por página",
+          "regionAria": "Paginación del historial de reintentos"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Empresas",

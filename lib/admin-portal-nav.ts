@@ -59,6 +59,10 @@ export const ADMIN_PORTAL_NAV_ITEMS = [
         href: "/portal-admin/administracion/costos-ia",
         labelKey: "aiCostAudit",
       },
+      {
+        href: "/portal-admin/administracion/jobs-segundo-plano",
+        labelKey: "backgroundJobs",
+      },
     ],
   },
 ] as const

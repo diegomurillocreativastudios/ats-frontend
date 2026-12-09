@@ -113,7 +113,8 @@
     "softSkills": "Competenze trasversali",
     "dataProtectionLaws": "Leggi sulla protezione dei dati",
     "vacancyTypes": "Tipi di vacante",
-    "aiCostAudit": "Costi IA"
+    "aiCostAudit": "Costi IA",
+    "backgroundJobs": "Job in background"
   },
   "Topbar": {
     "portalCandidate": "Portale candidato",
@@ -458,6 +459,10 @@
       "description": "Profilo dettagliato del candidato nel portale HR"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Job in background",
+        "description": "Job Hangfire non riusciti che possono essere riprovati dal portale di amministrazione"
+      },
       "title": "Portale Admin",
       "description": "Amministrazione della piattaforma Applican Tree",
       "companies": {
@@ -6116,6 +6121,95 @@
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Job in background",
+        "description": "Job Hangfire non riusciti in attesa di revisione. Puoi riprovarli uno alla volta."
+      },
+      "count": {
+        "summary": "{count, plural, one {# job non riuscito} other {# job non riusciti}}",
+        "historySummary": "{count, plural, one {# nuovo tentativo registrato} other {# nuovi tentativi registrati}}"
+      },
+      "tabs": {
+        "aria": "Sezioni dei job in background",
+        "failed": "Non riusciti",
+        "history": "Cronologia dei tentativi"
+      },
+      "actions": {
+        "refresh": "Aggiorna",
+        "retry": "Riprova",
+        "retryJob": "Riprova job {jobId}",
+        "showMore": "Mostra di più",
+        "showLess": "Mostra meno"
+      },
+      "table": {
+        "aria": "Job in background non riusciti",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Data dell'errore",
+        "exceptionType": "Tipo di errore",
+        "reason": "Motivo",
+        "action": "Azione"
+      },
+      "loading": "Caricamento dei job in background…",
+      "empty": {
+        "title": "Nessun job in background non riuscito",
+        "description": "Quando un job fallisce, comparirà qui per poterlo riprovare."
+      },
+      "disabled": {
+        "title": "I job in background sono disabilitati in questo ambiente",
+        "description": "Questa vista sarà disponibile quando i job in background saranno attivati."
+      },
+      "errors": {
+        "loadFailed": "Impossibile caricare l'elenco dei job non riusciti.",
+        "loadAria": "Errore nel caricamento dei job in background",
+        "retryConflict": "Questo job è già stato riprovato o non esiste più. L'elenco è stato aggiornato."
+      },
+      "toasts": {
+        "retried": "Job {jobId} messo in coda per il nuovo tentativo.",
+        "retryError": "Non è stato possibile riprovare il job. Riprova."
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Job per pagina",
+        "regionAria": "Paginazione dei job non riusciti",
+        "summary": "Pagina {page} di {total}",
+        "prev": "Precedente",
+        "next": "Successivo"
+      },
+      "history": {
+        "loading": "Caricamento della cronologia dei tentativi…",
+        "fallbackActor": "Amministratore",
+        "resolvedAt": "Risolto: {date}",
+        "empty": {
+          "title": "Nessun nuovo tentativo registrato",
+          "description": "Quando riprovi un job non riuscito, il relativo registro di audit comparirà qui."
+        },
+        "errors": {
+          "loadFailed": "Impossibile caricare la cronologia dei tentativi.",
+          "loadAria": "Errore nel caricamento della cronologia dei tentativi"
+        },
+        "table": {
+          "aria": "Cronologia dei nuovi tentativi dei job in background",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Errore originale",
+          "retriedBy": "Riprovato da",
+          "retriedAt": "Data nuovo tentativo",
+          "currentStatus": "Stato attuale"
+        },
+        "status": {
+          "succeeded": "Risolto",
+          "inProgress": "In corso",
+          "failed": "Fallito di nuovo",
+          "unknown": "Non in coda"
+        },
+        "pagination": {
+          "pageSizeAria": "Tentativi per pagina",
+          "regionAria": "Paginazione della cronologia dei tentativi"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Aziende",

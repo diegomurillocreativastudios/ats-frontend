@@ -14,6 +14,7 @@ import {
   IdCard,
   ListChecks,
   Mail,
+  RotateCcw,
   Scale,
   Shield,
   Tags,
@@ -53,6 +54,7 @@ const NAV_ICONS: Record<AdminPortalNavLabelKey, LucideIcon> = {
   documentTypes: IdCard,
   presentationReminders: Mail,
   aiCostAudit: CircleDollarSign,
+  backgroundJobs: RotateCcw,
   companies: Building2,
   interviewsCalendar: Calendar,
 }

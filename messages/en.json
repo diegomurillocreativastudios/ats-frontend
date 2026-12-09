@@ -113,7 +113,8 @@
     "softSkills": "Soft skills",
     "dataProtectionLaws": "Data protection laws",
     "vacancyTypes": "Vacancy types",
-    "aiCostAudit": "AI costs"
+    "aiCostAudit": "AI costs",
+    "backgroundJobs": "Background jobs"
   },
   "Topbar": {
     "portalCandidate": "Applicant Portal",
@@ -458,6 +459,10 @@
       "description": "Detailed applicant profile in the HR portal"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs that can be retried from the admin portal"
+      },
       "title": "Admin Portal",
       "description": "Applican Tree platform administration",
       "companies": {
@@ -6116,6 +6121,95 @@
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs waiting for review. You can retry them one at a time."
+      },
+      "count": {
+        "summary": "{count, plural, one {# failed job} other {# failed jobs}}",
+        "historySummary": "{count, plural, one {# recorded retry} other {# recorded retries}}"
+      },
+      "tabs": {
+        "aria": "Background jobs sections",
+        "failed": "Failed",
+        "history": "Retry history"
+      },
+      "actions": {
+        "refresh": "Refresh",
+        "retry": "Retry",
+        "retryJob": "Retry job {jobId}",
+        "showMore": "Show more",
+        "showLess": "Show less"
+      },
+      "table": {
+        "aria": "Failed background jobs",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Failed at",
+        "exceptionType": "Error type",
+        "reason": "Reason",
+        "action": "Action"
+      },
+      "loading": "Loading background jobs…",
+      "empty": {
+        "title": "No failed background jobs",
+        "description": "When a job fails it will appear here so you can retry it."
+      },
+      "disabled": {
+        "title": "Background jobs are disabled in this environment",
+        "description": "This view will be available when background jobs are enabled."
+      },
+      "errors": {
+        "loadFailed": "The list of failed jobs could not be loaded.",
+        "loadAria": "Error loading background jobs",
+        "retryConflict": "This job was already retried or no longer exists. The list has been refreshed."
+      },
+      "toasts": {
+        "retried": "Job {jobId} queued for retry.",
+        "retryError": "The job could not be retried. Please try again."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Jobs per page",
+        "regionAria": "Failed jobs pagination",
+        "summary": "Page {page} of {total}",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "history": {
+        "loading": "Loading retry history…",
+        "fallbackActor": "Administrator",
+        "resolvedAt": "Resolved: {date}",
+        "empty": {
+          "title": "No retries recorded yet",
+          "description": "When you retry a failed job, its audit record will appear here."
+        },
+        "errors": {
+          "loadFailed": "The retry history could not be loaded.",
+          "loadAria": "Error loading retry history"
+        },
+        "table": {
+          "aria": "Background jobs retry history",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Original error",
+          "retriedBy": "Retried by",
+          "retriedAt": "Retried at",
+          "currentStatus": "Current status"
+        },
+        "status": {
+          "succeeded": "Resolved",
+          "inProgress": "In progress",
+          "failed": "Failed again",
+          "unknown": "Not in queue"
+        },
+        "pagination": {
+          "pageSizeAria": "Retries per page",
+          "regionAria": "Retry history pagination"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Companies",
