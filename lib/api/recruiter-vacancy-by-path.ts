@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api"
 import { overlayVacancyApplicants } from "@/lib/api/vacancy-applications"
 import { normalizeVacancyDetailFromApi } from "@/lib/vacancies/normalize-vacancy-detail-from-api"
+import type { KanbanCriteriaFilters } from "@/lib/vacancies/kanban-criteria-filters"
 import {
   isVacancyGuid,
   readPublicSlug,
@@ -51,7 +52,10 @@ async function resolveVacancyIdentityFromSlug(
  */
 export async function fetchRecruiterVacancyByPathSegment(
   pathSegment: string,
-  options?: { overlayApplicants?: boolean }
+  options?: {
+    overlayApplicants?: boolean
+    applicationCriteria?: KanbanCriteriaFilters
+  }
 ): Promise<RecruiterVacancyPathResolution | null> {
   const segment = String(pathSegment ?? "").trim()
   if (!segment) return null
@@ -68,7 +72,7 @@ export async function fetchRecruiterVacancyByPathSegment(
   const id = readVacancyId(data) ?? identity.id
 
   const withApplicants = shouldOverlay
-    ? await overlayVacancyApplicants(id, data)
+    ? await overlayVacancyApplicants(id, data, options?.applicationCriteria)
     : data
   const vacancy =
     normalizeVacancyDetailFromApi(withApplicants) ??

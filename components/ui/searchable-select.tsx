@@ -76,10 +76,13 @@ export function SearchableSelect({
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
     if (!needle) return [...options]
+    // Al abrir, el input muestra la etiqueta elegida: eso no es una búsqueda,
+    // así que se listan todas las opciones hasta que la persona escriba.
+    if (needle === currentLabel.trim().toLocaleLowerCase()) return [...options]
     return options.filter((option) =>
       option.label.toLocaleLowerCase().includes(needle),
     )
-  }, [options, query])
+  }, [options, query, currentLabel])
 
   useEffect(() => {
     setMounted(true)
