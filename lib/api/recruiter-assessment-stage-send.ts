@@ -19,10 +19,22 @@ export type AssessmentOptionAction =
   | "resend_with_expiry"
   | "none"
 
+/** T2848: acciones extra que el backend permite en la fila (aparte de enviar). */
+export type AssessmentOptionAvailableAction =
+  | "cancel"
+  | "retry"
+  | "authorize_retry"
+  | "copy_link"
+  | "view_result"
+
 export interface AssessmentOption {
   linkId: string
   assignmentId: string | null
   testTitle: string
+  /** `Technical` / `Psychometric` tal como lo manda el backend ("" si no viene). */
+  testType: string
+  /** Motivo de máquina cuando `action` es `none`. */
+  reason: string | null
   state: AssessmentOptionState
   action: AssessmentOptionAction
   autoAssigned: boolean
@@ -33,6 +45,14 @@ export interface AssessmentOption {
   canResume: boolean
   /** T2799: motivo cuando `lastAttemptTimedOut` y no `canResume` (p. ej. "resume_pending"). */
   resumeReason: string | null
+  /** T2848: intentos usados de la asignación más reciente (null si no hay asignación o backend viejo). */
+  attemptsUsed: number | null
+  /** T2848: intentos permitidos (`MaxAttemptsOverride ?? MaxAttempts`). */
+  allowedAttempts: number | null
+  /** T2848: fecha de cancelación de la última asignación. */
+  cancelledAtUtc: string | null
+  /** T2848: vacío si el backend no lo manda (la UI no deduce acciones). */
+  availableActions: AssessmentOptionAvailableAction[]
 }
 
 export interface AssessmentPrompt {
@@ -59,6 +79,13 @@ const STATES = new Set<string>([
   "completed",
 ])
 const ACTIONS = new Set<string>(["send", "resend", "resend_with_expiry", "none"])
+const AVAILABLE_ACTIONS = new Set<string>([
+  "cancel",
+  "retry",
+  "authorize_retry",
+  "copy_link",
+  "view_result",
+])
 
 const SEND_ERROR_CODES = new Set<string>([
   "expires_at_required",
@@ -75,6 +102,7 @@ const SEND_ERROR_CODES = new Set<string>([
   "not_found",
   "link_missing",
   "forbidden",
+  "assignment_batch_rejected",
 ])
 
 function rec(v: unknown): Record<string, unknown> | null {
@@ -91,6 +119,23 @@ function str(r: Record<string, unknown>, ...keys: string[]): string | null {
   return null
 }
 
+function int(r: Record<string, unknown>, ...keys: string[]): number | null {
+  for (const k of keys) {
+    const v = r[k]
+    if (typeof v === "number" && Number.isFinite(v)) return v
+  }
+  return null
+}
+
+function availableActions(r: Record<string, unknown>): AssessmentOptionAvailableAction[] {
+  const list = r.availableActions ?? r.AvailableActions
+  if (!Array.isArray(list)) return []
+  return list.filter(
+    (a): a is AssessmentOptionAvailableAction =>
+      typeof a === "string" && AVAILABLE_ACTIONS.has(a),
+  )
+}
+
 export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null {
   const r = rec(raw)
   if (!r) return null
@@ -104,6 +149,8 @@ export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null
     linkId,
     assignmentId: str(r, "assignmentId", "AssignmentId"),
     testTitle: str(r, "testTitle", "TestTitle", "title") ?? "",
+    testType: str(r, "testType", "TestType") ?? "",
+    reason: str(r, "reason", "Reason"),
     state: state as AssessmentOptionState,
     action: action as AssessmentOptionAction,
     autoAssigned: (r.autoAssigned ?? r.AutoAssigned) === true,
@@ -111,6 +158,10 @@ export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null
     lastAttemptTimedOut: (r.lastAttemptTimedOut ?? r.LastAttemptTimedOut) === true,
     canResume: (r.canResume ?? r.CanResume) === true,
     resumeReason: str(r, "resumeReason", "ResumeReason"),
+    attemptsUsed: int(r, "attemptsUsed", "AttemptsUsed"),
+    allowedAttempts: int(r, "allowedAttempts", "AllowedAttempts"),
+    cancelledAtUtc: str(r, "cancelledAtUtc", "CancelledAtUtc"),
+    availableActions: availableActions(r),
   }
 }
 

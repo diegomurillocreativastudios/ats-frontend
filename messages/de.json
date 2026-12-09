@@ -6035,7 +6035,8 @@
         "action_not_allowed": "This action is not allowed in the test's current state.",
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests."
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6113,6 +6114,112 @@
       "sourceJobBoard": "Job board",
       "sourceOther": "Other",
       "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Tests",
+      "description": "Tests aus den Stellen, auf die sich der Kandidat beworben hat. Du kannst sie senden, abbrechen oder einen weiteren Versuch geben.",
+      "loading": "Tests werden geladen…",
+      "loadError": "Die Tests des Kandidaten konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Dieser Kandidat hat keine Tests. Tests werden aus einer Stelle mit verknüpften Tests gesendet.",
+      "appliedAt": "Beworben am {date}",
+      "types": {
+        "technical": "Fachlich",
+        "psychometric": "Psychometrisch",
+        "unknown": "Test"
+      },
+      "states": {
+        "not_sent": "Nicht gesendet",
+        "pending": "Gesendet, nicht begonnen",
+        "in_progress": "In Bearbeitung",
+        "expired": "Abgelaufen",
+        "timed_out": "Zeit abgelaufen",
+        "completed": "Abgeschlossen"
+      },
+      "attempts": "Versuche: {used} / {allowed}",
+      "expiresAt": "Frist: {date}",
+      "cancelledAt": "Abgebrochen am {date}",
+      "actions": {
+        "send": "Senden",
+        "resend": "Erneut senden",
+        "resendWithExpiry": "Mit neuem Datum senden",
+        "cancel": "Test abbrechen",
+        "retry": "Weiteren Versuch geben",
+        "authorizeRetry": "Nächsten Versuch erlauben",
+        "copyLink": "Link kopieren",
+        "viewResult": "Ergebnis ansehen"
+      },
+      "actionsAria": "Aktionen für {test}",
+      "confirm": {
+        "back": "Zurück",
+        "send": {
+          "title": "„{test}“ senden",
+          "body": "Der Kandidat erhält den Test per E-Mail.",
+          "confirm": "Test senden"
+        },
+        "resend": {
+          "title": "„{test}“ erneut senden",
+          "body": "Der vorherige Link funktioniert dann nicht mehr.",
+          "confirm": "Test erneut senden"
+        },
+        "resendWithExpiry": {
+          "title": "„{test}“ erneut senden",
+          "body": "Der Test ist abgelaufen. Wähle eine neue Frist in deiner Ortszeit.",
+          "dateLabel": "Neue Frist",
+          "confirm": "Mit diesem Datum senden"
+        },
+        "cancel": {
+          "title": "„{test}“ abbrechen",
+          "body": "Der Link des Kandidaten funktioniert nicht mehr und er kann den Test nicht fortsetzen.",
+          "confirm": "Ja, Test abbrechen"
+        },
+        "retry": {
+          "title": "Weiteren Versuch für „{test}“ geben",
+          "body": "Der Kandidat erhält einen weiteren Versuch und eine neue Frist.",
+          "confirm": "Ja, Versuch geben"
+        },
+        "copyLink": {
+          "title": "Link für „{test}“ kopieren",
+          "body": "Es wird ein neuer Link erstellt; der vorherige wird ungültig.",
+          "confirm": "Erstellen und kopieren"
+        }
+      },
+      "notices": {
+        "sent": "Test gesendet.",
+        "resent": "Test erneut gesendet. Der vorherige Link funktioniert nicht mehr.",
+        "cancelled": "Test abgebrochen.",
+        "retried": "Dem Kandidaten wurde ein weiterer Versuch gegeben.",
+        "authorized": "Der Kandidat kann jetzt den nächsten Versuch beginnen.",
+        "copied": "Link in die Zwischenablage kopiert."
+      },
+      "manualCopyLabel": "Link zum Test",
+      "manualCopyHint": "Automatisches Kopieren nicht möglich. Markiere den Link und kopiere ihn.",
+      "reasons": {
+        "stage_not_evaluation": "Die Bewerbung befindet sich nicht in der Testphase.",
+        "application_closed": "Der Prozess dieser Bewerbung ist abgeschlossen.",
+        "vacancy_closed": "Die Stelle ist geschlossen.",
+        "already_completed": "Der Kandidat hat diesen Test bereits abgeschlossen.",
+        "timed_out": "Die Zeit für den Test ist abgelaufen.",
+        "action_not_allowed": "Im aktuellen Status kann er nicht gesendet werden.",
+        "duplicate_assignment": "Der Kandidat hat diesen Test bereits.",
+        "link_inactive": "Die Verknüpfung dieses Tests ist inaktiv.",
+        "test_not_published": "Der Test ist nicht veröffentlicht.",
+        "unknown": "Er kann gerade nicht gesendet werden."
+      },
+      "errors": {
+        "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut.",
+        "authorizeRetryFailed": "Der nächste Versuch konnte nicht freigegeben werden. Lade neu und versuche es erneut.",
+        "takeUrlMissing": "Der Link konnte nicht erstellt werden: Die öffentliche URL für Tests ist nicht konfiguriert.",
+        "action_not_allowed": "Diese Aktion ist im aktuellen Status des Tests nicht erlaubt.",
+        "invalid_expires_at": "Das Datum ist ungültig: Es muss in der Zukunft liegen und darf das Maximum nicht überschreiten.",
+        "expires_at_required": "Wähle eine neue Frist.",
+        "application_closed": "Der Prozess dieser Bewerbung ist abgeschlossen.",
+        "stage_not_evaluation": "Die Bewerbung befindet sich nicht in der Testphase.",
+        "link_inactive": "Die Verknüpfung dieses Tests ist inaktiv.",
+        "test_not_published": "Der Test ist nicht veröffentlicht.",
+        "vacancy_closed": "Die Stelle ist geschlossen.",
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut."
+      }
     }
   },
   "AdminPortal": {

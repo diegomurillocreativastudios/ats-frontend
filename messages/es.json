@@ -6035,7 +6035,8 @@
         "action_not_allowed": "No se puede realizar esta acción con el estado actual de la prueba.",
         "not_found": "No se encontró la postulación.",
         "link_missing": "La prueba vinculada ya no existe en esta vacante.",
-        "forbidden": "No tienes permiso para enviar pruebas."
+        "forbidden": "No tienes permiso para enviar pruebas.",
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo."
       },
       "autoAssignToggle": "Enviar automáticamente al entrar a la etapa de pruebas",
       "autoAssignFailed": "No se pudo cambiar el envío automático.",
@@ -6113,6 +6114,112 @@
       "sourceJobBoard": "Bolsa de empleo",
       "sourceOther": "Otro",
       "profile": "Perfil"
+    },
+    "candidateAssessments": {
+      "title": "Pruebas",
+      "description": "Pruebas de las vacantes a las que se postuló. Puedes enviarlas, cancelarlas o dar otro intento.",
+      "loading": "Cargando pruebas…",
+      "loadError": "No se pudieron cargar las pruebas del candidato.",
+      "retry": "Reintentar",
+      "empty": "Este candidato no tiene pruebas. Las pruebas se envían desde una vacante con pruebas vinculadas.",
+      "appliedAt": "Postulación del {date}",
+      "types": {
+        "technical": "Técnica",
+        "psychometric": "Psicométrica",
+        "unknown": "Prueba"
+      },
+      "states": {
+        "not_sent": "No enviada",
+        "pending": "Enviada, sin iniciar",
+        "in_progress": "En curso",
+        "expired": "Vencida",
+        "timed_out": "Tiempo agotado",
+        "completed": "Completada"
+      },
+      "attempts": "Intentos: {used} / {allowed}",
+      "expiresAt": "Fecha límite: {date}",
+      "cancelledAt": "Cancelada el {date}",
+      "actions": {
+        "send": "Enviar",
+        "resend": "Reenviar",
+        "resendWithExpiry": "Reenviar con nueva fecha",
+        "cancel": "Cancelar prueba",
+        "retry": "Dar otro intento",
+        "authorizeRetry": "Permitir siguiente intento",
+        "copyLink": "Copiar enlace",
+        "viewResult": "Ver resultado"
+      },
+      "actionsAria": "Acciones de {test}",
+      "confirm": {
+        "back": "Volver",
+        "send": {
+          "title": "Enviar «{test}»",
+          "body": "El candidato recibirá la prueba por correo.",
+          "confirm": "Enviar prueba"
+        },
+        "resend": {
+          "title": "Reenviar «{test}»",
+          "body": "El enlace anterior dejará de funcionar.",
+          "confirm": "Reenviar prueba"
+        },
+        "resendWithExpiry": {
+          "title": "Reenviar «{test}»",
+          "body": "La prueba venció. Elige una nueva fecha límite en tu hora local.",
+          "dateLabel": "Nueva fecha límite",
+          "confirm": "Reenviar con esta fecha"
+        },
+        "cancel": {
+          "title": "Cancelar «{test}»",
+          "body": "El enlace del candidato dejará de funcionar y no podrá seguir con la prueba.",
+          "confirm": "Sí, cancelar prueba"
+        },
+        "retry": {
+          "title": "Dar otro intento en «{test}»",
+          "body": "El candidato tendrá un intento más y una nueva fecha límite.",
+          "confirm": "Sí, dar otro intento"
+        },
+        "copyLink": {
+          "title": "Copiar enlace de «{test}»",
+          "body": "Se genera un enlace nuevo y el anterior quedará anulado.",
+          "confirm": "Generar y copiar"
+        }
+      },
+      "notices": {
+        "sent": "Prueba enviada.",
+        "resent": "Prueba reenviada. El enlace anterior ya no funciona.",
+        "cancelled": "Prueba cancelada.",
+        "retried": "Se dio otro intento al candidato.",
+        "authorized": "El candidato ya puede empezar el siguiente intento.",
+        "copied": "Enlace copiado al portapapeles."
+      },
+      "manualCopyLabel": "Enlace de la prueba",
+      "manualCopyHint": "No se pudo copiar automáticamente. Selecciona el enlace y cópialo.",
+      "reasons": {
+        "stage_not_evaluation": "La postulación no está en la etapa de pruebas.",
+        "application_closed": "El proceso de esta postulación está cerrado.",
+        "vacancy_closed": "La vacante está cerrada.",
+        "already_completed": "El candidato ya completó esta prueba.",
+        "timed_out": "El tiempo de la prueba se agotó.",
+        "action_not_allowed": "No se puede enviar con el estado actual.",
+        "duplicate_assignment": "El candidato ya tiene esta prueba asignada.",
+        "link_inactive": "La vinculación de esta prueba está inactiva.",
+        "test_not_published": "La prueba no está publicada.",
+        "unknown": "No se puede enviar ahora."
+      },
+      "errors": {
+        "generic": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "authorizeRetryFailed": "No se pudo permitir el siguiente intento. Recarga e inténtalo de nuevo.",
+        "takeUrlMissing": "No se pudo generar el enlace: falta configurar la URL pública de las pruebas.",
+        "action_not_allowed": "No se puede realizar esta acción con el estado actual de la prueba.",
+        "invalid_expires_at": "La fecha no es válida: debe ser futura y no superar el máximo permitido.",
+        "expires_at_required": "Elige una nueva fecha límite.",
+        "application_closed": "El proceso de esta postulación está cerrado.",
+        "stage_not_evaluation": "La postulación no está en la etapa de pruebas.",
+        "link_inactive": "La vinculación de esta prueba está inactiva.",
+        "test_not_published": "La prueba no está publicada.",
+        "vacancy_closed": "La vacante está cerrada.",
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo."
+      }
     }
   },
   "AdminPortal": {

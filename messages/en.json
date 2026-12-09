@@ -6035,7 +6035,8 @@
         "action_not_allowed": "This action is not allowed in the test's current state.",
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests."
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6113,6 +6114,112 @@
       "sourceJobBoard": "Job board",
       "sourceOther": "Other",
       "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Assessments",
+      "description": "Assessments from the vacancies this candidate applied to. You can send, cancel or grant another attempt.",
+      "loading": "Loading assessments…",
+      "loadError": "The candidate's assessments could not be loaded.",
+      "retry": "Retry",
+      "empty": "This candidate has no assessments. Assessments are sent from a vacancy with linked assessments.",
+      "appliedAt": "Applied on {date}",
+      "types": {
+        "technical": "Technical",
+        "psychometric": "Psychometric",
+        "unknown": "Assessment"
+      },
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out",
+        "completed": "Completed"
+      },
+      "attempts": "Attempts: {used} / {allowed}",
+      "expiresAt": "Due date: {date}",
+      "cancelledAt": "Cancelled on {date}",
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendWithExpiry": "Resend with new date",
+        "cancel": "Cancel assessment",
+        "retry": "Grant another attempt",
+        "authorizeRetry": "Allow next attempt",
+        "copyLink": "Copy link",
+        "viewResult": "View result"
+      },
+      "actionsAria": "Actions for {test}",
+      "confirm": {
+        "back": "Back",
+        "send": {
+          "title": "Send “{test}”",
+          "body": "The candidate will receive the assessment by email.",
+          "confirm": "Send assessment"
+        },
+        "resend": {
+          "title": "Resend “{test}”",
+          "body": "The previous link will stop working.",
+          "confirm": "Resend assessment"
+        },
+        "resendWithExpiry": {
+          "title": "Resend “{test}”",
+          "body": "The assessment expired. Choose a new due date in your local time.",
+          "dateLabel": "New due date",
+          "confirm": "Resend with this date"
+        },
+        "cancel": {
+          "title": "Cancel “{test}”",
+          "body": "The candidate's link will stop working and they will not be able to continue.",
+          "confirm": "Yes, cancel assessment"
+        },
+        "retry": {
+          "title": "Grant another attempt on “{test}”",
+          "body": "The candidate will get one more attempt and a new due date.",
+          "confirm": "Yes, grant attempt"
+        },
+        "copyLink": {
+          "title": "Copy link for “{test}”",
+          "body": "A new link is generated and the previous one will be revoked.",
+          "confirm": "Generate and copy"
+        }
+      },
+      "notices": {
+        "sent": "Assessment sent.",
+        "resent": "Assessment resent. The previous link no longer works.",
+        "cancelled": "Assessment cancelled.",
+        "retried": "The candidate was granted another attempt.",
+        "authorized": "The candidate can now start the next attempt.",
+        "copied": "Link copied to the clipboard."
+      },
+      "manualCopyLabel": "Assessment link",
+      "manualCopyHint": "It could not be copied automatically. Select the link and copy it.",
+      "reasons": {
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "application_closed": "This application's process is closed.",
+        "vacancy_closed": "The vacancy is closed.",
+        "already_completed": "The candidate already completed this assessment.",
+        "timed_out": "The assessment ran out of time.",
+        "action_not_allowed": "It cannot be sent in its current state.",
+        "duplicate_assignment": "The candidate already has this assessment.",
+        "link_inactive": "This assessment's link is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "unknown": "It cannot be sent right now."
+      },
+      "errors": {
+        "generic": "The action could not be completed. Try again.",
+        "authorizeRetryFailed": "The next attempt could not be allowed. Reload and try again.",
+        "takeUrlMissing": "The link could not be generated: the public assessments URL is not configured.",
+        "action_not_allowed": "This action is not allowed in the assessment's current state.",
+        "invalid_expires_at": "The date is not valid: it must be in the future and within the allowed maximum.",
+        "expires_at_required": "Choose a new due date.",
+        "application_closed": "This application's process is closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This assessment's link to the vacancy is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again."
+      }
     }
   },
   "AdminPortal": {
