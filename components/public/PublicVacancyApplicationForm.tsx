@@ -70,6 +70,7 @@ import {
   type IdentityDocumentTypeOptionDto,
 } from "@/lib/api/identity-document-types"
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput"
+import { isValidNationalPhone } from "@/lib/phone-format"
 import {
   PDF_ONLY_ACCEPT,
   PDF_ONLY_EXTENSIONS,
@@ -450,6 +451,7 @@ export function PublicVacancyApplicationForm({
 
   const handlePhoneCountryChange = useCallback((iso2: string) => {
     setValues((prev) => ({ ...prev, phoneCountryIso2: iso2 }))
+    setErrors((prev) => ({ ...prev, phone: undefined }))
     setServerError(null)
   }, [])
 
@@ -586,6 +588,9 @@ export function PublicVacancyApplicationForm({
     if (!values.email.trim()) next.email = t("validation.emailRequired")
     else if (!isValidEmailFormat(values.email)) next.email = t("validation.emailInvalid")
     if (!values.phone.trim()) next.phone = t("validation.phoneRequired")
+    else if (!isValidNationalPhone(values.phone, values.phoneCountryIso2)) {
+      next.phone = t("validation.phoneInvalid")
+    }
     if (!values.documentTypeId.trim()) {
       next.documentTypeId = t("validation.documentTypeRequired")
     }
@@ -612,6 +617,7 @@ export function PublicVacancyApplicationForm({
     values.lastName,
     values.email,
     values.phone,
+    values.phoneCountryIso2,
     values.documentTypeId,
     values.nationalId,
     values.minSalary,
@@ -1158,7 +1164,6 @@ export function PublicVacancyApplicationForm({
             onPhoneChange={handlePhoneChange}
             onCountryChange={handlePhoneCountryChange}
             disabled={disabled}
-            placeholder={t("placeholders.phone")}
             countryAriaLabel={t("aria.phoneCountry")}
             loadingLabel={t("placeholders.loadingCountries")}
             searchPlaceholder={t("placeholders.searchCountry")}

@@ -7335,6 +7335,7 @@
         "emailRequired": "Geben Sie Ihre E-Mail ein.",
         "emailInvalid": "Geben Sie eine gültige E-Mail ein.",
         "phoneRequired": "Geben Sie Ihre Telefonnummer ein.",
+        "phoneInvalid": "Geben Sie eine gültige Telefonnummer für das ausgewählte Land ein.",
         "documentTypeRequired": "Wählen Sie einen Dokumenttyp.",
         "documentNumberRequired": "Geben Sie Ihre Dokumentnummer ein.",
         "cvRequired": "Fügen Sie Ihren Lebenslauf als PDF bei.",

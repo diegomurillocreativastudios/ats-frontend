@@ -7335,6 +7335,7 @@
         "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "phoneRequired": "Enter your phone number.",
+        "phoneInvalid": "Enter a valid phone number for the selected country.",
         "documentTypeRequired": "Select a document type.",
         "documentNumberRequired": "Enter your document number.",
         "cvRequired": "Attach your CV in PDF.",

@@ -4,6 +4,7 @@ import type { ComponentProps } from "react"
 
 import { PhoneCountryInput } from "@/components/ui/PhoneCountryInput"
 import { resetPhoneCountriesCache } from "@/lib/phone-countries"
+import { getPhonePlaceholder } from "@/lib/phone-format"
 
 const getBundledPhoneCountryRowsMock = vi.hoisted(() =>
   vi.fn(() => [
@@ -97,5 +98,52 @@ describe("PhoneCountryInput", () => {
     await screen.findByRole("button", { name: /El Salvador/ })
 
     expect(getBundledPhoneCountryRowsMock).toHaveBeenCalledTimes(1)
+  })
+
+  it("acepta solo dígitos, trunca según el país y muestra formato y placeholder por país", async () => {
+    const { onPhoneChange } = renderPhone({
+      phone: "71234567",
+      countryIso2: "SV",
+    })
+
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    expect(input.value).toBe("7123 4567")
+    expect(input.placeholder).toBe(getPhonePlaceholder("SV"))
+    expect(input.inputMode).toBe("numeric")
+
+    fireEvent.change(input, { target: { value: "abc 7123-4567-999!@#" } })
+    expect(onPhoneChange).toHaveBeenLastCalledWith("71234567")
+  })
+
+  it("trunca los dígitos actuales si al cambiar de país exceden la longitud permitida", async () => {
+    const { onPhoneChange, onCountryChange } = renderPhone({
+      phone: "2015550123",
+      countryIso2: "US",
+    })
+
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    expect(input.value).toBe("(201) 555-0123")
+    expect(input.placeholder).toBe(getPhonePlaceholder("US"))
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Código de país: United States/ })
+    )
+    fireEvent.click(await screen.findByRole("option", { name: /El Salvador/ }))
+
+    expect(onPhoneChange).toHaveBeenCalledWith("20155501")
+    expect(onCountryChange).toHaveBeenCalledWith("SV")
+  })
+
+  it("permite borrar un dígito cuando Backspace cae sobre un separador de formato", () => {
+    const { onPhoneChange } = renderPhone({
+      phone: "201",
+      countryIso2: "US",
+    })
+
+    const input = screen.getByRole("textbox") as HTMLInputElement
+    expect(input.value).toBe("(201)")
+
+    fireEvent.change(input, { target: { value: "(201" } })
+    expect(onPhoneChange).toHaveBeenCalledWith("20")
   })
 })
