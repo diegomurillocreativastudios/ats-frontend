@@ -15,10 +15,13 @@ import {
 } from "@/hooks/use-recruiter-candidate-profile"
 import type { CandidateProfileSaveBody } from "@/lib/candidate-profile"
 import { formatCandidatoDetailDocumentTitle } from "@/lib/pageTitles"
+import { CandidateRestrictionPanel } from "@/components/rrhh/restrictions/CandidateRestrictionPanel"
+import { CandidateRestrictionBadges } from "@/components/rrhh/restrictions/CandidateRestrictionBadges"
 
 export default function CandidatoDetallePage() {
   const t = useTranslations("RecruiterPortal.candidateDetail")
   const tCandidates = useTranslations("RecruiterPortal.candidates")
+  const tRestrictions = useTranslations("CandidateRestrictions")
   const params = useParams()
   const candidateId = (params?.candidateId as string | undefined) ?? null
   const fromVacancyId = useSearchParams()?.get("vacancyId") || null
@@ -27,6 +30,8 @@ export default function CandidatoDetallePage() {
     profile,
     canonicalProfile,
     hired,
+    restriction,
+    possibleRestrictionMatch,
     loading,
     fetchError,
     refetch,
@@ -180,6 +185,32 @@ export default function CandidatoDetallePage() {
               </Link>
             ) : null}
           </div>
+
+          {candidateId ? (
+            <div className="mb-6 flex flex-col gap-3">
+              {possibleRestrictionMatch && !restriction ? (
+                <CandidateRestrictionBadges restriction={null} possibleRestrictionMatch />
+              ) : null}
+              <div className={restriction ? undefined : "flex justify-end"}>
+                <CandidateRestrictionPanel
+                  candidateId={String(candidateId)}
+                  candidateName={fullName}
+                  restriction={restriction}
+                  onChanged={(change) => {
+                    setSnackbar({
+                      open: true,
+                      variant: "success",
+                      message:
+                        change.kind === "revoked"
+                          ? tRestrictions("revoke.success")
+                          : tRestrictions("list.restrictedOne"),
+                    })
+                    void refetch()
+                  }}
+                />
+              </div>
+            </div>
+          ) : null}
 
           <RecruiterCandidateProfileView
             candidateId={candidateId}

@@ -114,7 +114,9 @@
     "dataProtectionLaws": "Leggi sulla protezione dei dati",
     "vacancyTypes": "Tipi di vacante",
     "aiCostAudit": "Costi IA",
-    "backgroundJobs": "Job in background"
+    "backgroundJobs": "Job in background",
+    "restricted": "Limitati",
+    "restrictionReasons": "Motivi di limitazione"
   },
   "Topbar": {
     "portalCandidate": "Portale candidato",
@@ -8332,6 +8334,183 @@
         "description": "Scoprila o illumina l'ambiente per continuare. Il tempo del test continua a scorrere.",
         "button": "Controlla la fotocamera"
       }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "Tutti",
+      "restricted": "Limitati",
+      "matches": "Possibili corrispondenze"
+    },
+    "view": {
+      "title": "Candidati limitati",
+      "description": "Persone che non devono avanzare nella selezione, per condotta o perché non sono disponibili.",
+      "statusLabel": "Stato",
+      "statusActive": "Attive",
+      "statusExpired": "Scadute",
+      "statusRevoked": "Rimosse",
+      "reasonFilter": "Filtra per motivo",
+      "allReasons": "Tutti i motivi",
+      "add": "Aggiungi",
+      "empty": "Nessun candidato limitato.",
+      "emptyHint": "Limita dalla scheda, dall'elenco o dalla pipeline, oppure aggiungi chi non ha ancora un account.",
+      "loadError": "Impossibile caricare l'elenco.",
+      "retry": "Riprova",
+      "noEndDate": "Senza data",
+      "unregistered": "Senza account",
+      "restrictionsTab": "Limitazioni",
+      "addUnregistered": "Aggiungi persona"
+    },
+    "columns": {
+      "candidate": "Candidato",
+      "reason": "Motivo",
+      "effect": "Effetto",
+      "until": "Fino al",
+      "createdBy": "Limitato da",
+      "actions": "Azioni"
+    },
+    "effect": {
+      "Hide": "Nascosto",
+      "Label": "Etichetta"
+    },
+    "history": {
+      "open": "Cronologia",
+      "title": "Cronologia della limitazione",
+      "system": "Sistema",
+      "loading": "Caricamento della cronologia…",
+      "error": "Impossibile caricare la cronologia.",
+      "close": "Chiudi",
+      "empty": "Nessun evento."
+    },
+    "events": {
+      "Created": "Creazione",
+      "Revoked": "Rimozione",
+      "Expired": "Scadenza",
+      "MatchConfirmed": "Corrispondenza confermata",
+      "MatchDismissed": "Corrispondenza scartata"
+    },
+    "revoke": {
+      "action": "Rimuovi limitazione",
+      "title": "Rimuovi limitazione",
+      "description": "Il candidato torna a comparire in elenchi, pipeline e report. Resta registrato nella cronologia.",
+      "confirm": "Rimuovi limitazione",
+      "cancel": "Annulla",
+      "success": "Limitazione rimossa"
+    },
+    "matches": {
+      "empty": "Nessuna corrispondenza da esaminare.",
+      "matchesWith": "Corrisponde a una limitazione per {reason}",
+      "confirm": "Conferma",
+      "dismiss": "Scarta",
+      "confirmed": "Corrispondenza confermata",
+      "dismissed": "Corrispondenza scartata",
+      "loadError": "Impossibile caricare le corrispondenze."
+    },
+    "fields": {
+      "Email": "Email",
+      "NationalId": "Documento",
+      "Phone": "Telefono"
+    },
+    "strength": {
+      "Strong": "Forte",
+      "Weak": "Debole"
+    },
+    "modal": {
+      "title": "Limita candidato",
+      "titleUnregistered": "Limita una persona senza account",
+      "selectedCount": "{count, plural, one {# candidato selezionato} other {# candidati selezionati}}",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Scegli un motivo",
+      "note": "Nota (facoltativa)",
+      "endsOn": "Data di fine",
+      "email": "Email",
+      "nationalId": "Documento",
+      "phone": "Telefono",
+      "identifiersLegend": "Dati per riconoscerla se si registra",
+      "submit": "Limita",
+      "submitting": "Limitazione in corso…",
+      "cancel": "Annulla",
+      "hideHint": "Sarà nascosto da elenco, pipeline e report. Non riceverà le email del processo.",
+      "labelHint": "Resta visibile con un'etichetta fino alla data di fine.",
+      "reasonRequired": "Scegli un motivo.",
+      "endsOnRequired": "Indica fino a quando vale.",
+      "endsOnPast": "La data di fine non può essere passata.",
+      "identifierRequired": "Inserisci almeno un'email, un documento o un telefono.",
+      "reasonsError": "Impossibile caricare i motivi."
+    },
+    "errors": {
+      "restriction_reason_required": "Scegli un motivo.",
+      "restriction_reason_not_found": "Quel motivo non esiste più o è inattivo.",
+      "restriction_reason_name_required": "Inserisci un nome.",
+      "restriction_reason_name_duplicate": "Esiste già un motivo con quel nome.",
+      "restriction_end_date_required": "Indica fino a quando vale.",
+      "restriction_end_date_in_past": "La data di fine non può essere passata.",
+      "restriction_identifier_required": "Inserisci almeno un'email, un documento o un telefono.",
+      "restriction_candidate_not_found": "Candidato non trovato.",
+      "restriction_already_active": "Questo candidato ha già una limitazione attiva.",
+      "restriction_not_found": "Quella limitazione non esiste più.",
+      "restriction_not_active": "Questa limitazione non era più attiva.",
+      "restriction_match_not_found": "Quella corrispondenza non esiste più.",
+      "restriction_match_not_pending": "Quella corrispondenza è già stata esaminata.",
+      "generic": "Impossibile completare l'azione. Riprova."
+    },
+    "badges": {
+      "unavailableUntil": "Non disponibile fino al {date}",
+      "unavailable": "Non disponibile",
+      "withReason": "{label}. Motivo: {reason}",
+      "possibleMatch": "Possibile corrispondenza con un candidato limitato",
+      "possibleMatchShort": "Possibile corrispondenza"
+    },
+    "panel": {
+      "title": "Candidato limitato",
+      "hiddenDetail": "Non compare in elenchi, pipeline né report e non riceve le email del processo.",
+      "labelDetail": "Visibile al team con un'etichetta.",
+      "byline": "{reason} · Limitato da {author} il {date}",
+      "restrict": "Limita",
+      "unregisteredByline": "{reason} · Limitato il {date}"
+    },
+    "calendar": {
+      "notice": "Candidato limitato: annulla il colloquio se necessario"
+    },
+    "list": {
+      "restrictRow": "Limita {name}",
+      "selectRow": "Seleziona {name}",
+      "selectAll": "Seleziona tutti",
+      "restrictSelected": "Limita selezionati",
+      "clearSelection": "Annulla selezione",
+      "restrictedOne": "Candidato limitato",
+      "bulkSummary": "{ok, plural, one {# limitato} other {# limitati}}, {failed, plural, one {# con errore} other {# con errore}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# selezionato} other {# selezionati}}"
+    },
+    "admin": {
+      "title": "Motivi di limitazione",
+      "description": "I motivi che il team può scegliere quando limita un candidato. Ogni motivo decide se il candidato viene nascosto o solo etichettato.",
+      "new": "Nuovo motivo",
+      "name": "Nome",
+      "effect": "Effetto",
+      "effectHide": "Nasconde",
+      "effectLabel": "Etichetta",
+      "effectHideHint": "Esce da elenchi, pipeline e report.",
+      "effectLabelHint": "Resta visibile con un'etichetta.",
+      "requiresEndDate": "Richiede data di fine",
+      "status": "Stato",
+      "yes": "Sì",
+      "no": "No",
+      "active": "Attivo",
+      "inactive": "Inattivo",
+      "activate": "Attiva {name}",
+      "deactivate": "Disattiva {name}",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla",
+      "empty": "Ancora nessun motivo.",
+      "loadError": "Impossibile caricare i motivi.",
+      "created": "Motivo creato",
+      "updated": "Motivo aggiornato",
+      "actions": "Azioni",
+      "activateShort": "Attiva",
+      "deactivateShort": "Disattiva"
     }
   }
 }

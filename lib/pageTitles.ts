@@ -59,6 +59,7 @@ const RRHH_PATH_LABEL = {
   entrevistas: "Entrevistas",
   vacantes: "Vacantes",
   candidatos: "Candidatos",
+  restringidos: "Restringidos",
   etapas: "Etapas",
   plantillas: "Plantillas",
   interviews: "Entrevistas",
@@ -92,6 +93,7 @@ const ADMIN_PATH_LABEL = {
   administracion: "Administración",
   "tipos-de-documento": "Tipos de documento",
   "recordatorios-presentacion": "Recordatorios de presentación",
+  "motivos-restriccion": "Motivos de restricción",
 }
 
 /** Listado de entrevistas de una vacante: `/portal-rrhh/entrevistas/<vacancyId>`. */
@@ -101,7 +103,7 @@ const ENTREVISTAS_BY_VACANCY_PATH = /^\/portal-rrhh\/entrevistas\/[^/]+$/
 const VACANCY_DETAIL_PATH = /^\/portal-rrhh\/vacantes\/[^/]+$/
 
 /** Detalle de candidato RRHH: `/portal-rrhh/candidatos/<candidateId>` (sin subrutas). */
-const CANDIDATO_DETAIL_PATH = /^\/portal-rrhh\/candidatos\/[^/]+$/
+const CANDIDATO_DETAIL_PATH = /^\/portal-rrhh\/candidatos\/(?!restringidos$)[^/]+$/
 const OPPORTUNITY_DETAIL_PATH = /^\/portal-oportunidades\/[^/]+$/
 
 export function isEntrevistasByVacancyPath(pathname) {

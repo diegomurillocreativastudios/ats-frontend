@@ -27,6 +27,7 @@ import {
   Trash2,
   User,
   Users,
+  UserX,
 } from "lucide-react";
 import { GiBrain } from "react-icons/gi";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
@@ -85,6 +86,11 @@ import {
 } from "@/lib/api/recruiter-assessment-stage-send"
 import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
 import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
+import { CandidateRestrictionBadges } from "@/components/rrhh/restrictions/CandidateRestrictionBadges"
+import RestrictCandidateModal, {
+  type RestrictCandidateResult,
+} from "@/components/rrhh/restrictions/RestrictCandidateModal"
+import { readCandidateRestrictionSummary } from "@/lib/api/candidate-restrictions"
 import RematchButton from "@/components/rrhh/RematchButton"
 import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
@@ -694,6 +700,7 @@ const KanbanCard = ({
   interviewsLoadState = "idle",
   activeInterviewId = null,
   onInterviewBoardRefresh = () => {},
+  onCandidateRestricted = () => {},
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
   isEvaluationStage?: boolean
@@ -703,7 +710,9 @@ const KanbanCard = ({
 }) => {
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
+  const tRestrictions = useTranslations("CandidateRestrictions")
   const locale = useLocale();
+  const [restrictOpen, setRestrictOpen] = useState(false);
   const [technicalSheetOpen, setTechnicalSheetOpen] = useState(false);
   const [interviewFeedbackOpen, setInterviewFeedbackOpen] = useState(false);
   const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
@@ -821,11 +830,24 @@ const KanbanCard = ({
 
   return (
     <>
+      {sheetCandidateProfileId ? (
+        <RestrictCandidateModal
+          open={restrictOpen}
+          candidates={[{ id: sheetCandidateProfileId, name: displayName }]}
+          onClose={() => setRestrictOpen(false)}
+          onRestricted={(result: RestrictCandidateResult) => {
+            setRestrictOpen(false);
+            onCandidateRestricted(result);
+          }}
+        />
+      ) : null}
       <div
         draggable={!readOnly}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         data-candidate-profile-id={sheetCandidateProfileId ?? undefined}
+        data-testid="pipeline-card"
+        data-candidate-name={displayName}
         data-withdrawn={isWithdrawn ? "true" : undefined}
         className={`flex flex-col gap-2.5 rounded-lg border border-border bg-card p-3 shadow-sm transition-shadow hover:shadow-md data-[withdrawn=true]:border-dashed data-[withdrawn=true]:bg-muted/40 data-[focused-candidate=true]:ring-2 data-[focused-candidate=true]:ring-vo-purple data-[focused-candidate=true]:ring-offset-2 ${readOnly ? "cursor-default" : "cursor-grab active:cursor-grabbing data-[dragging=true]:opacity-50 data-[dragging=true]:cursor-grabbing"}`}
         role={readOnly ? undefined : "button"}
@@ -848,6 +870,21 @@ const KanbanCard = ({
           </p>
           <HiredCandidateBadge hired={readCandidateHired(match)} />
           <KanbanCriteriaBadge match={match} />
+          {sheetCandidateProfileId && !vacancyReadOnly && !readCandidateRestrictionSummary(match.restriction) ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setRestrictOpen(true);
+              }}
+              onMouseDown={(e) => e.stopPropagation()}
+              className="shrink-0 rounded-md border border-border bg-background p-1.5 text-muted-foreground transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+              aria-label={tRestrictions("list.restrictRow", { name: displayName })}
+              title={tRestrictions("list.restrictRow", { name: displayName })}
+            >
+              <UserX className="h-4 w-4" aria-hidden />
+            </button>
+          ) : null}
           {showTechnicalSheetButton ? (
             <button
               type="button"
@@ -863,6 +900,12 @@ const KanbanCard = ({
             </button>
           ) : null}
         </div>
+
+        <CandidateRestrictionBadges
+          restriction={readCandidateRestrictionSummary(match.restriction)}
+          possibleRestrictionMatch={match.possibleRestrictionMatch === true}
+          className="self-start"
+        />
 
         {isWithdrawn ? (
           <p
@@ -1237,6 +1280,7 @@ const KanbanColumn = ({
   interviewsLoadState = "idle",
   activeInterviewIdByCandidate = null,
   onInterviewBoardRefresh,
+  onCandidateRestricted,
   assessmentCompletedByApplication = null,
   assignmentsReady = false,
 }: {
@@ -1441,6 +1485,7 @@ const KanbanColumn = ({
             interviewsLoadState={interviewsLoadState}
             activeInterviewId={cardActiveInterviewId}
             onInterviewBoardRefresh={onInterviewBoardRefresh}
+            onCandidateRestricted={onCandidateRestricted}
           />
           )
         })}
@@ -1947,6 +1992,18 @@ function VacanteDetallePage() {
     void fetchVacancyInterviews({ soft: true });
     void fetchVacancyAssessmentAssignments({ soft: true });
   }, [fetchVacancy, fetchVacancyInterviews, fetchVacancyAssessmentAssignments]);
+
+  const tRestrictionsPage = useTranslations("CandidateRestrictions");
+  /** CA-37: restringido desde la tarjeta; si el motivo oculta, la recarga lo saca del tablero. */
+  const handleCandidateRestricted = useCallback(
+    (result: RestrictCandidateResult) => {
+      if (result.succeeded.length > 0) {
+        setSnackbar({ open: true, variant: "success", message: tRestrictionsPage("list.restrictedOne") });
+        void fetchVacancy(true);
+      }
+    },
+    [fetchVacancy, tRestrictionsPage]
+  );
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -4987,6 +5044,7 @@ function VacanteDetallePage() {
                                 interviewsLoadState={vacancyInterviewsLoadState}
                                 activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                                 onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                                onCandidateRestricted={handleCandidateRestricted}
                                 assessmentCompletedByApplication={
                                   assessmentCompletedByApplication
                                 }
@@ -6124,6 +6182,7 @@ function VacanteDetallePage() {
                               interviewsLoadState={vacancyInterviewsLoadState}
                               activeInterviewIdByCandidate={activeInterviewIdByCandidate}
                               onInterviewBoardRefresh={refreshVacancyInterviewBoard}
+                                onCandidateRestricted={handleCandidateRestricted}
                               assessmentCompletedByApplication={
                                 assessmentCompletedByApplication
                               }

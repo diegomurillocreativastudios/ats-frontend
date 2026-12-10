@@ -114,7 +114,9 @@
     "dataProtectionLaws": "Datenschutzgesetze",
     "vacancyTypes": "Vakanztypen",
     "aiCostAudit": "KI-Kosten",
-    "backgroundJobs": "Hintergrundjobs"
+    "backgroundJobs": "Hintergrundjobs",
+    "restricted": "Gesperrt",
+    "restrictionReasons": "Sperrgründe"
   },
   "Topbar": {
     "portalCandidate": "Kandidatenportal",
@@ -8332,6 +8334,183 @@
         "description": "Decke sie auf oder sorge für Licht, um fortzufahren. Die Testzeit läuft weiter.",
         "button": "Kamera prüfen"
       }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "Alle",
+      "restricted": "Gesperrt",
+      "matches": "Mögliche Übereinstimmungen"
+    },
+    "view": {
+      "title": "Gesperrte Kandidaten",
+      "description": "Personen, die im Auswahlprozess nicht weiterkommen sollen, wegen ihres Verhaltens oder weil sie nicht verfügbar sind.",
+      "statusLabel": "Status",
+      "statusActive": "Aktiv",
+      "statusExpired": "Abgelaufen",
+      "statusRevoked": "Aufgehoben",
+      "reasonFilter": "Nach Grund filtern",
+      "allReasons": "Alle Gründe",
+      "add": "Hinzufügen",
+      "empty": "Keine gesperrten Kandidaten.",
+      "emptyHint": "Sperre über das Profil, die Liste oder die Pipeline, oder füge jemanden ohne Konto hinzu.",
+      "loadError": "Die Liste konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "noEndDate": "Ohne Datum",
+      "unregistered": "Ohne Konto",
+      "restrictionsTab": "Sperren",
+      "addUnregistered": "Person hinzufügen"
+    },
+    "columns": {
+      "candidate": "Kandidat",
+      "reason": "Grund",
+      "effect": "Wirkung",
+      "until": "Bis",
+      "createdBy": "Gesperrt von",
+      "actions": "Aktionen"
+    },
+    "effect": {
+      "Hide": "Ausgeblendet",
+      "Label": "Markierung"
+    },
+    "history": {
+      "open": "Verlauf",
+      "title": "Verlauf der Sperre",
+      "system": "System",
+      "loading": "Verlauf wird geladen…",
+      "error": "Der Verlauf konnte nicht geladen werden.",
+      "close": "Schließen",
+      "empty": "Keine Ereignisse."
+    },
+    "events": {
+      "Created": "Angelegt",
+      "Revoked": "Aufgehoben",
+      "Expired": "Abgelaufen",
+      "MatchConfirmed": "Übereinstimmung bestätigt",
+      "MatchDismissed": "Übereinstimmung verworfen"
+    },
+    "revoke": {
+      "action": "Sperre aufheben",
+      "title": "Sperre aufheben",
+      "description": "Der Kandidat erscheint wieder in Listen, Pipeline und Berichten. Das wird im Verlauf festgehalten.",
+      "confirm": "Sperre aufheben",
+      "cancel": "Abbrechen",
+      "success": "Sperre aufgehoben"
+    },
+    "matches": {
+      "empty": "Keine Übereinstimmungen zu prüfen.",
+      "matchesWith": "Passt zu einer Sperre wegen {reason}",
+      "confirm": "Bestätigen",
+      "dismiss": "Verwerfen",
+      "confirmed": "Übereinstimmung bestätigt",
+      "dismissed": "Übereinstimmung verworfen",
+      "loadError": "Die Übereinstimmungen konnten nicht geladen werden."
+    },
+    "fields": {
+      "Email": "E-Mail",
+      "NationalId": "Ausweis",
+      "Phone": "Telefon"
+    },
+    "strength": {
+      "Strong": "Stark",
+      "Weak": "Schwach"
+    },
+    "modal": {
+      "title": "Kandidat sperren",
+      "titleUnregistered": "Person ohne Konto sperren",
+      "selectedCount": "{count, plural, one {# Kandidat ausgewählt} other {# Kandidaten ausgewählt}}",
+      "reason": "Grund",
+      "reasonPlaceholder": "Grund wählen",
+      "note": "Notiz (optional)",
+      "endsOn": "Enddatum",
+      "email": "E-Mail",
+      "nationalId": "Ausweis",
+      "phone": "Telefon",
+      "identifiersLegend": "Angaben, um die Person bei einer Registrierung zu erkennen",
+      "submit": "Sperren",
+      "submitting": "Wird gesperrt…",
+      "cancel": "Abbrechen",
+      "hideHint": "Wird in Liste, Pipeline und Berichten ausgeblendet und erhält keine Prozess-E-Mails.",
+      "labelHint": "Bleibt bis zum Enddatum mit einer Markierung sichtbar.",
+      "reasonRequired": "Wähle einen Grund.",
+      "endsOnRequired": "Gib an, bis wann sie gilt.",
+      "endsOnPast": "Das Enddatum darf nicht in der Vergangenheit liegen.",
+      "identifierRequired": "Gib mindestens eine E-Mail, einen Ausweis oder ein Telefon an.",
+      "reasonsError": "Die Gründe konnten nicht geladen werden."
+    },
+    "errors": {
+      "restriction_reason_required": "Wähle einen Grund.",
+      "restriction_reason_not_found": "Dieser Grund existiert nicht mehr oder ist inaktiv.",
+      "restriction_reason_name_required": "Gib einen Namen ein.",
+      "restriction_reason_name_duplicate": "Ein Grund mit diesem Namen existiert bereits.",
+      "restriction_end_date_required": "Gib an, bis wann sie gilt.",
+      "restriction_end_date_in_past": "Das Enddatum darf nicht in der Vergangenheit liegen.",
+      "restriction_identifier_required": "Gib mindestens eine E-Mail, einen Ausweis oder ein Telefon an.",
+      "restriction_candidate_not_found": "Dieser Kandidat wurde nicht gefunden.",
+      "restriction_already_active": "Dieser Kandidat hat bereits eine aktive Sperre.",
+      "restriction_not_found": "Diese Sperre existiert nicht mehr.",
+      "restriction_not_active": "Diese Sperre war nicht mehr aktiv.",
+      "restriction_match_not_found": "Diese Übereinstimmung existiert nicht mehr.",
+      "restriction_match_not_pending": "Diese Übereinstimmung wurde bereits geprüft.",
+      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."
+    },
+    "badges": {
+      "unavailableUntil": "Nicht verfügbar bis {date}",
+      "unavailable": "Nicht verfügbar",
+      "withReason": "{label}. Grund: {reason}",
+      "possibleMatch": "Mögliche Übereinstimmung mit gesperrtem Kandidaten",
+      "possibleMatchShort": "Mögliche Übereinstimmung"
+    },
+    "panel": {
+      "title": "Gesperrter Kandidat",
+      "hiddenDetail": "Erscheint nicht in Listen, Pipeline oder Berichten und erhält keine Prozess-E-Mails.",
+      "labelDetail": "Für das Team mit Markierung sichtbar.",
+      "byline": "{reason} · Gesperrt von {author} am {date}",
+      "restrict": "Sperren",
+      "unregisteredByline": "{reason} · Gesperrt am {date}"
+    },
+    "calendar": {
+      "notice": "Gesperrter Kandidat: Gespräch ggf. absagen"
+    },
+    "list": {
+      "restrictRow": "{name} sperren",
+      "selectRow": "{name} auswählen",
+      "selectAll": "Alle auswählen",
+      "restrictSelected": "Auswahl sperren",
+      "clearSelection": "Auswahl aufheben",
+      "restrictedOne": "Kandidat gesperrt",
+      "bulkSummary": "{ok, plural, one {# gesperrt} other {# gesperrt}}, {failed, plural, one {# fehlgeschlagen} other {# fehlgeschlagen}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# ausgewählt} other {# ausgewählt}}"
+    },
+    "admin": {
+      "title": "Sperrgründe",
+      "description": "Die Gründe, die das Team beim Sperren eines Kandidaten wählen kann. Jeder Grund legt fest, ob der Kandidat ausgeblendet oder nur markiert wird.",
+      "new": "Neuer Grund",
+      "name": "Name",
+      "effect": "Wirkung",
+      "effectHide": "Blendet aus",
+      "effectLabel": "Markierung",
+      "effectHideHint": "Verschwindet aus Listen, Pipeline und Berichten.",
+      "effectLabelHint": "Bleibt mit einer Markierung sichtbar.",
+      "requiresEndDate": "Enddatum erforderlich",
+      "status": "Status",
+      "yes": "Ja",
+      "no": "Nein",
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "activate": "{name} aktivieren",
+      "deactivate": "{name} deaktivieren",
+      "save": "Speichern",
+      "saving": "Wird gespeichert…",
+      "cancel": "Abbrechen",
+      "empty": "Noch keine Gründe.",
+      "loadError": "Die Gründe konnten nicht geladen werden.",
+      "created": "Grund angelegt",
+      "updated": "Grund aktualisiert",
+      "actions": "Aktionen",
+      "activateShort": "Aktivieren",
+      "deactivateShort": "Deaktivieren"
     }
   }
 }
