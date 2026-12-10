@@ -1,21 +1,22 @@
 "use client"
 
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
+import { type PublishVacancyOnLinkedInOutcome } from "@/lib/api/linkedin-vacancy-share"
+import { LinkedInVacancyPreviewModal } from "@/components/rrhh/linkedin-vacancy-preview-modal"
 
 const LINKEDIN_BLUE = "#0A66C2"
 
-export interface PublishVacancyOnLinkedInResult {
-  opened: boolean
-  copied: boolean
-}
-
 export interface PublishVacancyOnLinkedInButtonProps {
-  postText: string
-  shareUrl: string
+  vacancyId: string
   label: string
   ariaLabel: string
   className?: string
-  onResult?: (result: PublishVacancyOnLinkedInResult) => void
+  pendingRepublish?: boolean
+  onPendingRepublishChange?: (pending: boolean) => void
+  isPublishing?: boolean
+  onPublishingChange?: (publishing: boolean) => void
+  onOutcome?: (outcome: PublishVacancyOnLinkedInOutcome) => void
+  navigate?: (url: string) => void
 }
 
 function LinkedInMarkIcon({ className }: { className?: string }) {
@@ -35,51 +36,86 @@ function LinkedInMarkIcon({ className }: { className?: string }) {
   )
 }
 
+function defaultNavigate(url: string) {
+  window.location.assign(url)
+}
+
 export function PublishVacancyOnLinkedInButton({
-  postText,
-  shareUrl,
+  vacancyId,
   label,
   ariaLabel,
   className,
-  onResult,
+  pendingRepublish,
+  onPendingRepublishChange,
+  isPublishing,
+  onPublishingChange,
+  onOutcome,
+  navigate = defaultNavigate,
 }: PublishVacancyOnLinkedInButtonProps) {
-  const handleClick = useCallback(async () => {
-    // Start the copy before opening the tab: opening a window moves focus away,
-    // and some browsers (Firefox) reject clipboard writes from an unfocused page.
-    const copyPromise: Promise<boolean> = navigator.clipboard?.writeText
-      ? navigator.clipboard.writeText(postText).then(
-          () => true,
-          () => false
-        )
-      : Promise.resolve(false)
+  const [internalPublishing, setInternalPublishing] = useState(false)
+  const [internalPendingRepublish, setInternalPendingRepublish] =
+    useState(false)
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
 
-    let opened = false
-    try {
-      // "noopener" makes window.open return null even when the tab opens,
-      // so open normally and cut the opener link manually.
-      const popup = window.open(shareUrl, "_blank")
-      if (popup) {
-        popup.opener = null
-        opened = true
+  const publishing = isPublishing ?? internalPublishing
+  const shouldRepublish = pendingRepublish ?? internalPendingRepublish
+
+  const setPublishing = useCallback(
+    (next: boolean) => {
+      if (onPublishingChange) {
+        onPublishingChange(next)
+      } else {
+        setInternalPublishing(next)
       }
-    } catch {
-      opened = false
-    }
+    },
+    [onPublishingChange]
+  )
 
-    const copied = await copyPromise
+  const setPendingRepublish = useCallback(
+    (next: boolean) => {
+      if (onPendingRepublishChange) {
+        onPendingRepublishChange(next)
+      } else {
+        setInternalPendingRepublish(next)
+      }
+    },
+    [onPendingRepublishChange]
+  )
 
-    onResult?.({ opened, copied })
-  }, [postText, shareUrl, onResult])
+  const handleOpenPreview = useCallback(() => {
+    if (publishing || !vacancyId) return
+    setIsPreviewOpen(true)
+  }, [publishing, vacancyId])
+
+  const handleClosePreview = useCallback(() => {
+    setIsPreviewOpen(false)
+  }, [])
 
   return (
-    <button
-      type="button"
-      onClick={() => void handleClick()}
-      className={className}
-      aria-label={ariaLabel}
-    >
-      <LinkedInMarkIcon className="h-4 w-4 shrink-0" />
-      {label}
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={handleOpenPreview}
+        disabled={publishing || !vacancyId}
+        aria-busy={publishing || undefined}
+        className={className}
+        aria-label={ariaLabel}
+      >
+        <LinkedInMarkIcon className="h-4 w-4 shrink-0" />
+        {label}
+      </button>
+
+      <LinkedInVacancyPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={handleClosePreview}
+        vacancyId={vacancyId}
+        pendingRepublish={shouldRepublish}
+        onPendingRepublishChange={setPendingRepublish}
+        isPublishing={publishing}
+        onPublishingChange={setPublishing}
+        onOutcome={onOutcome}
+        navigate={navigate}
+      />
+    </>
   )
 }

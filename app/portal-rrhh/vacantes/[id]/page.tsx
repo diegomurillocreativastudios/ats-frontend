@@ -104,20 +104,16 @@ import { VacancyDataProtectionLawsField } from "@/components/rrhh/VacancyDataPro
 import { RequirementsDisplay } from "@/components/rrhh/requirements-display"
 import { toRequirementStorageKey } from "@/lib/vacancies/format-requirement-key"
 import {
-  buildPublicVacancyAbsoluteUrl,
   buildRecruiterVacancyPath,
   isVacancyGuid,
   isVacancyPublicLinkShareable,
   readPublicSlug,
 } from "@/lib/vacancies/vacancy-public-path"
 import {
-  buildLinkedInShareUrl,
-  buildLinkedInVacancyPostText,
-} from "@/lib/vacancies/linkedin-vacancy-share"
-import {
-  PublishVacancyOnLinkedInButton,
-  type PublishVacancyOnLinkedInResult,
-} from "@/components/rrhh/publish-vacancy-on-linkedin-button"
+  normalizeLinkedInShareReason,
+  type PublishVacancyOnLinkedInOutcome,
+} from "@/lib/api/linkedin-vacancy-share"
+import { PublishVacancyOnLinkedInButton } from "@/components/rrhh/publish-vacancy-on-linkedin-button"
 import { VacancyDelimitedText } from "@/components/rrhh/vacancy-delimited-text"
 import { VacancyDetailsCard } from "@/components/rrhh/vacancy-details-readout"
 import { VacancySalaryCard } from "@/components/rrhh/vacancy-salary-card"
@@ -1483,6 +1479,8 @@ function VacanteDetallePage() {
     : pathSegmentRaw;
   /** Guid used for recruiter APIs (match, edit, applications). */
   const [vacancyId, setVacancyId] = useState<string | null>(null);
+  const [linkedInPublishing, setLinkedInPublishing] = useState(false);
+  const [linkedInPendingRepublish, setLinkedInPendingRepublish] = useState(false);
   const [vacancy, setVacancy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -1832,11 +1830,14 @@ function VacanteDetallePage() {
 
       const canonicalSlug = resolved.publicSlug;
       if (canonicalSlug && pathSegment && pathSegment !== canonicalSlug) {
+        const canonicalPath = buildRecruiterVacancyPath({
+          id: resolved.id,
+          publicSlug: canonicalSlug,
+        });
+        const currentQuery =
+          typeof window !== "undefined" ? window.location.search : "";
         router.replace(
-          buildRecruiterVacancyPath({
-            id: resolved.id,
-            publicSlug: canonicalSlug,
-          })
+          currentQuery ? `${canonicalPath}${currentQuery}` : canonicalPath
         );
       }
     } catch (err: unknown) {
@@ -2167,40 +2168,94 @@ function VacanteDetallePage() {
     [tDetail]
   );
 
-  const handlePublishOnLinkedInResult = useCallback(
-    ({ opened, copied }: PublishVacancyOnLinkedInResult) => {
-      if (opened && copied) {
+  const handlePublishOnLinkedInOutcome = useCallback(
+    (outcome: PublishVacancyOnLinkedInOutcome) => {
+      if (outcome.kind === "published") {
         setSnackbar({
           open: true,
           variant: "success",
-          message: tDetail("toasts.linkedInTextCopied"),
+          message: tDetail("toasts.linkedInPublished"),
         });
         return;
       }
-      if (opened && !copied) {
+      if (outcome.kind === "authorization_required") {
         setSnackbar({
           open: true,
-          variant: "error",
-          message: tDetail("toasts.linkedInOpenedCopyFailed"),
+          variant: "success",
+          message: tDetail("toasts.linkedInAuthorizing"),
         });
         return;
       }
-      if (!opened && copied) {
+      if (outcome.kind === "already_published") {
         setSnackbar({
           open: true,
           variant: "error",
-          message: tDetail("toasts.linkedInPopupBlocked"),
+          message: tDetail("toasts.linkedInErrors.already_published"),
         });
         return;
       }
       setSnackbar({
         open: true,
         variant: "error",
-        message: tDetail("toasts.linkedInFailed"),
+        message: tDetail(`toasts.linkedInErrors.${outcome.code}`),
       });
     },
     [tDetail]
   );
+
+  useEffect(() => {
+    setLinkedInPendingRepublish(false);
+  }, [vacancyId]);
+
+  const linkedInShareQueryStatus = searchParams.get("linkedinShare");
+  const linkedInShareQueryReason = searchParams.get("reason");
+  const handledLinkedInShareQueryRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      linkedInShareQueryStatus !== "published" &&
+      linkedInShareQueryStatus !== "error"
+    ) {
+      handledLinkedInShareQueryRef.current = null;
+      return;
+    }
+
+    const queryKey = `${linkedInShareQueryStatus}:${linkedInShareQueryReason ?? ""}`;
+    if (handledLinkedInShareQueryRef.current === queryKey) return;
+    handledLinkedInShareQueryRef.current = queryKey;
+
+    if (linkedInShareQueryStatus === "published") {
+      setLinkedInPendingRepublish(false);
+      setSnackbar({
+        open: true,
+        variant: "success",
+        message: tDetail("toasts.linkedInPublished"),
+      });
+    } else {
+      const code = normalizeLinkedInShareReason(linkedInShareQueryReason);
+      setLinkedInPendingRepublish(code === "already_published");
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message: tDetail(`toasts.linkedInErrors.${code}`),
+      });
+    }
+
+    const nextParams = new URLSearchParams(searchParamsString);
+    nextParams.delete("linkedinShare");
+    nextParams.delete("reason");
+    const nextQuery = nextParams.toString();
+    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
+      scroll: false,
+    });
+  }, [
+    linkedInShareQueryStatus,
+    linkedInShareQueryReason,
+    searchParamsString,
+    pathname,
+    router,
+    tDetail,
+  ]);
 
   const applyClipboardToEditForm = useCallback((payload) => {
     setEditTitle(payload.title);
@@ -2845,38 +2900,6 @@ function VacanteDetallePage() {
 
   const statusConfig = vacancy ? getStatusConfig(vacancy.status, t) : getStatusConfig("activa", t);
   const canSharePublicLink = isVacancyPublicLinkShareable(vacancy);
-  const linkedInSharePayload = useMemo(() => {
-    if (!canSharePublicLink || !vacancy?.id) return null;
-    const publicUrl = buildPublicVacancyAbsoluteUrl({
-      id: String(vacancy.id),
-      publicSlug: readPublicSlug(vacancy),
-    });
-    const postText = buildLinkedInVacancyPostText({
-      title: vacancy.title,
-      companyName: vacancyCompanyDisplayName,
-      departmentLabel: getVacancyDepartmentLabel(vacancy),
-      modalityLabel: getVacancyModalityLabel(vacancy),
-      description: vacancy.description,
-      requirements: vacancy.requirements,
-      responsibilities: (vacancy as Record<string, unknown>).responsibilities,
-      details: vacancy.details,
-      advantages: vacancy.advantages,
-      benefits: (vacancy as Record<string, unknown>).benefits,
-      publicUrl,
-      labels: {
-        requirements: tDetail("linkedInPost.requirements"),
-        responsibilities: tDetail("linkedInPost.responsibilities"),
-        details: tDetail("linkedInPost.details"),
-        advantages: tDetail("linkedInPost.advantages"),
-        benefits: tDetail("linkedInPost.benefits"),
-        applyHere: tDetail("linkedInPost.applyHere"),
-      },
-    });
-    return {
-      postText,
-      shareUrl: buildLinkedInShareUrl(publicUrl),
-    };
-  }, [canSharePublicLink, vacancy, vacancyCompanyDisplayName, tDetail]);
   const vacancyIsPublished = readVacancyIsPublished(vacancy);
   /** Backend flag for drafts created with `Vacancies:CreateAsDraft`; legacy Draft rows stay `false`. */
   const isVacancyDraft =
@@ -4262,14 +4285,17 @@ function VacanteDetallePage() {
                                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
                               />
                             ) : null}
-                            {linkedInSharePayload ? (
+                            {canSharePublicLink && vacancyId ? (
                               <PublishVacancyOnLinkedInButton
-                                postText={linkedInSharePayload.postText}
-                                shareUrl={linkedInSharePayload.shareUrl}
+                                vacancyId={vacancyId}
                                 label={tDetail("actions.publishLinkedIn")}
                                 ariaLabel={tDetail("actions.publishLinkedInAria")}
-                                onResult={handlePublishOnLinkedInResult}
-                                className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                                pendingRepublish={linkedInPendingRepublish}
+                                onPendingRepublishChange={setLinkedInPendingRepublish}
+                                isPublishing={linkedInPublishing}
+                                onPublishingChange={setLinkedInPublishing}
+                                onOutcome={handlePublishOnLinkedInOutcome}
+                                className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                               />
                             ) : null}
                           </>
@@ -5389,14 +5415,17 @@ function VacanteDetallePage() {
                               className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
                             />
                           ) : null}
-                          {linkedInSharePayload ? (
+                          {canSharePublicLink && vacancyId ? (
                             <PublishVacancyOnLinkedInButton
-                              postText={linkedInSharePayload.postText}
-                              shareUrl={linkedInSharePayload.shareUrl}
+                              vacancyId={vacancyId}
                               label={tDetail("actions.publishLinkedIn")}
                               ariaLabel={tDetail("actions.publishLinkedInAria")}
-                              onResult={handlePublishOnLinkedInResult}
-                              className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                              pendingRepublish={linkedInPendingRepublish}
+                              onPendingRepublishChange={setLinkedInPendingRepublish}
+                              isPublishing={linkedInPublishing}
+                              onPublishingChange={setLinkedInPublishing}
+                              onOutcome={handlePublishOnLinkedInOutcome}
+                              className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             />
                           ) : null}
                         </>
