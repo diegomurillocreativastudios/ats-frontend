@@ -13,6 +13,7 @@ vi.mock("@/lib/api/public-assessment-take", async (orig) => {
     startPublicTake: vi.fn(),
     savePublicTakeAnswer: vi.fn(),
     submitPublicTake: vi.fn(),
+    markPublicTakeOpened: vi.fn(),
   }
 })
 
@@ -68,6 +69,7 @@ describe("PublicAssessmentTake", () => {
     })
     vi.mocked(api.savePublicTakeAnswer).mockResolvedValue(undefined)
     vi.mocked(api.submitPublicTake).mockResolvedValue(undefined)
+    vi.mocked(api.markPublicTakeOpened).mockResolvedValue(undefined)
   })
 
   it("muestra la bienvenida con título, instrucciones y botón para comenzar", async () => {
@@ -189,5 +191,97 @@ describe("PublicAssessmentTake · T2849 CA-10", () => {
     renderTake()
     fireEvent.click(await screen.findByRole("button", { name: /continuar/i }))
     expect(await screen.findByText(/^(29|30):\d\d$/)).toBeTruthy()
+  })
+
+})
+
+describe("PublicAssessmentTake · T2850", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(api.startPublicTake).mockResolvedValue({
+      sessionId: "s1",
+      deadlineAtUtc: new Date(Date.now() + 30 * 60_000).toISOString(),
+      status: "InProgress",
+    })
+    vi.mocked(api.markPublicTakeOpened).mockResolvedValue(undefined)
+  })
+
+  // Spec docs/t2850-invitations.md · CA-3: la toma usa la hora local del navegador.
+  it("CA3_TakeScreenShowsBrowserLocalTime", async () => {
+    const prevTz = process.env.TZ
+    process.env.TZ = "America/El_Salvador"
+    try {
+      const iso = "2026-12-10T22:22:47Z"
+      vi.mocked(api.getPublicTake).mockResolvedValue(take({ expiresAtUtc: iso }))
+      renderTake()
+      const when = new Date(iso)
+      const format = (timeZone?: string) =>
+        new Intl.DateTimeFormat("es", {
+          dateStyle: "long",
+          timeStyle: "short",
+          ...(timeZone ? { timeZone } : {}),
+        }).format(when)
+      // El texto cambia entre ICU de macOS ("a las") y el de Linux (coma).
+      // 22:22 UTC = 16:22 en El Salvador, aunque el proveedor de i18n diga UTC.
+      const local = format()
+      const utc = format("UTC")
+      expect(local).not.toBe(utc)
+      expect(await screen.findByText(local, { exact: false })).toBeTruthy()
+      expect(screen.queryByText(utc, { exact: false })).toBeNull()
+    } finally {
+      if (prevTz === undefined) delete process.env.TZ
+      else process.env.TZ = prevTz
+    }
+  })
+
+  // Spec docs/t2850-invitations.md · CA-4: POST …/opened una vez, solo con la página visible.
+  describe("CA4_PostsOpenedOnceWhenVisible", () => {
+    let visibility: DocumentVisibilityState = "visible"
+    beforeEach(() => {
+      visibility = "visible"
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => visibility,
+      })
+    })
+    afterEach(() => {
+      delete (document as unknown as Record<string, unknown>).visibilityState
+    })
+
+    it("CA4_PostsOpenedOnceWhenVisible", async () => {
+      vi.mocked(api.getPublicTake).mockResolvedValue(take())
+      renderTake()
+      await screen.findByRole("button", { name: /comenzar/i })
+      await waitFor(() => expect(api.markPublicTakeOpened).toHaveBeenCalledWith("tok"))
+      // Volver a la pestaña o recargar el payload no repite la llamada.
+      document.dispatchEvent(new Event("visibilitychange"))
+      fireEvent.click(screen.getByRole("button", { name: /comenzar/i }))
+      await screen.findByText(/¿uno o dos\?/i)
+      document.dispatchEvent(new Event("visibilitychange"))
+      expect(api.markPublicTakeOpened).toHaveBeenCalledTimes(1)
+    })
+
+    it("CA4_PostsOpenedOnceWhenVisible · espera a que la pestaña sea visible", async () => {
+      visibility = "hidden"
+      vi.mocked(api.getPublicTake).mockResolvedValue(take())
+      renderTake()
+      await screen.findByRole("button", { name: /comenzar/i })
+      expect(api.markPublicTakeOpened).not.toHaveBeenCalled()
+      visibility = "visible"
+      document.dispatchEvent(new Event("visibilitychange"))
+      await waitFor(() => expect(api.markPublicTakeOpened).toHaveBeenCalledTimes(1))
+      document.dispatchEvent(new Event("visibilitychange"))
+      expect(api.markPublicTakeOpened).toHaveBeenCalledTimes(1)
+    })
+
+    it("CA4_PostsOpenedOnceWhenVisible · un fallo no se muestra ni bloquea", async () => {
+      vi.mocked(api.markPublicTakeOpened).mockRejectedValue(new Error("boom"))
+      vi.mocked(api.getPublicTake).mockResolvedValue(take())
+      renderTake()
+      expect(await screen.findByRole("button", { name: /comenzar/i })).toBeEnabled()
+      await waitFor(() => expect(api.markPublicTakeOpened).toHaveBeenCalledTimes(1))
+      expect(screen.queryByRole("alert")).toBeNull()
+      expect(screen.queryByText(/boom/)).toBeNull()
+    })
   })
 })

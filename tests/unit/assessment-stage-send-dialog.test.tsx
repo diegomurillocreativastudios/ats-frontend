@@ -6,10 +6,6 @@ import type { AssessmentPrompt } from "@/lib/api/recruiter-assessment-stage-send
 import * as api from "@/lib/api/recruiter-assessment-stage-send"
 import esMessages from "@/messages/es.json"
 
-vi.mock("@/components/pruebas/results/pruebas-results-detail-modal", () => ({
-  PruebasResultsDetailModal: ({ assignmentId, testTitle }: { assignmentId: string | null; testTitle?: string | null }) =>
-    assignmentId ? <div data-testid="results-modal">{`${assignmentId}|${testTitle}`}</div> : null,
-}))
 
 const resumeOptionsMock = vi.fn()
 const grantResumeMock = vi.fn()
@@ -33,10 +29,14 @@ const row = (over: Record<string, unknown>) => ({
 const prompt = (options: unknown[]): AssessmentPrompt =>
   api.normalizeAssessmentPrompt({ applicationId: "app1", candidateName: "Ana", options })!
 
-function renderDialog(p: AssessmentPrompt, onClose = vi.fn()) {
+function renderDialog(
+  p: AssessmentPrompt,
+  onClose = vi.fn(),
+  ids: { vacancyId?: string | null; candidateProfileId?: string | null } = { vacancyId: "vac1", candidateProfileId: "prof1" },
+) {
   render(
     <NextIntlClientProvider locale="es" messages={esMessages}>
-      <AssessmentStageSendDialog prompt={p} onClose={onClose} />
+      <AssessmentStageSendDialog prompt={p} onClose={onClose} {...ids} />
     </NextIntlClientProvider>,
   )
   return onClose
@@ -71,11 +71,23 @@ describe("AssessmentStageSendDialog", () => {
     expect(screen.queryByRole("button", { name: /enviar|reenviar/i })).toBeNull()
   })
 
-  it("una prueba terminada con asignación abre su resultado con 'Ver resultados'", () => {
+  // Spec docs/results-inline-integrity.md · CA-10.
+  it("CA10_ViewResults_LinksToSuiteWithAssignment", () => {
     renderDialog(prompt([row({ state: "completed", action: "none", assignmentId: "as1" })]))
-    expect(screen.queryByTestId("results-modal")).toBeNull()
-    fireEvent.click(screen.getByRole("button", { name: /ver resultados de prueba a/i }))
-    expect(screen.getByTestId("results-modal").textContent).toBe("as1|Prueba A")
+    const link = screen.getByRole("link", { name: /ver resultados de prueba a/i })
+    expect(link).toHaveAttribute(
+      "href",
+      "/portal-rrhh/vacantes/vac1/candidatos/prof1/evaluaciones?applicationId=app1&assignmentId=as1",
+    )
+    expect(screen.queryByRole("dialog", { name: /resultado de/i })).toBeNull()
+  })
+
+  it("CA10_NoProfile_HidesViewResults", () => {
+    renderDialog(prompt([row({ state: "completed", action: "none", assignmentId: "as1" })]), vi.fn(), {
+      vacancyId: "vac1",
+      candidateProfileId: null,
+    })
+    expect(screen.queryByRole("link", { name: /ver resultados/i })).toBeNull()
   })
 
   it.each([
@@ -84,7 +96,7 @@ describe("AssessmentStageSendDialog", () => {
     ["in_progress", { state: "in_progress", action: "resend", assignmentId: "a1" }],
   ])("%s no muestra 'Ver resultados'", (_label, over) => {
     renderDialog(prompt([row(over)]))
-    expect(screen.queryByRole("button", { name: /ver resultados/i })).toBeNull()
+    expect(screen.queryByRole("link", { name: /ver resultados/i })).toBeNull()
   })
 
   it("muestra la etiqueta de envío automático", () => {
@@ -102,7 +114,8 @@ describe("AssessmentStageSendDialog", () => {
   it("enviar llama a send y refresca las opciones", async () => {
     renderDialog(prompt([row({})]))
     fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
-    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined))
+    // T2850 CA-2: sin elegir idioma se envía en español.
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined, "es"))
     await waitFor(() => expect(api.fetchAssessmentOptions).toHaveBeenCalledWith("app1"))
   })
 
@@ -194,12 +207,12 @@ describe("AssessmentStageSendDialog T2799: retomar", () => {
 
   it("un intento vencido aún en timed_out muestra 'Ver resultados' si trae lastAttemptTimedOut", () => {
     renderDialog(prompt([timedOut({ state: "timed_out", canResume: false, resumeReason: "no_pending_questions" })]))
-    expect(screen.getByRole("button", { name: /ver resultados de prueba a/i })).toBeTruthy()
+    expect(screen.getByRole("link", { name: /ver resultados de prueba a/i })).toBeTruthy()
   })
 
   it("timed_out sin lastAttemptTimedOut ni completed no muestra 'Ver resultados'", () => {
     renderDialog(prompt([row({ state: "timed_out", action: "none", assignmentId: "as1" })]))
-    expect(screen.queryByRole("button", { name: /ver resultados/i })).toBeNull()
+    expect(screen.queryByRole("link", { name: /ver resultados/i })).toBeNull()
   })
 
   it("sin lastAttemptTimedOut no hay etiqueta ni botón", () => {
@@ -235,5 +248,23 @@ describe("AssessmentStageSendDialog T2799: retomar", () => {
       expect(screen.getByTestId("stage-resume-blocked")).toHaveTextContent("Reanudación concedida, esperando al candidato"),
     )
     expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
+  })
+
+  // Spec docs/t2850-invitations.md · CA-2: selector Español / English, Español por defecto.
+  it("CA2_SendDialogSendsSelectedLanguage", async () => {
+    const both = prompt([row({}), row({ linkId: "l2", testTitle: "Prueba B", state: "pending", action: "resend", assignmentId: "a2" })])
+    vi.mocked(api.fetchAssessmentOptions).mockResolvedValue(both)
+    renderDialog(both)
+    const select = screen.getByRole("combobox", { name: /idioma del correo/i }) as HTMLSelectElement
+    expect(select.value).toBe("es")
+    expect(screen.getByRole("option", { name: "Español" })).toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "English" })).toBeInTheDocument()
+
+    fireEvent.change(select, { target: { value: "en" } })
+    fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined, "en"))
+
+    fireEvent.click(await screen.findByRole("button", { name: /^reenviar$/i }))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenLastCalledWith("app1", "l2", undefined, "en"))
   })
 })

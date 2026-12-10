@@ -340,6 +340,14 @@ export async function savePublicTakeAnswer(
   )
 }
 
+/**
+ * T2850 CA-4: avisa que el candidato abrió el enlace. El backend responde 204 siempre (no
+ * revela estado); quien llama lo trata como best-effort.
+ */
+export async function markPublicTakeOpened(token: string): Promise<void> {
+  await apiClient.post(takePath(token, "/opened"), {})
+}
+
 export async function submitPublicTake(token: string): Promise<void> {
   await retryOnConflict(() => apiClient.post(takePath(token, "/submit"), {}))
 }

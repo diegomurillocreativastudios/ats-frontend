@@ -113,7 +113,8 @@
     "interviewStatuses": "Estados",
     "softSkills": "Habilidades blandas",
     "dataProtectionLaws": "Leyes de protección de datos",
-    "aiCostAudit": "Costos de IA"
+    "aiCostAudit": "Costos de IA",
+    "backgroundJobs": "Jobs en segundo plano"
   },
   "Topbar": {
     "portalCandidate": "Portal Candidato",
@@ -458,6 +459,10 @@
       "description": "Perfil detallado del candidato en el portal RRHH"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Jobs en segundo plano",
+        "description": "Tareas de Hangfire fallidas que se pueden reintentar desde el portal de administración"
+      },
       "title": "Portal Admin",
       "description": "Administración de la plataforma Applican Tree",
       "companies": {
@@ -519,10 +524,6 @@
       "interviewsCalendar": {
         "title": "Calendario de entrevistas | Portal Admin",
         "description": "Vista general de entrevistas agendadas"
-      },
-      "configuration": {
-        "title": "Configuracion",
-        "description": "Configuración general del portal de administración"
       },
       "softSkills": {
         "title": "Habilidades blandas",
@@ -1929,7 +1930,7 @@
         "errorTitle": "No se pudieron cargar los resultados",
         "errorDescription": "El servicio simulado devolvió un error. Intenta de nuevo.",
         "retry": "Reintentar",
-        "notFoundTitle": "Resultado no disponible",
+        "notFoundTitle": "Resultado no encontrado",
         "notFoundDescription": "Esta asignación no existe o aún no está completada en la demostración."
       }
     },
@@ -2915,6 +2916,31 @@
         "previous": "Anterior",
         "next": "Siguiente",
         "close": "Cerrar"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Enviada",
+        "opened": "Abierta",
+        "link_copied": "Enlace copiado",
+        "failed": "No se pudo enviar",
+        "skipped": "Omitido"
+      },
+      "reasons": {
+        "provider_error": "El servicio de correo rechazó el envío",
+        "template_missing": "Falta la plantilla del correo",
+        "config_missing": "Falta configurar el enlace público de las pruebas",
+        "email_missing": "El candidato no tiene correo registrado",
+        "notifications_disabled": "Los correos automáticos están desactivados",
+        "unknown": "No se pudo enviar el correo"
+      },
+      "tooltip": {
+        "sent": "Enviada",
+        "linkIssued": "Enlace generado",
+        "opened": "Abierta",
+        "reason": "Motivo",
+        "reminders": "{count, plural, one {# recordatorio enviado} other {# recordatorios enviados}}",
+        "openedHint": "Algunos filtros de correo abren los enlaces de forma automática; tómalo como referencia."
       }
     }
   },
@@ -4115,7 +4141,9 @@
         "backToCandidates": "Volver a candidatos",
         "backToCandidatesAria": "Volver a candidatos",
         "interviews": "Entrevistas",
-        "interviewsAria": "Ver entrevistas de este candidato"
+        "interviewsAria": "Ver entrevistas de este candidato",
+        "history": "Historial",
+        "historyAria": "Ver historial de aplicaciones de este candidato"
       },
       "nav": {
         "aria": "Ir a sección del perfil",
@@ -4778,6 +4806,8 @@
           "copyAria": "Copiar esta vacante",
           "copyLink": "Copiar enlace",
           "copyLinkAria": "Copiar enlace público de esta vacante",
+          "publishLinkedIn": "Publicar en LinkedIn",
+          "publishLinkedInAria": "Publicar esta vacante en LinkedIn",
           "addRequirement": "Agregar",
           "addRequirementAria": "Agregar requerimiento",
           "companyChangeHint": "Cambiar el cliente no modifica el estado de la vacante ni las postulaciones existentes.",
@@ -4806,10 +4836,43 @@
           "copyFailed": "No se pudo copiar la vacante.",
           "linkCopied": "Enlace público copiado.",
           "linkCopyFailed": "No se pudo copiar el enlace público.",
+          "linkedInPublished": "Vacante publicada en tu perfil de LinkedIn.",
+          "linkedInAuthorizing": "Redirigiendo a LinkedIn para autorizar la publicación…",
+          "linkedInErrors": {
+            "user_cancelled": "Cancelaste la autorización en LinkedIn.",
+            "invalid_state": "La solicitud de autorización venció o no es válida. Intenta de nuevo.",
+            "token_exchange_failed": "No se pudo completar la autorización con LinkedIn. Intenta de nuevo.",
+            "vacancy_not_found": "La vacante no existe o ya no está disponible.",
+            "vacancy_not_publishable": "La vacante debe estar activa, publicada y abierta para compartirse en LinkedIn.",
+            "already_published": "Esta vacante ya se publicó recientemente en tu LinkedIn. Pulsa de nuevo para publicar otro post.",
+            "publish_in_progress": "Ya hay una publicación en curso para esta vacante. Espera un momento.",
+            "permission_not_approved": "LinkedIn aún no aprobó el permiso de publicación para tu cuenta.",
+            "rate_limited": "Se alcanzó el límite de publicaciones en LinkedIn. Intenta más tarde.",
+            "linkedin_failed": "LinkedIn devolvió un error al publicar la vacante. Intenta de nuevo.",
+            "not_configured": "La publicación en LinkedIn no está configurada en el servidor.",
+            "unknown": "No se pudo publicar la vacante en LinkedIn. Intenta de nuevo."
+          },
           "published": "Vacante publicada en el portal de oportunidades.",
           "archived": "Vacante archivada: ya no aparece en el portal de oportunidades.",
           "evaluationCreated": "Evaluación creada.",
           "evaluationLinked": "Evaluación creada y vinculada a la vacante."
+        },
+        "linkedInPreview": {
+          "title": "Vista previa en LinkedIn",
+          "description": "Revisa cómo se verá la publicación antes de compartirla en tu perfil.",
+          "loading": "Cargando vista previa de la publicación…",
+          "previewErrorTitle": "No se pudo cargar la vista previa",
+          "retry": "Reintentar",
+          "notPublishableTitle": "Esta vacante no se puede publicar en LinkedIn",
+          "unpublishableFallback": "La vacante no cumple los requisitos para publicarse en LinkedIn.",
+          "postCardAria": "Vista previa del post de LinkedIn",
+          "postHeaderLabel": "Publicación de LinkedIn",
+          "readOnlyHint": "Vista previa de solo lectura",
+          "characterCount": "{count} / {max} caracteres",
+          "cancel": "Cancelar",
+          "confirmPublish": "Confirmar y publicar en LinkedIn",
+          "confirmRepublish": "Publicar nuevamente en LinkedIn",
+          "publishing": "Publicando…"
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -5273,6 +5336,63 @@
         "emptyApplicants": "Aún no hay postulantes en esta vacante.",
         "kanbanBoardAria": "Contenedor del tablero Kanban",
         "kanbanStagesAria": "Etapas de candidatos",
+        "criteriaFilters": {
+          "regionLabel": "Filtros del tablero",
+          "country": "País",
+          "anyCountry": "Cualquier país",
+          "noResults": "Sin resultados",
+          "openOptions": "Abrir opciones",
+          "minScore": "Score mínimo (%)",
+          "minYears": "Años de experiencia mínimos",
+          "languagesLabel": "Idiomas",
+          "languagesPlaceholder": "Cualquier idioma",
+          "languagesSelected": "{count, plural, one {# idioma} other {# idiomas}}",
+          "searchPlaceholder": "Buscar idioma",
+          "searchAria": "Buscar idioma",
+          "loading": "Cargando…",
+          "selectVisible": "Seleccionar visibles",
+          "clearSelection": "Limpiar selección",
+          "moreSelected": "+{count} más",
+          "removeOption": "Quitar {label}",
+          "education": "Nivel educativo mínimo",
+          "anyEducation": "Cualquier nivel",
+          "salaryNear": "Salario similar al de la vacante",
+          "vacancyWithoutSalary": "La vacante no tiene salario definido",
+          "activeSummary": "{count, plural, one {# criterio activo} other {# criterios activos}}. Las tarjetas se ordenan por criterios cumplidos; ninguna se oculta.",
+          "hint": "Activa criterios para ordenar las tarjetas por coincidencia.",
+          "clear": "Limpiar filtros",
+          "loadFailed": "No se pudieron aplicar los filtros.",
+          "matchedTitle": "Cumple",
+          "missingTitle": "No cumple",
+          "badgeAria": "Cumple {matched} de {total} criterios",
+          "criteria": {
+            "country": "País",
+            "salary": "Salario",
+            "score": "Score",
+            "experience": "Experiencia",
+            "languages": "Idiomas",
+            "education": "Educación"
+          },
+          "languages": {
+            "ingles": "Inglés",
+            "espanol": "Español",
+            "frances": "Francés",
+            "portugues": "Portugués",
+            "aleman": "Alemán",
+            "italiano": "Italiano",
+            "japones": "Japonés",
+            "coreano": "Coreano",
+            "ruso": "Ruso",
+            "arabe": "Árabe"
+          },
+          "educationLevels": {
+            "HighSchool": "Bachillerato",
+            "Technical": "Técnico",
+            "University": "Universitario",
+            "Postgraduate": "Posgrado / Maestría",
+            "Doctorate": "Doctorado"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -5982,7 +6102,9 @@
         "action_not_allowed": "No se puede realizar esta acción con el estado actual de la prueba.",
         "not_found": "No se encontró la postulación.",
         "link_missing": "La prueba vinculada ya no existe en esta vacante.",
-        "forbidden": "No tienes permiso para enviar pruebas."
+        "forbidden": "No tienes permiso para enviar pruebas.",
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
+        "invalid_language": "Elige Español o English como idioma del correo."
       },
       "autoAssignToggle": "Enviar automáticamente al entrar a la etapa de pruebas",
       "autoAssignFailed": "No se pudo cambiar el envío automático.",
@@ -6025,10 +6147,248 @@
       "allowResume": "Permitir retomar",
       "resumePending": "Reanudación concedida, esperando al candidato",
       "allowResumeAria": "Permitir retomar {test}",
-      "autoSubmitted": "Enviada automáticamente al terminar el tiempo"
+      "autoSubmitted": "Enviada automáticamente al terminar el tiempo",
+      "language": {
+        "label": "Idioma del correo",
+        "hint": "El correo y sus recordatorios saldrán en este idioma.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
+    },
+    "candidateApplicationHistory": {
+      "title": "Historial de aplicaciones",
+      "description": "Vacantes a las que ha aplicado este candidato, de la más reciente a la más antigua.",
+      "breadcrumb": "Historial",
+      "count": "{count, plural, one {# aplicación} other {# aplicaciones}}",
+      "empty": "Este candidato no ha aplicado a ninguna vacante",
+      "error": "No se pudo cargar el historial de aplicaciones",
+      "notFound": "No se encontró el candidato o no tienes acceso",
+      "retry": "Reintentar",
+      "vacancy": "Vacante",
+      "company": "Empresa",
+      "stage": "Etapa",
+      "status": "Estado",
+      "match": "Match",
+      "source": "Origen",
+      "appliedAt": "Fecha",
+      "matchValue": "{value} %",
+      "updatedAt": "Actualizado: {date}",
+      "hiredOn": "Contratado el {date}",
+      "wasHiredOn": "Fue contratado el {date}",
+      "badge": {
+        "hired": "Contratado",
+        "withdrawn": "Retirado",
+        "discarded": "Descartado",
+        "currentVacancy": "Vacante actual"
+      },
+      "sourceRecruiter": "Reclutador",
+      "sourcePersonal": "Aplicó él mismo",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referido",
+      "sourceJobBoard": "Bolsa de empleo",
+      "sourceOther": "Otro",
+      "profile": "Perfil"
+    },
+    "candidateAssessments": {
+      "title": "Pruebas",
+      "description": "Pruebas de las vacantes a las que se postuló. Puedes enviarlas, cancelarlas o dar otro intento.",
+      "loading": "Cargando pruebas…",
+      "loadError": "No se pudieron cargar las pruebas del candidato.",
+      "retry": "Reintentar",
+      "empty": "Este candidato no tiene pruebas. Las pruebas se envían desde una vacante con pruebas vinculadas.",
+      "appliedAt": "Postulación del {date}",
+      "types": {
+        "technical": "Técnica",
+        "psychometric": "Psicométrica",
+        "unknown": "Prueba"
+      },
+      "states": {
+        "not_sent": "No enviada",
+        "pending": "Enviada, sin iniciar",
+        "in_progress": "En curso",
+        "expired": "Vencida",
+        "timed_out": "Tiempo agotado",
+        "completed": "Completada"
+      },
+      "attempts": "Intentos: {used} / {allowed}",
+      "expiresAt": "Fecha límite: {date}",
+      "cancelledAt": "Cancelada el {date}",
+      "actions": {
+        "send": "Enviar",
+        "resend": "Reenviar",
+        "resendWithExpiry": "Reenviar con nueva fecha",
+        "cancel": "Cancelar prueba",
+        "retry": "Dar otro intento",
+        "authorizeRetry": "Permitir siguiente intento",
+        "copyLink": "Copiar enlace",
+        "viewResult": "Ver resultado"
+      },
+      "actionsAria": "Acciones de {test}",
+      "confirm": {
+        "back": "Volver",
+        "send": {
+          "title": "Enviar «{test}»",
+          "body": "El candidato recibirá la prueba por correo.",
+          "confirm": "Enviar prueba"
+        },
+        "resend": {
+          "title": "Reenviar «{test}»",
+          "body": "El enlace anterior dejará de funcionar.",
+          "confirm": "Reenviar prueba"
+        },
+        "resendWithExpiry": {
+          "title": "Reenviar «{test}»",
+          "body": "La prueba venció. Elige una nueva fecha límite en tu hora local.",
+          "dateLabel": "Nueva fecha límite",
+          "confirm": "Reenviar con esta fecha"
+        },
+        "cancel": {
+          "title": "Cancelar «{test}»",
+          "body": "El enlace del candidato dejará de funcionar y no podrá seguir con la prueba.",
+          "confirm": "Sí, cancelar prueba"
+        },
+        "retry": {
+          "title": "Dar otro intento en «{test}»",
+          "body": "El candidato tendrá un intento más y una nueva fecha límite.",
+          "confirm": "Sí, dar otro intento"
+        },
+        "copyLink": {
+          "title": "Copiar enlace de «{test}»",
+          "body": "Se genera un enlace nuevo y el anterior quedará anulado.",
+          "confirm": "Generar y copiar"
+        }
+      },
+      "notices": {
+        "sent": "Prueba enviada.",
+        "resent": "Prueba reenviada. El enlace anterior ya no funciona.",
+        "cancelled": "Prueba cancelada.",
+        "retried": "Se dio otro intento al candidato.",
+        "authorized": "El candidato ya puede empezar el siguiente intento.",
+        "copied": "Enlace copiado al portapapeles."
+      },
+      "manualCopyLabel": "Enlace de la prueba",
+      "manualCopyHint": "No se pudo copiar automáticamente. Selecciona el enlace y cópialo.",
+      "reasons": {
+        "stage_not_evaluation": "La postulación no está en la etapa de pruebas.",
+        "application_closed": "El proceso de esta postulación está cerrado.",
+        "vacancy_closed": "La vacante está cerrada.",
+        "already_completed": "El candidato ya completó esta prueba.",
+        "timed_out": "El tiempo de la prueba se agotó.",
+        "action_not_allowed": "No se puede enviar con el estado actual.",
+        "duplicate_assignment": "El candidato ya tiene esta prueba asignada.",
+        "link_inactive": "La vinculación de esta prueba está inactiva.",
+        "test_not_published": "La prueba no está publicada.",
+        "unknown": "No se puede enviar ahora."
+      },
+      "errors": {
+        "generic": "No se pudo completar la acción. Inténtalo de nuevo.",
+        "authorizeRetryFailed": "No se pudo permitir el siguiente intento. Recarga e inténtalo de nuevo.",
+        "takeUrlMissing": "No se pudo generar el enlace: falta configurar la URL pública de las pruebas.",
+        "action_not_allowed": "No se puede realizar esta acción con el estado actual de la prueba.",
+        "invalid_expires_at": "La fecha no es válida: debe ser futura y no superar el máximo permitido.",
+        "expires_at_required": "Elige una nueva fecha límite.",
+        "application_closed": "El proceso de esta postulación está cerrado.",
+        "stage_not_evaluation": "La postulación no está en la etapa de pruebas.",
+        "link_inactive": "La vinculación de esta prueba está inactiva.",
+        "test_not_published": "La prueba no está publicada.",
+        "vacancy_closed": "La vacante está cerrada.",
+        "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
+        "invalid_language": "Elige Español o English como idioma del correo."
+      }
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Jobs en segundo plano",
+        "description": "Tareas de Hangfire que fallaron y esperan revisión. Puedes reintentarlas una a una."
+      },
+      "count": {
+        "summary": "{count, plural, one {# tarea fallida} other {# tareas fallidas}}",
+        "historySummary": "{count, plural, one {# reintento registrado} other {# reintentos registrados}}"
+      },
+      "tabs": {
+        "aria": "Secciones de tareas en segundo plano",
+        "failed": "Fallidas",
+        "history": "Historial de reintentos"
+      },
+      "actions": {
+        "refresh": "Actualizar",
+        "retry": "Reintentar",
+        "retryJob": "Reintentar tarea {jobId}",
+        "showMore": "Ver más",
+        "showLess": "Ver menos"
+      },
+      "table": {
+        "aria": "Tareas fallidas en segundo plano",
+        "id": "ID",
+        "job": "Tarea",
+        "failedAt": "Fecha de fallo",
+        "exceptionType": "Tipo de error",
+        "reason": "Motivo",
+        "action": "Acción"
+      },
+      "loading": "Cargando tareas en segundo plano…",
+      "empty": {
+        "title": "No hay tareas fallidas en segundo plano",
+        "description": "Cuando una tarea falle aparecerá aquí para que puedas reintentarla."
+      },
+      "disabled": {
+        "title": "Las tareas en segundo plano están deshabilitadas en este ambiente",
+        "description": "Esta vista estará disponible cuando las tareas en segundo plano se activen."
+      },
+      "errors": {
+        "loadFailed": "No se pudo cargar la lista de tareas fallidas.",
+        "loadAria": "Error al cargar tareas en segundo plano",
+        "retryConflict": "Esta tarea ya fue reintentada o ya no existe. La lista se actualizó."
+      },
+      "toasts": {
+        "retried": "Tarea {jobId} en cola para reintento.",
+        "retryError": "No se pudo reintentar la tarea. Inténtalo de nuevo."
+      },
+      "pagination": {
+        "perPage": "Por página",
+        "pageSizeAria": "Tareas por página",
+        "regionAria": "Paginación de tareas fallidas",
+        "summary": "Página {page} de {total}",
+        "prev": "Anterior",
+        "next": "Siguiente"
+      },
+      "history": {
+        "loading": "Cargando historial de reintentos…",
+        "fallbackActor": "Administrador",
+        "resolvedAt": "Resuelto: {date}",
+        "empty": {
+          "title": "Aún no hay reintentos registrados",
+          "description": "Cuando reintentes una tarea fallida, su registro auditable aparecerá aquí."
+        },
+        "errors": {
+          "loadFailed": "No se pudo cargar el historial de reintentos.",
+          "loadAria": "Error al cargar historial de reintentos"
+        },
+        "table": {
+          "aria": "Historial de reintentos de tareas en segundo plano",
+          "id": "ID",
+          "job": "Tarea",
+          "originalError": "Error original",
+          "retriedBy": "Reintentado por",
+          "retriedAt": "Fecha de reintento",
+          "currentStatus": "Estado actual"
+        },
+        "status": {
+          "succeeded": "Resuelto",
+          "inProgress": "En proceso",
+          "failed": "Falló de nuevo",
+          "unknown": "Sin estado en cola"
+        },
+        "pagination": {
+          "pageSizeAria": "Reintentos por página",
+          "regionAria": "Paginación del historial de reintentos"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Empresas",
@@ -6974,11 +7334,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Configuración del portal admin",
-      "title": "Configuracion",
-      "description": "Esta vista queda lista para centralizar las configuraciones del portal admin."
-    },
     "presentationReminders": {
       "page": {
         "title": "Recordatorios de presentación",
@@ -7253,6 +7608,7 @@
         "emailRequired": "Ingresa tu correo.",
         "emailInvalid": "Ingresa un correo válido.",
         "phoneRequired": "Ingresa tu teléfono.",
+        "phoneInvalid": "Ingresa un número de teléfono válido para el país seleccionado.",
         "documentTypeRequired": "Selecciona un tipo de documento.",
         "documentNumberRequired": "Ingresa tu número de documento.",
         "cvRequired": "Adjunta tu CV en PDF.",

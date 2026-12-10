@@ -249,6 +249,7 @@ function hasLongText(value: string | null | undefined, max = 110): boolean {
 }
 
 interface CandidateCardProps {
+  vacancyId: string
   match: VacancyApplicantLike
   prep: InterviewPrepRow | undefined
   companyStatuses: CompanyStatusOption[]
@@ -259,6 +260,7 @@ interface CandidateCardProps {
 }
 
 function VacancyResultadosCandidateCard({
+  vacancyId,
   match,
   prep,
   companyStatuses,
@@ -410,7 +412,7 @@ function VacancyResultadosCandidateCard({
               {t("actions.technicalSheet")}
             </button>
             <Link
-              href={`/portal-rrhh/candidatos/${encodeURIComponent(profileId)}`}
+              href={`/portal-rrhh/candidatos/${encodeURIComponent(profileId)}?vacancyId=${encodeURIComponent(vacancyId)}`}
               className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-background px-2.5 py-2 font-sans text-xs font-medium text-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 sm:flex-none"
             >
               <User className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -569,6 +571,7 @@ export function VacancyResultadosCandidatesBlock({
               return (
                 <li key={key}>
                   <VacancyResultadosCandidateCard
+                    vacancyId={vacancyId}
                     match={match}
                     prep={prep}
                     companyStatuses={companyStatuses}

@@ -361,4 +361,75 @@ describe("PruebasTrackingScreen UI", () => {
     expect(await screen.findByTestId("resume-blocked")).toHaveTextContent("Ya tiene una reanudación pendiente")
     expect(resumeOptionsMock).toHaveBeenCalledTimes(2)
   })
+
+  // Spec docs/t2850-invitations.md · CA-10 y CA-7: badge de entrega junto al estado.
+  describe("T2850 invitation delivery badge", () => {
+    const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString()
+    const inv = (over: Record<string, unknown>) => ({
+      deliveryStatus: "sent",
+      failureReason: null,
+      lastSentAtUtc: hoursAgo(3),
+      lastLinkIssuedAtUtc: hoursAgo(3),
+      openedAtUtc: null,
+      remindersSent: 0,
+      ...over,
+    })
+    const withInvitation = (id: string, name: string, invitation: unknown) =>
+      ({ ...baseRow({ id, candidateName: name, status: "pending" }), invitation }) as AssessmentTrackingAssignment
+
+    function badgeOf(id: string) {
+      const row = screen.getAllByTestId("tracking-row").find((r) => r.dataset.assignmentId === id)!
+      return within(row).queryByTestId("invitation-delivery-badge")
+    }
+
+    it("CA10_DeliveryBadgeTextPerStatus", async () => {
+      listMock.mockResolvedValue([
+        withInvitation("a-sent", "Uno Enviada", inv({})),
+        withInvitation("a-opened", "Dos Abierta", inv({ openedAtUtc: hoursAgo(2) })),
+        withInvitation("a-copied", "Tres Copiado", inv({ lastSentAtUtc: hoursAgo(5), lastLinkIssuedAtUtc: hoursAgo(1) })),
+        withInvitation("a-failed", "Cuatro Fallida", inv({ deliveryStatus: "failed", failureReason: "provider_error" })),
+        withInvitation("a-skipped", "Cinco Omitida", inv({ deliveryStatus: "skipped", failureReason: "email_missing", lastSentAtUtc: null })),
+        baseRow({ id: "a-none", candidateName: "Seis Sin", status: "pending" }),
+      ])
+      renderWithIntl(<PruebasTrackingScreen />)
+      await waitFor(() => expect(screen.getAllByTestId("tracking-row").length).toBe(6))
+
+      // El badge va junto al estado actual, no lo reemplaza.
+      const sentRow = screen.getAllByTestId("tracking-row").find((r) => r.dataset.assignmentId === "a-sent")!
+      expect(within(sentRow).getByTestId("tracking-status-badge")).toBeInTheDocument()
+
+      expect(badgeOf("a-sent")).toHaveTextContent(/^Enviada · hace 3 horas$/)
+      expect(badgeOf("a-opened")).toHaveTextContent(/^Abierta · hace 2 horas$/)
+      expect(badgeOf("a-copied")).toHaveTextContent(/^Enlace copiado · hace 1 hora$/)
+      expect(badgeOf("a-failed")).toHaveTextContent(/^No se pudo enviar · hace 3 horas$/)
+      expect(badgeOf("a-skipped")).toHaveTextContent(/^Omitido · hace 3 horas$/)
+      expect(badgeOf("a-none")).toBeNull()
+
+      // Tooltip con fechas y motivo.
+      expect(badgeOf("a-opened")!.getAttribute("title")).toMatch(/^Enviada: .+\nEnlace generado: .+\nAbierta: .+/)
+      expect(badgeOf("a-skipped")!.getAttribute("title")).toMatch(/Motivo: El candidato no tiene correo registrado/)
+    })
+
+    it("CA7_FailedShowsReasonAndResend", async () => {
+      listMock.mockResolvedValue([
+        withInvitation("a-failed", "Cuatro Fallida", inv({ deliveryStatus: "failed", failureReason: "provider_error" })),
+        withInvitation("a-odd", "Siete Rara", inv({ deliveryStatus: "failed", failureReason: "smtp 550 mailbox full" })),
+      ])
+      renderWithIntl(<PruebasTrackingScreen />)
+      await waitFor(() => expect(screen.getAllByTestId("tracking-row").length).toBe(2))
+
+      const failedRow = screen.getAllByTestId("tracking-row").find((r) => r.dataset.assignmentId === "a-failed")!
+      expect(within(failedRow).getByText("No se pudo enviar", { exact: false })).toBeInTheDocument()
+      expect(within(failedRow).getByText("El servicio de correo rechazó el envío")).toBeInTheDocument()
+      // Un código desconocido nunca muestra texto crudo del proveedor.
+      const oddRow = screen.getAllByTestId("tracking-row").find((r) => r.dataset.assignmentId === "a-odd")!
+      expect(within(oddRow).getByText("No se pudo enviar el correo")).toBeInTheDocument()
+      expect(screen.queryByText(/mailbox full/)).toBeNull()
+
+      // La asignación no se bloquea: el detalle sigue ofreciendo volver a contactar al candidato.
+      await openAssignment("a-failed")
+      expect(within(screen.getByTestId("tracking-detail")).getByTestId("invitation-delivery-badge")).toHaveTextContent(/No se pudo enviar/)
+      expect(screen.getByTestId("tracking-action-remind")).toBeInTheDocument()
+    })
+  })
 })

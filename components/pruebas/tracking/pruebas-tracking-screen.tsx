@@ -10,6 +10,7 @@ import {
 } from "@/components/pruebas/shared/assessment-follow-up-results"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { IntegrityChip } from "@/components/pruebas/shared/integrity-risk"
+import { InvitationDeliveryBadge } from "@/components/pruebas/shared/invitation-delivery-badge"
 import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
@@ -730,6 +731,7 @@ export function PruebasTrackingScreen() {
                           status={row.status}
                           label={t(`status.${row.status}`)}
                         />
+                        <InvitationDeliveryBadge invitation={row.invitation} />
                         {row.qualification ? (
                           <QualificationPill
                             label={row.qualification}
@@ -788,6 +790,7 @@ export function PruebasTrackingScreen() {
                       status={row.status}
                       label={t(`status.${row.status}`)}
                     />
+                    <InvitationDeliveryBadge invitation={row.invitation} />
                     {row.qualification ? (
                       <QualificationPill
                         label={row.qualification}
@@ -898,6 +901,7 @@ export function PruebasTrackingScreen() {
                     status={selectedRow.status}
                     label={t(`status.${selectedRow.status}`)}
                   />
+                  <InvitationDeliveryBadge invitation={selectedRow.invitation} />
                   {selectedRow.qualification ? (
                     <QualificationPill
                       label={selectedRow.qualification}

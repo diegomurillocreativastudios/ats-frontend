@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef, Suspense } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
@@ -51,6 +51,20 @@ import {
 import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
+import { fetchFilteredApplicants } from "@/lib/api/vacancy-applications"
+import {
+  KanbanCriteriaBadge,
+  KanbanCriteriaFiltersContext,
+} from "@/components/rrhh/kanban-criteria/kanban-criteria-badge"
+import { KanbanCriteriaFilterBar } from "@/components/rrhh/kanban-criteria/kanban-criteria-filter-bar"
+import {
+  EMPTY_KANBAN_CRITERIA_FILTERS,
+  countActiveKanbanCriteria,
+  kanbanCriteriaKey,
+  readKanbanCriteriaFromUrl,
+  writeKanbanCriteriaToUrl,
+  type KanbanCriteriaFilters,
+} from "@/lib/vacancies/kanban-criteria-filters"
 import { unwrapListArray } from "@/lib/api/query-paging"
 import {
   extractStructuredApiErrorMessage,
@@ -95,6 +109,11 @@ import {
   isVacancyPublicLinkShareable,
   readPublicSlug,
 } from "@/lib/vacancies/vacancy-public-path"
+import {
+  normalizeLinkedInShareReason,
+  type PublishVacancyOnLinkedInOutcome,
+} from "@/lib/api/linkedin-vacancy-share"
+import { PublishVacancyOnLinkedInButton } from "@/components/rrhh/publish-vacancy-on-linkedin-button"
 import { VacancyDelimitedText } from "@/components/rrhh/vacancy-delimited-text"
 import { VacancyDetailsCard } from "@/components/rrhh/vacancy-details-readout"
 import { VacancySalaryCard } from "@/components/rrhh/vacancy-salary-card"
@@ -826,6 +845,7 @@ const KanbanCard = ({
             {displayName}
           </p>
           <HiredCandidateBadge hired={readCandidateHired(match)} />
+          <KanbanCriteriaBadge match={match} />
           {showTechnicalSheetButton ? (
             <button
               type="button"
@@ -938,6 +958,8 @@ const KanbanCard = ({
           <AssessmentStageOpenButton
             applicationId={applicationId}
             candidateName={displayName}
+            vacancyId={vacancyId}
+            candidateProfileId={sheetCandidateProfileId}
           />
         ) : null}
 
@@ -1435,13 +1457,30 @@ function VacanteDetallePage() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const focusedCandidateId = searchParams.get("candidato")?.trim() ?? "";
+  const searchParamsString = searchParams.toString();
+  /** Criterios del tablero: viven en la URL (`kf*`) para sobrevivir recargas y enlaces. */
+  const kanbanCriteria = useMemo(
+    () => readKanbanCriteriaFromUrl(new URLSearchParams(searchParamsString)),
+    [searchParamsString]
+  );
+  const kanbanCriteriaRef = useRef<KanbanCriteriaFilters>(kanbanCriteria);
+  kanbanCriteriaRef.current = kanbanCriteria;
+  const kanbanCriteriaKeyValue = kanbanCriteriaKey(kanbanCriteria);
+  /** Clave de criterios con la que se pidió por última vez el tablero. */
+  const appliedKanbanCriteriaKeyRef = useRef(kanbanCriteriaKeyValue);
+  const kanbanCriteriaRequestId = useRef(0);
+  const [kanbanCriteriaLoading, setKanbanCriteriaLoading] = useState(false);
+  const [kanbanCriteriaError, setKanbanCriteriaError] = useState<string | null>(null);
   const pathSegmentRaw = params?.id ?? null;
   const pathSegment = Array.isArray(pathSegmentRaw)
     ? pathSegmentRaw[0]
     : pathSegmentRaw;
   /** Guid used for recruiter APIs (match, edit, applications). */
   const [vacancyId, setVacancyId] = useState<string | null>(null);
+  const [linkedInPublishing, setLinkedInPublishing] = useState(false);
+  const [linkedInPendingRepublish, setLinkedInPendingRepublish] = useState(false);
   const [vacancy, setVacancy] = useState(null);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -1532,6 +1571,7 @@ function VacanteDetallePage() {
   const [loadingMoveStage, setLoadingMoveStage] = useState(false);
   const [pendingStageMove, setPendingStageMove] = useState(null);
   const [assessmentPrompt, setAssessmentPrompt] = useState<AssessmentPrompt | null>(null);
+  const [assessmentPromptProfileId, setAssessmentPromptProfileId] = useState<string | null>(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
   const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
@@ -1772,7 +1812,11 @@ function VacanteDetallePage() {
       setFetchError(null);
     }
     try {
-      const resolved = await fetchRecruiterVacancyByPathSegment(pathSegment);
+      const requestedCriteriaKey = kanbanCriteriaKey(kanbanCriteriaRef.current);
+      const resolved = await fetchRecruiterVacancyByPathSegment(pathSegment, {
+        applicationCriteria: kanbanCriteriaRef.current,
+      });
+      appliedKanbanCriteriaKeyRef.current = requestedCriteriaKey;
       if (!resolved) {
         if (!silent) {
           setFetchError(tDetail("errors.loadFailed"));
@@ -1786,11 +1830,14 @@ function VacanteDetallePage() {
 
       const canonicalSlug = resolved.publicSlug;
       if (canonicalSlug && pathSegment && pathSegment !== canonicalSlug) {
+        const canonicalPath = buildRecruiterVacancyPath({
+          id: resolved.id,
+          publicSlug: canonicalSlug,
+        });
+        const currentQuery =
+          typeof window !== "undefined" ? window.location.search : "";
         router.replace(
-          buildRecruiterVacancyPath({
-            id: resolved.id,
-            publicSlug: canonicalSlug,
-          })
+          currentQuery ? `${canonicalPath}${currentQuery}` : canonicalPath
         );
       }
     } catch (err: unknown) {
@@ -2120,6 +2167,95 @@ function VacanteDetallePage() {
     },
     [tDetail]
   );
+
+  const handlePublishOnLinkedInOutcome = useCallback(
+    (outcome: PublishVacancyOnLinkedInOutcome) => {
+      if (outcome.kind === "published") {
+        setSnackbar({
+          open: true,
+          variant: "success",
+          message: tDetail("toasts.linkedInPublished"),
+        });
+        return;
+      }
+      if (outcome.kind === "authorization_required") {
+        setSnackbar({
+          open: true,
+          variant: "success",
+          message: tDetail("toasts.linkedInAuthorizing"),
+        });
+        return;
+      }
+      if (outcome.kind === "already_published") {
+        setSnackbar({
+          open: true,
+          variant: "error",
+          message: tDetail("toasts.linkedInErrors.already_published"),
+        });
+        return;
+      }
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message: tDetail(`toasts.linkedInErrors.${outcome.code}`),
+      });
+    },
+    [tDetail]
+  );
+
+  useEffect(() => {
+    setLinkedInPendingRepublish(false);
+  }, [vacancyId]);
+
+  const linkedInShareQueryStatus = searchParams.get("linkedinShare");
+  const linkedInShareQueryReason = searchParams.get("reason");
+  const handledLinkedInShareQueryRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (
+      linkedInShareQueryStatus !== "published" &&
+      linkedInShareQueryStatus !== "error"
+    ) {
+      handledLinkedInShareQueryRef.current = null;
+      return;
+    }
+
+    const queryKey = `${linkedInShareQueryStatus}:${linkedInShareQueryReason ?? ""}`;
+    if (handledLinkedInShareQueryRef.current === queryKey) return;
+    handledLinkedInShareQueryRef.current = queryKey;
+
+    if (linkedInShareQueryStatus === "published") {
+      setLinkedInPendingRepublish(false);
+      setSnackbar({
+        open: true,
+        variant: "success",
+        message: tDetail("toasts.linkedInPublished"),
+      });
+    } else {
+      const code = normalizeLinkedInShareReason(linkedInShareQueryReason);
+      setLinkedInPendingRepublish(code === "already_published");
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message: tDetail(`toasts.linkedInErrors.${code}`),
+      });
+    }
+
+    const nextParams = new URLSearchParams(searchParamsString);
+    nextParams.delete("linkedinShare");
+    nextParams.delete("reason");
+    const nextQuery = nextParams.toString();
+    router.replace(nextQuery ? `${pathname}?${nextQuery}` : pathname, {
+      scroll: false,
+    });
+  }, [
+    linkedInShareQueryStatus,
+    linkedInShareQueryReason,
+    searchParamsString,
+    pathname,
+    router,
+    tDetail,
+  ]);
 
   const applyClipboardToEditForm = useCallback((payload) => {
     setEditTitle(payload.title);
@@ -2895,6 +3031,71 @@ function VacanteDetallePage() {
     [vacancy?.applicants]
   );
 
+  const vacancyHasSalary = useMemo(() => {
+    const record = (vacancy ?? {}) as Record<string, unknown>;
+    return [record.salary, record.minSalaryUsd, record.maxSalaryUsd].some(
+      (value) => value != null && String(value).trim() !== "" && Number(value) !== 0
+    );
+  }, [vacancy]);
+
+  const handleKanbanCriteriaChange = useCallback(
+    (next: KanbanCriteriaFilters) => {
+      const query = writeKanbanCriteriaToUrl(
+        new URLSearchParams(searchParamsString),
+        next
+      ).toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParamsString]
+  );
+
+  const handleClearKanbanCriteria = useCallback(() => {
+    handleKanbanCriteriaChange(EMPTY_KANBAN_CRITERIA_FILTERS);
+  }, [handleKanbanCriteriaChange]);
+
+  /* Re-pide solo las postulaciones al cambiar los criterios (page=1); un error no borra el tablero. */
+  useEffect(() => {
+    if (!vacancyId) return;
+    if (kanbanCriteriaKeyValue === appliedKanbanCriteriaKeyRef.current) return;
+    appliedKanbanCriteriaKeyRef.current = kanbanCriteriaKeyValue;
+    const requestId = ++kanbanCriteriaRequestId.current;
+    setKanbanCriteriaLoading(true);
+    setKanbanCriteriaError(null);
+    fetchFilteredApplicants(vacancyId, vacancy, kanbanCriteriaRef.current)
+      .then((nextApplicants) => {
+        if (requestId !== kanbanCriteriaRequestId.current) return;
+        setVacancy((prev) =>
+          prev && typeof prev === "object"
+            ? { ...prev, applicants: nextApplicants, Applicants: nextApplicants }
+            : prev
+        );
+      })
+      .catch((err: unknown) => {
+        if (requestId !== kanbanCriteriaRequestId.current) return;
+        setKanbanCriteriaError(
+          getApiErrorMessage(err) || tMatching("criteriaFilters.loadFailed")
+        );
+      })
+      .finally(() => {
+        if (requestId === kanbanCriteriaRequestId.current) {
+          setKanbanCriteriaLoading(false);
+        }
+      });
+    // `vacancy` solo aporta el análisis IA ya cargado; no debe re-disparar la petición.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kanbanCriteriaKeyValue, vacancyId, tMatching]);
+
+  const kanbanCriteriaFilterBar = (
+    <KanbanCriteriaFilterBar
+      filters={kanbanCriteria}
+      onChange={handleKanbanCriteriaChange}
+      onClear={handleClearKanbanCriteria}
+      vacancyHasSalary={vacancyHasSalary}
+      isLoading={kanbanCriteriaLoading}
+      errorMessage={kanbanCriteriaError}
+    />
+  );
+
   /** Calculate if process can be finished based on the current kanban state. */
   const canFinishProcess = useMemo(() => {
     if (!vacancy || typeof vacancy !== "object") return false
@@ -3134,6 +3335,7 @@ function VacanteDetallePage() {
         stageId,
         newStage,
         fromStage: currentStage,
+        candidateProfileId: applicant?.candidateProfileId ?? null,
         displayName: pickApplicantDisplayName(
           applicant,
           applicantIndex >= 0 ? applicantIndex : 0
@@ -3161,7 +3363,7 @@ function VacanteDetallePage() {
 
   const handleConfirmPendingStageMove = useCallback(async () => {
     if (!pendingStageMove || loadingMoveStage) return;
-    const { candidateId, applicationId, stageId, newStage } = pendingStageMove;
+    const { candidateId, applicationId, stageId, newStage, candidateProfileId } = pendingStageMove;
 
     setCandidateStageOverrides((prev) => ({ ...prev, [candidateId]: newStage }));
     setLoadingMoveStage(true);
@@ -3174,7 +3376,10 @@ function VacanteDetallePage() {
         (moveResponse as { assessmentPrompt?: unknown } | null)?.assessmentPrompt,
         applicationId
       );
-      if (prompt) setAssessmentPrompt(prompt);
+      if (prompt) {
+        setAssessmentPromptProfileId(candidateProfileId ?? null);
+        setAssessmentPrompt(prompt);
+      }
       setSnackbar({
         open: true,
         variant: "success",
@@ -4080,6 +4285,19 @@ function VacanteDetallePage() {
                                 className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
                               />
                             ) : null}
+                            {canSharePublicLink && vacancyId ? (
+                              <PublishVacancyOnLinkedInButton
+                                vacancyId={vacancyId}
+                                label={tDetail("actions.publishLinkedIn")}
+                                ariaLabel={tDetail("actions.publishLinkedInAria")}
+                                pendingRepublish={linkedInPendingRepublish}
+                                onPendingRepublishChange={setLinkedInPendingRepublish}
+                                isPublishing={linkedInPublishing}
+                                onPublishingChange={setLinkedInPublishing}
+                                onOutcome={handlePublishOnLinkedInOutcome}
+                                className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                              />
+                            ) : null}
                           </>
                         ) : (
                           <>
@@ -4736,6 +4954,8 @@ function VacanteDetallePage() {
                         iconClassName="h-5 w-5"
                       />
                       <MoveStageErrorBanner error={applicationStatusError} />
+                      {kanbanCriteriaFilterBar}
+                      <KanbanCriteriaFiltersContext.Provider value={kanbanCriteria}>
                       <div
                         className="rounded-xl border border-border bg-card p-6"
                         aria-label={tMatching("kanbanBoardAria")}
@@ -4796,6 +5016,7 @@ function VacanteDetallePage() {
                           </div>
                         )}
                       </div>
+                      </KanbanCriteriaFiltersContext.Provider>
                     </div>
                   </section>
                 </>
@@ -5192,6 +5413,19 @@ function VacanteDetallePage() {
                               copyFailedLabel={tDetail("toasts.linkCopyFailed")}
                               onCopyResult={handleCopyPublicLinkResult}
                               className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                            />
+                          ) : null}
+                          {canSharePublicLink && vacancyId ? (
+                            <PublishVacancyOnLinkedInButton
+                              vacancyId={vacancyId}
+                              label={tDetail("actions.publishLinkedIn")}
+                              ariaLabel={tDetail("actions.publishLinkedInAria")}
+                              pendingRepublish={linkedInPendingRepublish}
+                              onPendingRepublishChange={setLinkedInPendingRepublish}
+                              isPublishing={linkedInPublishing}
+                              onPublishingChange={setLinkedInPublishing}
+                              onOutcome={handlePublishOnLinkedInOutcome}
+                              className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                             />
                           ) : null}
                         </>
@@ -5857,6 +6091,8 @@ function VacanteDetallePage() {
                       iconClassName="h-4 w-4"
                     />
                     <MoveStageErrorBanner error={applicationStatusError} />
+                    {kanbanCriteriaFilterBar}
+                    <KanbanCriteriaFiltersContext.Provider value={kanbanCriteria}>
                     <div
                       className="rounded-xl border border-border bg-card p-5"
                       aria-label={tMatching("kanbanBoardAria")}
@@ -5917,6 +6153,7 @@ function VacanteDetallePage() {
                         </div>
                       )}
                     </div>
+                    </KanbanCriteriaFiltersContext.Provider>
                   </div>
                 </section>
               </>
@@ -5948,6 +6185,8 @@ function VacanteDetallePage() {
         <AssessmentStageSendDialog
           prompt={assessmentPrompt}
           onClose={() => setAssessmentPrompt(null)}
+          vacancyId={vacancyId}
+          candidateProfileId={assessmentPromptProfileId}
         />
       ) : null}
 

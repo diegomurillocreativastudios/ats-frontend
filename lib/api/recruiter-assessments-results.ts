@@ -1,3 +1,4 @@
+import type { AssessmentKind } from "@/lib/pruebas/types"
 import { apiClient, resolveBffUrl, type ApiClientError } from "@/lib/api"
 import { normalizeAiSuggestion, type ReviewAiSuggestion } from "@/lib/api/recruiter-assessments-reviews"
 import { normalizeWebcamSnapshotList, type WebcamSnapshotList } from "@/lib/pruebas/webcam-snapshots"
@@ -235,6 +236,14 @@ export interface AssignmentResultSession {
 
 export interface AssignmentResult {
   assignmentId: string
+  /** CA-12: contexto del resultado. Vacío si el backend aún no lo envía. */
+  candidateName?: string | null
+  testId?: string | null
+  testTitle?: string | null
+  testVersionId?: string | null
+  kind?: AssessmentKind | null
+  vacancyId?: string | null
+  vacancyTitle?: string | null
   sessions: AssignmentResultSession[]
 }
 
@@ -650,7 +659,18 @@ export function normalizeAssignmentResult(
       }
     })
     .filter((s): s is AssignmentResultSession => s != null)
-  return { assignmentId, sessions }
+  const kindRaw = pickString(root, ["kind", "Kind"])
+  return {
+    assignmentId,
+    candidateName: pickString(root, ["candidateName", "CandidateName"]),
+    testId: pickString(root, ["testId", "TestId"]),
+    testTitle: pickString(root, ["testTitle", "TestTitle"]),
+    testVersionId: pickString(root, ["testVersionId", "TestVersionId"]),
+    kind: kindRaw === "technical" || kindRaw === "psychometric" ? kindRaw : null,
+    vacancyId: pickString(root, ["vacancyId", "VacancyId"]),
+    vacancyTitle: pickString(root, ["vacancyTitle", "VacancyTitle"]),
+    sessions,
+  }
 }
 
 export async function fetchAssignmentResult(

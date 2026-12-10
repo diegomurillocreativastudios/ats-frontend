@@ -88,6 +88,21 @@ describe("AdminSidebar", () => {
     )
   })
 
+  it("expone Jobs en segundo plano dentro de Administración", () => {
+    renderSidebar()
+
+    const menu = screen.getByRole("navigation", { name: "Menú administración" })
+    const administration = within(menu).getByRole("group", {
+      name: "Administración",
+    })
+
+    expect(
+      within(administration).getByRole("link", {
+        name: "Jobs en segundo plano",
+      }),
+    ).toHaveAttribute("href", "/portal-admin/administracion/jobs-segundo-plano")
+  })
+
   it("expone los catálogos de vacantes y entrevistas sin expandir", () => {
     renderSidebar()
 

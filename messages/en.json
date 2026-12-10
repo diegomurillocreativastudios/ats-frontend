@@ -113,7 +113,8 @@
     "softSkills": "Soft skills",
     "dataProtectionLaws": "Data protection laws",
     "vacancyTypes": "Vacancy types",
-    "aiCostAudit": "AI costs"
+    "aiCostAudit": "AI costs",
+    "backgroundJobs": "Background jobs"
   },
   "Topbar": {
     "portalCandidate": "Applicant Portal",
@@ -458,6 +459,10 @@
       "description": "Detailed applicant profile in the HR portal"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs that can be retried from the admin portal"
+      },
       "title": "Admin Portal",
       "description": "Applican Tree platform administration",
       "companies": {
@@ -515,10 +520,6 @@
       "interviewsCalendar": {
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
-      },
-      "configuration": {
-        "title": "Settings",
-        "description": "General settings of the administration portal"
       },
       "softSkills": {
         "title": "Soft skills",
@@ -1929,7 +1930,7 @@
         "errorTitle": "Could not load results",
         "errorDescription": "The simulated service returned an error. Try again.",
         "retry": "Retry",
-        "notFoundTitle": "Result unavailable",
+        "notFoundTitle": "Result not found",
         "notFoundDescription": "This assignment does not exist or is not completed in the demo."
       }
     },
@@ -2915,6 +2916,31 @@
         "previous": "Previous",
         "next": "Next",
         "close": "Close"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Sent",
+        "opened": "Opened",
+        "link_copied": "Link copied",
+        "failed": "Could not send",
+        "skipped": "Skipped"
+      },
+      "reasons": {
+        "provider_error": "The email service rejected the message",
+        "template_missing": "The email template is missing",
+        "config_missing": "The public assessment link is not configured",
+        "email_missing": "The candidate has no email address",
+        "notifications_disabled": "Automatic emails are turned off",
+        "unknown": "The email could not be sent"
+      },
+      "tooltip": {
+        "sent": "Sent",
+        "linkIssued": "Link issued",
+        "opened": "Opened",
+        "reason": "Reason",
+        "reminders": "{count, plural, one {# reminder sent} other {# reminders sent}}",
+        "openedHint": "Some email filters open links automatically; treat this as a hint."
       }
     }
   },
@@ -4115,7 +4141,9 @@
         "backToCandidates": "Back to applicants",
         "backToCandidatesAria": "Back to applicants",
         "interviews": "Interviews",
-        "interviewsAria": "View this applicant's interviews"
+        "interviewsAria": "View this applicant's interviews",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Go to profile section",
@@ -4778,6 +4806,8 @@
           "copyAria": "Copy this vacancy",
           "copyLink": "Copy link",
           "copyLinkAria": "Copy public link for this vacancy",
+          "publishLinkedIn": "Publish on LinkedIn",
+          "publishLinkedInAria": "Publish this vacancy on LinkedIn",
           "addRequirement": "Add",
           "addRequirementAria": "Add requirement",
           "companyChangeHint": "Changing the client does not modify the vacancy status or existing applications.",
@@ -4806,10 +4836,43 @@
           "copyFailed": "Could not copy the vacancy.",
           "linkCopied": "Public link copied.",
           "linkCopyFailed": "Could not copy the public link.",
+          "linkedInPublished": "Vacancy published on your LinkedIn profile.",
+          "linkedInAuthorizing": "Redirecting to LinkedIn to authorize publishing…",
+          "linkedInErrors": {
+            "user_cancelled": "You cancelled the LinkedIn authorization.",
+            "invalid_state": "The authorization request expired or is invalid. Please try again.",
+            "token_exchange_failed": "Could not complete LinkedIn authorization. Please try again.",
+            "vacancy_not_found": "The vacancy does not exist or is no longer available.",
+            "vacancy_not_publishable": "The vacancy must be active, published, and open to share on LinkedIn.",
+            "already_published": "This vacancy was recently published on your LinkedIn. Click again to publish another post.",
+            "publish_in_progress": "A publish for this vacancy is already in progress. Please wait a moment.",
+            "permission_not_approved": "LinkedIn has not approved the publishing permission for your account yet.",
+            "rate_limited": "LinkedIn publishing rate limit reached. Please try again later.",
+            "linkedin_failed": "LinkedIn returned an error while publishing the vacancy. Please try again.",
+            "not_configured": "LinkedIn publishing is not configured on the server.",
+            "unknown": "Could not publish the vacancy on LinkedIn. Please try again."
+          },
           "published": "Vacancy published on the opportunities portal.",
           "archived": "Vacancy archived: it no longer appears on the opportunities portal.",
           "evaluationCreated": "Assessment created.",
           "evaluationLinked": "Assessment created and linked to the vacancy."
+        },
+        "linkedInPreview": {
+          "title": "LinkedIn post preview",
+          "description": "Review how the post will look before sharing it to your profile.",
+          "loading": "Loading post preview…",
+          "previewErrorTitle": "Could not load preview",
+          "retry": "Retry",
+          "notPublishableTitle": "This vacancy cannot be published on LinkedIn",
+          "unpublishableFallback": "This vacancy does not meet the requirements to be published on LinkedIn.",
+          "postCardAria": "LinkedIn post preview",
+          "postHeaderLabel": "LinkedIn post",
+          "readOnlyHint": "Read-only preview",
+          "characterCount": "{count} / {max} characters",
+          "cancel": "Cancel",
+          "confirmPublish": "Confirm and publish on LinkedIn",
+          "confirmRepublish": "Publish again on LinkedIn",
+          "publishing": "Publishing…"
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -5273,6 +5336,63 @@
         "emptyApplicants": "There are no applicants on this vacancy yet.",
         "kanbanBoardAria": "Kanban board container",
         "kanbanStagesAria": "Applicant stages",
+        "criteriaFilters": {
+          "regionLabel": "Board filters",
+          "country": "Country",
+          "anyCountry": "Any country",
+          "noResults": "No results",
+          "openOptions": "Open options",
+          "minScore": "Minimum score (%)",
+          "minYears": "Minimum years of experience",
+          "languagesLabel": "Languages",
+          "languagesPlaceholder": "Any language",
+          "languagesSelected": "{count, plural, one {# language} other {# languages}}",
+          "searchPlaceholder": "Search language",
+          "searchAria": "Search language",
+          "loading": "Loading…",
+          "selectVisible": "Select visible",
+          "clearSelection": "Clear selection",
+          "moreSelected": "+{count} more",
+          "removeOption": "Remove {label}",
+          "education": "Minimum education level",
+          "anyEducation": "Any level",
+          "salaryNear": "Salary similar to the vacancy's",
+          "vacancyWithoutSalary": "The vacancy has no salary defined",
+          "activeSummary": "{count, plural, one {# active criterion} other {# active criteria}}. Cards are sorted by matched criteria; none are hidden.",
+          "hint": "Turn on criteria to sort cards by match.",
+          "clear": "Clear filters",
+          "loadFailed": "The filters could not be applied.",
+          "matchedTitle": "Meets",
+          "missingTitle": "Does not meet",
+          "badgeAria": "Meets {matched} of {total} criteria",
+          "criteria": {
+            "country": "Country",
+            "salary": "Salary",
+            "score": "Score",
+            "experience": "Experience",
+            "languages": "Languages",
+            "education": "Education"
+          },
+          "languages": {
+            "ingles": "English",
+            "espanol": "Spanish",
+            "frances": "French",
+            "portugues": "Portuguese",
+            "aleman": "German",
+            "italiano": "Italian",
+            "japones": "Japanese",
+            "coreano": "Korean",
+            "ruso": "Russian",
+            "arabe": "Arabic"
+          },
+          "educationLevels": {
+            "HighSchool": "High school",
+            "Technical": "Technical",
+            "University": "University",
+            "Postgraduate": "Postgraduate / Master's",
+            "Doctorate": "Doctorate"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -5982,7 +6102,9 @@
         "action_not_allowed": "This action is not allowed in the test's current state.",
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests."
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6025,10 +6147,248 @@
       "allowResume": "Allow resume",
       "resumePending": "Resume granted, waiting for the candidate",
       "allowResumeAria": "Allow resume for {test}",
-      "autoSubmitted": "Submitted automatically when time ran out"
+      "autoSubmitted": "Submitted automatically when time ran out",
+      "language": {
+        "label": "Email language",
+        "hint": "The email and its reminders will be sent in this language.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Assessments",
+      "description": "Assessments from the vacancies this candidate applied to. You can send, cancel or grant another attempt.",
+      "loading": "Loading assessments…",
+      "loadError": "The candidate's assessments could not be loaded.",
+      "retry": "Retry",
+      "empty": "This candidate has no assessments. Assessments are sent from a vacancy with linked assessments.",
+      "appliedAt": "Applied on {date}",
+      "types": {
+        "technical": "Technical",
+        "psychometric": "Psychometric",
+        "unknown": "Assessment"
+      },
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out",
+        "completed": "Completed"
+      },
+      "attempts": "Attempts: {used} / {allowed}",
+      "expiresAt": "Due date: {date}",
+      "cancelledAt": "Cancelled on {date}",
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendWithExpiry": "Resend with new date",
+        "cancel": "Cancel assessment",
+        "retry": "Grant another attempt",
+        "authorizeRetry": "Allow next attempt",
+        "copyLink": "Copy link",
+        "viewResult": "View result"
+      },
+      "actionsAria": "Actions for {test}",
+      "confirm": {
+        "back": "Back",
+        "send": {
+          "title": "Send “{test}”",
+          "body": "The candidate will receive the assessment by email.",
+          "confirm": "Send assessment"
+        },
+        "resend": {
+          "title": "Resend “{test}”",
+          "body": "The previous link will stop working.",
+          "confirm": "Resend assessment"
+        },
+        "resendWithExpiry": {
+          "title": "Resend “{test}”",
+          "body": "The assessment expired. Choose a new due date in your local time.",
+          "dateLabel": "New due date",
+          "confirm": "Resend with this date"
+        },
+        "cancel": {
+          "title": "Cancel “{test}”",
+          "body": "The candidate's link will stop working and they will not be able to continue.",
+          "confirm": "Yes, cancel assessment"
+        },
+        "retry": {
+          "title": "Grant another attempt on “{test}”",
+          "body": "The candidate will get one more attempt and a new due date.",
+          "confirm": "Yes, grant attempt"
+        },
+        "copyLink": {
+          "title": "Copy link for “{test}”",
+          "body": "A new link is generated and the previous one will be revoked.",
+          "confirm": "Generate and copy"
+        }
+      },
+      "notices": {
+        "sent": "Assessment sent.",
+        "resent": "Assessment resent. The previous link no longer works.",
+        "cancelled": "Assessment cancelled.",
+        "retried": "The candidate was granted another attempt.",
+        "authorized": "The candidate can now start the next attempt.",
+        "copied": "Link copied to the clipboard."
+      },
+      "manualCopyLabel": "Assessment link",
+      "manualCopyHint": "It could not be copied automatically. Select the link and copy it.",
+      "reasons": {
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "application_closed": "This application's process is closed.",
+        "vacancy_closed": "The vacancy is closed.",
+        "already_completed": "The candidate already completed this assessment.",
+        "timed_out": "The assessment ran out of time.",
+        "action_not_allowed": "It cannot be sent in its current state.",
+        "duplicate_assignment": "The candidate already has this assessment.",
+        "link_inactive": "This assessment's link is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "unknown": "It cannot be sent right now."
+      },
+      "errors": {
+        "generic": "The action could not be completed. Try again.",
+        "authorizeRetryFailed": "The next attempt could not be allowed. Reload and try again.",
+        "takeUrlMissing": "The link could not be generated: the public assessments URL is not configured.",
+        "action_not_allowed": "This action is not allowed in the assessment's current state.",
+        "invalid_expires_at": "The date is not valid: it must be in the future and within the allowed maximum.",
+        "expires_at_required": "Choose a new due date.",
+        "application_closed": "This application's process is closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This assessment's link to the vacancy is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
+      }
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs waiting for review. You can retry them one at a time."
+      },
+      "count": {
+        "summary": "{count, plural, one {# failed job} other {# failed jobs}}",
+        "historySummary": "{count, plural, one {# recorded retry} other {# recorded retries}}"
+      },
+      "tabs": {
+        "aria": "Background jobs sections",
+        "failed": "Failed",
+        "history": "Retry history"
+      },
+      "actions": {
+        "refresh": "Refresh",
+        "retry": "Retry",
+        "retryJob": "Retry job {jobId}",
+        "showMore": "Show more",
+        "showLess": "Show less"
+      },
+      "table": {
+        "aria": "Failed background jobs",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Failed at",
+        "exceptionType": "Error type",
+        "reason": "Reason",
+        "action": "Action"
+      },
+      "loading": "Loading background jobs…",
+      "empty": {
+        "title": "No failed background jobs",
+        "description": "When a job fails it will appear here so you can retry it."
+      },
+      "disabled": {
+        "title": "Background jobs are disabled in this environment",
+        "description": "This view will be available when background jobs are enabled."
+      },
+      "errors": {
+        "loadFailed": "The list of failed jobs could not be loaded.",
+        "loadAria": "Error loading background jobs",
+        "retryConflict": "This job was already retried or no longer exists. The list has been refreshed."
+      },
+      "toasts": {
+        "retried": "Job {jobId} queued for retry.",
+        "retryError": "The job could not be retried. Please try again."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Jobs per page",
+        "regionAria": "Failed jobs pagination",
+        "summary": "Page {page} of {total}",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "history": {
+        "loading": "Loading retry history…",
+        "fallbackActor": "Administrator",
+        "resolvedAt": "Resolved: {date}",
+        "empty": {
+          "title": "No retries recorded yet",
+          "description": "When you retry a failed job, its audit record will appear here."
+        },
+        "errors": {
+          "loadFailed": "The retry history could not be loaded.",
+          "loadAria": "Error loading retry history"
+        },
+        "table": {
+          "aria": "Background jobs retry history",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Original error",
+          "retriedBy": "Retried by",
+          "retriedAt": "Retried at",
+          "currentStatus": "Current status"
+        },
+        "status": {
+          "succeeded": "Resolved",
+          "inProgress": "In progress",
+          "failed": "Failed again",
+          "unknown": "Not in queue"
+        },
+        "pagination": {
+          "pageSizeAria": "Retries per page",
+          "regionAria": "Retry history pagination"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Companies",
@@ -6974,11 +7334,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Admin portal settings",
-      "title": "Settings",
-      "description": "This view is ready to centralize the admin portal settings."
-    },
     "presentationReminders": {
       "page": {
         "title": "Presentation reminders",
@@ -7253,6 +7608,7 @@
         "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "phoneRequired": "Enter your phone number.",
+        "phoneInvalid": "Enter a valid phone number for the selected country.",
         "documentTypeRequired": "Select a document type.",
         "documentNumberRequired": "Enter your document number.",
         "cvRequired": "Attach your CV in PDF.",

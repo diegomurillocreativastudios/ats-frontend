@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ArrowLeft, UserX } from "lucide-react"
+import { ArrowLeft, CalendarDays, History, UserX } from "lucide-react"
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
 import { RecruiterCandidateProfileView } from "@/components/rrhh/recruiter-candidate-profile-view"
 import Snackbar from "@/components/ui/Snackbar"
+import { CandidateAssessmentsSection } from "@/components/rrhh/candidate-assessments/candidate-assessments-section"
 import {
   mapRecruiterCandidateSaveError,
   useRecruiterCandidateProfile,
@@ -20,6 +21,7 @@ export default function CandidatoDetallePage() {
   const tCandidates = useTranslations("RecruiterPortal.candidates")
   const params = useParams()
   const candidateId = (params?.candidateId as string | undefined) ?? null
+  const fromVacancyId = useSearchParams()?.get("vacancyId") || null
 
   const {
     profile,
@@ -156,10 +158,25 @@ export default function CandidatoDetallePage() {
             {candidateId ? (
               <Link
                 href={`/portal-rrhh/candidatos/${encodeURIComponent(String(candidateId))}/interviews`}
-                className="inline-flex w-fit items-center gap-2 rounded-md border border-border bg-background px-4 py-2 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2"
+                className="inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-md border-[1.5px] border-emerald-800 bg-card px-4 py-2.5 font-sans text-sm font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
                 aria-label={t("page.interviewsAria")}
               >
+                <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
                 {t("page.interviews")}
+              </Link>
+            ) : null}
+            {candidateId ? (
+              <Link
+                href={`/portal-rrhh/candidatos/${encodeURIComponent(String(candidateId))}/aplicaciones${
+                  fromVacancyId
+                    ? `?vacancyId=${encodeURIComponent(fromVacancyId)}`
+                    : ""
+                }`}
+                className="inline-flex min-h-10 w-fit items-center justify-center gap-2 rounded-md border-[1.5px] border-emerald-800 bg-card px-4 py-2.5 font-sans text-sm font-semibold text-emerald-800 shadow-sm transition-colors hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+                aria-label={t("page.historyAria")}
+              >
+                <History className="h-4 w-4 shrink-0" aria-hidden />
+                {t("page.history")}
               </Link>
             ) : null}
           </div>
@@ -177,6 +194,7 @@ export default function CandidatoDetallePage() {
               void refetch()
             }}
           />
+          {candidateId ? <CandidateAssessmentsSection candidateId={candidateId} /> : null}
         </>
       )}
     </>

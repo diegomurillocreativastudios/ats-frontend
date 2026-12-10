@@ -176,7 +176,7 @@ async function openActiveTechnicalLinkModal() {
 }
 
 describe("PruebasAssignmentsScreen UI (API)", () => {
-  it("lists only technical links and opens the assign modal", async () => {
+  it("lists technical and psychometric links and opens the assign modal", async () => {
     renderWithIntl(<PruebasAssignmentsScreen />)
 
     await waitFor(() => {
@@ -186,14 +186,16 @@ describe("PruebasAssignmentsScreen UI (API)", () => {
     })
 
     const linkRows = screen.getAllByTestId("assignment-link-row")
-    expect(linkRows.length).toBe(2)
-    expect(
-      linkRows.every(
-        (row) => row.getAttribute("data-link-id") === ACTIVE_LINK.id,
-      ),
-    ).toBe(true)
+    const linkIds = new Set(
+      linkRows.map((row) => row.getAttribute("data-link-id")),
+    )
+    expect(linkIds).toEqual(
+      new Set([ACTIVE_LINK.id, "link-psico-inactive"]),
+    )
     expect(screen.getAllByText("Razonamiento lógico").length).toBeGreaterThan(0)
-    expect(screen.queryByText("Perfil de dimensiones")).not.toBeInTheDocument()
+    expect(screen.getAllByText("Perfil de dimensiones").length).toBeGreaterThan(
+      0,
+    )
 
     await openActiveTechnicalLinkModal()
     expect(getEligibleCandidates).toHaveBeenCalledWith(ACTIVE_LINK.id)

@@ -113,7 +113,8 @@
     "softSkills": "Soft Skills",
     "dataProtectionLaws": "Datenschutzgesetze",
     "vacancyTypes": "Vakanztypen",
-    "aiCostAudit": "KI-Kosten"
+    "aiCostAudit": "KI-Kosten",
+    "backgroundJobs": "Hintergrundjobs"
   },
   "Topbar": {
     "portalCandidate": "Kandidatenportal",
@@ -458,6 +459,10 @@
       "description": "Detailliertes Kandidatenprofil im HR-Portal"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Hintergrundjobs",
+        "description": "Fehlgeschlagene Hangfire-Jobs, die über das Admin-Portal erneut ausgeführt werden können"
+      },
       "title": "Admin-Portal",
       "description": "Verwaltung der Applican Tree-Plattform",
       "companies": {
@@ -515,10 +520,6 @@
       "interviewsCalendar": {
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
-      },
-      "configuration": {
-        "title": "Einstellungen",
-        "description": "Allgemeine Einstellungen des Administrationsportals"
       },
       "softSkills": {
         "title": "Soft Skills",
@@ -1929,7 +1930,7 @@
         "errorTitle": "Ergebnisse konnten nicht geladen werden",
         "errorDescription": "Der simulierte Dienst hat einen Fehler zurückgegeben. Bitte erneut versuchen.",
         "retry": "Erneut versuchen",
-        "notFoundTitle": "Ergebnis nicht verfügbar",
+        "notFoundTitle": "Ergebnis nicht gefunden",
         "notFoundDescription": "Diese Zuweisung existiert nicht oder ist in der Demo noch nicht abgeschlossen."
       }
     },
@@ -2514,6 +2515,16 @@
         "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben."
       }
     },
+    "durationEstimate": {
+      "estimatedLabel": "Geschätzte Dauer:",
+      "minutesValue": "~{minutes} Min.",
+      "configuredAndMax": "Konfiguriertes Limit: {configured} Min. · max. {max} Min.",
+      "maxOnly": "Maximal erlaubt: {max} Min.",
+      "warnings": {
+        "exceeds_configured_duration": "Die geschätzte Zeit (~{estimated} Min.) überschreitet die konfigurierte Dauer ({configured} Min.). Du kannst fortfahren, Fragen anpassen oder das Limit erhöhen.",
+        "exceeds_max_duration": "Die geschätzte Zeit (~{estimated} Min.) überschreitet das erlaubte Maximum ({max} Min.)."
+      }
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
@@ -2905,6 +2916,31 @@
         "previous": "Zurück",
         "next": "Weiter",
         "close": "Schließen"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Gesendet",
+        "opened": "Geöffnet",
+        "link_copied": "Link kopiert",
+        "failed": "Senden fehlgeschlagen",
+        "skipped": "Übersprungen"
+      },
+      "reasons": {
+        "provider_error": "Der E-Mail-Dienst hat die Nachricht abgelehnt",
+        "template_missing": "Die E-Mail-Vorlage fehlt",
+        "config_missing": "Der öffentliche Testlink ist nicht konfiguriert",
+        "email_missing": "Für die Person ist keine E-Mail-Adresse hinterlegt",
+        "notifications_disabled": "Automatische E-Mails sind deaktiviert",
+        "unknown": "Die E-Mail konnte nicht gesendet werden"
+      },
+      "tooltip": {
+        "sent": "Gesendet",
+        "linkIssued": "Link erstellt",
+        "opened": "Geöffnet",
+        "reason": "Grund",
+        "reminders": "{count, plural, one {# Erinnerung gesendet} other {# Erinnerungen gesendet}}",
+        "openedHint": "Manche E-Mail-Filter öffnen Links automatisch; nur als Hinweis verstehen."
       }
     }
   },
@@ -4105,7 +4141,9 @@
         "backToCandidates": "Zurück zu Kandidaten",
         "backToCandidatesAria": "Zurück zu Kandidaten",
         "interviews": "Interviews",
-        "interviewsAria": "Interviews dieses Kandidaten anzeigen"
+        "interviewsAria": "Interviews dieses Kandidaten anzeigen",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Zum Profilabschnitt springen",
@@ -4768,6 +4806,8 @@
           "copyAria": "Diese Stelle kopieren",
           "copyLink": "Link kopieren",
           "copyLinkAria": "Öffentlichen Link dieser Stelle kopieren",
+          "publishLinkedIn": "Auf LinkedIn veröffentlichen",
+          "publishLinkedInAria": "Diese Stelle auf LinkedIn veröffentlichen",
           "addRequirement": "Hinzufügen",
           "addRequirementAria": "Anforderung hinzufügen",
           "companyChangeHint": "Das Ändern des Kunden ändert weder den Stellenstatus noch bestehende Bewerbungen.",
@@ -4796,10 +4836,43 @@
           "copyFailed": "Die Stelle konnte nicht kopiert werden.",
           "linkCopied": "Öffentlicher Link kopiert.",
           "linkCopyFailed": "Der öffentliche Link konnte nicht kopiert werden.",
+          "linkedInPublished": "Stelle auf deinem LinkedIn-Profil veröffentlicht.",
+          "linkedInAuthorizing": "Weiterleitung zu LinkedIn zur Autorisierung…",
+          "linkedInErrors": {
+            "user_cancelled": "Du hast die LinkedIn-Autorisierung abgebrochen.",
+            "invalid_state": "Die Autorisierungsanfrage ist abgelaufen oder ungültig. Bitte versuche es erneut.",
+            "token_exchange_failed": "Die LinkedIn-Autorisierung konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+            "vacancy_not_found": "Die Stelle existiert nicht oder ist nicht mehr verfügbar.",
+            "vacancy_not_publishable": "Die Stelle muss aktiv, veröffentlicht und offen sein, um auf LinkedIn geteilt zu werden.",
+            "already_published": "Diese Stelle wurde kürzlich auf deinem LinkedIn veröffentlicht. Klicke erneut, um einen weiteren Beitrag zu erstellen.",
+            "publish_in_progress": "Für diese Stelle läuft bereits eine Veröffentlichung. Bitte warte einen Moment.",
+            "permission_not_approved": "LinkedIn hat die Veröffentlichungsberechtigung für dein Konto noch nicht freigegeben.",
+            "rate_limited": "Das LinkedIn-Veröffentlichungslimit wurde erreicht. Bitte versuche es später erneut.",
+            "linkedin_failed": "LinkedIn hat beim Veröffentlichen der Stelle einen Fehler zurückgegeben. Bitte versuche es erneut.",
+            "not_configured": "Die Veröffentlichung auf LinkedIn ist auf dem Server nicht konfiguriert.",
+            "unknown": "Die Stelle konnte nicht auf LinkedIn veröffentlicht werden. Bitte versuche es erneut."
+          },
           "published": "Stelle im Stellenportal veröffentlicht.",
           "archived": "Stelle archiviert: Sie erscheint nicht mehr im Stellenportal.",
           "evaluationCreated": "Bewertung erstellt.",
           "evaluationLinked": "Bewertung erstellt und mit der Stelle verknüpft."
+        },
+        "linkedInPreview": {
+          "title": "LinkedIn-Beitragsvorschau",
+          "description": "Prüfe, wie der Beitrag aussieht, bevor du ihn auf deinem Profil teilst.",
+          "loading": "Beitragsvorschau wird geladen…",
+          "previewErrorTitle": "Vorschau konnte nicht geladen werden",
+          "retry": "Erneut versuchen",
+          "notPublishableTitle": "Diese Stelle kann nicht auf LinkedIn veröffentlicht werden",
+          "unpublishableFallback": "Diese Stelle erfüllt nicht die Voraussetzungen für die Veröffentlichung auf LinkedIn.",
+          "postCardAria": "Vorschau des LinkedIn-Beitrags",
+          "postHeaderLabel": "LinkedIn-Beitrag",
+          "readOnlyHint": "Schreibgeschützte Vorschau",
+          "characterCount": "{count} / {max} Zeichen",
+          "cancel": "Abbrechen",
+          "confirmPublish": "Bestätigen und auf LinkedIn veröffentlichen",
+          "confirmRepublish": "Erneut auf LinkedIn veröffentlichen",
+          "publishing": "Wird veröffentlicht…"
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -5263,6 +5336,63 @@
         "emptyApplicants": "Für diese Stelle gibt es noch keine Bewerber.",
         "kanbanBoardAria": "Kanban-Board-Container",
         "kanbanStagesAria": "Kandidatenphasen",
+        "criteriaFilters": {
+          "regionLabel": "Board-Filter",
+          "country": "Land",
+          "anyCountry": "Jedes Land",
+          "noResults": "Keine Ergebnisse",
+          "openOptions": "Optionen öffnen",
+          "minScore": "Mindest-Score (%)",
+          "minYears": "Mindestjahre Berufserfahrung",
+          "languagesLabel": "Sprachen",
+          "languagesPlaceholder": "Beliebige Sprache",
+          "languagesSelected": "{count, plural, one {# Sprache} other {# Sprachen}}",
+          "searchPlaceholder": "Sprache suchen",
+          "searchAria": "Sprache suchen",
+          "loading": "Wird geladen…",
+          "selectVisible": "Sichtbare auswählen",
+          "clearSelection": "Auswahl löschen",
+          "moreSelected": "+{count} weitere",
+          "removeOption": "{label} entfernen",
+          "education": "Mindestbildungsniveau",
+          "anyEducation": "Beliebiges Niveau",
+          "salaryNear": "Gehalt ähnlich dem der Stelle",
+          "vacancyWithoutSalary": "Für die Stelle ist kein Gehalt festgelegt",
+          "activeSummary": "{count, plural, one {# aktives Kriterium} other {# aktive Kriterien}}. Karten werden nach erfüllten Kriterien sortiert; keine wird ausgeblendet.",
+          "hint": "Aktiviere Kriterien, um Karten nach Übereinstimmung zu sortieren.",
+          "clear": "Filter zurücksetzen",
+          "loadFailed": "Die Filter konnten nicht angewendet werden.",
+          "matchedTitle": "Erfüllt",
+          "missingTitle": "Nicht erfüllt",
+          "badgeAria": "Erfüllt {matched} von {total} Kriterien",
+          "criteria": {
+            "country": "Land",
+            "salary": "Gehalt",
+            "score": "Score",
+            "experience": "Erfahrung",
+            "languages": "Sprachen",
+            "education": "Bildung"
+          },
+          "languages": {
+            "ingles": "Englisch",
+            "espanol": "Spanisch",
+            "frances": "Französisch",
+            "portugues": "Portugiesisch",
+            "aleman": "Deutsch",
+            "italiano": "Italienisch",
+            "japones": "Japanisch",
+            "coreano": "Koreanisch",
+            "ruso": "Russisch",
+            "arabe": "Arabisch"
+          },
+          "educationLevels": {
+            "HighSchool": "Schulabschluss",
+            "Technical": "Technische Ausbildung",
+            "University": "Hochschulabschluss",
+            "Postgraduate": "Postgraduiert / Master",
+            "Doctorate": "Promotion"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -5972,7 +6102,9 @@
         "action_not_allowed": "This action is not allowed in the test's current state.",
         "not_found": "The application was not found.",
         "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests."
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
+        "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
       },
       "autoAssignToggle": "Send automatically when entering the assessment stage",
       "autoAssignFailed": "Automatic sending could not be changed.",
@@ -6015,10 +6147,248 @@
       "allowResume": "Fortsetzen erlauben",
       "resumePending": "Fortsetzung erlaubt, wartet auf die Person",
       "allowResumeAria": "Fortsetzen erlauben für {test}",
-      "autoSubmitted": "Beim Zeitablauf automatisch abgegeben"
+      "autoSubmitted": "Beim Zeitablauf automatisch abgegeben",
+      "language": {
+        "label": "Sprache der E-Mail",
+        "hint": "Die E-Mail und ihre Erinnerungen werden in dieser Sprache gesendet.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      }
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Tests",
+      "description": "Tests aus den Stellen, auf die sich der Kandidat beworben hat. Du kannst sie senden, abbrechen oder einen weiteren Versuch geben.",
+      "loading": "Tests werden geladen…",
+      "loadError": "Die Tests des Kandidaten konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Dieser Kandidat hat keine Tests. Tests werden aus einer Stelle mit verknüpften Tests gesendet.",
+      "appliedAt": "Beworben am {date}",
+      "types": {
+        "technical": "Fachlich",
+        "psychometric": "Psychometrisch",
+        "unknown": "Test"
+      },
+      "states": {
+        "not_sent": "Nicht gesendet",
+        "pending": "Gesendet, nicht begonnen",
+        "in_progress": "In Bearbeitung",
+        "expired": "Abgelaufen",
+        "timed_out": "Zeit abgelaufen",
+        "completed": "Abgeschlossen"
+      },
+      "attempts": "Versuche: {used} / {allowed}",
+      "expiresAt": "Frist: {date}",
+      "cancelledAt": "Abgebrochen am {date}",
+      "actions": {
+        "send": "Senden",
+        "resend": "Erneut senden",
+        "resendWithExpiry": "Mit neuem Datum senden",
+        "cancel": "Test abbrechen",
+        "retry": "Weiteren Versuch geben",
+        "authorizeRetry": "Nächsten Versuch erlauben",
+        "copyLink": "Link kopieren",
+        "viewResult": "Ergebnis ansehen"
+      },
+      "actionsAria": "Aktionen für {test}",
+      "confirm": {
+        "back": "Zurück",
+        "send": {
+          "title": "„{test}“ senden",
+          "body": "Der Kandidat erhält den Test per E-Mail.",
+          "confirm": "Test senden"
+        },
+        "resend": {
+          "title": "„{test}“ erneut senden",
+          "body": "Der vorherige Link funktioniert dann nicht mehr.",
+          "confirm": "Test erneut senden"
+        },
+        "resendWithExpiry": {
+          "title": "„{test}“ erneut senden",
+          "body": "Der Test ist abgelaufen. Wähle eine neue Frist in deiner Ortszeit.",
+          "dateLabel": "Neue Frist",
+          "confirm": "Mit diesem Datum senden"
+        },
+        "cancel": {
+          "title": "„{test}“ abbrechen",
+          "body": "Der Link des Kandidaten funktioniert nicht mehr und er kann den Test nicht fortsetzen.",
+          "confirm": "Ja, Test abbrechen"
+        },
+        "retry": {
+          "title": "Weiteren Versuch für „{test}“ geben",
+          "body": "Der Kandidat erhält einen weiteren Versuch und eine neue Frist.",
+          "confirm": "Ja, Versuch geben"
+        },
+        "copyLink": {
+          "title": "Link für „{test}“ kopieren",
+          "body": "Es wird ein neuer Link erstellt; der vorherige wird ungültig.",
+          "confirm": "Erstellen und kopieren"
+        }
+      },
+      "notices": {
+        "sent": "Test gesendet.",
+        "resent": "Test erneut gesendet. Der vorherige Link funktioniert nicht mehr.",
+        "cancelled": "Test abgebrochen.",
+        "retried": "Dem Kandidaten wurde ein weiterer Versuch gegeben.",
+        "authorized": "Der Kandidat kann jetzt den nächsten Versuch beginnen.",
+        "copied": "Link in die Zwischenablage kopiert."
+      },
+      "manualCopyLabel": "Link zum Test",
+      "manualCopyHint": "Automatisches Kopieren nicht möglich. Markiere den Link und kopiere ihn.",
+      "reasons": {
+        "stage_not_evaluation": "Die Bewerbung befindet sich nicht in der Testphase.",
+        "application_closed": "Der Prozess dieser Bewerbung ist abgeschlossen.",
+        "vacancy_closed": "Die Stelle ist geschlossen.",
+        "already_completed": "Der Kandidat hat diesen Test bereits abgeschlossen.",
+        "timed_out": "Die Zeit für den Test ist abgelaufen.",
+        "action_not_allowed": "Im aktuellen Status kann er nicht gesendet werden.",
+        "duplicate_assignment": "Der Kandidat hat diesen Test bereits.",
+        "link_inactive": "Die Verknüpfung dieses Tests ist inaktiv.",
+        "test_not_published": "Der Test ist nicht veröffentlicht.",
+        "unknown": "Er kann gerade nicht gesendet werden."
+      },
+      "errors": {
+        "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut.",
+        "authorizeRetryFailed": "Der nächste Versuch konnte nicht freigegeben werden. Lade neu und versuche es erneut.",
+        "takeUrlMissing": "Der Link konnte nicht erstellt werden: Die öffentliche URL für Tests ist nicht konfiguriert.",
+        "action_not_allowed": "Diese Aktion ist im aktuellen Status des Tests nicht erlaubt.",
+        "invalid_expires_at": "Das Datum ist ungültig: Es muss in der Zukunft liegen und darf das Maximum nicht überschreiten.",
+        "expires_at_required": "Wähle eine neue Frist.",
+        "application_closed": "Der Prozess dieser Bewerbung ist abgeschlossen.",
+        "stage_not_evaluation": "Die Bewerbung befindet sich nicht in der Testphase.",
+        "link_inactive": "Die Verknüpfung dieses Tests ist inaktiv.",
+        "test_not_published": "Der Test ist nicht veröffentlicht.",
+        "vacancy_closed": "Die Stelle ist geschlossen.",
+        "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
+        "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
+      }
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Hintergrundjobs",
+        "description": "Fehlgeschlagene Hangfire-Jobs, die auf Prüfung warten. Du kannst sie einzeln erneut ausführen."
+      },
+      "count": {
+        "summary": "{count, plural, one {# fehlgeschlagener Job} other {# fehlgeschlagene Jobs}}",
+        "historySummary": "{count, plural, one {# erfasster Wiederholungsversuch} other {# erfasste Wiederholungsversuche}}"
+      },
+      "tabs": {
+        "aria": "Bereiche für Hintergrundjobs",
+        "failed": "Fehlgeschlagen",
+        "history": "Wiederholungsverlauf"
+      },
+      "actions": {
+        "refresh": "Aktualisieren",
+        "retry": "Erneut versuchen",
+        "retryJob": "Job {jobId} erneut versuchen",
+        "showMore": "Mehr anzeigen",
+        "showLess": "Weniger anzeigen"
+      },
+      "table": {
+        "aria": "Fehlgeschlagene Hintergrundjobs",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Fehlgeschlagen am",
+        "exceptionType": "Fehlertyp",
+        "reason": "Grund",
+        "action": "Aktion"
+      },
+      "loading": "Hintergrundjobs werden geladen…",
+      "empty": {
+        "title": "Keine fehlgeschlagenen Hintergrundjobs",
+        "description": "Wenn ein Job fehlschlägt, erscheint er hier, damit du ihn erneut ausführen kannst."
+      },
+      "disabled": {
+        "title": "Hintergrundjobs sind in dieser Umgebung deaktiviert",
+        "description": "Diese Ansicht ist verfügbar, sobald Hintergrundjobs aktiviert sind."
+      },
+      "errors": {
+        "loadFailed": "Die Liste fehlgeschlagener Jobs konnte nicht geladen werden.",
+        "loadAria": "Fehler beim Laden der Hintergrundjobs",
+        "retryConflict": "Dieser Job wurde bereits erneut ausgeführt oder existiert nicht mehr. Die Liste wurde aktualisiert."
+      },
+      "toasts": {
+        "retried": "Job {jobId} wurde zur erneuten Ausführung eingereiht.",
+        "retryError": "Der Job konnte nicht erneut ausgeführt werden. Bitte versuche es erneut."
+      },
+      "pagination": {
+        "perPage": "Pro Seite",
+        "pageSizeAria": "Jobs pro Seite",
+        "regionAria": "Seitennavigation fehlgeschlagener Jobs",
+        "summary": "Seite {page} von {total}",
+        "prev": "Zurück",
+        "next": "Weiter"
+      },
+      "history": {
+        "loading": "Wiederholungsverlauf wird geladen…",
+        "fallbackActor": "Administrator",
+        "resolvedAt": "Behoben: {date}",
+        "empty": {
+          "title": "Noch keine Wiederholungen erfasst",
+          "description": "Wenn du einen fehlgeschlagenen Job erneut ausführst, erscheint der Protokolleintrag hier."
+        },
+        "errors": {
+          "loadFailed": "Der Wiederholungsverlauf konnte nicht geladen werden.",
+          "loadAria": "Fehler beim Laden des Wiederholungsverlaufs"
+        },
+        "table": {
+          "aria": "Wiederholungsverlauf der Hintergrundjobs",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Ursprünglicher Fehler",
+          "retriedBy": "Erneut ausgeführt von",
+          "retriedAt": "Wiederholt am",
+          "currentStatus": "Aktueller Status"
+        },
+        "status": {
+          "succeeded": "Behoben",
+          "inProgress": "In Bearbeitung",
+          "failed": "Erneut fehlgeschlagen",
+          "unknown": "Nicht in Warteschlange"
+        },
+        "pagination": {
+          "pageSizeAria": "Wiederholungen pro Seite",
+          "regionAria": "Seitennavigation des Wiederholungsverlaufs"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Unternehmen",
@@ -6964,11 +7334,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Einstellungen des Admin-Portals",
-      "title": "Einstellungen",
-      "description": "Diese Ansicht ist bereit, die Einstellungen des Admin-Portals zu zentralisieren."
-    },
     "presentationReminders": {
       "page": {
         "title": "Präsentationserinnerungen",
@@ -7243,6 +7608,7 @@
         "emailRequired": "Geben Sie Ihre E-Mail ein.",
         "emailInvalid": "Geben Sie eine gültige E-Mail ein.",
         "phoneRequired": "Geben Sie Ihre Telefonnummer ein.",
+        "phoneInvalid": "Geben Sie eine gültige Telefonnummer für das ausgewählte Land ein.",
         "documentTypeRequired": "Wählen Sie einen Dokumenttyp.",
         "documentNumberRequired": "Geben Sie Ihre Dokumentnummer ein.",
         "cvRequired": "Fügen Sie Ihren Lebenslauf als PDF bei.",

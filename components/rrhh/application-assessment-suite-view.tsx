@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 
 import { AssessmentGlobalResultReport } from "@/components/pruebas/results/assessment-global-result-report"
-import { AssignmentResultSessions } from "@/components/pruebas/results/pruebas-results-detail-modal"
+import { AssignmentResultSessions } from "@/components/pruebas/results/assignment-result-sessions"
 import {
   fetchApplicationAssessments,
   type ApplicationAssessmentsResponse,
@@ -27,6 +27,8 @@ export interface ApplicationAssessmentSuiteViewProps {
   vacancyTitle?: string | null
   matchScorePercent?: number | null
   technicalSheetHref?: string | null
+  /** Pestaña a abrir (p. ej. `?assignmentId=` desde la etapa de evaluación). */
+  initialAssignmentId?: string | null
   loadAssessments?: (
     applicationId: string,
   ) => Promise<ApplicationAssessmentsResponse>
@@ -94,6 +96,7 @@ export function ApplicationAssessmentSuiteView({
   vacancyTitle,
   matchScorePercent,
   technicalSheetHref,
+  initialAssignmentId = null,
   loadAssessments = fetchApplicationAssessments,
 }: ApplicationAssessmentSuiteViewProps) {
   const [data, setData] = useState<ApplicationAssessmentsResponse | null>(null)
@@ -113,6 +116,12 @@ export function ApplicationAssessmentSuiteView({
           response.assignments.some((a) => a.assignmentId === prev)
         ) {
           return prev
+        }
+        if (
+          initialAssignmentId &&
+          response.assignments.some((a) => a.assignmentId === initialAssignmentId)
+        ) {
+          return initialAssignmentId
         }
         const firstWithGlobal = response.assignments.find(
           (a) => a.globalResult != null,
@@ -257,12 +266,26 @@ export function ApplicationAssessmentSuiteView({
 
       {/* Active assignment view */}
       {selected.globalResult ? (
-        <AssessmentGlobalResultReport
-          globalResult={selected.globalResult}
-          testTitle={selected.assessmentTitle}
-          matchScorePercent={matchScorePercent}
-          technicalSheetHref={technicalSheetHref}
-        />
+        <>
+          <AssessmentGlobalResultReport
+            globalResult={selected.globalResult}
+            testTitle={selected.assessmentTitle}
+            matchScorePercent={matchScorePercent}
+            technicalSheetHref={technicalSheetHref}
+          />
+          {/* Antifraude unificado: riesgo, cámara, línea de tiempo, resumen con IA y respuestas abiertas. */}
+          <section
+            className="rounded-xl border border-[#D4EDCC] bg-white p-5"
+            data-testid="suite-technical-result"
+          >
+            <AssignmentResultSessions
+              assignmentId={selected.assignmentId}
+              kind="technical"
+              testTitle={selected.assessmentTitle}
+              hideKindBadge
+            />
+          </section>
+        </>
       ) : selected.sessions.length > 0 ? (
         <section
           className="rounded-xl border border-[#D4EDCC] bg-white p-5"
