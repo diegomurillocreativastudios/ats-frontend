@@ -131,6 +131,29 @@ describe("listRecruiterStages", () => {
     ])
   })
 
+  it("maps isFinal and is_final variants to final", async () => {
+    apiGet.mockResolvedValueOnce([
+      {
+        id: "camel",
+        name: "Contratado",
+        orderIndex: 1,
+        isFinal: true,
+        isHiredStage: true,
+      },
+      {
+        id: "snake",
+        name: "Descartado",
+        orderIndex: 2,
+        is_final: true,
+      },
+    ])
+
+    const result = await listRecruiterStages()
+
+    expect(result.find((s) => s.id === "camel")?.final).toBe(true)
+    expect(result.find((s) => s.id === "snake")?.final).toBe(true)
+  })
+
   it("maps isInterviewStage from the catalog payload", async () => {
     apiGet.mockResolvedValueOnce([
       {

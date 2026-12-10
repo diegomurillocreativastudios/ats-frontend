@@ -111,7 +111,7 @@ export async function listRecruiterStages(): Promise<RecruiterStageOption[]> {
         name: String(item?.name ?? item?.stageName ?? "—"),
         order: orderIndex,
         orderIndex,
-        final: Boolean(item?.final ?? false),
+        final: Boolean(item?.final ?? item?.isFinal ?? item?.is_final ?? false),
         isHiredStage: Boolean(item?.isHiredStage ?? item?.is_hired_stage ?? false),
         isInterviewStage: readIsInterviewStageFromApi(item),
         isEvaluationStage: readIsEvaluationStageFromApi(item),

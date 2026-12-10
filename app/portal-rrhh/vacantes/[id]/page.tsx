@@ -50,6 +50,7 @@ import {
 } from "@/lib/api/recruiter-vacancies"
 import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import { finishVacancyProcess } from "@/lib/api/recruiter-vacancy-finish"
+import { canFinishVacancyProcess } from "@/lib/vacancies/can-finish-vacancy-process"
 import { fetchRecruiterVacancyByPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
 import { fetchFilteredApplicants } from "@/lib/api/vacancy-applications"
 import {
@@ -3098,37 +3099,16 @@ function VacanteDetallePage() {
   );
 
   /** Calculate if process can be finished based on the current kanban state. */
-  const canFinishProcess = useMemo(() => {
-    if (!vacancy || typeof vacancy !== "object") return false
-
-    const record = vacancy as Record<string, unknown>
-    const backendValue =
-      record.canFinishProcess === true || record.can_finish_process === true
-
-    const finalStageNames = new Set(
-      stages
-        .filter((stage) => stage?.final === true)
-        .map((stage) => String(stage?.name ?? "").trim().toLowerCase())
-        .filter(Boolean)
-    )
-
-    if (applicants.length > 0 && finalStageNames.size > 0) {
-      return applicants.some((applicant, index) => {
-        const rowId = getKanbanRowId(applicant, index)
-        const rawStageName =
-          candidateStageOverrides[rowId] ??
-          applicant?.applicationStage ??
-          applicant?.stage ??
-          applicant?.stageName ??
-          applicant?.stage_name
-
-        const stageName = String(rawStageName ?? "").trim().toLowerCase()
-        return stageName !== "" && finalStageNames.has(stageName)
-      })
-    }
-
-    return backendValue
-  }, [vacancy, applicants, stages, candidateStageOverrides])
+  const canFinishProcess = useMemo(
+    () =>
+      canFinishVacancyProcess({
+        vacancy,
+        applicants,
+        stages,
+        candidateStageOverrides,
+      }),
+    [vacancy, applicants, stages, candidateStageOverrides]
+  )
 
   const showFinishProcessButton = useMemo(() => {
     return canFinishProcess && !isVacancyDone && !isVacancyReadOnly
