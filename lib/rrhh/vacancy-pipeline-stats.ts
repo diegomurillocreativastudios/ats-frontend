@@ -253,6 +253,11 @@ export function getApplicantPrimaryScore01(match: VacancyApplicantLike): number 
   return readFiniteScore(match.semanticScore)
 }
 
+/** Puntaje mostrado (0–100). Acepta 0–1 y puntajes antiguos ya en 0–100; mismo redondeo que el backend. */
+export function shownScore(s: number): number {
+  return Math.round(s <= 1 ? s * 100 : s)
+}
+
 export interface StageCountRow {
   stageName: string
   count: number
@@ -429,6 +434,12 @@ export function buildApplicantsGroupedByStageFull(
     const idx = indexByStage.get(stage) ?? 0
     sections[idx].applicants.push(match)
   })
+
+  /* Con filtros activos el backend ya ordena (criterios, score, nombre): se respeta ese orden. */
+  const hasCriteriaMatch = applicants.some(
+    (a) => (a as { criteriaMatch?: unknown }).criteriaMatch != null
+  )
+  if (hasCriteriaMatch) return sections
 
   for (const sec of sections) {
     sec.applicants.sort((a, b) => {

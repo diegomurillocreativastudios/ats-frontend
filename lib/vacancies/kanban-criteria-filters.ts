@@ -128,7 +128,10 @@ export function buildKanbanCriteriaSearchParams(
     params.set("minScore", trimNumber(clamped / 100))
   }
   if (f.minYearsExperience != null) {
-    params.set("minYearsExperience", trimNumber(Math.max(0, f.minYearsExperience)))
+    params.set(
+      "minYearsExperience",
+      trimNumber(Math.min(100, Math.max(0, f.minYearsExperience)))
+    )
   }
   for (const language of f.languages) params.append("languages", language)
   if (f.educationLevel) params.set("educationLevel", f.educationLevel)

@@ -144,6 +144,7 @@ import {
   buildPersonIdentityKeySet,
   filterCandidatesNotInProcess,
   getApplicantPrimaryScore01,
+  shownScore,
   getCandidateId,
   getKanbanRowId,
   isPersonInIdentitySet,
@@ -723,7 +724,7 @@ const KanbanCard = ({
     match.email ?? ""
   );
   const rawScore = getApplicantPrimaryScore01(match);
-  const score = rawScore != null ? (rawScore * 100).toFixed(0) : "—";
+  const score = rawScore != null ? String(shownScore(rawScore)) : "—";
   const applicationSourceRaw = match.applicationSource ?? match.application_source;
   const isPersonalSource = isPersonalApplicationSource(applicationSourceRaw);
   const applicationSourceLabel = formatApplicationSourceBadge(applicationSourceRaw);
