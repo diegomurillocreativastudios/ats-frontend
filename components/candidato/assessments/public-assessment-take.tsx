@@ -32,6 +32,7 @@ import {
 } from "@/components/candidato/assessments/take-shared"
 import { useAutosave, type AutosavePending } from "@/components/candidato/assessments/use-autosave"
 import { useIntegrityTracking } from "@/components/candidato/assessments/use-integrity-tracking"
+import { ConsentScreen } from "@/components/candidato/assessments/consent-screen"
 import { useWebcam } from "@/components/candidato/assessments/use-webcam"
 import {
   WebcamConsentPanel,
@@ -52,6 +53,7 @@ import {
 import { AUTOSAVE_DEADLINE_FLUSH_MS } from "@/lib/candidato/autosave"
 import { isCandidateSafeAnswerComplete } from "@/lib/candidato/candidate-assessments"
 import { publicIntegrityEndpoint } from "@/lib/candidato/integrity-events"
+import { buildConsent, isConsentRequired, isConsentRequiredError } from "@/lib/candidato/consent"
 import { buildWebcamConsent, publicWebcamEndpoint, webcamErrorCode } from "@/lib/candidato/webcam"
 import {
   TAKE_TIMER_URGENT_MS,
@@ -59,7 +61,7 @@ import {
   firstUnansweredIndex,
 } from "@/lib/candidato/take-progress"
 
-type Phase = "loading" | "welcome" | "taking" | "confirm" | "done" | "gate"
+type Phase = "loading" | "welcome" | "consent" | "taking" | "confirm" | "done" | "gate"
 
 /** Errores que cierran la prueba (se muestra una pantalla de estado). */
 const CLOSING_CODES = new Set<PublicTakeErrorCode>([
@@ -112,6 +114,12 @@ export function PublicAssessmentTake({ token }: { token: string }) {
   const [consentChanged, setConsentChanged] = useState(false)
   // El backend apagó la webcam a mitad de camino (`webcam_disabled`): se sigue sin cámara.
   const [webcamOff, setWebcamOff] = useState(false)
+  // T2800: consentimiento general; se pide antes de la cámara y se manda con el inicio.
+  const [consentAccepted, setConsentAccepted] = useState(false)
+  const [consentNotice, setConsentNotice] = useState<"required" | "changed" | null>(null)
+  // Cambia al rechazarse el consentimiento: reinicia la pantalla (casilla desmarcada).
+  const [consentRound, setConsentRound] = useState(0)
+  const consentAcceptedRef = useRef(false)
   const attemptStarted = useRef(false)
   const snapshotNowRef = useRef<() => Promise<unknown>>(async () => null)
   const submitting = useRef(false)
@@ -302,6 +310,35 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     }
   }
 
+  /** El servidor pidió el consentimiento (409): se recarga el payload y se vuelve a la pantalla. */
+  const handleConsentRequired = async () => {
+    attemptStarted.current = false
+    consentAcceptedRef.current = false
+    setConsentAccepted(false)
+    setConsentRound((round) => round + 1)
+    const previousVersion = take?.consent?.textVersion
+    try {
+      const fresh = await getPublicTake(token)
+      setTake(fresh)
+      setConsentNotice(fresh.consent?.textVersion !== previousVersion ? "changed" : "required")
+      setPhase("consent")
+    } catch (error) {
+      handleError(error)
+    }
+  }
+
+  const handleAcceptConsent = () => {
+    consentAcceptedRef.current = true
+    setConsentAccepted(true)
+    setConsentNotice(null)
+    // Con cámara se pasa a su pantalla (el inicio se llama desde allí); sin ella se inicia ya.
+    if (webcamSettings) {
+      setPhase("welcome")
+      return
+    }
+    void handleStart(false)
+  }
+
   const handleStart = async (withCamera = webcamSettings != null) => {
     setIsBusy(true)
     setSaveError(null)
@@ -310,7 +347,11 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       const wasResume = take?.canResume === true
       if (!attemptStarted.current) {
         const consent = withCamera && webcamSettings ? buildWebcamConsent(webcamSettings) : null
-        const session = await startPublicTake(token, consent)
+        const generalConsent =
+          consentAcceptedRef.current && take?.consent && isConsentRequired(take.consent)
+            ? buildConsent(take.consent)
+            : null
+        const session = await startPublicTake(token, consent, generalConsent)
         attemptStarted.current = true
         const end = localDeadlineMs(session.deadlineAtUtc, session.serverNowUtc, session.remainingSeconds)
         if (end != null) setDeadline(end)
@@ -341,6 +382,10 @@ export function PublicAssessmentTake({ token }: { token: string }) {
       setIndex(firstUnansweredIndex(nextQuestions, nextConfirmed))
       setPhase("taking")
     } catch (error) {
+      if (isConsentRequiredError(error)) {
+        await handleConsentRequired()
+        return
+      }
       if (webcamErrorCode(error) === "webcam_consent_required") {
         attemptStarted.current = false
         await handleConsentChanged()
@@ -504,8 +549,29 @@ export function PublicAssessmentTake({ token }: { token: string }) {
     )
   }
 
+  if (phase === "consent" && take?.consent) {
+    return (
+      <Chrome>
+        <ConsentScreen
+          key={consentRound}
+          textVersion={take.consent.textVersion}
+          isPsychometric={take.assessmentKind === "psychometric"}
+          durationMinutes={take.durationMinutes}
+          hasWebcam={webcamSettings != null}
+          notice={consentNotice}
+          isBusy={isBusy}
+          onAccept={handleAcceptConsent}
+        />
+        {saveError ? (
+          <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
+        ) : null}
+      </Chrome>
+    )
+  }
+
   if (phase === "welcome" && take) {
     const hasQuestions = questions.length > 0
+    const needsConsent = isConsentRequired(take.consent) && !consentAccepted
     return (
       <Chrome>
         <section className={`${CARD} take-stagger gap-5`}>
@@ -546,7 +612,17 @@ export function PublicAssessmentTake({ token }: { token: string }) {
           {saveError ? (
             <p role="alert" className="font-sans text-sm text-destructive">{saveError}</p>
           ) : null}
-          {hasQuestions && webcamSettings ? (
+          {hasQuestions && needsConsent ? (
+            <div>
+              <Button
+                onClick={() => setPhase("consent")}
+                className="min-h-11 w-full px-6 sm:w-auto"
+                data-testid="assessment-consent-continue"
+              >
+                {tTake("consent.continue")}
+              </Button>
+            </div>
+          ) : hasQuestions && webcamSettings ? (
             <WebcamConsentPanel
               settings={webcamSettings}
               controls={webcam}

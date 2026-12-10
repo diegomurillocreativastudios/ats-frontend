@@ -2220,6 +2220,8 @@
       "detail": {
         "title": "Ergebnis von {name}",
         "attempt": "Versuch {number}",
+        "consentAccepted": "Einwilligung am {date} erteilt ({version})",
+        "consentMissing": "Keine Einwilligung erfasst",
         "scoring": {
           "scored": "Bewertet",
           "pending_review": "Ausstehende Prüfung",
@@ -8254,6 +8256,34 @@
       "answerRejected": "Diese Antwort konnte nicht gespeichert werden. Bitte beantworte sie erneut."
     },
     "integrityNotice": "Während des Tests wird Ihre Aktivität erfasst (Verlassen der Seite, Kopieren und Einfügen).",
+    "consent": {
+      "step": "Bevor Sie beginnen",
+      "title": "Einwilligung zur Durchführung des Tests",
+      "purposeTitle": "Wozu dieser Test dient",
+      "purpose": "Dieser Test ist Teil Ihres Auswahlverfahrens. Seine Ergebnisse helfen dem Recruiting-Team, Ihre Bewerbung zu beurteilen.",
+      "controlsTitle": "Was während des Tests kontrolliert wird",
+      "controlsIntro": "Während Sie den Test bearbeiten, gelten diese Kontrollen:",
+      "controls": {
+        "webcam": "Kamera: Es werden regelmäßig Fotos aufgenommen, um zu prüfen, dass Sie den Test selbst bearbeiten.",
+        "tab": "Tab: Das Verlassen dieser Seite wird erfasst.",
+        "clipboard": "Kopieren und Einfügen: Das Kopieren oder Einfügen von Inhalten wird erfasst.",
+        "questionTime": "Zeit pro Frage: Es wird gemessen, wie lange Sie für jede Frage brauchen.",
+        "autosave": "Automatisches Speichern: Ihre Antworten werden beim Fortfahren automatisch gespeichert.",
+        "timeLimit": "Zeitlimit: Sie haben {minutes} Minuten, und die Uhr läuft nach dem Start weiter."
+      },
+      "usageTitle": "Verwendung des Ergebnisses und Datenschutz",
+      "usage": "Das Ergebnis und die Aufzeichnungen des Tests sieht nur das Recruiting-Team des Unternehmens; sie werden für die Dauer des Auswahlverfahrens aufbewahrt.",
+      "privacy": "Sie können Ihre Rechte auf Auskunft, Berichtigung, Löschung und Widerspruch gemäß unserer <link>Datenschutzerklärung</link> ausüben.",
+      "psychometricTitle": "Zu den Fragen",
+      "psychometric": "Es gibt keine richtigen oder falschen Antworten; das Ergebnis dient nur zur Orientierung.",
+      "checkbox": "Ich habe die Bedingungen dieses Tests gelesen und akzeptiere sie.",
+      "version": "Textversion: {version}",
+      "acceptStart": "Akzeptieren und starten",
+      "acceptContinue": "Akzeptieren und fortfahren",
+      "continue": "Weiter",
+      "required": "Sie müssen die Bedingungen akzeptieren, um den Test zu bearbeiten.",
+      "changed": "Die Bedingungen haben sich geändert. Lesen Sie sie und akzeptieren Sie sie erneut, um fortzufahren."
+    },
     "resume": {
       "notice": "Dein Test wurde wegen Zeitablaufs unterbrochen. Du kannst mit den offenen Fragen fortfahren; bereits beantwortete Fragen lassen sich nicht mehr ändern.",
       "button": "Fortfahren"

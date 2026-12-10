@@ -4,6 +4,11 @@ import { apiClient } from "@/lib/api"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 import type { CandidateQuestionOption } from "@/lib/candidato/candidate-assessments"
+import {
+  normalizeConsentSettings,
+  type AssessmentConsent,
+  type AssessmentConsentSettings,
+} from "@/lib/candidato/consent"
 import { normalizeWebcamSettings, startBody, type WebcamConsent, type WebcamTakeSettings } from "@/lib/candidato/webcam"
 
 /**
@@ -71,6 +76,8 @@ export interface PublicTake {
   lockedIds: string[]
   /** Webcam: `null` = sin cámara (flujo de siempre). */
   webcam: WebcamTakeSettings | null
+  /** T2800: consentimiento general; `null` = el backend no lo manda (no se pide). */
+  consent: AssessmentConsentSettings | null
 }
 
 export interface PublicTakeSession {
@@ -278,6 +285,7 @@ export function normalizePublicTake(raw: unknown): PublicTake | null {
     answers,
     lockedIds,
     webcam: normalizeWebcamSettings(r.webcam),
+    consent: normalizeConsentSettings(r.consent),
   }
 }
 
@@ -300,13 +308,14 @@ export async function getPublicTake(token: string): Promise<PublicTake> {
 export async function startPublicTake(
   token: string,
   consent: WebcamConsent | null = null,
+  generalConsent: AssessmentConsent | null = null,
 ): Promise<PublicTakeSession> {
   // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
   const r =
     rec(
       await apiClient.request(takePath(token, "/start"), {
         method: "POST",
-        body: startBody(consent),
+        body: startBody(consent, generalConsent),
         headers: takeDeviceHeaders(),
       }),
     ) ?? {}

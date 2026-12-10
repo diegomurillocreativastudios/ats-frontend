@@ -2220,6 +2220,8 @@
       "detail": {
         "title": "Resultado de {name}",
         "attempt": "Intento {number}",
+        "consentAccepted": "Consentimiento aceptado el {date} ({version})",
+        "consentMissing": "Sin consentimiento registrado",
         "scoring": {
           "scored": "Calificado",
           "pending_review": "Pendiente de revisión",
@@ -8254,6 +8256,34 @@
       "answerRejected": "No pudimos guardar esta respuesta. Vuelve a responderla."
     },
     "integrityNotice": "Durante la prueba se registra la actividad (salidas de la página, copiar y pegar).",
+    "consent": {
+      "step": "Antes de empezar",
+      "title": "Consentimiento para realizar la prueba",
+      "purposeTitle": "Para qué sirve esta prueba",
+      "purpose": "Esta prueba forma parte de tu proceso de selección. Sus resultados ayudan al equipo de reclutamiento a evaluar tu candidatura.",
+      "controlsTitle": "Qué se controla durante la prueba",
+      "controlsIntro": "Mientras la realizas se aplican estos controles:",
+      "controls": {
+        "webcam": "Cámara: se toman fotos periódicas para verificar que eres tú quien la realiza.",
+        "tab": "Pestaña: se registran las salidas de esta página.",
+        "clipboard": "Copiar y pegar: se registra cuando copias o pegas contenido.",
+        "questionTime": "Tiempo por pregunta: se mide cuánto tardas en responder cada una.",
+        "autosave": "Autoguardado: tus respuestas se guardan solas mientras avanzas.",
+        "timeLimit": "Tiempo límite: tienes {minutes} minutos y el reloj no se detiene una vez que empiezas."
+      },
+      "usageTitle": "Uso del resultado y privacidad",
+      "usage": "El resultado y los registros de la prueba solo los ve el equipo de reclutamiento de la empresa y se conservan mientras dure el proceso de selección.",
+      "privacy": "Puedes ejercer tus derechos de acceso, rectificación, cancelación y oposición según nuestro <link>aviso de privacidad</link>.",
+      "psychometricTitle": "Sobre las preguntas",
+      "psychometric": "No hay respuestas correctas ni incorrectas; el resultado es orientativo.",
+      "checkbox": "He leído y acepto las condiciones de esta prueba.",
+      "version": "Versión del texto: {version}",
+      "acceptStart": "Aceptar y comenzar",
+      "acceptContinue": "Aceptar y continuar",
+      "continue": "Continuar",
+      "required": "Debes aceptar las condiciones para realizar la prueba.",
+      "changed": "Las condiciones cambiaron. Léelas y acéptalas de nuevo para continuar."
+    },
     "resume": {
       "notice": "Tu prueba se interrumpió por tiempo. Puedes continuar con las preguntas que te faltaron; las que ya respondiste no se pueden cambiar.",
       "button": "Continuar"

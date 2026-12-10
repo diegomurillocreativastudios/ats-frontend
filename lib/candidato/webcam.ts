@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api"
+import type { AssessmentConsent } from "@/lib/candidato/consent"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
 
 /**
@@ -200,9 +201,15 @@ export function buildWebcamConsent(settings: WebcamTakeSettings): WebcamConsent 
   return { accepted: true, textVersion: settings.consentTextVersion }
 }
 
-/** Cuerpo de `start`: con consentimiento lo lleva; sin cámara sigue siendo `{}` como hoy. */
-export function startBody(consent: WebcamConsent | null): string {
-  return JSON.stringify(consent ? { webcamConsent: consent } : {})
+/**
+ * Cuerpo de `start`: lleva el consentimiento general (T2800) y, solo con cámara, el de la cámara.
+ * Sin ninguno sigue siendo `{}` como hoy.
+ */
+export function startBody(webcamConsent: WebcamConsent | null, consent: AssessmentConsent | null = null): string {
+  return JSON.stringify({
+    ...(consent ? { consent } : {}),
+    ...(webcamConsent ? { webcamConsent } : {}),
+  })
 }
 
 export const publicWebcamEndpoint = (token: string) =>

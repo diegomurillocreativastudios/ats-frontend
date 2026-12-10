@@ -3,6 +3,7 @@ import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
 import { retryOnConflict } from "@/lib/candidato/retry-conflict"
 import { takeDeviceHeaders } from "@/lib/candidato/take-device"
+import { normalizeConsentSettings, type AssessmentConsent } from "@/lib/candidato/consent"
 import { normalizeWebcamSettings, startBody, type WebcamConsent } from "@/lib/candidato/webcam"
 import type {
   CandidateAssessmentAssignmentDetail,
@@ -394,6 +395,7 @@ export function normalizeCandidateAssessmentTakePayload(
     questions,
     session,
     webcam: normalizeWebcamSettings(record.webcam ?? record.Webcam),
+    consent: normalizeConsentSettings(record.consent ?? record.Consent),
   }
 }
 
@@ -474,11 +476,12 @@ export async function getMyAssessmentTake(
 export async function startOrResumeMyAssessmentSession(
   assignmentId: string,
   consent: WebcamConsent | null = null,
+  generalConsent: AssessmentConsent | null = null,
 ): Promise<CandidateAssessmentSession> {
   // T2799: el id de dispositivo viaja solo por el BFF (nunca en una llamada directa).
   const raw = await apiClient.request(
     `${ASSIGNMENTS_PATH}/${encodeURIComponent(assignmentId)}/sessions`,
-    { method: "POST", body: startBody(consent), headers: takeDeviceHeaders() },
+    { method: "POST", body: startBody(consent, generalConsent), headers: takeDeviceHeaders() },
   )
   const session = normalizeCandidateAssessmentSession(raw)
   if (!session) {

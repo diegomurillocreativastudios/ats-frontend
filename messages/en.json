@@ -2220,6 +2220,8 @@
       "detail": {
         "title": "Result for {name}",
         "attempt": "Attempt {number}",
+        "consentAccepted": "Consent accepted on {date} ({version})",
+        "consentMissing": "No consent recorded",
         "scoring": {
           "scored": "Graded",
           "pending_review": "Pending review",
@@ -8254,6 +8256,34 @@
       "answerRejected": "We couldn't save this answer. Please answer it again."
     },
     "integrityNotice": "Your activity during the test is recorded (leaving the page, copying and pasting).",
+    "consent": {
+      "step": "Before you start",
+      "title": "Consent to take the test",
+      "purposeTitle": "What this test is for",
+      "purpose": "This test is part of your selection process. Its results help the recruiting team assess your application.",
+      "controlsTitle": "What is monitored during the test",
+      "controlsIntro": "While you take it, these controls apply:",
+      "controls": {
+        "webcam": "Camera: periodic photos are taken to check that it is you taking the test.",
+        "tab": "Tab: leaving this page is recorded.",
+        "clipboard": "Copy and paste: copying or pasting content is recorded.",
+        "questionTime": "Time per question: how long you take to answer each one is measured.",
+        "autosave": "Autosave: your answers are saved automatically as you go.",
+        "timeLimit": "Time limit: you have {minutes} minutes and the clock does not stop once you start."
+      },
+      "usageTitle": "Use of the result and privacy",
+      "usage": "The result and the test records are only seen by the company's recruiting team and are kept for the duration of the selection process.",
+      "privacy": "You can exercise your rights of access, rectification, cancellation and objection according to our <link>privacy notice</link>.",
+      "psychometricTitle": "About the questions",
+      "psychometric": "There are no right or wrong answers; the result is indicative.",
+      "checkbox": "I have read and accept the conditions of this test.",
+      "version": "Text version: {version}",
+      "acceptStart": "Accept and start",
+      "acceptContinue": "Accept and continue",
+      "continue": "Continue",
+      "required": "You must accept the conditions to take the test.",
+      "changed": "The conditions have changed. Read them and accept them again to continue."
+    },
     "resume": {
       "notice": "Your test was interrupted because time ran out. You can continue with the questions you missed; the ones you already answered can't be changed.",
       "button": "Continue"
