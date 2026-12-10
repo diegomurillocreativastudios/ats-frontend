@@ -89,7 +89,15 @@ export function KanbanCriteriaFilterBar({
     []
   )
 
-  const handleScoreText = (text: string) => {
+  /** Quita ceros a la izquierda, solo dígitos y tope 0–100. */
+  const sanitizePercentLike = (raw: string): string => {
+    const digits = raw.replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "")
+    if (digits === "") return ""
+    return String(Math.min(100, Math.max(0, Number(digits))))
+  }
+
+  const handleScoreText = (raw: string) => {
+    const text = sanitizePercentLike(raw)
     setScoreText(text)
     if (scoreTimer.current) clearTimeout(scoreTimer.current)
     scoreTimer.current = setTimeout(
@@ -97,11 +105,12 @@ export function KanbanCriteriaFilterBar({
       DEBOUNCE_MS
     )
   }
-  const handleYearsText = (text: string) => {
+  const handleYearsText = (raw: string) => {
+    const text = sanitizePercentLike(raw)
     setYearsText(text)
     if (yearsTimer.current) clearTimeout(yearsTimer.current)
     yearsTimer.current = setTimeout(
-      () => commitNumber("minYearsExperience", text),
+      () => commitNumber("minYearsExperience", text, 100),
       DEBOUNCE_MS
     )
   }
@@ -156,7 +165,7 @@ export function KanbanCriteriaFilterBar({
           <input
             id="kanban-filter-score"
             type="number"
-            inputMode="decimal"
+            inputMode="numeric"
             min={0}
             max={100}
             step={1}
@@ -174,8 +183,9 @@ export function KanbanCriteriaFilterBar({
           <input
             id="kanban-filter-years"
             type="number"
-            inputMode="decimal"
+            inputMode="numeric"
             min={0}
+            max={100}
             step={1}
             value={yearsText}
             onChange={(e) => handleYearsText(e.target.value)}
