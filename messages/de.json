@@ -114,6 +114,7 @@
     "dataProtectionLaws": "Datenschutzgesetze",
     "vacancyTypes": "Vakanztypen",
     "aiCostAudit": "KI-Kosten",
+    "metricsAlerts": "Metriken und Alarme",
     "backgroundJobs": "Hintergrundjobs"
   },
   "Topbar": {
@@ -536,6 +537,10 @@
       "aiCost": {
         "title": "KI-Kostenprüfung",
         "description": "Geschätzte KI-Ausgaben pro Modul und Detail je Einheit"
+      },
+      "metricsAlerts": {
+        "title": "Metriken und Alarme",
+        "description": "Tägliche KI-Aufrufe und automatische Hinweise bei Fehlern oder Langsamkeit"
       }
     },
     "root": {
@@ -7411,6 +7416,66 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metriken und Alarme",
+        "description": "Tägliche KI-Aufrufe und automatische Hinweise, wenn Fehler oder Latenz die Schwellenwerte überschreiten.",
+        "refresh": "Aktualisieren"
+      },
+      "filters": {
+        "from": "Von",
+        "to": "Bis",
+        "apply": "Anwenden",
+        "clear": "Zurücksetzen"
+      },
+      "summary": {
+        "ariaLabel": "Gesamtwerte im Zeitraum",
+        "totalCalls": "Aufrufe gesamt",
+        "failedCalls": "Fehlgeschlagene Aufrufe",
+        "failureRate": "Fehlerrate",
+        "averageDuration": "Durchschnittliche Dauer",
+        "maxDuration": "Maximale Dauer",
+        "period": "Zeitraum"
+      },
+      "charts": {
+        "callsTitle": "Aufrufe pro Tag",
+        "callsTotal": "Gesamt",
+        "callsFailed": "Fehlgeschlagen",
+        "latencyTitle": "Durchschnittliche Dauer pro Tag",
+        "latencyAverage": "Durchschnittliche Dauer",
+        "emptyTitle": "Keine Aufrufe in diesem Zeitraum",
+        "emptyDescription": "Für den gewählten Zeitraum liegen keine KI-Aufrufe vor."
+      },
+      "alerts": {
+        "title": "Automatische Alarme",
+        "ariaList": "Liste der automatischen Alarme",
+        "emptyTitle": "Keine aktuellen Alarme",
+        "emptyDescription": "In den letzten 7 Tagen gibt es keine offenen oder gelösten Alarme.",
+        "columns": {
+          "alert": "Alarm",
+          "status": "Status",
+          "observed": "Beobachtet",
+          "threshold": "Schwellenwert",
+          "openedAt": "Geöffnet",
+          "resolvedAt": "Gelöst"
+        },
+        "status": {
+          "open": "Offen",
+          "resolved": "Gelöst"
+        },
+        "codes": {
+          "ai_failure_rate": "KI-Aufrufe schlagen über dem Schwellenwert fehl.",
+          "ai_latency": "KI-Aufrufe sind langsamer als der Schwellenwert."
+        }
+      },
+      "errors": {
+        "invalidRange": "Das Startdatum muss vor oder am Enddatum liegen.",
+        "forbidden": "Sie haben keine Administratorberechtigung für diesen Bereich.",
+        "usage": "Die Nutzungsmetriken konnten nicht geladen werden.",
+        "alerts": "Die automatischen Alarme konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
+      }
     },
     "aiCost": {
       "page": {

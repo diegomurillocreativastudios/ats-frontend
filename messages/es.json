@@ -114,6 +114,7 @@
     "softSkills": "Habilidades blandas",
     "dataProtectionLaws": "Leyes de protección de datos",
     "aiCostAudit": "Costos de IA",
+    "metricsAlerts": "Métricas y alertas",
     "backgroundJobs": "Jobs en segundo plano"
   },
   "Topbar": {
@@ -536,6 +537,10 @@
       "aiCost": {
         "title": "Auditoría de costos de IA",
         "description": "Gasto estimado de IA por módulo y detalle por unidad"
+      },
+      "metricsAlerts": {
+        "title": "Métricas y alertas",
+        "description": "Uso diario de llamadas de IA y avisos automáticos de fallos o lentitud"
       }
     },
     "root": {
@@ -7411,6 +7416,66 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Métricas y alertas",
+        "description": "Uso diario de las llamadas de IA y avisos automáticos cuando aumentan los fallos o la lentitud.",
+        "refresh": "Actualizar"
+      },
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta",
+        "apply": "Aplicar",
+        "clear": "Limpiar"
+      },
+      "summary": {
+        "ariaLabel": "Totales del periodo",
+        "totalCalls": "Llamadas totales",
+        "failedCalls": "Llamadas fallidas",
+        "failureRate": "Tasa de fallo",
+        "averageDuration": "Duración media",
+        "maxDuration": "Duración máxima",
+        "period": "Periodo"
+      },
+      "charts": {
+        "callsTitle": "Llamadas por día",
+        "callsTotal": "Totales",
+        "callsFailed": "Fallidas",
+        "latencyTitle": "Duración media por día",
+        "latencyAverage": "Duración media",
+        "emptyTitle": "Sin llamadas en este periodo",
+        "emptyDescription": "No hay registros de llamadas de IA para el rango seleccionado."
+      },
+      "alerts": {
+        "title": "Avisos automáticos",
+        "ariaList": "Lista de avisos automáticos",
+        "emptyTitle": "Sin avisos recientes",
+        "emptyDescription": "No hay avisos abiertos ni resueltos en los últimos 7 días.",
+        "columns": {
+          "alert": "Aviso",
+          "status": "Estado",
+          "observed": "Observado",
+          "threshold": "Umbral",
+          "openedAt": "Abierto",
+          "resolvedAt": "Resuelto"
+        },
+        "status": {
+          "open": "Abierto",
+          "resolved": "Resuelto"
+        },
+        "codes": {
+          "ai_failure_rate": "Las llamadas de IA están fallando por encima del umbral.",
+          "ai_latency": "Las llamadas de IA están más lentas que el umbral."
+        }
+      },
+      "errors": {
+        "invalidRange": "La fecha inicial debe ser anterior o igual a la fecha final.",
+        "forbidden": "No tienes permisos de administrador para ver esta sección.",
+        "usage": "No pudimos cargar las métricas de uso.",
+        "alerts": "No pudimos cargar los avisos automáticos.",
+        "retry": "Reintentar"
+      }
     },
     "aiCost": {
       "page": {

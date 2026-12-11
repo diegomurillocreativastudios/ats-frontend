@@ -137,6 +137,11 @@ describe("admin portal nav", () => {
     ).toBe("presentationReminders")
     expect(
       resolveAdminPortalNavLabelKey(
+        "/portal-admin/administracion/metricas-alertas",
+      ),
+    ).toBe("metricsAlerts")
+    expect(
+      resolveAdminPortalNavLabelKey(
         "/portal-admin/administracion/jobs-segundo-plano",
       ),
     ).toBe("backgroundJobs")
@@ -191,6 +196,17 @@ describe("admin portal nav", () => {
       {
         href: "/portal-admin/administracion/recordatorios-presentacion",
         labelKey: "presentationReminders",
+      },
+    ])
+    expect(
+      resolveAdminPortalBreadcrumbTrail(
+        "/portal-admin/administracion/metricas-alertas",
+      ),
+    ).toEqual([
+      { href: "/portal-admin/administracion", labelKey: "administration" },
+      {
+        href: "/portal-admin/administracion/metricas-alertas",
+        labelKey: "metricsAlerts",
       },
     ])
     expect(

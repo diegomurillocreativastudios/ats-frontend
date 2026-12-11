@@ -114,6 +114,7 @@
     "dataProtectionLaws": "Lois de protection des données",
     "vacancyTypes": "Types de poste",
     "aiCostAudit": "Coûts IA",
+    "metricsAlerts": "Métriques et alertes",
     "backgroundJobs": "Tâches en arrière-plan"
   },
   "Topbar": {
@@ -536,6 +537,10 @@
       "aiCost": {
         "title": "Audit des coûts IA",
         "description": "Dépenses IA estimées par module et détail par unité"
+      },
+      "metricsAlerts": {
+        "title": "Métriques et alertes",
+        "description": "Utilisation quotidienne des appels IA et alertes automatiques d'erreur ou de lenteur"
       }
     },
     "root": {
@@ -7411,6 +7416,66 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Métriques et alertes",
+        "description": "Utilisation quotidienne des appels IA et alertes automatiques en cas d'erreurs ou de lenteur.",
+        "refresh": "Actualiser"
+      },
+      "filters": {
+        "from": "Du",
+        "to": "Au",
+        "apply": "Appliquer",
+        "clear": "Effacer"
+      },
+      "summary": {
+        "ariaLabel": "Totaux de la période",
+        "totalCalls": "Appels totaux",
+        "failedCalls": "Appels échoués",
+        "failureRate": "Taux d'échec",
+        "averageDuration": "Durée moyenne",
+        "maxDuration": "Durée maximale",
+        "period": "Période"
+      },
+      "charts": {
+        "callsTitle": "Appels par jour",
+        "callsTotal": "Totaux",
+        "callsFailed": "Échoués",
+        "latencyTitle": "Durée moyenne par jour",
+        "latencyAverage": "Durée moyenne",
+        "emptyTitle": "Aucun appel sur cette période",
+        "emptyDescription": "Aucun enregistrement d'appel IA pour la plage sélectionnée."
+      },
+      "alerts": {
+        "title": "Alertes automatiques",
+        "ariaList": "Liste des alertes automatiques",
+        "emptyTitle": "Aucune alerte récente",
+        "emptyDescription": "Aucune alerte ouverte ou résolue au cours des 7 derniers jours.",
+        "columns": {
+          "alert": "Alerte",
+          "status": "Statut",
+          "observed": "Observé",
+          "threshold": "Seuil",
+          "openedAt": "Ouverte",
+          "resolvedAt": "Résolue"
+        },
+        "status": {
+          "open": "Ouverte",
+          "resolved": "Résolue"
+        },
+        "codes": {
+          "ai_failure_rate": "Les appels IA échouent au-dessus du seuil.",
+          "ai_latency": "Les appels IA sont plus lents que le seuil."
+        }
+      },
+      "errors": {
+        "invalidRange": "La date de début doit être antérieure ou égale à la date de fin.",
+        "forbidden": "Vous n'avez pas les droits d'administrateur pour voir cette section.",
+        "usage": "Impossible de charger les métriques d'utilisation.",
+        "alerts": "Impossible de charger les alertes automatiques.",
+        "retry": "Réessayer"
+      }
     },
     "aiCost": {
       "page": {

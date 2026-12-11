@@ -60,6 +60,10 @@ export const ADMIN_PORTAL_NAV_ITEMS = [
         labelKey: "aiCostAudit",
       },
       {
+        href: "/portal-admin/administracion/metricas-alertas",
+        labelKey: "metricsAlerts",
+      },
+      {
         href: "/portal-admin/administracion/jobs-segundo-plano",
         labelKey: "backgroundJobs",
       },

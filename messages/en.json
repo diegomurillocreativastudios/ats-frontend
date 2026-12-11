@@ -114,6 +114,7 @@
     "dataProtectionLaws": "Data protection laws",
     "vacancyTypes": "Vacancy types",
     "aiCostAudit": "AI costs",
+    "metricsAlerts": "Metrics and alerts",
     "backgroundJobs": "Background jobs"
   },
   "Topbar": {
@@ -536,6 +537,10 @@
       "aiCost": {
         "title": "AI cost audit",
         "description": "Estimated AI spend per module and per-unit detail"
+      },
+      "metricsAlerts": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic failure or latency alerts"
       }
     },
     "root": {
@@ -7411,6 +7416,66 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic alerts when failures or latency exceed thresholds.",
+        "refresh": "Refresh"
+      },
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "summary": {
+        "ariaLabel": "Period totals",
+        "totalCalls": "Total calls",
+        "failedCalls": "Failed calls",
+        "failureRate": "Failure rate",
+        "averageDuration": "Average duration",
+        "maxDuration": "Max duration",
+        "period": "Period"
+      },
+      "charts": {
+        "callsTitle": "Calls per day",
+        "callsTotal": "Total",
+        "callsFailed": "Failed",
+        "latencyTitle": "Average duration per day",
+        "latencyAverage": "Average duration",
+        "emptyTitle": "No calls in this period",
+        "emptyDescription": "There are no AI call records for the selected range."
+      },
+      "alerts": {
+        "title": "Automatic alerts",
+        "ariaList": "Automatic alerts list",
+        "emptyTitle": "No recent alerts",
+        "emptyDescription": "There are no open or resolved alerts in the last 7 days.",
+        "columns": {
+          "alert": "Alert",
+          "status": "Status",
+          "observed": "Observed",
+          "threshold": "Threshold",
+          "openedAt": "Opened",
+          "resolvedAt": "Resolved"
+        },
+        "status": {
+          "open": "Open",
+          "resolved": "Resolved"
+        },
+        "codes": {
+          "ai_failure_rate": "AI calls are failing above the threshold.",
+          "ai_latency": "AI calls are slower than the threshold."
+        }
+      },
+      "errors": {
+        "invalidRange": "Start date must be on or before end date.",
+        "forbidden": "You do not have administrator permissions to view this section.",
+        "usage": "We could not load usage metrics.",
+        "alerts": "We could not load automatic alerts.",
+        "retry": "Retry"
+      }
     },
     "aiCost": {
       "page": {

@@ -32,7 +32,9 @@ guatemalan
 honduran
 hondurena
 hondureno
+metricas
 mexican
+milisegundos
 nicaraguan
 nicaraguense
 panamanian
