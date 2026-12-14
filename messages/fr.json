@@ -2470,7 +2470,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2512,7 +2511,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères.",
-        "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %."
+        "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %.",
+        "autoAssignStageId": "L'étape choisie pour l'envoi automatique n'est pas valide. Choisissez-en une autre."
       }
     },
     "durationEstimate": {
@@ -6106,8 +6106,6 @@
         "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez.",
         "invalid_language": "Choisissez Español ou English comme langue de l’e-mail."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6155,7 +6153,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Envoyé à cette étape"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6296,6 +6295,20 @@
         "vacancy_closed": "L'offre est fermée.",
         "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez.",
         "invalid_language": "Choisissez Español ou English comme langue de l’e-mail."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Envoyer automatiquement lorsque le candidat entre à l'étape",
+      "stageLabel": "Étape d'envoi automatique",
+      "defaultOption": "Par défaut (avant l'entretien)",
+      "defaultOptionNamed": "Par défaut ({stage})",
+      "unknownStage": "Étape configurée",
+      "noInterviewStageHint": "Le poste n'a pas d'étape d'entretien ; rien ne sera envoyé automatiquement.",
+      "errors": {
+        "failed": "Impossible d'enregistrer l'envoi automatique. Réessayez.",
+        "stageInvalid": "L'étape choisie n'est pas valide pour l'envoi automatique. Choisissez-en une autre.",
+        "linkMissing": "Le test n'est plus lié à ce poste.",
+        "forbidden": "Vous n'avez pas l'autorisation de modifier l'envoi automatique."
       }
     }
   },
@@ -8109,8 +8122,7 @@
         "minutesInvalid": "Doit être d'au moins {min} min.",
         "attempts": "Tentatives",
         "attemptsInvalid": "Doit être un nombre entier supérieur ou égal à 1.",
-        "autoAssignLabel": "Envoi",
-        "autoAssign": "Envoyer automatiquement quand le candidat entre à l'étape des entretiens"
+        "autoAssignLabel": "Envoi"
       },
       "uncoveredHeading": "Traits qu'aucun test ne mesure",
       "fields": {
@@ -8155,7 +8167,6 @@
         "inactive": "Désactivé"
       },
       "measuredAs": "mesuré comme {scale} : {level}",
-      "autoAssign": "Envoyer automatiquement à l'étape des entretiens",
       "remove": "Retirer",
       "stopSending": "Ne plus envoyer aux nouveaux candidats",
       "sentHint": "Déjà envoyé à des candidats : il ne peut pas être retiré, seulement arrêté pour les nouveaux candidats.",
@@ -8186,7 +8197,9 @@
       "aiUnavailable": "L'IA n'a pas pu répondre. Réessayez.",
       "durationBelowMinimum": "Les minutes sont inférieures au minimum du test.",
       "validation": "Vérifiez les champs signalés.",
-      "generic": "Impossible de terminer l'action. Réessayez."
+      "generic": "Impossible de terminer l'action. Réessayez.",
+      "stageInvalid": "L'étape choisie pour l'envoi automatique n'est pas valide.",
+      "linkMissing": "Le test n'est plus lié au poste."
     },
     "fieldErrors": {
       "required": "Ce champ est obligatoire.",

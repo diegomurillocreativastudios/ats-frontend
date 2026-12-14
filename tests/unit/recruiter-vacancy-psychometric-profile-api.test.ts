@@ -16,7 +16,6 @@ import {
   requestPsychometricAiDraft,
   requestPsychometricTestRecommendation,
   saveManualPsychometricDraft,
-  setVacancyAssessmentAutoAssign,
 } from "@/lib/api/recruiter-vacancy-psychometric-profile"
 
 vi.mock("@/lib/api", () => ({
@@ -306,15 +305,23 @@ describe("endpoints", () => {
     expect(del).toHaveBeenCalledWith(`${BASE}/tests/link%201`)
   })
 
-  it("3.9 y 3.10 usan los endpoints existentes", async () => {
+  it("3.9 usa el endpoint existente", async () => {
     del.mockResolvedValue({})
-    patch.mockResolvedValue({})
     await deactivateVacancyAssessmentLink(VACANCY, "l1")
     expect(del).toHaveBeenCalledWith(`/api/recruiter/vacancies/${VACANCY}/assessments/l1`)
-    await setVacancyAssessmentAutoAssign(VACANCY, "l1", true)
-    expect(patch).toHaveBeenCalledWith(`/api/recruiter/vacancies/${VACANCY}/assessments/l1/auto-assign`, {
-      autoAssign: true,
-    })
+  })
+
+  it("POST 3.7 manda autoAssignStageId solo si viene (null = default)", async () => {
+    post.mockResolvedValue(DTO)
+    await acceptPsychometricTests(VACANCY, [
+      { testId: "a", autoAssign: true, autoAssignStageId: "s1" },
+      { testId: "b", autoAssign: true, autoAssignStageId: null },
+      { testId: "c", autoAssign: true },
+    ])
+    const items = post.mock.calls.at(-1)?.[1].items
+    expect(items[0].autoAssignStageId).toBe("s1")
+    expect(items[1]).toHaveProperty("autoAssignStageId", null)
+    expect(items[2]).not.toHaveProperty("autoAssignStageId")
   })
 })
 

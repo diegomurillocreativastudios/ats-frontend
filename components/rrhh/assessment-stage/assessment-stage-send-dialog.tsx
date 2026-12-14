@@ -44,17 +44,36 @@ function localInputToUtcIso(value: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
 }
 
+function isForTargetStage(option: AssessmentOption, targetStageId: string | null): boolean {
+  return targetStageId !== null && option.effectiveAutoAssignStage?.id === targetStageId
+}
+
+/** Pruebas de la etapa destino primero; el resto conserva el orden del backend. */
+function sortOptionsForStage(
+  options: readonly AssessmentOption[],
+  targetStageId: string | null,
+): AssessmentOption[] {
+  if (targetStageId === null) return [...options]
+  return [
+    ...options.filter((o) => isForTargetStage(o, targetStageId)),
+    ...options.filter((o) => !isForTargetStage(o, targetStageId)),
+  ]
+}
+
 export function AssessmentStageSendDialog({
   prompt: initial,
   onClose,
   vacancyId = null,
   candidateProfileId = null,
+  targetStageId = null,
 }: {
   prompt: AssessmentPrompt
   onClose: () => void
   /** Para enlazar "Ver resultados" a la suite; sin ellos el enlace no se muestra. */
   vacancyId?: string | null
   candidateProfileId?: string | null
+  /** Etapa destino del movimiento: sus pruebas (etapa efectiva = esta) se destacan y van primero. */
+  targetStageId?: string | null
 }) {
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
   const tResume = useTranslations("PruebasPortal.tracking.resume")
@@ -222,7 +241,7 @@ export function AssessmentStageSendDialog({
         </div>
       ) : null}
       <ul className="space-y-3">
-        {prompt.options.map((o) => {
+        {sortOptionsForStage(prompt.options, targetStageId).map((o) => {
           const link = links[o.linkId]
           const warn = warning(o)
           const busy = busyId === o.linkId
@@ -235,6 +254,14 @@ export function AssessmentStageSendDialog({
                     {t(`states.${o.state}`)}
                     {o.autoAssigned ? ` · ${t("autoAssigned")}` : ""}
                   </p>
+                  {isForTargetStage(o, targetStageId) ? (
+                    <span
+                      data-testid="stage-target-badge"
+                      className="mt-1 inline-flex w-fit items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-900"
+                    >
+                      {t("forThisStage")}
+                    </span>
+                  ) : null}
                   <InvitationDeliveryBadge invitation={o.invitation} className="mt-1" />
                   {o.lastAttemptTimedOut ? (
                     <span

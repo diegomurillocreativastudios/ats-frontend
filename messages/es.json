@@ -2470,7 +2470,6 @@
         "heading": "Enviar a candidatos",
         "lead": "La evaluación está publicada y vinculada a la vacante.",
         "sendNow": "Enviar ahora a los candidatos",
-        "autoAssign": "Activar asignación automática",
         "backToTests": "Volver a Pruebas"
       },
       "actions": {
@@ -2512,7 +2511,8 @@
         "passingScorePercent": "La nota mínima debe estar entre 0 y 100 %.",
         "instructions": "Las instrucciones no pueden superar 2000 caracteres.",
         "generationNotes": "Las indicaciones no pueden superar 1000 caracteres.",
-        "competencyDifficultyMix": "Cada mezcla de dificultad debe tener porcentajes entre 0 y 100 que sumen 100 %."
+        "competencyDifficultyMix": "Cada mezcla de dificultad debe tener porcentajes entre 0 y 100 que sumen 100 %.",
+        "autoAssignStageId": "La etapa elegida para el envío automático no es válida. Elige otra."
       }
     },
     "durationEstimate": {
@@ -6106,8 +6106,6 @@
         "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
         "invalid_language": "Elige Español o English como idioma del correo."
       },
-      "autoAssignToggle": "Enviar automáticamente al entrar a la etapa de pruebas",
-      "autoAssignFailed": "No se pudo cambiar el envío automático.",
       "regenerateLink": "Copiar enlace nuevo",
       "regenerateWarning": "Genera un enlace nuevo; el anterior dejará de funcionar.",
       "bulk": {
@@ -6155,7 +6153,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Se envía en esta etapa"
     },
     "candidateApplicationHistory": {
       "title": "Historial de aplicaciones",
@@ -6296,6 +6295,20 @@
         "vacancy_closed": "La vacante está cerrada.",
         "assignment_batch_rejected": "No se pudo asignar la prueba. Revisa la vacante e inténtalo de nuevo.",
         "invalid_language": "Elige Español o English como idioma del correo."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Enviar automáticamente cuando el candidato entre a",
+      "stageLabel": "Etapa de envío automático",
+      "defaultOption": "Por defecto (anterior a la entrevista)",
+      "defaultOptionNamed": "Por defecto ({stage})",
+      "unknownStage": "Etapa configurada",
+      "noInterviewStageHint": "La vacante no tiene etapa de entrevista; no se enviará automáticamente.",
+      "errors": {
+        "failed": "No pudimos guardar el envío automático. Intenta de nuevo.",
+        "stageInvalid": "La etapa elegida no es válida para el envío automático. Elige otra.",
+        "linkMissing": "La prueba ya no está vinculada a esta vacante.",
+        "forbidden": "No tienes permiso para cambiar el envío automático."
       }
     }
   },
@@ -8109,8 +8122,7 @@
         "minutesInvalid": "Debe ser al menos {min} min.",
         "attempts": "Intentos",
         "attemptsInvalid": "Debe ser un número entero mayor o igual a 1.",
-        "autoAssignLabel": "Envío",
-        "autoAssign": "Enviar automáticamente cuando el candidato entre a la etapa de entrevistas"
+        "autoAssignLabel": "Envío"
       },
       "uncoveredHeading": "Rasgos que ninguna prueba mide",
       "fields": {
@@ -8155,7 +8167,6 @@
         "inactive": "Desactivada"
       },
       "measuredAs": "medido como {scale}: {level}",
-      "autoAssign": "Enviar automáticamente en la etapa de entrevistas",
       "remove": "Quitar",
       "stopSending": "Dejar de enviar a candidatos nuevos",
       "sentHint": "Ya se envió a candidatos: no se puede quitar, solo dejar de enviarla a nuevos.",
@@ -8186,7 +8197,9 @@
       "aiUnavailable": "La IA no pudo responder. Intenta de nuevo.",
       "durationBelowMinimum": "Los minutos están por debajo del mínimo de la prueba.",
       "validation": "Revisa los campos marcados.",
-      "generic": "No pudimos completar la acción. Intenta de nuevo."
+      "generic": "No pudimos completar la acción. Intenta de nuevo.",
+      "stageInvalid": "La etapa elegida para el envío automático no es válida.",
+      "linkMissing": "La prueba ya no está vinculada a la vacante."
     },
     "fieldErrors": {
       "required": "Este campo es obligatorio.",

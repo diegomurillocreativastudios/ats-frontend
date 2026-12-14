@@ -28,7 +28,14 @@ export function initialStepForDraft(draft: { status: WizardDraftStatus; currentS
 
 /** Errores del backend (`context.*`, `configuration.*`) que pertenecen a un paso, por campo. */
 export function fieldErrorsForStep(errors: readonly WizardFieldError[], step: WizardStepId): Record<string, string> {
-  const prefix = step === "context" ? "context." : step === "configuration" ? "configuration." : null
+  const prefix =
+    step === "context"
+      ? "context."
+      : step === "configuration"
+        ? "configuration."
+        : step === "application"
+          ? "application."
+          : null
   if (!prefix) return {}
   const result: Record<string, string> = {}
   for (const error of errors) {
@@ -57,6 +64,7 @@ export const WIZARD_FIELD_ERROR_KEYS = [
   "instructions",
   "generationNotes",
   "competencyDifficultyMix",
+  "autoAssignStageId",
 ] as const
 
 export type WizardFieldErrorKey = (typeof WIZARD_FIELD_ERROR_KEYS)[number]

@@ -1,5 +1,9 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import {
+  normalizeAutoAssignFields,
+  type AutoAssignStageRef,
+} from "@/lib/api/recruiter-assessment-stage-send"
+import {
   normalizeDurationEstimate,
   type AssessmentDurationEstimate,
 } from "@/lib/pruebas/duration-estimate"
@@ -64,7 +68,12 @@ export interface WizardConfiguration {
 export interface WizardConfig {
   context: WizardContext
   configuration: WizardConfiguration
-  application: { sendNow: boolean; autoAssign: boolean }
+  application: {
+    sendNow: boolean
+    autoAssign: boolean
+    /** Etapa del envío automático; `null` = default (anterior a la entrevista). */
+    autoAssignStageId: string | null
+  }
 }
 
 export interface WizardFieldError {
@@ -119,6 +128,8 @@ export interface VacancyAssessmentTabTest {
   linkId: string | null
   linkActive: boolean
   autoAssign: boolean
+  autoAssignStageId: string | null
+  effectiveAutoAssignStage: AutoAssignStageRef | null
 }
 
 export interface VacancyAssessmentTabDraft {
@@ -322,6 +333,7 @@ export function normalizeWizardConfig(raw: unknown): WizardConfig {
     application: {
       sendNow: application.sendNow === true,
       autoAssign: application.autoAssign === true,
+      autoAssignStageId: str(application.autoAssignStageId),
     },
   }
 }
@@ -354,6 +366,7 @@ export function normalizeVacancyAssessmentTab(raw: unknown): VacancyAssessmentTa
       const row = asRecord(item)
       const testId = str(row.testId)
       if (!testId) return null
+      const normalized = normalizeAutoAssignFields(row)
       return {
         testId,
         title: str(row.title) ?? "",
@@ -364,6 +377,8 @@ export function normalizeVacancyAssessmentTab(raw: unknown): VacancyAssessmentTa
         linkId: str(row.linkId),
         linkActive: row.linkActive === true,
         autoAssign: row.autoAssign === true,
+        autoAssignStageId: normalized.autoAssignStageId,
+        effectiveAutoAssignStage: normalized.effectiveAutoAssignStage,
       }
     }),
     drafts: list(record.drafts, (item) => {

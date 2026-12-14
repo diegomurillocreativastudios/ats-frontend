@@ -2470,7 +2470,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2512,7 +2511,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Die Vorgaben dürfen höchstens 1000 Zeichen lang sein.",
-        "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben."
+        "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben.",
+        "autoAssignStageId": "Die für den automatischen Versand gewählte Phase ist nicht gültig. Wähle eine andere."
       }
     },
     "durationEstimate": {
@@ -6106,8 +6106,6 @@
         "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
         "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6155,7 +6153,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Wird in dieser Phase gesendet"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6296,6 +6295,20 @@
         "vacancy_closed": "Die Stelle ist geschlossen.",
         "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
         "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Automatisch senden, sobald die Person in diese Phase wechselt:",
+      "stageLabel": "Phase für den automatischen Versand",
+      "defaultOption": "Standard (vor dem Interview)",
+      "defaultOptionNamed": "Standard ({stage})",
+      "unknownStage": "Konfigurierte Phase",
+      "noInterviewStageHint": "Die Stelle hat keine Interviewphase; es wird nichts automatisch gesendet.",
+      "errors": {
+        "failed": "Der automatische Versand konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        "stageInvalid": "Die gewählte Phase ist für den automatischen Versand nicht gültig. Wähle eine andere.",
+        "linkMissing": "Der Test ist nicht mehr mit dieser Stelle verknüpft.",
+        "forbidden": "Du hast keine Berechtigung, den automatischen Versand zu ändern."
       }
     }
   },
@@ -8109,8 +8122,7 @@
         "minutesInvalid": "Muss mindestens {min} Min. betragen.",
         "attempts": "Versuche",
         "attemptsInvalid": "Muss eine ganze Zahl von mindestens 1 sein.",
-        "autoAssignLabel": "Versand",
-        "autoAssign": "Automatisch senden, wenn die Person die Interviewphase erreicht"
+        "autoAssignLabel": "Versand"
       },
       "uncoveredHeading": "Merkmale, die kein Test misst",
       "fields": {
@@ -8155,7 +8167,6 @@
         "inactive": "Deaktiviert"
       },
       "measuredAs": "gemessen als {scale}: {level}",
-      "autoAssign": "In der Interviewphase automatisch senden",
       "remove": "Entfernen",
       "stopSending": "Nicht mehr an neue Kandidaten senden",
       "sentHint": "Bereits an Kandidaten gesendet: Er kann nicht entfernt, nur für neue Kandidaten gestoppt werden.",
@@ -8186,7 +8197,9 @@
       "aiUnavailable": "Die KI konnte nicht antworten. Versuche es erneut.",
       "durationBelowMinimum": "Die Minuten liegen unter dem Minimum des Tests.",
       "validation": "Prüfe die markierten Felder.",
-      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."
+      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut.",
+      "stageInvalid": "Die für den automatischen Versand gewählte Phase ist nicht gültig.",
+      "linkMissing": "Der Test ist nicht mehr mit der Stelle verknüpft."
     },
     "fieldErrors": {
       "required": "Dieses Feld ist erforderlich.",

@@ -34,7 +34,7 @@ const DRAFT = {
   config: {
     context: { name: "Ingeniero de Datos — Noviembre 2026", roleTitle: "Ingeniero de Datos", seniority: "Senior", language: "es" },
     configuration: { competencies: [{ key: "sql", name: "SQL", weight: 100 }], allowedQuestionTypes: ["SingleChoice"], questionCount: 10 },
-    application: { sendNow: false, autoAssign: false },
+    application: { sendNow: false, autoAssign: false, autoAssignStageId: null },
   },
   stepErrors: { "2": [{ field: "configuration.durationMinutes", message: "Must be between 1 and 240." }] },
   assessmentTestId: null,
@@ -65,6 +65,13 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     put.mockResolvedValueOnce(DRAFT)
     await saveWizardDraft("d-1", DRAFT.config as never)
     expect(put).toHaveBeenCalledWith("/api/recruiter/assessment-wizard/drafts/d-1", DRAFT.config)
+  })
+
+  it("normalizes application.autoAssignStageId from the draft (null when absent)", async () => {
+    get.mockResolvedValueOnce({ ...DRAFT, config: { ...DRAFT.config, application: { sendNow: false, autoAssign: true, autoAssignStageId: "s-3" } } })
+    expect((await getWizardDraft("d-1")).config.application).toEqual({ sendNow: false, autoAssign: true, autoAssignStageId: "s-3" })
+    get.mockResolvedValueOnce({ ...DRAFT, config: { ...DRAFT.config, application: { autoAssign: true } } })
+    expect((await getWizardDraft("d-1")).config.application.autoAssignStageId).toBeNull()
   })
 
   it("CAF6_ReadsDraftById", async () => {
@@ -136,6 +143,23 @@ describe("recruiter-assessment-wizard API (ATS-PR-003 FE)", () => {
     expect(get).toHaveBeenCalledWith("/api/recruiter/vacancies/v-1/assessment-tab")
     expect(tab.tests[0]).toMatchObject({ testId: "t-1", origin: "AiGenerated", linkActive: true })
     expect(tab.drafts[0]).toMatchObject({ draftId: "d-1", currentStep: 2 })
+  })
+
+  it("normalizes auto-assign stage fields of the vacancy tab tests", async () => {
+    get.mockResolvedValueOnce({
+      tests: [
+        {
+          testId: "t-1", title: "SQL", type: "Technical", origin: "Manual", status: "Published", versionNumber: 1,
+          linkId: "l-1", linkActive: true, autoAssign: true, autoAssignStageId: "s-3",
+          effectiveAutoAssignStage: { id: "s-3", name: "Entrevista técnica" },
+        },
+        { testId: "t-2", title: "B", linkId: "l-2", linkActive: true, autoAssign: true },
+      ],
+      drafts: [],
+    })
+    const tab = await getVacancyAssessmentTab("v-1")
+    expect(tab.tests[0]).toMatchObject({ autoAssignStageId: "s-3", effectiveAutoAssignStage: { id: "s-3", name: "Entrevista técnica" } })
+    expect(tab.tests[1]).toMatchObject({ autoAssignStageId: null, effectiveAutoAssignStage: null })
   })
 
   it("T2780_FetchesAndNormalizesSummary_AndSendsConfigHashOnConfirm", async () => {
