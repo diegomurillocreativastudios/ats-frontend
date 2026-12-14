@@ -2476,7 +2476,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2518,7 +2517,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Guidance can't be longer than 1000 characters.",
-        "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%."
+        "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%.",
+        "autoAssignStageId": "The stage selected for automatic sending is not valid. Choose another one."
       }
     },
     "durationEstimate": {
@@ -6397,8 +6397,6 @@
         "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
         "invalid_language": "Choose Español or English as the email language."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6446,7 +6444,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Sent at this stage"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6587,6 +6586,20 @@
         "vacancy_closed": "The vacancy is closed.",
         "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
         "invalid_language": "Choose Español or English as the email language."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Send automatically when the candidate enters",
+      "stageLabel": "Automatic sending stage",
+      "defaultOption": "Default (before the interview)",
+      "defaultOptionNamed": "Default ({stage})",
+      "unknownStage": "Configured stage",
+      "noInterviewStageHint": "The vacancy has no interview stage; nothing will be sent automatically.",
+      "errors": {
+        "failed": "We could not save automatic sending. Please try again.",
+        "stageInvalid": "The selected stage is not valid for automatic sending. Choose another one.",
+        "linkMissing": "The test is no longer linked to this vacancy.",
+        "forbidden": "You do not have permission to change automatic sending."
       }
     }
   },
@@ -8460,8 +8473,7 @@
         "minutesInvalid": "Must be at least {min} min.",
         "attempts": "Attempts",
         "attemptsInvalid": "Must be a whole number of 1 or more.",
-        "autoAssignLabel": "Sending",
-        "autoAssign": "Send automatically when the candidate enters the interview stage"
+        "autoAssignLabel": "Sending"
       },
       "uncoveredHeading": "Traits that no test measures",
       "fields": {
@@ -8506,7 +8518,6 @@
         "inactive": "Deactivated"
       },
       "measuredAs": "measured as {scale}: {level}",
-      "autoAssign": "Send automatically at the interview stage",
       "remove": "Remove",
       "stopSending": "Stop sending to new candidates",
       "sentHint": "Already sent to candidates: it can't be removed, only stopped for new candidates.",
@@ -8537,7 +8548,9 @@
       "aiUnavailable": "The AI could not respond. Try again.",
       "durationBelowMinimum": "The minutes are below the test minimum.",
       "validation": "Check the highlighted fields.",
-      "generic": "We couldn't complete the action. Try again."
+      "generic": "We couldn't complete the action. Try again.",
+      "stageInvalid": "The stage selected for automatic sending is not valid.",
+      "linkMissing": "The test is no longer linked to the vacancy."
     },
     "fieldErrors": {
       "required": "This field is required.",

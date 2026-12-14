@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
@@ -51,6 +52,7 @@ const IPIP_TEMPLATES_PAGE_SIZE = 50
 export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }: VacancyPruebasScreenProps) {
   const t = useTranslations("PruebasPortal.vacancyTab")
   const [tab, setTab] = useState<VacancyAssessmentTab | null>(null)
+  const { stages } = useRecruiterStages(!readOnly)
   const [loadError, setLoadError] = useState(false)
   const [toDiscard, setToDiscard] = useState<VacancyAssessmentTabDraft | null>(null)
   const [discarding, setDiscarding] = useState(false)
@@ -217,7 +219,12 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
                           <AutoAssignToggle
                             vacancyId={vacancyId}
                             linkId={test.linkId}
-                            initial={test.autoAssign}
+                            initial={{
+                              autoAssign: test.autoAssign,
+                              autoAssignStageId: test.autoAssignStageId,
+                              effectiveAutoAssignStage: test.effectiveAutoAssignStage,
+                            }}
+                            stages={stages}
                           />
                           <SendToStageButton
                             vacancyId={vacancyId}

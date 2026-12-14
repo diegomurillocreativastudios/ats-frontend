@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { TextAreaField } from "@/components/pruebas/wizard/wizard-fields"
 import { Button } from "@/components/ui/Button"
+import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
 import { useVacancyPsychometricProfile } from "@/hooks/use-vacancy-psychometric-profile"
 import type { ManualTraitInput, ProfileVersion } from "@/lib/api/recruiter-vacancy-psychometric-profile"
 import { profileScreenStage } from "@/lib/pruebas/psychometric-profile"
@@ -43,6 +44,7 @@ export function VacancyPsychometricProfileSection({
 }: VacancyPsychometricProfileSectionProps) {
   const t = useTranslations("PsychometricProfile")
   const state = useVacancyPsychometricProfile(vacancyId)
+  const { stages } = useRecruiterStages(!readOnly)
   const { profile, loadState, busy, error } = state
   const [requestText, setRequestText] = useState("")
   const [changesOpen, setChangesOpen] = useState(false)
@@ -274,6 +276,7 @@ export function VacancyPsychometricProfileSection({
           acceptedTests={profile.tests}
           busy={busy}
           fieldErrors={error?.fieldErrors ?? []}
+          stages={stages}
           onAccept={state.acceptTests}
           onRegenerate={() => void state.recommendTests()}
         />
@@ -286,6 +289,7 @@ export function VacancyPsychometricProfileSection({
         readOnly={!canEdit}
         onRemove={state.removeTest}
         onStopSending={state.stopSending}
+        stages={stages}
         onAutoAssignChange={state.setAutoAssign}
       />
 

@@ -10,59 +10,75 @@ import {
   getSendErrorCode,
   setVacancyAssessmentAutoAssign,
   type AssignStageResult,
+  type AutoAssignInput,
+  type AutoAssignStageRef,
   type EligibleCandidates,
 } from "@/lib/api/recruiter-assessment-stage-send"
 
+import type { RecruiterStageOption } from "@/lib/api/recruiter-companies"
+import { autoAssignErrorKey } from "@/lib/pruebas/auto-assign-stage"
+import { AutoAssignStageControl } from "./auto-assign-stage-control"
+
 const NS = "RecruiterPortal.assessmentStageSend"
 
-/** Interruptor de envío automático (apagado por defecto) para una prueba vinculada. */
+/** Envío automático (apagado por defecto) y etapa de envío para una prueba vinculada. */
 export function AutoAssignToggle({
   vacancyId,
   linkId,
   initial,
+  stages,
   disabled = false,
 }: {
   vacancyId: string
   linkId: string
-  initial: boolean
+  initial: {
+    autoAssign: boolean
+    autoAssignStageId: string | null
+    effectiveAutoAssignStage: AutoAssignStageRef | null
+  }
+  stages: readonly RecruiterStageOption[]
   disabled?: boolean
 }) {
-  const t = useTranslations(NS)
-  const [checked, setChecked] = useState(initial)
+  const t = useTranslations("RecruiterPortal.autoAssignStage")
+  const [value, setValue] = useState(initial)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
-  const toggle = async (next: boolean) => {
-    setChecked(next)
+  const save = async (input: AutoAssignInput) => {
+    const previous = value
+    setValue({
+      ...value,
+      autoAssign: input.autoAssign,
+      autoAssignStageId: input.stageId === undefined ? value.autoAssignStageId : input.stageId,
+    })
     setSaving(true)
-    setError(false)
+    setError(null)
     try {
-      const res = await setVacancyAssessmentAutoAssign(vacancyId, linkId, next)
-      setChecked(res.autoAssign)
-    } catch {
-      setChecked(!next)
-      setError(true)
+      const res = await setVacancyAssessmentAutoAssign(vacancyId, linkId, input)
+      setValue({
+        autoAssign: res.autoAssign,
+        autoAssignStageId: res.autoAssignStageId,
+        effectiveAutoAssignStage: res.effectiveStage,
+      })
+    } catch (err) {
+      setValue(previous)
+      setError(t(`errors.${autoAssignErrorKey(err)}`))
     } finally {
       setSaving(false)
     }
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <label className="flex items-center gap-2 font-sans text-xs text-foreground">
-        <input
-          type="checkbox"
-          checked={checked}
-          disabled={disabled || saving}
-          onChange={(e) => void toggle(e.target.checked)}
-          className="size-4 accent-vo-purple"
-        />
-        {t("autoAssignToggle")}
-      </label>
-      {error ? (
-        <p role="alert" className="text-xs text-destructive">{t("autoAssignFailed")}</p>
-      ) : null}
-    </div>
+    <AutoAssignStageControl
+      autoAssign={value.autoAssign}
+      stageId={value.autoAssignStageId}
+      effectiveStage={value.effectiveAutoAssignStage}
+      stages={stages}
+      disabled={disabled || saving}
+      error={error}
+      onAutoAssignChange={(autoAssign) => void save({ autoAssign })}
+      onStageChange={(stageId) => void save({ autoAssign: true, stageId })}
+    />
   )
 }
 

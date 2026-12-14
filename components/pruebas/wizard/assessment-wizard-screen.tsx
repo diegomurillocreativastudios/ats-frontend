@@ -1,6 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { AutoAssignStageControl } from "@/components/rrhh/assessment-stage/auto-assign-stage-control"
+import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
+import type { RecruiterStageOption } from "@/lib/api/recruiter-companies"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Check, ChevronDown, Info, Loader2, Plus, X } from "lucide-react"
@@ -98,6 +101,7 @@ export function AssessmentWizardScreen({
   const [step, setStep] = useState<WizardStepId>("context")
   const [bootError, setBootError] = useState<string | null>(null)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const { stages } = useRecruiterStages()
   const [alert, setAlert] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [saveState, setSaveState] = useState<SaveState>("idle")
@@ -446,7 +450,18 @@ export function AssessmentWizardScreen({
       setDraft(result.draft)
       setStep("application")
     } catch (error) {
-      const messages = getWizardFieldErrors(error).map((item) => item.message)
+      const allErrors = getWizardFieldErrors(error)
+      const applicationErrors = localizeFieldErrors(
+        fieldErrorsForStep(allErrors, "application"),
+        (field) => t(`fieldErrors.${field}`),
+      )
+      if (Object.keys(applicationErrors).length > 0) {
+        // La etapa elegida es inválida: se corrige en el paso de aplicación, junto al selector.
+        setFieldErrors(applicationErrors)
+        setStep("application")
+        return
+      }
+      const messages = allErrors.map((item) => item.message)
       setAlert(messages.length > 0 ? `${t("errors.publish")} ${messages.join(" ")}` : t("errors.publish"))
     } finally {
       publishing.current = false
@@ -551,9 +566,25 @@ export function AssessmentWizardScreen({
           ) : (
             <ApplicationStep
               autoAssign={config.application.autoAssign}
+              autoAssignStageId={config.application.autoAssignStageId}
+              stages={stages}
+              stageError={fieldErrors.autoAssignStageId ?? null}
+              needsPublish={draft.status !== "Published"}
+              busy={busy}
+              onPublish={publish}
               onAutoAssign={(value) =>
                 updateConfig((previous) => ({ ...previous, application: { ...previous.application, autoAssign: value } }))
               }
+              onAutoAssignStage={(value) => {
+                setFieldErrors((previous) => {
+                  const { autoAssignStageId: _removed, ...rest } = previous
+                  return rest
+                })
+                updateConfig((previous) => ({
+                  ...previous,
+                  application: { ...previous.application, autoAssign: true, autoAssignStageId: value },
+                }))
+              }}
               sendNowHref={assignHref}
               testsHref={testsHref}
             />
@@ -1220,12 +1251,27 @@ function ReviewStep({
 
 function ApplicationStep({
   autoAssign,
+  autoAssignStageId,
+  stages,
+  stageError,
+  needsPublish,
+  busy,
+  onPublish,
   onAutoAssign,
+  onAutoAssignStage,
   sendNowHref,
   testsHref,
 }: {
   autoAssign: boolean
+  autoAssignStageId: string | null
+  stages: readonly RecruiterStageOption[]
+  stageError: string | null
+  /** El borrador sigue sin publicar (la publicación falló por la etapa): se reintenta aquí. */
+  needsPublish: boolean
+  busy: boolean
+  onPublish: () => void
   onAutoAssign: (value: boolean) => void
+  onAutoAssignStage: (value: string | null) => void
   sendNowHref: string
   testsHref: string
 }) {
@@ -1240,12 +1286,19 @@ function ApplicationStep({
         >
           {t("application.sendNow")}
         </Link>
-        <label className="flex items-start gap-2.5 font-sans text-sm text-foreground">
-          <input type="checkbox" checked={autoAssign} onChange={(event) => onAutoAssign(event.target.checked)} className="mt-0.5 size-4 accent-vo-purple" />
-          <span>
-            {t("application.autoAssign")}
-          </span>
-        </label>
+        <AutoAssignStageControl
+          autoAssign={autoAssign}
+          stageId={autoAssignStageId}
+          stages={stages}
+          error={stageError}
+          onAutoAssignChange={onAutoAssign}
+          onStageChange={onAutoAssignStage}
+        />
+        {needsPublish ? (
+          <Button onClick={onPublish} loading={busy} disabled={busy || Boolean(stageError)} className="w-fit">
+            {t("review.publish")}
+          </Button>
+        ) : null}
         <Link href={testsHref} className="w-fit font-sans text-sm font-medium text-emerald-800 underline underline-offset-4">
           {t("application.backToTests")}
         </Link>

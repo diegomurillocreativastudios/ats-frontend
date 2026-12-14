@@ -185,6 +185,11 @@ import {
   validateInterviewStageLeaveMove,
   type VacancyInterviewsLoadState,
 } from "@/lib/recruiter/interview-stage"
+import { getVacancyAssessmentTab } from "@/lib/api/recruiter-assessment-wizard"
+import {
+  assessmentStageIdsFromTab,
+  shouldShowAssessmentSendButton,
+} from "@/lib/pruebas/auto-assign-stage"
 import { isEvaluationPipelineStage } from "@/lib/recruiter/evaluation-stage"
 import {
   buildAssessmentCompletedByApplication,
@@ -676,6 +681,7 @@ const KanbanCard = ({
   stageId = null,
   isInterviewStage = false,
   isEvaluationStage = false,
+  hasAssessmentsForStage = false,
   assessmentCompleted = false,
   assignmentsReady = false,
   statuses,
@@ -697,6 +703,7 @@ const KanbanCard = ({
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
   isEvaluationStage?: boolean
+  hasAssessmentsForStage?: boolean
   assessmentCompleted?: boolean
   assignmentsReady?: boolean
   [key: string]: any
@@ -970,12 +977,18 @@ const KanbanCard = ({
           </Link>
         ) : null}
 
-        {isEvaluationStage && applicationId && !readOnly ? (
+        {shouldShowAssessmentSendButton({
+          isEvaluationStage,
+          hasAssessmentsForStage,
+          applicationId,
+          readOnly,
+        }) && applicationId ? (
           <AssessmentStageOpenButton
             applicationId={applicationId}
             candidateName={displayName}
             vacancyId={vacancyId}
             candidateProfileId={sheetCandidateProfileId}
+            targetStageId={stageId}
           />
         ) : null}
 
@@ -1253,8 +1266,10 @@ const KanbanColumn = ({
   onInterviewBoardRefresh,
   assessmentCompletedByApplication = null,
   assignmentsReady = false,
+  assessmentStageIds = null,
 }: {
   interviewsLoadState?: VacancyInterviewsLoadState
+  assessmentStageIds?: ReadonlySet<string> | null
   assessmentCompletedByApplication?: Map<string, boolean> | null
   assignmentsReady?: boolean
   [key: string]: any
@@ -1437,6 +1452,10 @@ const KanbanColumn = ({
             stageId={stageMeta?.id ?? null}
             isInterviewStage={isInterviewPipelineStage(stageMeta)}
             isEvaluationStage={isEvaluationPipelineStage(stageMeta)}
+            hasAssessmentsForStage={
+              stageMeta?.id != null &&
+              assessmentStageIds?.has(String(stageMeta.id)) === true
+            }
             assessmentCompleted={cardAssessmentCompleted}
             assignmentsReady={assignmentsReady}
             statuses={statuses}
@@ -1588,6 +1607,7 @@ function VacanteDetallePage() {
   const [pendingStageMove, setPendingStageMove] = useState(null);
   const [assessmentPrompt, setAssessmentPrompt] = useState<AssessmentPrompt | null>(null);
   const [assessmentPromptProfileId, setAssessmentPromptProfileId] = useState<string | null>(null);
+  const [assessmentPromptStageId, setAssessmentPromptStageId] = useState<string | null>(null);
   const [applicationStatusError, setApplicationStatusError] = useState(null);
   const [updatingStatusCandidateId, setUpdatingStatusCandidateId] = useState(null);
   const [vacancyInterviews, setVacancyInterviews] = useState<Interview[]>([]);
@@ -1599,6 +1619,9 @@ function VacanteDetallePage() {
   const [assessmentAssignmentsLoadState, setAssessmentAssignmentsLoadState] =
     useState<VacancyInterviewsLoadState>("idle");
   const assessmentAssignmentsRequestId = useRef(0);
+  const [assessmentStageIds, setAssessmentStageIds] = useState<ReadonlySet<string>>(
+    () => new Set()
+  );
   const [finishProcessModalOpen, setFinishProcessModalOpen] = useState(false);
   const [finishingProcess, setFinishingProcess] = useState(false);
   const [updatingPublication, setUpdatingPublication] = useState(false);
@@ -1948,6 +1971,24 @@ function VacanteDetallePage() {
     void fetchVacancyAssessmentAssignments({ soft: false });
   }, [fetchVacancyAssessmentAssignments]);
 
+  /* Etapas de envío de las pruebas activas; si falla, se degrada al flag isEvaluationStage. */
+  const fetchVacancyAssessmentStageIds = useCallback(async () => {
+    if (!vacancyId) {
+      setAssessmentStageIds(new Set());
+      return;
+    }
+    try {
+      const tab = await getVacancyAssessmentTab(vacancyId);
+      setAssessmentStageIds(assessmentStageIdsFromTab(tab));
+    } catch {
+      setAssessmentStageIds(new Set());
+    }
+  }, [vacancyId]);
+
+  useEffect(() => {
+    void fetchVacancyAssessmentStageIds();
+  }, [fetchVacancyAssessmentStageIds]);
+
   const activeInterviewIdByCandidate = useMemo(
     () => buildActiveInterviewIdByCandidate(vacancyInterviews),
     [vacancyInterviews]
@@ -1960,7 +2001,13 @@ function VacanteDetallePage() {
     void fetchVacancy(true);
     void fetchVacancyInterviews({ soft: true });
     void fetchVacancyAssessmentAssignments({ soft: true });
-  }, [fetchVacancy, fetchVacancyInterviews, fetchVacancyAssessmentAssignments]);
+    void fetchVacancyAssessmentStageIds();
+  }, [
+    fetchVacancy,
+    fetchVacancyInterviews,
+    fetchVacancyAssessmentAssignments,
+    fetchVacancyAssessmentStageIds,
+  ]);
 
   const vacancyPathSource = useMemo(
     () => ({
@@ -3373,6 +3420,7 @@ function VacanteDetallePage() {
       );
       if (prompt) {
         setAssessmentPromptProfileId(candidateProfileId ?? null);
+        setAssessmentPromptStageId(stageId ?? null);
         setAssessmentPrompt(prompt);
       }
       setSnackbar({
@@ -5005,6 +5053,7 @@ function VacanteDetallePage() {
                                   assessmentCompletedByApplication
                                 }
                                 assignmentsReady={assessmentAssignmentsReady}
+                                assessmentStageIds={assessmentStageIds}
                               />
                               );
                             })}
@@ -6142,6 +6191,7 @@ function VacanteDetallePage() {
                                 assessmentCompletedByApplication
                               }
                               assignmentsReady={assessmentAssignmentsReady}
+                              assessmentStageIds={assessmentStageIds}
                             />
                             );
                           })}
@@ -6182,6 +6232,7 @@ function VacanteDetallePage() {
           onClose={() => setAssessmentPrompt(null)}
           vacancyId={vacancyId}
           candidateProfileId={assessmentPromptProfileId}
+          targetStageId={assessmentPromptStageId}
         />
       ) : null}
 

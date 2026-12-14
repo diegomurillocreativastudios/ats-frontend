@@ -35,6 +35,14 @@ vi.mock("@/lib/api/recruiter-assessments-tests", async (importOriginal) => {
   }
 })
 
+vi.mock("@/lib/api/recruiter-companies", () => ({
+  listRecruiterStages: vi.fn().mockResolvedValue([
+    { id: "s-1", name: "Filtro", order: 1, orderIndex: 1, final: false, isHiredStage: false },
+    { id: "s-3", name: "Entrevista técnica", order: 3, orderIndex: 3, final: false, isHiredStage: false },
+    { id: "s-9", name: "Contratado", order: 9, orderIndex: 9, final: true, isHiredStage: true },
+  ]),
+}))
+
 const mocked = vi.mocked(api)
 const testsMocked = vi.mocked(testsApi)
 
@@ -62,7 +70,7 @@ const PREFILL = {
     instructions: null,
     generationNotes: null,
   },
-  application: { sendNow: false, autoAssign: false },
+  application: { sendNow: false, autoAssign: false, autoAssignStageId: null },
 } satisfies api.WizardConfig
 
 function draft(overrides: Partial<api.WizardDraft> = {}): api.WizardDraft {
@@ -313,6 +321,47 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
       expect(mocked.publishWizardDraft).toHaveBeenCalledWith("d-1", expect.objectContaining({ saveAsTemplate: true })),
     )
     expect(await screen.findByRole("heading", { name: /enviar a candidatos/i })).toBeInTheDocument()
+  })
+
+  it("PublishWithInvalidAutoAssignStageShowsLocalizedErrorNextToSelector", async () => {
+    mocked.getWizardDraft.mockResolvedValue(draft({ status: "Confirmed", currentStep: 3, assessmentTestId: "t-1" }))
+    mocked.publishWizardDraft.mockRejectedValue({
+      status: 400,
+      body: {
+        code: "wizard_step_invalid",
+        errors: [{ field: "application.autoAssignStageId", message: "Invalid stage" }],
+      },
+    })
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /aprobar y publicar/i }))
+
+    expect(await screen.findByRole("heading", { name: /enviar a candidatos/i })).toBeInTheDocument()
+    const alert = await screen.findByRole("alert")
+    expect(alert).toHaveTextContent("La etapa elegida para el envío automático no es válida. Elige otra.")
+    expect(screen.getByLabelText("Etapa de envío automático")).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("ApplicationStepSavesChosenAutoAssignStage", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    mocked.getWizardDraft.mockResolvedValue(draft({ status: "Published", currentStep: 3, assessmentTestId: "t-1" }))
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    const select = await screen.findByLabelText("Etapa de envío automático")
+    await waitFor(() => expect(screen.getByRole("option", { name: "Entrevista técnica" })).toBeInTheDocument())
+    expect(screen.queryByRole("option", { name: "Contratado" })).not.toBeInTheDocument()
+    fireEvent.change(select, { target: { value: "s-3" } })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000)
+    })
+    await waitFor(() =>
+      expect(mocked.saveWizardDraft).toHaveBeenCalledWith(
+        "d-1",
+        expect.objectContaining({
+          application: expect.objectContaining({ autoAssign: true, autoAssignStageId: "s-3" }),
+        }),
+      ),
+    )
   })
 
   it("CAF8_ReviewStepShowsInlinePreviewAndRegeneratesSingleQuestion", async () => {

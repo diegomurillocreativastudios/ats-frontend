@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   remove: vi.fn(),
   stop: vi.fn(),
   autoAssign: vi.fn(),
+  stages: vi.fn(),
   confirm: vi.fn(),
   suggest: vi.fn(),
 }))
@@ -31,10 +32,20 @@ vi.mock("@/lib/api/recruiter-vacancy-psychometric-profile", async () => {
     requestPsychometricTestRecommendation: mocks.recommend,
     removePsychometricProfileTest: mocks.remove,
     deactivateVacancyAssessmentLink: mocks.stop,
-    setVacancyAssessmentAutoAssign: mocks.autoAssign,
     confirmPsychometricDraft: mocks.confirm,
   }
 })
+
+vi.mock("@/lib/api/recruiter-assessment-stage-send", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/api/recruiter-assessment-stage-send")>(
+    "@/lib/api/recruiter-assessment-stage-send",
+  )
+  return { ...actual, setVacancyAssessmentAutoAssign: mocks.autoAssign }
+})
+
+vi.mock("@/lib/api/recruiter-companies", () => ({
+  listRecruiterStages: mocks.stages,
+}))
 
 vi.mock("@/lib/api/recruiter-assessment-ai-suggestions", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api/recruiter-assessment-ai-suggestions")>(
@@ -44,6 +55,13 @@ vi.mock("@/lib/api/recruiter-assessment-ai-suggestions", async () => {
 })
 
 const VACANCY = "v-1"
+
+const STAGES = [
+  { id: "s-int", name: "Entrevista", order: 3, orderIndex: 3, final: false, isHiredStage: false },
+  { id: "s-scr", name: "Filtro", order: 1, orderIndex: 1, final: false, isHiredStage: false },
+  { id: "s-hired", name: "Contratado", order: 5, orderIndex: 5, final: true, isHiredStage: true },
+  { id: "s-rej", name: "Rechazado", order: 6, orderIndex: 6, final: true, isHiredStage: false },
+]
 
 const version = (over: Record<string, unknown> = {}) => ({
   id: "ver-1",
@@ -101,6 +119,7 @@ const apiError = (status: number, body: unknown) => Object.assign(new Error("x")
 
 beforeEach(() => {
   for (const mock of Object.values(mocks)) mock.mockReset()
+  mocks.stages.mockResolvedValue(STAGES)
 })
 
 describe("VacancyPsychometricProfileSection", () => {
@@ -194,12 +213,27 @@ describe("VacancyPsychometricProfileSection", () => {
 
   it("cambiar el envío automático usa el endpoint existente y recarga", async () => {
     mocks.get.mockResolvedValue(dto({ current: version({ status: "confirmed" }), tests: [test()] }))
-    mocks.autoAssign.mockResolvedValue(undefined)
+    mocks.autoAssign.mockResolvedValue({ linkId: "l1", autoAssign: true, autoAssignStageId: null, effectiveStage: null })
     renderSection()
 
-    fireEvent.click(await screen.findByLabelText("Enviar automáticamente en la etapa de entrevistas"))
-    await waitFor(() => expect(mocks.autoAssign).toHaveBeenCalledWith(VACANCY, "l1", true))
+    fireEvent.click(await screen.findByLabelText("Enviar automáticamente cuando el candidato entre a"))
+    await waitFor(() => expect(mocks.autoAssign).toHaveBeenCalledWith(VACANCY, "l1", { autoAssign: true }))
     await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(2))
+  })
+
+  it("elegir etapa manda autoAssign true con stageId y solo ofrece etapas elegibles", async () => {
+    mocks.get.mockResolvedValue(dto({ current: version({ status: "confirmed" }), tests: [test({ autoAssign: true })] }))
+    mocks.autoAssign.mockResolvedValue({ linkId: "l1", autoAssign: true, autoAssignStageId: "s-int", effectiveStage: { id: "s-int", name: "Entrevista" } })
+    renderSection()
+
+    const select = await screen.findByLabelText("Etapa de envío automático")
+    await waitFor(() => expect(screen.getByRole("option", { name: "Entrevista" })).toBeInTheDocument())
+    expect(screen.queryByRole("option", { name: "Contratado" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: "Rechazado" })).not.toBeInTheDocument()
+    fireEvent.change(select, { target: { value: "s-int" } })
+    await waitFor(() =>
+      expect(mocks.autoAssign).toHaveBeenCalledWith(VACANCY, "l1", { autoAssign: true, stageId: "s-int" }),
+    )
   })
 
   it("testsReviewSuggested muestra la pregunta y 'Analizar de nuevo' pide la recomendación", async () => {
@@ -312,10 +346,10 @@ describe("VacancyPsychometricProfileSection", () => {
     mocks.get
       .mockResolvedValueOnce(dto({ current: version({ status: "confirmed" }), tests: [test()] }))
       .mockResolvedValueOnce(dto({ current: version({ status: "confirmed" }), tests: [test({ autoAssign: true }), test({ linkId: "l2", testId: "t2", title: "Otra" })] }))
-    mocks.autoAssign.mockResolvedValue(undefined)
+    mocks.autoAssign.mockResolvedValue({ linkId: "l1", autoAssign: true, autoAssignStageId: null, effectiveStage: null })
     renderSection({ onTestsChanged })
 
-    fireEvent.click(await screen.findByLabelText("Enviar automáticamente en la etapa de entrevistas"))
+    fireEvent.click(await screen.findByLabelText("Enviar automáticamente cuando el candidato entre a"))
     await waitFor(() => expect(onTestsChanged).toHaveBeenCalledTimes(1))
   })
 

@@ -32,7 +32,7 @@ const prompt = (options: unknown[]): AssessmentPrompt =>
 function renderDialog(
   p: AssessmentPrompt,
   onClose = vi.fn(),
-  ids: { vacancyId?: string | null; candidateProfileId?: string | null } = { vacancyId: "vac1", candidateProfileId: "prof1" },
+  ids: { vacancyId?: string | null; candidateProfileId?: string | null; targetStageId?: string | null } = { vacancyId: "vac1", candidateProfileId: "prof1" },
 ) {
   render(
     <NextIntlClientProvider locale="es" messages={esMessages}>
@@ -43,6 +43,21 @@ function renderDialog(
 }
 
 describe("AssessmentStageSendDialog", () => {
+  it("destaca y ordena primero las pruebas cuya etapa efectiva es la etapa destino", () => {
+    renderDialog(
+      prompt([
+        row({ linkId: "a", testTitle: "Otra prueba", effectiveAutoAssignStage: { id: "s-1", name: "Filtro" } }),
+        row({ linkId: "b", testTitle: "Prueba de la etapa", effectiveAutoAssignStage: { id: "s-3", name: "Entrevista" } }),
+      ]),
+      vi.fn(),
+      { vacancyId: "vac1", candidateProfileId: "prof1", targetStageId: "s-3" },
+    )
+    const items = screen.getAllByRole("listitem")
+    expect(items[0]).toHaveTextContent("Prueba de la etapa")
+    expect(screen.getAllByTestId("stage-target-badge")).toHaveLength(1)
+    expect(items[0]).toContainElement(screen.getByTestId("stage-target-badge"))
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(api.fetchAssessmentOptions).mockResolvedValue(prompt([row({})]))

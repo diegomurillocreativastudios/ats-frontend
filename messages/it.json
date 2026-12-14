@@ -2476,7 +2476,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2518,7 +2517,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Le indicazioni non possono superare 1000 caratteri.",
-        "competencyDifficultyMix": "Ogni mix di difficoltà deve avere percentuali tra 0 e 100 che sommano 100 %."
+        "competencyDifficultyMix": "Ogni mix di difficoltà deve avere percentuali tra 0 e 100 che sommano 100 %.",
+        "autoAssignStageId": "La fase scelta per l'invio automatico non è valida. Scegline un'altra."
       }
     },
     "durationEstimate": {
@@ -6397,8 +6397,6 @@
         "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
         "invalid_language": "Scegli Español o English come lingua dell’email."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6446,7 +6444,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Inviato in questa fase"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6587,6 +6586,20 @@
         "vacancy_closed": "La posizione è chiusa.",
         "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
         "invalid_language": "Scegli Español o English come lingua dell’email."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Invia automaticamente quando il candidato entra nella fase",
+      "stageLabel": "Fase di invio automatico",
+      "defaultOption": "Predefinita (prima del colloquio)",
+      "defaultOptionNamed": "Predefinita ({stage})",
+      "unknownStage": "Fase configurata",
+      "noInterviewStageHint": "La posizione non ha una fase di colloquio; non verrà inviato nulla automaticamente.",
+      "errors": {
+        "failed": "Impossibile salvare l'invio automatico. Riprova.",
+        "stageInvalid": "La fase scelta non è valida per l'invio automatico. Scegline un'altra.",
+        "linkMissing": "Il test non è più collegato a questa posizione.",
+        "forbidden": "Non hai il permesso di modificare l'invio automatico."
       }
     }
   },
@@ -8460,8 +8473,7 @@
         "minutesInvalid": "Deve essere di almeno {min} min.",
         "attempts": "Tentativi",
         "attemptsInvalid": "Deve essere un numero intero maggiore o uguale a 1.",
-        "autoAssignLabel": "Invio",
-        "autoAssign": "Invia automaticamente quando il candidato entra nella fase dei colloqui"
+        "autoAssignLabel": "Invio"
       },
       "uncoveredHeading": "Tratti che nessun test misura",
       "fields": {
@@ -8506,7 +8518,6 @@
         "inactive": "Disattivato"
       },
       "measuredAs": "misurato come {scale}: {level}",
-      "autoAssign": "Invia automaticamente nella fase dei colloqui",
       "remove": "Rimuovi",
       "stopSending": "Smetti di inviare ai nuovi candidati",
       "sentHint": "Già inviato ai candidati: non si può rimuovere, solo smettere di inviarlo ai nuovi candidati.",
@@ -8537,7 +8548,9 @@
       "aiUnavailable": "L'IA non ha potuto rispondere. Riprova.",
       "durationBelowMinimum": "I minuti sono inferiori al minimo del test.",
       "validation": "Controlla i campi evidenziati.",
-      "generic": "Impossibile completare l'azione. Riprova."
+      "generic": "Impossibile completare l'azione. Riprova.",
+      "stageInvalid": "La fase scelta per l'invio automatico non è valida.",
+      "linkMissing": "Il test non è più collegato alla posizione."
     },
     "fieldErrors": {
       "required": "Questo campo è obbligatorio.",
