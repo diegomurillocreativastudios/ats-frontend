@@ -8,6 +8,8 @@ import { renderWithIntl } from "../helpers/render-with-intl"
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => "/portal-rrhh/vacantes/v-1/pruebas",
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 vi.mock("@/components/pruebas/evaluations/pruebas-evaluation-editor", () => ({
@@ -107,6 +109,26 @@ describe("VacancyPruebasScreen (ATS-PR-003 FE)", () => {
       "href",
       "/portal-rrhh/vacantes/v-1/pruebas/nueva?draft=d-1",
     )
+  })
+
+  it("NAV_LinksOutCarryThisTabAsReturnTo", async () => {
+    renderWithIntl(<VacancyPruebasScreen vacancyId="v-1" aiEnabled />)
+    await screen.findByText("SQL para Ingeniero de Datos")
+
+    const back = "/portal-rrhh/vacantes/v-1/pruebas"
+    const dashboard = new URL(
+      screen.getByRole("link", { name: /evaluación de candidatos/i }).getAttribute("href")!,
+      "http://x",
+    )
+    expect(dashboard.pathname).toBe("/portal-rrhh/pruebas")
+    expect(dashboard.searchParams.get("returnTo")).toBe(back)
+
+    const view = new URL(
+      screen.getAllByRole("link", { name: /^ver:/i })[0]!.getAttribute("href")!,
+      "http://x",
+    )
+    expect(view.pathname).toMatch(/^\/portal-pruebas\/evaluaciones\//)
+    expect(view.searchParams.get("returnTo")).toBe(back)
   })
 
   it("CAF2_ConfirmedDraftShowsStep4WithoutDiscard", async () => {
