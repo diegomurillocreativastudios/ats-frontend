@@ -88,6 +88,7 @@
     "myProfile": "Mon profil",
     "documents": "Documents",
     "interviews": "Entretiens",
+    "tests": "Tests",
     "evaluations": "Évaluations",
     "opportunitiesPortal": "Portail opportunités",
     "candidates": "Candidats",
@@ -114,6 +115,7 @@
     "dataProtectionLaws": "Lois de protection des données",
     "vacancyTypes": "Types de poste",
     "aiCostAudit": "Coûts IA",
+    "metricsAlerts": "Métriques et alertes",
     "backgroundJobs": "Tâches en arrière-plan"
   },
   "Topbar": {
@@ -536,6 +538,10 @@
       "aiCost": {
         "title": "Audit des coûts IA",
         "description": "Dépenses IA estimées par module et détail par unité"
+      },
+      "metricsAlerts": {
+        "title": "Métriques et alertes",
+        "description": "Utilisation quotidienne des appels IA et alertes automatiques d'erreur ou de lenteur"
       }
     },
     "root": {
@@ -2525,9 +2531,292 @@
         "exceeds_max_duration": "Le temps estimé (~{estimated} min) dépasse le maximum autorisé ({max} min)."
       }
     },
+    "rrhhIndex": {
+      "breadcrumb": "Tests",
+      "title": "Tests et évaluations par offre",
+      "lead": "Choisissez une offre pour gérer ses tests ou ouvrir le tableau d'évaluation des candidats.",
+      "searchLabel": "Rechercher une offre par titre",
+      "searchPlaceholder": "Filtrer les offres par titre…",
+      "openTests": "Voir les tests",
+      "openEvaluation": "Évaluation des candidats",
+      "emptyTitle": "Aucune offre disponible",
+      "emptyDescription": "Dès que des offres seront visibles pour votre équipe, elles apparaîtront ici.",
+      "noMatches": "Aucune offre ne correspond à la recherche.",
+      "loadError": "Impossible de charger les offres.",
+      "retry": "Réessayer"
+    },
+    "evaluationDashboard": {
+      "breadcrumb": "Évaluation",
+      "pageTitle": "Évaluation du candidat",
+      "pageLead": "Vue consolidée des axes, du classement, des tests et des constats de la candidature.",
+      "backToTests": "Retour aux tests",
+      "changeCandidate": "Changer de candidat",
+      "generatedAt": "Calculé le {date}",
+      "selector": {
+        "title": "Sélectionner une candidature",
+        "description": "Choisissez un candidat de cette offre pour consulter son tableau d'évaluation.",
+        "searchLabel": "Rechercher par nom",
+        "searchPlaceholder": "Filtrer les candidats par nom…",
+        "withdrawnBadge": "Retirée",
+        "openAction": "Voir l'évaluation",
+        "emptyTitle": "Aucune candidature pour cette offre",
+        "emptyDescription": "Dès que des candidats postuleront, vous pourrez consulter leur évaluation ici.",
+        "noMatches": "Aucun candidat ne correspond à la recherche.",
+        "loadError": "Impossible de charger les candidatures de cette offre."
+      },
+      "states": {
+        "loading": "Chargement de l'évaluation du candidat…",
+        "notFoundTitle": "Candidature introuvable",
+        "notFoundDescription": "La candidature n'existe pas, l'offre a été supprimée ou vous n'y avez pas accès.",
+        "loadErrorTitle": "Impossible de charger l'évaluation",
+        "loadErrorDescription": "Une erreur est survenue lors du chargement du tableau d'évaluation.",
+        "retry": "Réessayer"
+      },
+      "overall": {
+        "label": "Score combiné",
+        "noData": "Aucune donnée"
+      },
+      "axes": {
+        "heading": "Axes d'évaluation",
+        "radarAria": "Graphique radar à quatre axes : {summary}",
+        "noData": "Aucune donnée",
+        "provisional": "Provisoire",
+        "weight": "Poids {weight}",
+        "labels": {
+          "cv": "CV",
+          "technical": "Technique",
+          "psychometric": "Psychométrique",
+          "interview": "Entretien"
+        }
+      },
+      "ranking": {
+        "heading": "Classement sur l'offre",
+        "initialLabel": "Classement initial (CV)",
+        "finalLabel": "Classement final (combiné)",
+        "positionOf": "#{position} sur {total}",
+        "noScore": "Sans score",
+        "outOfRanking": "Hors classement",
+        "changeImproved": "En hausse de {count} places",
+        "changeDeclined": "En baisse de {count} places",
+        "changeUnchanged": "Aucun changement de position",
+        "initialApproximationNote": "Le classement initial est une approximation basée sur le score CV conservé."
+      },
+      "tests": {
+        "heading": "Tests attribués",
+        "empty": "Aucun test n'est attribué à cette candidature.",
+        "provisional": "Provisoire",
+        "pendingManualReview": "Révision manuelle en attente",
+        "passed": "Réussi",
+        "failed": "Échoué",
+        "notApplicable": "—",
+        "categories": {
+          "Technical": "Technique",
+          "Psychometric": "Psychométrique"
+        },
+        "statuses": {
+          "Pending": "En attente",
+          "InProgress": "En cours",
+          "Completed": "Terminé",
+          "Expired": "Expiré",
+          "Cancelled": "Annulé"
+        }
+      },
+      "psychometricTraits": {
+        "heading": "Traits psychométriques",
+        "empty": "Aucun résultat psychométrique terminé pour cette candidature.",
+        "levels": {
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé"
+        }
+      },
+      "report": {
+        "heading": "Rapport de synthèse",
+        "strongestAxis": "Axe le plus fort",
+        "weakestAxis": "Axe le plus faible",
+        "missingAxes": "Axes sans données",
+        "countsHeading": "Résumé des tests",
+        "testsTotal": "Attribués",
+        "testsCompleted": "Terminés",
+        "testsPassed": "Réussis",
+        "testsFailed": "Échoués",
+        "testsPendingReview": "En attente / provisoires",
+        "highlightsHeading": "Points clés",
+        "aiSummariesHeading": "Résumés IA enregistrés",
+        "highlights": {
+          "no_axis_data": "Aucun axe d'évaluation ne dispose encore de données.",
+          "missing_axes": "Données manquantes dans : {axes}.",
+          "ranking_improved": "Progression de {count} places par rapport au classement initial.",
+          "ranking_declined": "Recul de {count} places par rapport au classement initial.",
+          "ranking_unchanged": "Position inchangée par rapport au classement initial.",
+          "tests_pending_review": "Des tests sont en attente de révision manuelle ou ont un résultat provisoire.",
+          "tests_failed": "Au moins un test n'a pas atteint le seuil de réussite.",
+          "no_tests": "Aucun test n'est attribué à cette candidature."
+        }
+      }
+    },
+    "evaluationOverview": {
+      "breadcrumb": "Tests",
+      "title": "Candidate evaluation",
+      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
+      "generatedAt": "Calculated on {date}",
+      "refresh": "Refresh",
+      "exportPdf": "Export PDF",
+      "exportingPdf": "Génération du PDF…",
+      "exportCandidatePdf": "Export candidate PDF",
+      "noData": "No data",
+      "emDash": "—",
+      "progress": "{loaded} of {total}",
+      "partialError": "Some data could not be loaded.",
+      "partialRetry": "Retry failed",
+      "loadErrorTitle": "We could not load the dashboard",
+      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
+      "retry": "Retry",
+      "emptyTitle": "No candidates to show",
+      "emptyDescription": "When applications have evaluation data, they will appear here.",
+      "emptyFilteredTitle": "No candidates match the filters",
+      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
+      "openVacancyTests": "View vacancy tests",
+      "kpis": {
+        "candidates": "Candidates",
+        "averageOverall": "Avg. combined score",
+        "completed": "Tests completed",
+        "passed": "Tests passed",
+        "pendingReview": "Pending review",
+        "rose": "Rose in ranking"
+      },
+      "filters": {
+        "region": "Dashboard filters",
+        "toggle": "Filters",
+        "vacancies": "Vacancies",
+        "vacanciesAll": "All",
+        "vacanciesPlaceholder": "Select vacancies",
+        "vacanciesSelected": "{count} vacancies selected",
+        "vacanciesSearch": "Search vacancy…",
+        "vacanciesSearchAria": "Search vacancies",
+        "vacanciesListAria": "Vacancy list",
+        "vacanciesNoResults": "No results",
+        "vacanciesLoading": "Loading…",
+        "vacanciesSelectVisible": "Select visible",
+        "vacanciesClear": "Clear selection",
+        "vacanciesMore": "+{count} more",
+        "vacanciesRemove": "Remove {label}",
+        "searchLabel": "Search candidate by name",
+        "searchPlaceholder": "Search candidate by name",
+        "score": "Score",
+        "scoreRange": "{min} — {max}",
+        "minScore": "Minimum score",
+        "maxScore": "Maximum score",
+        "testStatus": "Test status",
+        "testStatusNone": "No tests",
+        "testStatusPending": "Pending",
+        "testStatusPassed": "Passed",
+        "testStatusFailed": "Not passed",
+        "axes": "Axes",
+        "axesWithData": "Axes with data",
+        "rankChange": "Ranking change",
+        "rankUp": "Up",
+        "rankDown": "Down",
+        "rankSame": "Same",
+        "provisionalOnly": "Provisional only",
+        "matchCount": "{count} candidates match the active filters",
+        "clear": "Clear filters",
+        "vacancyOption": "{title} ({count})",
+        "axesMissing": "Axes sans données"
+      },
+      "radar": {
+        "heading": "Evaluation axes",
+        "averageVacancy": "Vacancy average",
+        "average": "Average",
+        "candidate": "Candidate"
+      },
+      "ranking": {
+        "heading": "Candidate ranking",
+        "initial": "Initial",
+        "final": "Final",
+        "name": "Candidate",
+        "axes": "Axes",
+        "overall": "Combined",
+        "position": "Position",
+        "status": "État",
+        "missingAxes": "Axes sans données",
+        "rankInVacancy": "#{position} sur {total} · {vacancy}",
+        "viewAll": "View all",
+        "viewLess": "View less",
+        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
+        "noScoreTitle": "No score",
+        "outOfRankingTitle": "Out of ranking"
+      },
+      "charts": {
+        "histogram": "Score distribution",
+        "status": "Test status",
+        "statusCompleted": "Completed",
+        "statusPending": "Pending",
+        "statusExpired": "Expired",
+        "statusCancelled": "Cancelled",
+        "matrix": "Average by axis and vacancy",
+        "heatmap": "Psychometric traits",
+        "correlation": "Corrélation des compétences comportementales",
+        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationN": "n={n}",
+        "guide": "How to read it",
+        "guideStrong": "≥ 0.70 — strong correlation",
+        "guideModerate": "0.40–0.69 — moderate",
+        "guideWeak": "0.20–0.39 — weak",
+        "guideMuted": "< 0.20 — little relationship",
+        "guideSample": "If n < 30, the value is indicative only.",
+        "guideStrongest": "La paire la plus marquée est actuellement {a} ↔ {b} (r={r}).",
+        "correlationEmptyTitle": "Données insuffisantes",
+        "correlationEmptyDescription": "Au moins {min} candidats avec des données sont nécessaires.",
+        "viewAllVacancies": "Tout voir ({count})",
+        "viewFewerVacancies": "Voir moins"
+      },
+      "findings": {
+        "heading": "Findings",
+        "ranking_improved": "{count} candidates rose in ranking",
+        "ranking_declined": "{count} candidates fell in ranking",
+        "ranking_unchanged": "{count} candidates kept their position",
+        "tests_failed": "{count} candidates with failed tests",
+        "tests_pending_review": "{count} candidates pending review",
+        "missing_axes": "{count} candidates with missing axes",
+        "no_axis_data": "{count} candidates with no axis data",
+        "no_tests": "{count} candidates with no tests"
+      },
+      "summaries": {
+        "heading": "Saved AI summaries"
+      },
+      "detail": {
+        "heading": "Detail",
+        "close": "Close detail",
+        "selectPlaceholder": "Sélectionnez un candidat dans le tableau",
+        "overall": "Combined score",
+        "position": "Position",
+        "rankOf": "{position} of {total}",
+        "axes": "Axes",
+        "tests": "Assigned tests",
+        "traits": "Traits",
+        "aiSummary": "AI summary",
+        "strengths": "Strengths",
+        "provisional": "Provisional",
+        "loading": "Chargement du détail…",
+        "loadError": "Le détail du candidat n’a pas pu être chargé."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Items per page",
+        "regionAria": "Ranking pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{from}–{to} of {total}"
+      },
+      "vacancyNotFound": "Une ou plusieurs offres sélectionnées ne sont plus disponibles. Ce filtre a été réinitialisé.",
+      "sampleCount": "{count} avec données"
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
+      "candidateEvaluation": "Évaluation des candidats",
       "newAi": "New AI assessment",
       "createManual": "Create manually",
       "addIpip": "Add psychometric (IPIP)",
@@ -5171,6 +5460,8 @@
           "score": "Score",
           "analysis": "Voir l'analyse du profil",
           "analysisAria": "Voir l'analyse du profil de {name}",
+          "evaluationDashboard": "Tableau d'évaluation",
+          "evaluationDashboardAria": "Voir le tableau d'évaluation de {name}",
           "sourcePersonalAria": "Candidature personnelle (auto-candidature)",
           "sourceRecruiterAria": "Candidat ajouté par le recruteur",
           "columnAria": "Colonne {stage}",
@@ -7424,6 +7715,66 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Métriques et alertes",
+        "description": "Utilisation quotidienne des appels IA et alertes automatiques en cas d'erreurs ou de lenteur.",
+        "refresh": "Actualiser"
+      },
+      "filters": {
+        "from": "Du",
+        "to": "Au",
+        "apply": "Appliquer",
+        "clear": "Effacer"
+      },
+      "summary": {
+        "ariaLabel": "Totaux de la période",
+        "totalCalls": "Appels totaux",
+        "failedCalls": "Appels échoués",
+        "failureRate": "Taux d'échec",
+        "averageDuration": "Durée moyenne",
+        "maxDuration": "Durée maximale",
+        "period": "Période"
+      },
+      "charts": {
+        "callsTitle": "Appels par jour",
+        "callsTotal": "Totaux",
+        "callsFailed": "Échoués",
+        "latencyTitle": "Durée moyenne par jour",
+        "latencyAverage": "Durée moyenne",
+        "emptyTitle": "Aucun appel sur cette période",
+        "emptyDescription": "Aucun enregistrement d'appel IA pour la plage sélectionnée."
+      },
+      "alerts": {
+        "title": "Alertes automatiques",
+        "ariaList": "Liste des alertes automatiques",
+        "emptyTitle": "Aucune alerte récente",
+        "emptyDescription": "Aucune alerte ouverte ou résolue au cours des 7 derniers jours.",
+        "columns": {
+          "alert": "Alerte",
+          "status": "Statut",
+          "observed": "Observé",
+          "threshold": "Seuil",
+          "openedAt": "Ouverte",
+          "resolvedAt": "Résolue"
+        },
+        "status": {
+          "open": "Ouverte",
+          "resolved": "Résolue"
+        },
+        "codes": {
+          "ai_failure_rate": "Les appels IA échouent au-dessus du seuil.",
+          "ai_latency": "Les appels IA sont plus lents que le seuil."
+        }
+      },
+      "errors": {
+        "invalidRange": "La date de début doit être antérieure ou égale à la date de fin.",
+        "forbidden": "Vous n'avez pas les droits d'administrateur pour voir cette section.",
+        "usage": "Impossible de charger les métriques d'utilisation.",
+        "alerts": "Impossible de charger les alertes automatiques.",
+        "retry": "Réessayer"
+      }
     },
     "aiCost": {
       "page": {

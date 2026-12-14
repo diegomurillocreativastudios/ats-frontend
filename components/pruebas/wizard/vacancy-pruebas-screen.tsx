@@ -74,6 +74,7 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
   }, [load])
 
   const newAiHref = `/portal-rrhh/vacantes/${vacancyId}/pruebas/nueva`
+  const evaluationDashboardHref = `/portal-rrhh/pruebas?vacancyId=${encodeURIComponent(vacancyId)}`
 
   const confirmDiscard = async () => {
     if (!toDiscard) return
@@ -125,7 +126,15 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
           <h1 className="font-display text-2xl font-bold text-foreground">{t("title")}</h1>
           <p className="mt-1 font-sans text-sm text-muted-foreground">{t("lead")}</p>
         </div>
-        {actions}
+        <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
+          <Link
+            href={evaluationDashboardHref}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+          >
+            {t("candidateEvaluation")}
+          </Link>
+          {actions}
+        </div>
       </header>
 
       {readOnly ? (

@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import {
+  Activity,
   Briefcase,
   Building2,
   Calendar,
@@ -54,6 +55,7 @@ const NAV_ICONS: Record<AdminPortalNavLabelKey, LucideIcon> = {
   documentTypes: IdCard,
   presentationReminders: Mail,
   aiCostAudit: CircleDollarSign,
+  metricsAlerts: Activity,
   backgroundJobs: RotateCcw,
   companies: Building2,
   interviewsCalendar: Calendar,

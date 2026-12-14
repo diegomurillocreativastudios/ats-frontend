@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { LayoutDashboard, Users, Briefcase, Calendar, BarChart3, Cog } from "lucide-react"
+import { LayoutDashboard, Users, Briefcase, Calendar, ClipboardList, BarChart3, Cog } from "lucide-react"
 import {
   PortalSidebarFrame,
   SidebarNavItem,
@@ -16,6 +16,7 @@ const primaryNavItems = [
   { href: "/portal-rrhh/candidatos", labelKey: "candidates", icon: Users },
   { href: "/portal-rrhh/vacantes", labelKey: "vacancies", icon: Briefcase },
   { href: "/portal-rrhh/entrevistas", labelKey: "interviews", icon: Calendar },
+  { href: "/portal-rrhh/pruebas", labelKey: "tests", icon: ClipboardList },
   { href: "/portal-rrhh/reportes", labelKey: "reports", icon: BarChart3 },
 ] as const
 
@@ -34,6 +35,9 @@ function isRrhhNavActive(pathname: string, href: string): boolean {
       pathname.startsWith("/portal-rrhh/entrevistas") ||
       pathname.startsWith("/portal-rrhh/interviews/")
     )
+  }
+  if (href === "/portal-rrhh/pruebas") {
+    return pathname.startsWith("/portal-rrhh/pruebas")
   }
   if (href === "/portal-rrhh/reportes") {
     return pathname.startsWith("/portal-rrhh/reportes")

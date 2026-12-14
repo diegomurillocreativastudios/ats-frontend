@@ -88,6 +88,21 @@ describe("AdminSidebar", () => {
     )
   })
 
+  it("expone Métricas y alertas dentro de Administración", () => {
+    renderSidebar()
+
+    const menu = screen.getByRole("navigation", { name: "Menú administración" })
+    const administration = within(menu).getByRole("group", {
+      name: "Administración",
+    })
+
+    expect(
+      within(administration).getByRole("link", {
+        name: "Métricas y alertas",
+      }),
+    ).toHaveAttribute("href", "/portal-admin/administracion/metricas-alertas")
+  })
+
   it("expone Jobs en segundo plano dentro de Administración", () => {
     renderSidebar()
 
