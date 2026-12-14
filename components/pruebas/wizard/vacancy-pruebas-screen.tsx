@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
 import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
@@ -30,6 +31,8 @@ import {
   SendToStageButton,
 } from "@/components/rrhh/assessment-stage/vacancy-assessment-stage-actions"
 import { WIZARD_STEPS } from "@/lib/pruebas/assessment-wizard"
+import { currentRelativeUrl, withReturnTo } from "@/lib/navigation/return-to"
+import { buildEvaluationOverviewPath } from "@/lib/rrhh/evaluation-overview"
 import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 
 export interface VacancyPruebasScreenProps {
@@ -74,7 +77,11 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
   }, [load])
 
   const newAiHref = `/portal-rrhh/vacantes/${vacancyId}/pruebas/nueva`
-  const evaluationDashboardHref = `/portal-rrhh/pruebas?vacancyId=${encodeURIComponent(vacancyId)}`
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  // Pestaña Pruebas de esta vacante: a donde vuelven el dashboard y el detalle de una prueba.
+  const returnTo = currentRelativeUrl(pathname ?? "", searchParams)
+  const evaluationDashboardHref = buildEvaluationOverviewPath({ vacancyId, returnTo })
 
   const confirmDiscard = async () => {
     if (!toDiscard) return
@@ -241,7 +248,7 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
                         {test.linkActive ? t("linked") : t("notLinked")}
                       </span>
                       <Link
-                        href={`/portal-pruebas/evaluaciones/${encodeURIComponent(test.testId)}`}
+                        href={withReturnTo(`/portal-pruebas/evaluaciones/${encodeURIComponent(test.testId)}`, returnTo)}
                         aria-label={`${t("view")}: ${test.title}`}
                         className="font-sans text-sm font-medium text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
                       >

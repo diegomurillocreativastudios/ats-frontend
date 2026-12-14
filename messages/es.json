@@ -2677,6 +2677,7 @@
       "emptyFilteredTitle": "Ningún candidato coincide con los filtros",
       "emptyFilteredDescription": "Prueba a ampliar el rango o limpia los filtros activos.",
       "openVacancyTests": "Ver pruebas de la vacante",
+      "back": "Volver",
       "kpis": {
         "candidates": "Candidatos",
         "averageOverall": "Puntaje combinado prom.",

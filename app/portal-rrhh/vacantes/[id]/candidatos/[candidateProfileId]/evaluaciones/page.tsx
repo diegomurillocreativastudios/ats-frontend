@@ -2,6 +2,8 @@
 
 import Link from "next/link"
 import { useParams, useSearchParams } from "next/navigation"
+import { RETURN_TO_PARAM } from "@/lib/navigation/return-to"
+import { parseSafeRrhhReturnTo } from "@/lib/pruebas/reports"
 import { ArrowLeft, Loader2 } from "lucide-react"
 
 import { ApplicationAssessmentSuiteView } from "@/components/rrhh/application-assessment-suite-view"
@@ -136,14 +138,17 @@ export default function VacancyCandidateEvaluationsPage() {
   )
   const applicationId = applicationIdFromQuery
 
-  const backHref = buildRecruiterVacancyPath({
+  const vacancyHref = buildRecruiterVacancyPath({
     id: vacancyId || pathSegment,
     publicSlug: resolved.publicSlug,
   })
+  // Vuelve a la pantalla de origen (kanban con su pestaña, dashboard…); sin origen, a la vacante.
+  const returnTo = parseSafeRrhhReturnTo(searchParams?.get(RETURN_TO_PARAM) ?? null)
+  const backHref = returnTo ?? vacancyHref
 
   const technicalSheetHref =
     vacancyId && candidateProfileId
-      ? `${backHref}/candidatos/${encodeURIComponent(candidateProfileId)}/technical-sheet`
+      ? `${vacancyHref}/candidatos/${encodeURIComponent(candidateProfileId)}/technical-sheet`
       : null
 
   const trail = [
@@ -153,7 +158,7 @@ export default function VacancyCandidateEvaluationsPage() {
         resolved.loading || vacancySummary.loading
           ? "…"
           : vacancySummary.title?.trim() || "Vacante",
-      href: backHref,
+      href: vacancyHref,
     },
     { label: "Evaluaciones" },
   ]
@@ -166,7 +171,7 @@ export default function VacancyCandidateEvaluationsPage() {
           className="inline-flex w-fit items-center gap-2 font-sans text-sm font-medium text-[#256D35] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden />
-          Volver a la vacante
+          {returnTo ? "Volver" : "Volver a la vacante"}
         </Link>
 
         {resolved.loading || vacancySummary.loading ? (

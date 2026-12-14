@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
 import { InvitationDeliveryBadge } from "@/components/pruebas/shared/invitation-delivery-badge"
 import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import { InvitationLanguageSelect } from "@/components/rrhh/assessment-stage/invitation-language-select"
@@ -23,6 +24,7 @@ import {
   type InvitationLanguage,
 } from "@/lib/pruebas/invitation-delivery"
 import { buildApplicationSuitePath } from "@/lib/rrhh/application-suite-path"
+import { currentRelativeUrl } from "@/lib/navigation/return-to"
 
 /**
  * Una prueba terminada con asignación tiene resultado que mostrar. Un intento vencido que el
@@ -78,6 +80,9 @@ export function AssessmentStageSendDialog({
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
   const tResume = useTranslations("PruebasPortal.tracking.resume")
   const locale = useLocale()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const suiteReturnTo = currentRelativeUrl(pathname ?? "", searchParams)
   const [prompt, setPrompt] = useState(initial)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [dates, setDates] = useState<Record<string, string>>({})
@@ -284,7 +289,7 @@ export function AssessmentStageSendDialog({
                 ) : null}
                 {hasResults(o) && o.assignmentId && vacancyId && candidateProfileId ? (
                   <Link
-                    href={buildApplicationSuitePath(vacancyId, candidateProfileId, prompt.applicationId, o.assignmentId)}
+                    href={buildApplicationSuitePath(vacancyId, candidateProfileId, prompt.applicationId, o.assignmentId, suiteReturnTo)}
                     aria-label={t("viewResultsAria", { test: o.testTitle })}
                     className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
                   >

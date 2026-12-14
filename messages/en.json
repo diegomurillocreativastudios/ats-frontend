@@ -2677,6 +2677,7 @@
       "emptyFilteredTitle": "No candidates match the filters",
       "emptyFilteredDescription": "Try widening the range or clear the active filters.",
       "openVacancyTests": "View vacancy tests",
+      "back": "Back",
       "kpis": {
         "candidates": "Candidates",
         "averageOverall": "Avg. combined score",

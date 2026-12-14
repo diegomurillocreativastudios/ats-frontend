@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { RrhhInterviewsShell } from "@/components/rrhh/interviews/rrhh-interviews-shell"
 import { Button } from "@/components/ui/Button"
 import { resolveRecruiterVacancyIdFromPathSegment } from "@/lib/api/recruiter-vacancy-by-path"
+import { parseSafeRrhhReturnTo } from "@/lib/pruebas/reports"
 import { buildEvaluationOverviewPath } from "@/lib/rrhh/evaluation-overview"
 
 function VacancyEvaluationRedirectContent() {
@@ -21,8 +22,10 @@ function VacancyEvaluationRedirectContent() {
   const raw = params?.id
   const pathSegment = Array.isArray(raw) ? raw[0] : (raw ?? "")
   const applicationId = searchParams?.get("applicationId")?.trim() || null
+  const returnTo = parseSafeRrhhReturnTo(searchParams?.get("returnTo") ?? null)
 
   const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -39,6 +42,7 @@ function VacancyEvaluationRedirectContent() {
           buildEvaluationOverviewPath({
             vacancyId: resolved.id,
             applicationId,
+            returnTo,
           }),
         )
       })
@@ -49,7 +53,7 @@ function VacancyEvaluationRedirectContent() {
     return () => {
       cancelled = true
     }
-  }, [pathSegment, applicationId, router])
+  }, [pathSegment, applicationId, returnTo, router, attempt])
 
   return (
     <RrhhInterviewsShell
@@ -65,7 +69,11 @@ function VacancyEvaluationRedirectContent() {
             action={
               <Button
                 variant="outline"
-                onClick={() => router.replace("/portal-rrhh/pruebas")}
+                onClick={() => {
+                  // Reintenta resolver la vacante en lugar de salir a otra sección.
+                  setError(false)
+                  setAttempt((n) => n + 1)
+                }}
               >
                 {t("retry")}
               </Button>

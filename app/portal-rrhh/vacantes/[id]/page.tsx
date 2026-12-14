@@ -34,6 +34,9 @@ import Snackbar from "@/components/ui/Snackbar";
 import { CopyPublicVacancyLinkButton } from "@/components/shared/copy-public-vacancy-link-button";
 import { apiClient } from "@/lib/api"
 import { listAdminVacancyCatalog } from "@/lib/api/admin-vacancy-catalogs"
+import { currentRelativeUrl } from "@/lib/navigation/return-to"
+import { buildApplicationSuitePath } from "@/lib/rrhh/application-suite-path"
+import { buildEvaluationOverviewPath } from "@/lib/rrhh/evaluation-overview"
 import { listRecruiterDataProtectionLaws } from "@/lib/api/data-protection-laws"
 import {
   adminStagesCatalogHref,
@@ -711,6 +714,10 @@ const KanbanCard = ({
   const tTechnicalSheet = useTranslations("RecruiterPortal.technicalSheet")
   const tMatching = useTranslations("RecruiterPortal.vacancies.matching")
   const locale = useLocale();
+  const cardPathname = usePathname();
+  const cardSearchParams = useSearchParams();
+  /* Pantalla actual (pestaña y filtros incluidos) para volver aquí desde suite/dashboard. */
+  const kanbanReturnTo = currentRelativeUrl(cardPathname ?? "", cardSearchParams);
   const [technicalSheetOpen, setTechnicalSheetOpen] = useState(false);
   const [interviewFeedbackOpen, setInterviewFeedbackOpen] = useState(false);
   const [scheduleInterviewOpen, setScheduleInterviewOpen] = useState(false);
@@ -954,7 +961,7 @@ const KanbanCard = ({
 
         {vacancyId && sheetCandidateProfileId && applicationId ? (
           <Link
-            href={`/portal-rrhh/vacantes/${encodeURIComponent(vacancyId)}/candidatos/${encodeURIComponent(sheetCandidateProfileId)}/evaluaciones?applicationId=${encodeURIComponent(applicationId)}`}
+            href={buildApplicationSuitePath(vacancyId, sheetCandidateProfileId, applicationId, null, kanbanReturnTo)}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             className={secondaryKanbanButtonClass}
@@ -965,7 +972,7 @@ const KanbanCard = ({
 
         {vacancyId && applicationId ? (
           <Link
-            href={`/portal-rrhh/pruebas?vacancyId=${encodeURIComponent(vacancyId)}&applicationId=${encodeURIComponent(applicationId)}`}
+            href={buildEvaluationOverviewPath({ vacancyId, applicationId, returnTo: kanbanReturnTo })}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
             className={secondaryKanbanButtonClass}
