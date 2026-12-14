@@ -116,7 +116,9 @@
     "vacancyTypes": "Vacancy types",
     "aiCostAudit": "AI costs",
     "metricsAlerts": "Metrics and alerts",
-    "backgroundJobs": "Background jobs"
+    "backgroundJobs": "Background jobs",
+    "restricted": "Restricted",
+    "restrictionReasons": "Restriction reasons"
   },
   "Topbar": {
     "portalCandidate": "Applicant Portal",
@@ -2677,6 +2679,7 @@
       "emptyFilteredTitle": "No candidates match the filters",
       "emptyFilteredDescription": "Try widening the range or clear the active filters.",
       "openVacancyTests": "View vacancy tests",
+      "back": "Back",
       "kpis": {
         "candidates": "Candidates",
         "averageOverall": "Avg. combined score",
@@ -8696,6 +8699,183 @@
         "description": "Uncover it or light the room to continue. The test time keeps running.",
         "button": "Check camera"
       }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "All",
+      "restricted": "Restricted",
+      "matches": "Possible matches"
+    },
+    "view": {
+      "title": "Restricted applicants",
+      "description": "People who should not move forward in hiring, because of conduct or because they are unavailable.",
+      "statusLabel": "Status",
+      "statusActive": "Active",
+      "statusExpired": "Expired",
+      "statusRevoked": "Removed",
+      "reasonFilter": "Filter by reason",
+      "allReasons": "All reasons",
+      "add": "Add",
+      "empty": "No restricted applicants.",
+      "emptyHint": "Restrict from the profile, the list or the pipeline, or add someone who has no account yet.",
+      "loadError": "The list could not be loaded.",
+      "retry": "Retry",
+      "noEndDate": "No end date",
+      "unregistered": "No account",
+      "restrictionsTab": "Restrictions",
+      "addUnregistered": "Add person"
+    },
+    "columns": {
+      "candidate": "Applicant",
+      "reason": "Reason",
+      "effect": "Effect",
+      "until": "Until",
+      "createdBy": "Restricted by",
+      "actions": "Actions"
+    },
+    "effect": {
+      "Hide": "Hidden",
+      "Label": "Label"
+    },
+    "history": {
+      "open": "History",
+      "title": "Restriction history",
+      "system": "System",
+      "loading": "Loading history…",
+      "error": "The history could not be loaded.",
+      "close": "Close",
+      "empty": "No events."
+    },
+    "events": {
+      "Created": "Created",
+      "Revoked": "Removed",
+      "Expired": "Expired",
+      "MatchConfirmed": "Match confirmed",
+      "MatchDismissed": "Match dismissed"
+    },
+    "revoke": {
+      "action": "Remove restriction",
+      "title": "Remove restriction",
+      "description": "The applicant shows up again in lists, pipeline and reports. This is recorded in the history.",
+      "confirm": "Remove restriction",
+      "cancel": "Cancel",
+      "success": "Restriction removed"
+    },
+    "matches": {
+      "empty": "No matches to review.",
+      "matchesWith": "Matches a restriction for {reason}",
+      "confirm": "Confirm",
+      "dismiss": "Dismiss",
+      "confirmed": "Match confirmed",
+      "dismissed": "Match dismissed",
+      "loadError": "The matches could not be loaded."
+    },
+    "fields": {
+      "Email": "Email",
+      "NationalId": "ID document",
+      "Phone": "Phone"
+    },
+    "strength": {
+      "Strong": "Strong",
+      "Weak": "Weak"
+    },
+    "modal": {
+      "title": "Restrict applicant",
+      "titleUnregistered": "Restrict someone without an account",
+      "selectedCount": "{count, plural, one {# applicant selected} other {# applicants selected}}",
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "note": "Note (optional)",
+      "endsOn": "End date",
+      "email": "Email",
+      "nationalId": "ID document",
+      "phone": "Phone",
+      "identifiersLegend": "Details to recognize them if they sign up",
+      "submit": "Restrict",
+      "submitting": "Restricting…",
+      "cancel": "Cancel",
+      "hideHint": "They will be hidden from the list, the pipeline and reports, and get no process emails.",
+      "labelHint": "They stay visible with a label until the end date.",
+      "reasonRequired": "Choose a reason.",
+      "endsOnRequired": "Say until when it applies.",
+      "endsOnPast": "The end date cannot be in the past.",
+      "identifierRequired": "Enter at least an email, ID document or phone.",
+      "reasonsError": "The reasons could not be loaded."
+    },
+    "errors": {
+      "restriction_reason_required": "Choose a reason.",
+      "restriction_reason_not_found": "That reason no longer exists or is inactive.",
+      "restriction_reason_name_required": "Enter a name.",
+      "restriction_reason_name_duplicate": "A reason with that name already exists.",
+      "restriction_end_date_required": "Say until when it applies.",
+      "restriction_end_date_in_past": "The end date cannot be in the past.",
+      "restriction_identifier_required": "Enter at least an email, ID document or phone.",
+      "restriction_candidate_not_found": "We could not find that applicant.",
+      "restriction_already_active": "This applicant already has an active restriction.",
+      "restriction_not_found": "That restriction no longer exists.",
+      "restriction_not_active": "This restriction was no longer active.",
+      "restriction_match_not_found": "That match no longer exists.",
+      "restriction_match_not_pending": "That match was already reviewed.",
+      "generic": "The action could not be completed. Try again."
+    },
+    "badges": {
+      "unavailableUntil": "Unavailable until {date}",
+      "unavailable": "Unavailable",
+      "withReason": "{label}. Reason: {reason}",
+      "possibleMatch": "Possible match with a restricted applicant",
+      "possibleMatchShort": "Possible match"
+    },
+    "panel": {
+      "title": "Restricted applicant",
+      "hiddenDetail": "Not shown in lists, pipeline or reports, and gets no process emails.",
+      "labelDetail": "Visible to the team with a label.",
+      "byline": "{reason} · Restricted by {author} on {date}",
+      "restrict": "Restrict",
+      "unregisteredByline": "{reason} · Restricted on {date}"
+    },
+    "calendar": {
+      "notice": "Restricted applicant: cancel the interview if needed"
+    },
+    "list": {
+      "restrictRow": "Restrict {name}",
+      "selectRow": "Select {name}",
+      "selectAll": "Select all",
+      "restrictSelected": "Restrict selected",
+      "clearSelection": "Clear selection",
+      "restrictedOne": "Applicant restricted",
+      "bulkSummary": "{ok, plural, one {# restricted} other {# restricted}}, {failed, plural, one {# failed} other {# failed}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# selected} other {# selected}}"
+    },
+    "admin": {
+      "title": "Restriction reasons",
+      "description": "The reasons the team can choose when restricting an applicant. Each reason decides whether the applicant is hidden or only labeled.",
+      "new": "New reason",
+      "name": "Name",
+      "effect": "Effect",
+      "effectHide": "Hides",
+      "effectLabel": "Label",
+      "effectHideHint": "Removed from lists, pipeline and reports.",
+      "effectLabelHint": "Stays visible with a label.",
+      "requiresEndDate": "Requires end date",
+      "status": "Status",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate {name}",
+      "deactivate": "Deactivate {name}",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "empty": "No reasons yet.",
+      "loadError": "The reasons could not be loaded.",
+      "created": "Reason created",
+      "updated": "Reason updated",
+      "actions": "Actions",
+      "activateShort": "Activate",
+      "deactivateShort": "Deactivate"
     }
   }
 }

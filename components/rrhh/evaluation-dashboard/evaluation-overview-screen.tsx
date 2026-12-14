@@ -12,7 +12,7 @@ import {
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { Loader2 } from "lucide-react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
@@ -57,6 +57,8 @@ import {
   type EvaluationOverviewSortKey,
 } from "@/lib/rrhh/evaluation-overview"
 import { buildRecruiterVacancyPath } from "@/lib/vacancies/vacancy-public-path"
+import { RETURN_TO_PARAM, withReturnTo } from "@/lib/navigation/return-to"
+import { parseSafeRrhhReturnTo } from "@/lib/pruebas/reports"
 
 function OverviewRow({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-stretch gap-5">{children}</div>
@@ -121,14 +123,18 @@ function EvaluationOverviewContent() {
     filtersRef.current = filters
   }, [filters])
 
+  // Pantalla de origen (kanban, pestaña Pruebas…): se conserva al filtrar para poder volver.
+  const returnTo = parseSafeRrhhReturnTo(searchParams?.get(RETURN_TO_PARAM) ?? null)
+
   const replaceFilters = useCallback(
     (next: EvaluationOverviewFilters) => {
       const query = serializeEvaluationOverviewFilters(next)
-      router.replace(query ? `${pathname}?${query}` : pathname, {
-        scroll: false,
-      })
+      router.replace(
+        withReturnTo(query ? `${pathname}?${query}` : pathname, returnTo),
+        { scroll: false },
+      )
     },
-    [pathname, router],
+    [pathname, router, returnTo],
   )
   const replaceFiltersRef = useRef(replaceFilters)
   useEffect(() => {
@@ -327,6 +333,15 @@ function EvaluationOverviewContent() {
       lockMainScroll={false}
     >
       <div className="mx-auto flex w-full max-w-[90rem] flex-col gap-6 px-4 py-6 md:px-8">
+        {returnTo ? (
+          <Link
+            href={returnTo}
+            className="inline-flex w-fit items-center gap-2 font-sans text-sm font-medium text-vo-purple hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            {t("back")}
+          </Link>
+        ) : null}
         <EvaluationOverviewHeader
           generatedAtUtc={page?.generatedAtUtc ?? null}
           kpis={kpis}

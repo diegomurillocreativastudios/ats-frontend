@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Search, Eye, Users, Plus, ClipboardList } from "lucide-react";
+import { Search, Eye, Users, Plus, ClipboardList, UserX, X } from "lucide-react";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
 import PortalPageHeader from "@/components/ui/PortalPageHeader";
 import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton";
@@ -23,6 +23,13 @@ import { getInitials } from "@/lib/getInitials";
 import { resolveCountryDisplay } from "@/lib/normalizeCountryDisplay";
 import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge";
 import { readCandidateHired } from "@/lib/rrhh/candidate-hired";
+import CandidatesTabs from "@/components/rrhh/restrictions/CandidatesTabs";
+import { CandidateRestrictionBadges } from "@/components/rrhh/restrictions/CandidateRestrictionBadges";
+import RestrictCandidateModal, {
+  type RestrictCandidateResult,
+  type RestrictCandidateTarget,
+} from "@/components/rrhh/restrictions/RestrictCandidateModal";
+import { readCandidateRestrictionSummary } from "@/lib/api/candidate-restrictions";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -98,6 +105,8 @@ const mapCandidateFromApi = (item, index = 0, noNameLabel = "Sin nombre") => {
     evalComments: latestEval?.evalComments ?? item?.evalComments ?? null,
     evaluations,
     hired: readCandidateHired(item),
+    restriction: readCandidateRestrictionSummary(item?.restriction),
+    possibleRestrictionMatch: item?.possibleRestrictionMatch === true,
   };
 };
 
@@ -112,15 +121,30 @@ const readLoadError = (err: unknown, fallback: string) => {
   return fallback;
 };
 
-const CandidateRow = ({ candidate, onFollowUpClick }) => {
+const SELECT_BOX_CLASS =
+  "h-4 w-4 cursor-pointer rounded border-input text-vo-purple focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
+const RESTRICT_ICON_BUTTON_CLASS =
+  "inline-flex h-11 w-11 items-center justify-center rounded-md bg-muted text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-800 focus:outline-none focus:ring-2 focus:ring-vo-purple focus:ring-offset-2";
+
+const CandidateRow = ({ candidate, onFollowUpClick, selected, onToggleSelect, onRestrictClick }) => {
   const t = useTranslations("RecruiterPortal.candidates");
+  const tRestrictions = useTranslations("CandidateRestrictions");
   const detailHref = `/portal-rrhh/candidatos/${candidate.id}`;
   const isHired = candidate.hired === true;
   const followUpDisabled = !isHired; // Invertido: solo contratados pueden tener seguimiento
   const tooltipText = isHired ? t("hired") : t("notHired");
 
   return (
-    <tr aria-label={t("rowAriaLabel", { name: candidate.name })}>
+    <tr aria-label={t("rowAriaLabel", { name: candidate.name })} className={selected ? "bg-vo-purple/5" : undefined}>
+      <td className={`${TABLE_BODY_CELL_CLASS} w-10 pr-0`}>
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onToggleSelect(candidate)}
+          aria-label={tRestrictions("list.selectRow", { name: candidate.name })}
+          className={SELECT_BOX_CLASS}
+        />
+      </td>
       <td className={TABLE_BODY_CELL_CLASS}>
         <div className="flex items-center gap-3">
           <div
@@ -133,6 +157,10 @@ const CandidateRow = ({ candidate, onFollowUpClick }) => {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
               {candidate.name}
               <HiredCandidateBadge hired={candidate.hired} />
+              <CandidateRestrictionBadges
+                restriction={candidate.restriction}
+                possibleRestrictionMatch={candidate.possibleRestrictionMatch}
+              />
             </span>
             <span className="font-sans text-xs text-muted-foreground truncate max-w-[200px]">
               {candidate.email}
@@ -185,14 +213,26 @@ const CandidateRow = ({ candidate, onFollowUpClick }) => {
           >
             <Eye className="h-4 w-4" aria-hidden />
           </Link>
+          {!candidate.restriction ? (
+            <button
+              type="button"
+              onClick={() => onRestrictClick(candidate)}
+              className={RESTRICT_ICON_BUTTON_CLASS}
+              aria-label={tRestrictions("list.restrictRow", { name: candidate.name })}
+              title={tRestrictions("list.restrictRow", { name: candidate.name })}
+            >
+              <UserX className="h-4 w-4" aria-hidden />
+            </button>
+          ) : null}
         </div>
       </td>
     </tr>
   );
 };
 
-const CandidateCard = ({ candidate, onFollowUpClick }) => {
+const CandidateCard = ({ candidate, onFollowUpClick, selected, onToggleSelect, onRestrictClick }) => {
   const t = useTranslations("RecruiterPortal.candidates");
+  const tRestrictions = useTranslations("CandidateRestrictions");
   const detailHref = `/portal-rrhh/candidatos/${candidate.id}`;
   const isHired = candidate.hired === true;
   const followUpDisabled = !isHired;
@@ -204,6 +244,13 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
       aria-label={t("rowAriaLabel", { name: candidate.name })}
     >
       <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onToggleSelect(candidate)}
+          aria-label={tRestrictions("list.selectRow", { name: candidate.name })}
+          className={`${SELECT_BOX_CLASS} mt-3.5`}
+        />
         <div
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-vo-purple font-sans text-sm font-semibold text-white"
           aria-hidden
@@ -214,6 +261,10 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-sm font-semibold text-foreground">
             {candidate.name}
             <HiredCandidateBadge hired={candidate.hired} />
+            <CandidateRestrictionBadges
+              restriction={candidate.restriction}
+              possibleRestrictionMatch={candidate.possibleRestrictionMatch}
+            />
           </p>
           <p className="truncate font-sans text-xs text-muted-foreground">
             {candidate.email}
@@ -265,6 +316,16 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
           <Eye className="h-4 w-4" aria-hidden />
           {t("table.actions")}
         </Link>
+        {!candidate.restriction ? (
+          <button
+            type="button"
+            onClick={() => onRestrictClick(candidate)}
+            className={RESTRICT_ICON_BUTTON_CLASS}
+            aria-label={tRestrictions("list.restrictRow", { name: candidate.name })}
+          >
+            <UserX className="h-4 w-4" aria-hidden />
+          </button>
+        ) : null}
       </div>
     </article>
   );
@@ -272,6 +333,10 @@ const CandidateCard = ({ candidate, onFollowUpClick }) => {
 
 export default function CandidatosPage() {
   const t = useTranslations("RecruiterPortal.candidates");
+  const tRestrictions = useTranslations("CandidateRestrictions");
+  const [selected, setSelected] = useState<Map<string, string>>(() => new Map());
+  const [restrictTargets, setRestrictTargets] = useState<RestrictCandidateTarget[] | null>(null);
+  const [bulkFailures, setBulkFailures] = useState<{ id: string; line: string }[]>([]);
   const [candidates, setCandidates] = useState<CandidateRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -294,8 +359,22 @@ export default function CandidatosPage() {
     setSnackbar((prev) => ({ ...prev, open: false }));
   };
 
-  const handleSnackbar = (message: string, variant: "success" | "error" = "success") => {
+  const handleSnackbar = (message: string, variant: "success" | "error" | "warning" = "success") => {
     setSnackbar({ open: true, message, variant });
+  };
+
+  const toggleSelected = (candidate: CandidateRow) => {
+    setSelected((prev) => {
+      const next = new Map(prev);
+      if (next.has(candidate.id)) next.delete(candidate.id);
+      else next.set(candidate.id, candidate.name);
+      return next;
+    });
+  };
+
+  const clearSelection = () => {
+    setSelected(new Map());
+    setBulkFailures([]);
   };
 
   const handleFollowUpClick = (candidate: CandidateProfile) => {
@@ -363,6 +442,38 @@ export default function CandidatosPage() {
     void fetchCandidates();
   }, [fetchCandidates]);
 
+  /** CA-37 / CA-39: tras restringir, recarga (los ocultos desaparecen) y deja seleccionados los que fallaron. */
+  const handleRestricted = (result: RestrictCandidateResult) => {
+    const targets = restrictTargets ?? [];
+    setRestrictTargets(null);
+    const names = new Map(targets.map((c) => [c.id, c.name]));
+    const failedIds = new Set(result.failed.map((f) => f.candidateProfileId));
+    setSelected((prev) => {
+      const next = new Map<string, string>();
+      for (const [id, name] of prev) if (failedIds.has(id)) next.set(id, name);
+      return next;
+    });
+    setBulkFailures(
+      result.failed.map((f) => ({
+        id: f.candidateProfileId,
+        line: tRestrictions("list.failureLine", {
+          name: names.get(f.candidateProfileId) ?? f.candidateProfileId,
+          message: f.code ? tRestrictions(`errors.${f.code}`) : tRestrictions("errors.generic"),
+        }),
+      }))
+    );
+    const total = result.succeeded.length + result.failed.length;
+    if (total === 1 && result.failed.length === 0) {
+      handleSnackbar(tRestrictions("list.restrictedOne"), "success");
+    } else {
+      handleSnackbar(
+        tRestrictions("list.bulkSummary", { ok: result.succeeded.length, failed: result.failed.length }),
+        result.failed.length > 0 ? "warning" : "success"
+      );
+    }
+    if (result.succeeded.length > 0) void fetchCandidates();
+  };
+
   const showLoading = loading && candidates.length === 0;
   const listError = fetchError;
   const visibleCandidates = candidates;
@@ -420,6 +531,18 @@ export default function CandidatosPage() {
     />
   );
 
+  const selectedCount = selected.size;
+  const allVisibleSelected =
+    visibleCandidates.length > 0 && visibleCandidates.every((c) => selected.has(c.id));
+  const toggleAllVisible = () => {
+    setSelected((prev) => {
+      const next = new Map(prev);
+      if (allVisibleSelected) visibleCandidates.forEach((c) => next.delete(c.id));
+      else visibleCandidates.forEach((c) => next.set(c.id, c.name));
+      return next;
+    });
+  };
+
   const mainContent = (
     <section className="flex min-h-0 flex-1 flex-col gap-3" aria-label={t("regionLabel")}>
       <div className="relative w-full shrink-0">
@@ -436,6 +559,40 @@ export default function CandidatosPage() {
           aria-label={t("searchAriaLabel")}
         />
       </div>
+      {selectedCount > 0 ? (
+        <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border border-vo-purple/30 bg-vo-purple/5 px-4 py-2.5">
+          <span className="font-sans text-sm font-medium text-foreground tabular-nums">
+            {tRestrictions("list.selectedCount", { count: selectedCount })}
+          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={clearSelection}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 font-sans text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
+            >
+              <X className="h-4 w-4" aria-hidden />
+              {tRestrictions("list.clearSelection")}
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setRestrictTargets(Array.from(selected, ([id, name]) => ({ id, name })))
+              }
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-rose-700 px-3.5 font-sans text-sm font-medium text-white transition-colors hover:bg-rose-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-700 focus-visible:ring-offset-2"
+            >
+              <UserX className="h-4 w-4" aria-hidden />
+              {tRestrictions("list.restrictSelected")}
+            </button>
+          </div>
+          {bulkFailures.length > 0 ? (
+            <ul role="alert" className="basis-full space-y-0.5 font-sans text-xs text-destructive">
+              {bulkFailures.map((f) => (
+                <li key={f.id}>{f.line}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card">
         {showLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16 text-center">
@@ -475,6 +632,9 @@ export default function CandidatosPage() {
                   key={`${candidate.id}-${index}`}
                   candidate={candidate}
                   onFollowUpClick={handleFollowUpClick}
+                  selected={selected.has(candidate.id)}
+                  onToggleSelect={toggleSelected}
+                  onRestrictClick={(c) => setRestrictTargets([{ id: c.id, name: c.name }])}
                 />
               ))}
             </div>
@@ -482,6 +642,15 @@ export default function CandidatosPage() {
               <table className="w-full min-w-[720px] border-separate border-spacing-0 font-sans">
                 <thead>
                   <tr>
+                    <th className={`${TABLE_HEAD_CELL_CLASS} w-10 pr-0`} scope="col">
+                      <input
+                        type="checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleAllVisible}
+                        aria-label={tRestrictions("list.selectAll")}
+                        className={SELECT_BOX_CLASS}
+                      />
+                    </th>
                     <th className={TABLE_HEAD_CELL_CLASS} scope="col">
                       {t("table.candidate")}
                     </th>
@@ -508,6 +677,9 @@ export default function CandidatosPage() {
                       key={`${candidate.id}-${index}`}
                       candidate={candidate}
                       onFollowUpClick={handleFollowUpClick}
+                      selected={selected.has(candidate.id)}
+                      onToggleSelect={toggleSelected}
+                      onRestrictClick={(c) => setRestrictTargets([{ id: c.id, name: c.name }])}
                     />
                   ))}
                 </tbody>
@@ -540,6 +712,7 @@ export default function CandidatosPage() {
           aria-label={t("headerRegionLabel")}
         >
           {renderPageHeader()}
+          <CandidatesTabs active="all" className="mt-3" />
         </section>
         <section
           className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-2 md:px-6 lg:px-8"
@@ -561,6 +734,13 @@ export default function CandidatosPage() {
         candidate={selectedCandidate}
         onClose={handleFollowUpClose}
         onUpdated={handleCandidateUpdated}
+      />
+
+      <RestrictCandidateModal
+        open={restrictTargets != null}
+        candidates={restrictTargets ?? []}
+        onClose={() => setRestrictTargets(null)}
+        onRestricted={handleRestricted}
       />
 
       <Snackbar

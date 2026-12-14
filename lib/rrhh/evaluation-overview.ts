@@ -311,12 +311,15 @@ export function buildEvaluationDashboardApiQuery(
 export function buildEvaluationOverviewPath(options?: {
   vacancyId?: string | null
   applicationId?: string | null
+  /** Screen to come back to (kept as `returnTo`). */
+  returnTo?: string | null
 }): string {
   const params = new URLSearchParams()
   const vacancyId = options?.vacancyId?.trim()
   const applicationId = options?.applicationId?.trim()
   if (vacancyId) params.set("vacancyId", vacancyId)
   if (applicationId) params.set("applicationId", applicationId)
+  if (options?.returnTo) params.set("returnTo", options.returnTo)
   const query = params.toString()
   return query ? `/portal-rrhh/pruebas?${query}` : "/portal-rrhh/pruebas"
 }

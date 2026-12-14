@@ -1,5 +1,9 @@
 import { apiClient } from "@/lib/api"
 import {
+  readCandidateRestrictionSummary,
+  type CandidateRestrictionSummary,
+} from "@/lib/api/candidate-restrictions"
+import {
   getInterviewHttpErrorMessage,
   normalizeInterview,
   type InterviewStatus,
@@ -10,6 +14,8 @@ export interface AdminCalendarCandidate {
   profileId: string
   name: string
   email: string | null
+  /** CA-26 / CA-44: restricción activa del candidato, si la tiene. */
+  restriction?: CandidateRestrictionSummary | null
 }
 
 export interface AdminCalendarVacancy {
@@ -211,6 +217,9 @@ export function normalizeAdminCalendarEvent(raw: unknown): AdminCalendarEvent | 
     email:
       candidateFromNested.email ??
       pickString(r, ["candidateEmail", "candidate_email"]),
+    restriction: readCandidateRestrictionSummary(
+      (asRecord(candidateRaw) ?? {}).restriction ?? (asRecord(candidateRaw) ?? {}).Restriction
+    ),
   }
 
   const vacancyRaw = r.vacancy ?? r.Vacancy

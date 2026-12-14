@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
+import { ArrowLeft } from "lucide-react"
 
 import { SaveAsTemplateModal } from "@/components/pruebas/library/save-as-template-modal"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
@@ -39,6 +40,8 @@ import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 interface PruebasEvaluationDetailProps {
   testId: string
+  /** Pantalla de RRHH de origen; si viene, se muestra "Volver" hacia ella. */
+  returnTo?: string | null
 }
 
 const outlineActionClass =
@@ -52,8 +55,10 @@ const disabledActionClass =
 
 export function PruebasEvaluationDetail({
   testId,
+  returnTo = null,
 }: PruebasEvaluationDetailProps) {
   const t = useTranslations("PruebasPortal.evaluations")
+  const tOverview = useTranslations("PruebasPortal.evaluationOverview")
   const tLibrary = useTranslations("PruebasPortal.library")
   const locale = useLocale()
   const { user } = useCurrentUser()
@@ -232,6 +237,15 @@ export function PruebasEvaluationDetail({
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 md:px-6 lg:px-8">
+      {returnTo ? (
+        <Link
+          href={returnTo}
+          className="inline-flex w-fit items-center gap-2 font-sans text-sm font-medium text-vo-purple hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {tOverview("back")}
+        </Link>
+      ) : null}
       <header className="glass-card flex flex-col gap-6 rounded-2xl p-5 md:flex-row md:items-start md:justify-between md:p-7">
         <div className="min-w-0 flex-1">
           <p className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-emerald-800">

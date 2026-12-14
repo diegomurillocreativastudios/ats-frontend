@@ -73,6 +73,7 @@ describe("RRHHSidebar", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/portal-rrhh",
       "/portal-rrhh/candidatos",
+      "/portal-rrhh/candidatos/restringidos",
       "/portal-rrhh/vacantes",
       "/portal-rrhh/entrevistas",
       "/portal-rrhh/pruebas",

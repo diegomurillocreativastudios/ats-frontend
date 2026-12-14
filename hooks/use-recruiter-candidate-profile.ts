@@ -16,6 +16,10 @@ import {
 } from "@/lib/recruiter-candidate-profile-api"
 import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import {
+  readCandidateRestrictionSummary,
+  type CandidateRestrictionSummary,
+} from "@/lib/api/candidate-restrictions"
+import {
   mergeRecruiterNormalizedWithCanonicalProfile,
   pickEmbeddedCanonicalProfile,
 } from "@/lib/recruiter-canonical-profile-merge"
@@ -78,6 +82,8 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
   const [profile, setProfile] = useState<RecruiterCandidateDetailState | null>(null)
   const [canonicalProfile, setCanonicalProfile] = useState<CandidateProfile | null>(null)
   const [hired, setHired] = useState(false)
+  const [restriction, setRestriction] = useState<CandidateRestrictionSummary | null>(null)
+  const [possibleRestrictionMatch, setPossibleRestrictionMatch] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState<RecruiterCandidateLoadError | null>(null)
   const [saving, setSaving] = useState(false)
@@ -123,6 +129,9 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
         )
         setProfile({ ...base, normalizedData: normalized })
         setHired(readCandidateHired(canonicalRaw) || readCandidateHired(root))
+        const rootRecord = (root ?? {}) as Record<string, unknown>
+        setRestriction(readCandidateRestrictionSummary(rootRecord.restriction))
+        setPossibleRestrictionMatch(rootRecord.possibleRestrictionMatch === true)
         setCanonicalProfile(
           canonicalRaw != null ? normalizeCandidateProfileFromApi(canonicalRaw) : null
         )
@@ -187,6 +196,10 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
     canonicalProfile,
     /** Informational "Contratado" flag from the API. */
     hired,
+    /** CA-43: restricción activa del candidato (o `null`). */
+    restriction,
+    /** CA-41: posible coincidencia con un restringido, pendiente de revisión. */
+    possibleRestrictionMatch,
     loading,
     fetchError,
     /** Background refresh: does not flip full-page loading or clear profile on error. */

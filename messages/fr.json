@@ -116,7 +116,9 @@
     "vacancyTypes": "Types de poste",
     "aiCostAudit": "Coûts IA",
     "metricsAlerts": "Métriques et alertes",
-    "backgroundJobs": "Tâches en arrière-plan"
+    "backgroundJobs": "Tâches en arrière-plan",
+    "restricted": "Restreints",
+    "restrictionReasons": "Motifs de restriction"
   },
   "Topbar": {
     "portalCandidate": "Portail candidat",
@@ -2677,6 +2679,7 @@
       "emptyFilteredTitle": "No candidates match the filters",
       "emptyFilteredDescription": "Try widening the range or clear the active filters.",
       "openVacancyTests": "View vacancy tests",
+      "back": "Retour",
       "kpis": {
         "candidates": "Candidates",
         "averageOverall": "Avg. combined score",
@@ -8696,6 +8699,183 @@
         "description": "Découvre-la ou éclaire la pièce pour continuer. Le temps du test continue de s'écouler.",
         "button": "Vérifier la caméra"
       }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "Tous",
+      "restricted": "Restreints",
+      "matches": "Correspondances possibles"
+    },
+    "view": {
+      "title": "Candidats restreints",
+      "description": "Personnes qui ne doivent pas avancer dans un recrutement, pour leur conduite ou parce qu'elles ne sont pas disponibles.",
+      "statusLabel": "Statut",
+      "statusActive": "Actives",
+      "statusExpired": "Expirées",
+      "statusRevoked": "Levées",
+      "reasonFilter": "Filtrer par motif",
+      "allReasons": "Tous les motifs",
+      "add": "Ajouter",
+      "empty": "Aucun candidat restreint.",
+      "emptyHint": "Restreignez depuis la fiche, la liste ou le pipeline, ou ajoutez une personne sans compte.",
+      "loadError": "Impossible de charger la liste.",
+      "retry": "Réessayer",
+      "noEndDate": "Sans date",
+      "unregistered": "Sans compte",
+      "restrictionsTab": "Restrictions",
+      "addUnregistered": "Ajouter une personne"
+    },
+    "columns": {
+      "candidate": "Candidat",
+      "reason": "Motif",
+      "effect": "Effet",
+      "until": "Jusqu'au",
+      "createdBy": "Restreint par",
+      "actions": "Actions"
+    },
+    "effect": {
+      "Hide": "Masqué",
+      "Label": "Étiquette"
+    },
+    "history": {
+      "open": "Historique",
+      "title": "Historique de la restriction",
+      "system": "Système",
+      "loading": "Chargement de l'historique…",
+      "error": "Impossible de charger l'historique.",
+      "close": "Fermer",
+      "empty": "Aucun événement."
+    },
+    "events": {
+      "Created": "Création",
+      "Revoked": "Levée",
+      "Expired": "Expiration",
+      "MatchConfirmed": "Correspondance confirmée",
+      "MatchDismissed": "Correspondance écartée"
+    },
+    "revoke": {
+      "action": "Lever la restriction",
+      "title": "Lever la restriction",
+      "description": "Le candidat réapparaît dans les listes, le pipeline et les rapports. C'est consigné dans l'historique.",
+      "confirm": "Lever la restriction",
+      "cancel": "Annuler",
+      "success": "Restriction levée"
+    },
+    "matches": {
+      "empty": "Aucune correspondance à examiner.",
+      "matchesWith": "Correspond à une restriction pour {reason}",
+      "confirm": "Confirmer",
+      "dismiss": "Écarter",
+      "confirmed": "Correspondance confirmée",
+      "dismissed": "Correspondance écartée",
+      "loadError": "Impossible de charger les correspondances."
+    },
+    "fields": {
+      "Email": "E-mail",
+      "NationalId": "Pièce d'identité",
+      "Phone": "Téléphone"
+    },
+    "strength": {
+      "Strong": "Forte",
+      "Weak": "Faible"
+    },
+    "modal": {
+      "title": "Restreindre le candidat",
+      "titleUnregistered": "Restreindre une personne sans compte",
+      "selectedCount": "{count, plural, one {# candidat sélectionné} other {# candidats sélectionnés}}",
+      "reason": "Motif",
+      "reasonPlaceholder": "Choisissez un motif",
+      "note": "Note (facultatif)",
+      "endsOn": "Date de fin",
+      "email": "E-mail",
+      "nationalId": "Pièce d'identité",
+      "phone": "Téléphone",
+      "identifiersLegend": "Informations pour la reconnaître si elle s'inscrit",
+      "submit": "Restreindre",
+      "submitting": "Restriction en cours…",
+      "cancel": "Annuler",
+      "hideHint": "Masqué de la liste, du pipeline et des rapports. Ne recevra pas les e-mails du processus.",
+      "labelHint": "Reste visible avec une étiquette jusqu'à la date de fin.",
+      "reasonRequired": "Choisissez un motif.",
+      "endsOnRequired": "Indiquez jusqu'à quand elle s'applique.",
+      "endsOnPast": "La date de fin ne peut pas être passée.",
+      "identifierRequired": "Saisissez au moins un e-mail, une pièce d'identité ou un téléphone.",
+      "reasonsError": "Impossible de charger les motifs."
+    },
+    "errors": {
+      "restriction_reason_required": "Choisissez un motif.",
+      "restriction_reason_not_found": "Ce motif n'existe plus ou est inactif.",
+      "restriction_reason_name_required": "Saisissez un nom.",
+      "restriction_reason_name_duplicate": "Un motif portant ce nom existe déjà.",
+      "restriction_end_date_required": "Indiquez jusqu'à quand elle s'applique.",
+      "restriction_end_date_in_past": "La date de fin ne peut pas être passée.",
+      "restriction_identifier_required": "Saisissez au moins un e-mail, une pièce d'identité ou un téléphone.",
+      "restriction_candidate_not_found": "Candidat introuvable.",
+      "restriction_already_active": "Ce candidat a déjà une restriction active.",
+      "restriction_not_found": "Cette restriction n'existe plus.",
+      "restriction_not_active": "Cette restriction n'était plus active.",
+      "restriction_match_not_found": "Cette correspondance n'existe plus.",
+      "restriction_match_not_pending": "Cette correspondance a déjà été examinée.",
+      "generic": "L'action n'a pas pu aboutir. Réessayez."
+    },
+    "badges": {
+      "unavailableUntil": "Indisponible jusqu'au {date}",
+      "unavailable": "Indisponible",
+      "withReason": "{label}. Motif : {reason}",
+      "possibleMatch": "Correspondance possible avec un candidat restreint",
+      "possibleMatchShort": "Correspondance possible"
+    },
+    "panel": {
+      "title": "Candidat restreint",
+      "hiddenDetail": "N'apparaît ni dans les listes, ni dans le pipeline, ni dans les rapports, et ne reçoit pas les e-mails du processus.",
+      "labelDetail": "Visible par l'équipe avec une étiquette.",
+      "byline": "{reason} · Restreint par {author} le {date}",
+      "restrict": "Restreindre",
+      "unregisteredByline": "{reason} · Restreint le {date}"
+    },
+    "calendar": {
+      "notice": "Candidat restreint : annulez l'entretien si nécessaire"
+    },
+    "list": {
+      "restrictRow": "Restreindre {name}",
+      "selectRow": "Sélectionner {name}",
+      "selectAll": "Tout sélectionner",
+      "restrictSelected": "Restreindre la sélection",
+      "clearSelection": "Vider la sélection",
+      "restrictedOne": "Candidat restreint",
+      "bulkSummary": "{ok, plural, one {# restreint} other {# restreints}}, {failed, plural, one {# en erreur} other {# en erreur}}",
+      "failureLine": "{name} : {message}",
+      "selectedCount": "{count, plural, one {# sélectionné} other {# sélectionnés}}"
+    },
+    "admin": {
+      "title": "Motifs de restriction",
+      "description": "Les motifs que l'équipe peut choisir en restreignant un candidat. Chaque motif décide si le candidat est masqué ou seulement étiqueté.",
+      "new": "Nouveau motif",
+      "name": "Nom",
+      "effect": "Effet",
+      "effectHide": "Masque",
+      "effectLabel": "Étiquette",
+      "effectHideHint": "Retiré des listes, du pipeline et des rapports.",
+      "effectLabelHint": "Reste visible avec une étiquette.",
+      "requiresEndDate": "Date de fin obligatoire",
+      "status": "Statut",
+      "yes": "Oui",
+      "no": "Non",
+      "active": "Actif",
+      "inactive": "Inactif",
+      "activate": "Activer {name}",
+      "deactivate": "Désactiver {name}",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "cancel": "Annuler",
+      "empty": "Aucun motif pour l'instant.",
+      "loadError": "Impossible de charger les motifs.",
+      "created": "Motif créé",
+      "updated": "Motif mis à jour",
+      "actions": "Actions",
+      "activateShort": "Activer",
+      "deactivateShort": "Désactiver"
     }
   }
 }

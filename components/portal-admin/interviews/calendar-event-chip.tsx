@@ -1,6 +1,6 @@
 "use client"
 
-import { Building2, MapPin, Video } from "lucide-react"
+import { Building2, MapPin, ShieldAlert, Video } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import type { AdminCalendarEvent } from "@/lib/api/admin-interviews-calendar"
 import type { InterviewStatus } from "@/lib/api/interviews"
@@ -54,6 +54,8 @@ export function CalendarEventChip({
   className = "",
 }: CalendarEventChipProps) {
   const t = useTranslations("AdminPortal.interviews.calendar.eventChip")
+  const tRestrictions = useTranslations("CandidateRestrictions")
+  const restricted = Boolean(event.candidate.restriction)
   const locale = useLocale()
   const time = formatChipTime(event.startUtc, locale)
   const subtitle = [event.vacancy.companyName, event.recruiter.userName]
@@ -68,7 +70,10 @@ export function CalendarEventChip({
     t("for"),
     event.vacancy.title,
     event.statusDisplayName ?? event.status,
-  ].join(" ")
+    restricted ? tRestrictions("calendar.notice") : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return (
     <button
@@ -93,6 +98,12 @@ export function CalendarEventChip({
           <p className="truncate text-[11px] text-muted-foreground">
             {event.vacancy.title}
           </p>
+          {restricted ? (
+            <p className="mt-0.5 flex items-start gap-1 text-[11px] font-medium leading-snug text-rose-800">
+              <ShieldAlert className="mt-px h-3 w-3 shrink-0" aria-hidden />
+              <span>{tRestrictions("calendar.notice")}</span>
+            </p>
+          ) : null}
           {!compact && subtitle ? (
             <p className="truncate text-[10px] text-muted-foreground/80">
               {subtitle}

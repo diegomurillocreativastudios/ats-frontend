@@ -52,6 +52,10 @@ export const ADMIN_PORTAL_NAV_ITEMS = [
         labelKey: "documentTypes",
       },
       {
+        href: "/portal-admin/administracion/motivos-restriccion",
+        labelKey: "restrictionReasons",
+      },
+      {
         href: "/portal-admin/administracion/recordatorios-presentacion",
         labelKey: "presentationReminders",
       },

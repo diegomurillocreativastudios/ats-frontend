@@ -116,7 +116,9 @@
     "dataProtectionLaws": "Leyes de protección de datos",
     "aiCostAudit": "Costos de IA",
     "metricsAlerts": "Métricas y alertas",
-    "backgroundJobs": "Jobs en segundo plano"
+    "backgroundJobs": "Jobs en segundo plano",
+    "restricted": "Restringidos",
+    "restrictionReasons": "Motivos de restricción"
   },
   "Topbar": {
     "portalCandidate": "Portal Candidato",
@@ -2677,6 +2679,7 @@
       "emptyFilteredTitle": "Ningún candidato coincide con los filtros",
       "emptyFilteredDescription": "Prueba a ampliar el rango o limpia los filtros activos.",
       "openVacancyTests": "Ver pruebas de la vacante",
+      "back": "Volver",
       "kpis": {
         "candidates": "Candidatos",
         "averageOverall": "Puntaje combinado prom.",
@@ -8696,6 +8699,183 @@
         "description": "Destápala o ilumina el lugar para continuar. El tiempo de la prueba sigue corriendo.",
         "button": "Revisar cámara"
       }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "Todos",
+      "restricted": "Restringidos",
+      "matches": "Posibles coincidencias"
+    },
+    "view": {
+      "title": "Candidatos restringidos",
+      "description": "Personas que no deben avanzar en procesos de selección, por conducta o por no estar disponibles.",
+      "statusLabel": "Estado",
+      "statusActive": "Activas",
+      "statusExpired": "Vencidas",
+      "statusRevoked": "Quitadas",
+      "reasonFilter": "Filtrar por motivo",
+      "allReasons": "Todos los motivos",
+      "add": "Agregar",
+      "empty": "No hay candidatos restringidos.",
+      "emptyHint": "Restringe desde la ficha, la lista o el pipeline, o agrega a alguien que aún no tiene cuenta.",
+      "loadError": "No se pudo cargar la lista.",
+      "retry": "Reintentar",
+      "noEndDate": "Sin fecha",
+      "unregistered": "Sin cuenta",
+      "restrictionsTab": "Restricciones",
+      "addUnregistered": "Agregar persona"
+    },
+    "columns": {
+      "candidate": "Candidato",
+      "reason": "Motivo",
+      "effect": "Efecto",
+      "until": "Hasta",
+      "createdBy": "Restringido por",
+      "actions": "Acciones"
+    },
+    "effect": {
+      "Hide": "Oculto",
+      "Label": "Etiqueta"
+    },
+    "history": {
+      "open": "Historial",
+      "title": "Historial de la restricción",
+      "system": "Sistema",
+      "loading": "Cargando historial…",
+      "error": "No se pudo cargar el historial.",
+      "close": "Cerrar",
+      "empty": "Sin eventos."
+    },
+    "events": {
+      "Created": "Alta",
+      "Revoked": "Baja",
+      "Expired": "Vencimiento",
+      "MatchConfirmed": "Coincidencia confirmada",
+      "MatchDismissed": "Coincidencia descartada"
+    },
+    "revoke": {
+      "action": "Quitar restricción",
+      "title": "Quitar restricción",
+      "description": "El candidato vuelve a aparecer en listas, pipeline y reportes. Queda registrado en el historial.",
+      "confirm": "Quitar restricción",
+      "cancel": "Cancelar",
+      "success": "Restricción quitada"
+    },
+    "matches": {
+      "empty": "No hay coincidencias por revisar.",
+      "matchesWith": "Coincide con una restricción por {reason}",
+      "confirm": "Confirmar",
+      "dismiss": "Descartar",
+      "confirmed": "Coincidencia confirmada",
+      "dismissed": "Coincidencia descartada",
+      "loadError": "No se pudieron cargar las coincidencias."
+    },
+    "fields": {
+      "Email": "Correo",
+      "NationalId": "Documento",
+      "Phone": "Teléfono"
+    },
+    "strength": {
+      "Strong": "Fuerte",
+      "Weak": "Débil"
+    },
+    "modal": {
+      "title": "Restringir candidato",
+      "titleUnregistered": "Restringir a una persona sin cuenta",
+      "selectedCount": "{count, plural, one {# candidato seleccionado} other {# candidatos seleccionados}}",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Elige un motivo",
+      "note": "Nota (opcional)",
+      "endsOn": "Fecha de fin",
+      "email": "Correo",
+      "nationalId": "Documento",
+      "phone": "Teléfono",
+      "identifiersLegend": "Datos para reconocerla si se registra",
+      "submit": "Restringir",
+      "submitting": "Restringiendo…",
+      "cancel": "Cancelar",
+      "hideHint": "Se ocultará de la lista, el pipeline y los reportes. No recibirá correos del proceso.",
+      "labelHint": "Seguirá visible con una etiqueta hasta la fecha de fin.",
+      "reasonRequired": "Elige un motivo.",
+      "endsOnRequired": "Indica hasta cuándo aplica.",
+      "endsOnPast": "La fecha de fin no puede ser pasada.",
+      "identifierRequired": "Escribe al menos un correo, documento o teléfono.",
+      "reasonsError": "No se pudieron cargar los motivos."
+    },
+    "errors": {
+      "restriction_reason_required": "Elige un motivo.",
+      "restriction_reason_not_found": "Ese motivo ya no existe o está inactivo.",
+      "restriction_reason_name_required": "Escribe un nombre.",
+      "restriction_reason_name_duplicate": "Ya existe un motivo con ese nombre.",
+      "restriction_end_date_required": "Indica hasta cuándo aplica.",
+      "restriction_end_date_in_past": "La fecha de fin no puede ser pasada.",
+      "restriction_identifier_required": "Escribe al menos un correo, documento o teléfono.",
+      "restriction_candidate_not_found": "No encontramos a ese candidato.",
+      "restriction_already_active": "Este candidato ya tiene una restricción activa.",
+      "restriction_not_found": "Esa restricción ya no existe.",
+      "restriction_not_active": "Esta restricción ya no estaba activa.",
+      "restriction_match_not_found": "Esa coincidencia ya no existe.",
+      "restriction_match_not_pending": "Esa coincidencia ya fue revisada.",
+      "generic": "No se pudo completar la acción. Inténtalo de nuevo."
+    },
+    "badges": {
+      "unavailableUntil": "No disponible hasta {date}",
+      "unavailable": "No disponible",
+      "withReason": "{label}. Motivo: {reason}",
+      "possibleMatch": "Posible coincidencia con candidato restringido",
+      "possibleMatchShort": "Posible coincidencia"
+    },
+    "panel": {
+      "title": "Candidato restringido",
+      "hiddenDetail": "No aparece en listas, pipeline ni reportes, y no recibe correos del proceso.",
+      "labelDetail": "Visible con etiqueta para el equipo.",
+      "byline": "{reason} · Restringido por {author} el {date}",
+      "restrict": "Restringir",
+      "unregisteredByline": "{reason} · Restringido el {date}"
+    },
+    "calendar": {
+      "notice": "Candidato restringido: cancela la entrevista si corresponde"
+    },
+    "list": {
+      "restrictRow": "Restringir a {name}",
+      "selectRow": "Seleccionar a {name}",
+      "selectAll": "Seleccionar todos",
+      "restrictSelected": "Restringir seleccionados",
+      "clearSelection": "Quitar selección",
+      "restrictedOne": "Candidato restringido",
+      "bulkSummary": "{ok, plural, one {# restringido} other {# restringidos}}, {failed, plural, one {# con error} other {# con error}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# seleccionado} other {# seleccionados}}"
+    },
+    "admin": {
+      "title": "Motivos de restricción",
+      "description": "Los motivos que el equipo puede elegir al restringir a un candidato. Cada motivo decide si el candidato se oculta o solo lleva una etiqueta.",
+      "new": "Nuevo motivo",
+      "name": "Nombre",
+      "effect": "Efecto",
+      "effectHide": "Oculta",
+      "effectLabel": "Etiqueta",
+      "effectHideHint": "Sale de listas, pipeline y reportes.",
+      "effectLabelHint": "Sigue visible con una etiqueta.",
+      "requiresEndDate": "Exige fecha de fin",
+      "status": "Estado",
+      "yes": "Sí",
+      "no": "No",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "activate": "Activar {name}",
+      "deactivate": "Desactivar {name}",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "cancel": "Cancelar",
+      "empty": "Todavía no hay motivos.",
+      "loadError": "No se pudieron cargar los motivos.",
+      "created": "Motivo creado",
+      "updated": "Motivo actualizado",
+      "actions": "Acciones",
+      "activateShort": "Activar",
+      "deactivateShort": "Desactivar"
     }
   }
 }

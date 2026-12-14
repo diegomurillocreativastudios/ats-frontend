@@ -21,6 +21,7 @@ import {
   Tags,
   Target,
   Users,
+  UserX,
   Video,
   type LucideIcon,
 } from "lucide-react"
@@ -57,6 +58,7 @@ const NAV_ICONS: Record<AdminPortalNavLabelKey, LucideIcon> = {
   aiCostAudit: CircleDollarSign,
   metricsAlerts: Activity,
   backgroundJobs: RotateCcw,
+  restrictionReasons: UserX,
   companies: Building2,
   interviewsCalendar: Calendar,
 }
