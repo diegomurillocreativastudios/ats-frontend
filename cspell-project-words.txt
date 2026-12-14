@@ -37,9 +37,11 @@ mexican
 milisegundos
 nicaraguan
 nicaraguense
+orientative
 panamanian
 panamena
 panameno
+pearson
 portugues
 reaceptar
 Appli
@@ -328,6 +330,7 @@ treeApplicant
 traceid
 unanalyzed
 undraw
+unranked
 unscored
 uppercased
 Upserts

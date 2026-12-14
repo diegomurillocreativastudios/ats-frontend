@@ -64,6 +64,13 @@
   --font-brand: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
   --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
+
+  /* Evaluation overview axis accents — luminosity only, no blue or orange */
+  --eval-axis-cv: #256D35;
+  --eval-axis-technical: #6EB940;
+  --eval-axis-psychometric: #C5E5B3;
+  --eval-axis-interview: #75767A;
+  --eval-axis-candidate: #57585B;
 }
 
 @theme inline {

@@ -956,6 +956,20 @@ const KanbanCard = ({
           </Link>
         ) : null}
 
+        {vacancyId && applicationId ? (
+          <Link
+            href={`/portal-rrhh/pruebas?vacancyId=${encodeURIComponent(vacancyId)}&applicationId=${encodeURIComponent(applicationId)}`}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+            className={secondaryKanbanButtonClass}
+            aria-label={tMatching("kanban.evaluationDashboardAria", {
+              name: displayName,
+            })}
+          >
+            {tMatching("kanban.evaluationDashboard")}
+          </Link>
+        ) : null}
+
         {isEvaluationStage && applicationId && !readOnly ? (
           <AssessmentStageOpenButton
             applicationId={applicationId}
