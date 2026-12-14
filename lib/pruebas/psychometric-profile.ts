@@ -22,6 +22,8 @@ export type PsychometricProfileErrorKey =
   | "noRecommendation"
   | "testNotRecommended"
   | "testAlreadySent"
+  | "stageInvalid"
+  | "linkMissing"
   | "aiUnavailable"
   | "durationBelowMinimum"
   | "validation"
@@ -38,6 +40,8 @@ const ROOT_CODE_TO_KEY: Readonly<Record<string, PsychometricProfileErrorKey>> = 
   no_recommendation: "noRecommendation",
   test_not_recommended: "testNotRecommended",
   test_already_sent: "testAlreadySent",
+  stage_invalid: "stageInvalid",
+  link_missing: "linkMissing",
   ai_unavailable: "aiUnavailable",
   ipip_duration_below_minimum: "durationBelowMinimum",
 }

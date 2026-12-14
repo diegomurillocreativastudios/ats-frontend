@@ -148,7 +148,7 @@ describe("Portal Pruebas · Integración ATS-PR-003 (CA-P1, CA-P2, CA-P4)", () =
         instructions: null,
         generationNotes: null,
       },
-      application: { sendNow: false, autoAssign: false },
+      application: { sendNow: false, autoAssign: false, autoAssignStageId: null },
     })
     wizardMocked.createWizardDraft.mockResolvedValue({
       id: "d-9",

@@ -13,12 +13,13 @@ import {
   requestPsychometricAiDraft,
   requestPsychometricTestRecommendation,
   saveManualPsychometricDraft,
-  setVacancyAssessmentAutoAssign,
   type AcceptTestItemInput,
   type ManualDraftInput,
   type PsychometricProfileError,
   type VacancyPsychometricProfile,
 } from "@/lib/api/recruiter-vacancy-psychometric-profile"
+import type { AutoAssignInput } from "@/lib/api/recruiter-assessment-stage-send"
+import { setVacancyAssessmentAutoAssign } from "@/lib/api/recruiter-assessment-stage-send"
 import { profileErrorNeedsReload } from "@/lib/pruebas/psychometric-profile"
 
 export type PsychometricProfileLoadState = "loading" | "ready" | "error"
@@ -55,7 +56,7 @@ export interface UseVacancyPsychometricProfile {
   acceptTests: (items: readonly AcceptTestItemInput[]) => Promise<boolean>
   removeTest: (linkId: string) => Promise<boolean>
   stopSending: (linkId: string) => Promise<boolean>
-  setAutoAssign: (linkId: string, autoAssign: boolean) => Promise<boolean>
+  setAutoAssign: (linkId: string, input: AutoAssignInput) => Promise<boolean>
 }
 
 export function useVacancyPsychometricProfile(vacancyId: string): UseVacancyPsychometricProfile {
@@ -211,9 +212,9 @@ export function useVacancyPsychometricProfile(vacancyId: string): UseVacancyPsyc
   )
 
   const setAutoAssign = useCallback(
-    (linkId: string, autoAssign: boolean) =>
+    (linkId: string, input: AutoAssignInput) =>
       run("autoAssign", async () => {
-        await setVacancyAssessmentAutoAssign(vacancyId, linkId, autoAssign)
+        await setVacancyAssessmentAutoAssign(vacancyId, linkId, input)
         return null
       }),
     [run, vacancyId],

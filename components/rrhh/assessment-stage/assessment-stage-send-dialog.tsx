@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { CheckCircle2 } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
 import { InvitationDeliveryBadge } from "@/components/pruebas/shared/invitation-delivery-badge"
 import { ResumeAttemptDialog } from "@/components/pruebas/tracking/resume-attempt-dialog"
 import { InvitationLanguageSelect } from "@/components/rrhh/assessment-stage/invitation-language-select"
@@ -23,6 +24,7 @@ import {
   type InvitationLanguage,
 } from "@/lib/pruebas/invitation-delivery"
 import { buildApplicationSuitePath } from "@/lib/rrhh/application-suite-path"
+import { currentRelativeUrl } from "@/lib/navigation/return-to"
 
 /**
  * Una prueba terminada con asignación tiene resultado que mostrar. Un intento vencido que el
@@ -44,21 +46,43 @@ function localInputToUtcIso(value: string): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
 }
 
+function isForTargetStage(option: AssessmentOption, targetStageId: string | null): boolean {
+  return targetStageId !== null && option.effectiveAutoAssignStage?.id === targetStageId
+}
+
+/** Pruebas de la etapa destino primero; el resto conserva el orden del backend. */
+function sortOptionsForStage(
+  options: readonly AssessmentOption[],
+  targetStageId: string | null,
+): AssessmentOption[] {
+  if (targetStageId === null) return [...options]
+  return [
+    ...options.filter((o) => isForTargetStage(o, targetStageId)),
+    ...options.filter((o) => !isForTargetStage(o, targetStageId)),
+  ]
+}
+
 export function AssessmentStageSendDialog({
   prompt: initial,
   onClose,
   vacancyId = null,
   candidateProfileId = null,
+  targetStageId = null,
 }: {
   prompt: AssessmentPrompt
   onClose: () => void
   /** Para enlazar "Ver resultados" a la suite; sin ellos el enlace no se muestra. */
   vacancyId?: string | null
   candidateProfileId?: string | null
+  /** Etapa destino del movimiento: sus pruebas (etapa efectiva = esta) se destacan y van primero. */
+  targetStageId?: string | null
 }) {
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
   const tResume = useTranslations("PruebasPortal.tracking.resume")
   const locale = useLocale()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const suiteReturnTo = currentRelativeUrl(pathname ?? "", searchParams)
   const [prompt, setPrompt] = useState(initial)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [dates, setDates] = useState<Record<string, string>>({})
@@ -222,7 +246,7 @@ export function AssessmentStageSendDialog({
         </div>
       ) : null}
       <ul className="space-y-3">
-        {prompt.options.map((o) => {
+        {sortOptionsForStage(prompt.options, targetStageId).map((o) => {
           const link = links[o.linkId]
           const warn = warning(o)
           const busy = busyId === o.linkId
@@ -235,6 +259,14 @@ export function AssessmentStageSendDialog({
                     {t(`states.${o.state}`)}
                     {o.autoAssigned ? ` · ${t("autoAssigned")}` : ""}
                   </p>
+                  {isForTargetStage(o, targetStageId) ? (
+                    <span
+                      data-testid="stage-target-badge"
+                      className="mt-1 inline-flex w-fit items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-900"
+                    >
+                      {t("forThisStage")}
+                    </span>
+                  ) : null}
                   <InvitationDeliveryBadge invitation={o.invitation} className="mt-1" />
                   {o.lastAttemptTimedOut ? (
                     <span
@@ -257,7 +289,7 @@ export function AssessmentStageSendDialog({
                 ) : null}
                 {hasResults(o) && o.assignmentId && vacancyId && candidateProfileId ? (
                   <Link
-                    href={buildApplicationSuitePath(vacancyId, candidateProfileId, prompt.applicationId, o.assignmentId)}
+                    href={buildApplicationSuitePath(vacancyId, candidateProfileId, prompt.applicationId, o.assignmentId, suiteReturnTo)}
                     aria-label={t("viewResultsAria", { test: o.testTitle })}
                     className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-background px-4 font-sans text-sm font-medium text-foreground hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
                   >

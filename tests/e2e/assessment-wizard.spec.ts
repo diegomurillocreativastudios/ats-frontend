@@ -59,7 +59,13 @@ test.describe("Wizard de evaluaciones con IA desde la vacante (ATS-PR-003)", () 
     await expect(targetLink).toBeVisible()
     await targetLink.click()
 
-    const pruebasLink = page.locator('a[href$="/pruebas"]').first()
+    // The sidebar also links to /portal-rrhh/pruebas (evaluation dashboard).
+    // Target the vacancy action, whose name is unique.
+    const pruebasLink = page
+      .getByRole("link", {
+        name: /ver y crear las pruebas de esta vacante|view and create the assessments for this vacancy/i,
+      })
+      .first()
     await expect(pruebasLink).toBeVisible()
     await pruebasLink.click()
 

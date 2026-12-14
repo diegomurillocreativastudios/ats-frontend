@@ -88,6 +88,7 @@
     "myProfile": "My profile",
     "documents": "Documents",
     "interviews": "Interviews",
+    "tests": "Tests",
     "evaluations": "Assessments",
     "opportunitiesPortal": "Opportunities Portal",
     "candidates": "Applicants",
@@ -114,6 +115,7 @@
     "dataProtectionLaws": "Data protection laws",
     "vacancyTypes": "Vacancy types",
     "aiCostAudit": "AI costs",
+    "metricsAlerts": "Metrics and alerts",
     "backgroundJobs": "Background jobs",
     "restricted": "Restricted",
     "restrictionReasons": "Restriction reasons"
@@ -538,6 +540,10 @@
       "aiCost": {
         "title": "AI cost audit",
         "description": "Estimated AI spend per module and per-unit detail"
+      },
+      "metricsAlerts": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic failure or latency alerts"
       }
     },
     "root": {
@@ -2472,7 +2478,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2514,7 +2519,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Guidance can't be longer than 1000 characters.",
-        "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%."
+        "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%.",
+        "autoAssignStageId": "The stage selected for automatic sending is not valid. Choose another one."
       }
     },
     "durationEstimate": {
@@ -2527,9 +2533,293 @@
         "exceeds_max_duration": "Estimated time (~{estimated} min) exceeds the maximum allowed ({max} min)."
       }
     },
+    "rrhhIndex": {
+      "breadcrumb": "Tests",
+      "title": "Tests and evaluations by vacancy",
+      "lead": "Choose a vacancy to manage its tests or open the candidate evaluation dashboard.",
+      "searchLabel": "Search vacancy by title",
+      "searchPlaceholder": "Filter vacancies by title…",
+      "openTests": "View tests",
+      "openEvaluation": "Candidate evaluation",
+      "emptyTitle": "No vacancies available",
+      "emptyDescription": "Once vacancies are visible to your team, they will appear here.",
+      "noMatches": "No vacancies match your search.",
+      "loadError": "We could not load the vacancies.",
+      "retry": "Retry"
+    },
+    "evaluationDashboard": {
+      "breadcrumb": "Evaluation",
+      "pageTitle": "Candidate evaluation",
+      "pageLead": "Consolidated view of axes, ranking, tests, and highlights for this application.",
+      "backToTests": "Back to Tests",
+      "changeCandidate": "Change candidate",
+      "generatedAt": "Calculated on {date}",
+      "selector": {
+        "title": "Select an application",
+        "description": "Choose a candidate from this vacancy to view their evaluation dashboard.",
+        "searchLabel": "Search by name",
+        "searchPlaceholder": "Filter candidates by name…",
+        "withdrawnBadge": "Withdrawn",
+        "openAction": "View evaluation",
+        "emptyTitle": "No applications in this vacancy",
+        "emptyDescription": "Once candidates apply, you will be able to review their evaluation here.",
+        "noMatches": "No candidates match your search.",
+        "loadError": "We could not load the applications for this vacancy."
+      },
+      "states": {
+        "loading": "Loading candidate evaluation…",
+        "notFoundTitle": "Application not found",
+        "notFoundDescription": "The application does not exist, the vacancy was deleted, or you do not have access to it.",
+        "loadErrorTitle": "Could not load evaluation",
+        "loadErrorDescription": "An error occurred while fetching the evaluation dashboard.",
+        "retry": "Retry"
+      },
+      "overall": {
+        "label": "Combined score",
+        "noData": "No data"
+      },
+      "axes": {
+        "heading": "Evaluation axes",
+        "radarAria": "Four-axis radar chart: {summary}",
+        "noData": "No data",
+        "provisional": "Provisional",
+        "weight": "Weight {weight}",
+        "labels": {
+          "cv": "CV",
+          "technical": "Technical",
+          "psychometric": "Psychometric",
+          "interview": "Interview"
+        }
+      },
+      "ranking": {
+        "heading": "Vacancy ranking",
+        "initialLabel": "Initial ranking (CV)",
+        "finalLabel": "Final ranking (combined)",
+        "positionOf": "#{position} of {total}",
+        "noScore": "No score",
+        "outOfRanking": "Out of ranking",
+        "changeImproved": "Up {count} positions",
+        "changeDeclined": "Down {count} positions",
+        "changeUnchanged": "No position change",
+        "initialApproximationNote": "The initial ranking is an approximation based on the preserved CV score."
+      },
+      "tests": {
+        "heading": "Assigned tests",
+        "empty": "No tests are assigned to this application.",
+        "provisional": "Provisional",
+        "pendingManualReview": "Pending manual review",
+        "passed": "Passed",
+        "failed": "Failed",
+        "notApplicable": "—",
+        "categories": {
+          "Technical": "Technical",
+          "Psychometric": "Psychometric"
+        },
+        "statuses": {
+          "Pending": "Pending",
+          "InProgress": "In progress",
+          "Completed": "Completed",
+          "Expired": "Expired",
+          "Cancelled": "Cancelled"
+        }
+      },
+      "psychometricTraits": {
+        "heading": "Psychometric traits",
+        "empty": "There is no completed psychometric result for this application.",
+        "levels": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "report": {
+        "heading": "Summary report",
+        "strongestAxis": "Strongest axis",
+        "weakestAxis": "Weakest axis",
+        "missingAxes": "Axes without data",
+        "countsHeading": "Test counts",
+        "testsTotal": "Assigned",
+        "testsCompleted": "Completed",
+        "testsPassed": "Passed",
+        "testsFailed": "Failed",
+        "testsPendingReview": "Pending / provisional",
+        "highlightsHeading": "Highlights",
+        "aiSummariesHeading": "Saved AI summaries",
+        "highlights": {
+          "no_axis_data": "No evaluation axis has data yet.",
+          "missing_axes": "Missing data in: {axes}.",
+          "ranking_improved": "Moved up {count} positions compared to the initial ranking.",
+          "ranking_declined": "Moved down {count} positions compared to the initial ranking.",
+          "ranking_unchanged": "Maintains the same position as the initial ranking.",
+          "tests_pending_review": "Some tests are pending manual review or have a provisional result.",
+          "tests_failed": "At least one test did not reach the passing score.",
+          "no_tests": "No tests are assigned to this application."
+        }
+      }
+    },
+    "evaluationOverview": {
+      "breadcrumb": "Tests",
+      "title": "Candidate evaluation",
+      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
+      "generatedAt": "Calculated on {date}",
+      "refresh": "Refresh",
+      "exportPdf": "Export PDF",
+      "exportingPdf": "Generating PDF…",
+      "exportCandidatePdf": "Export candidate PDF",
+      "noData": "No data",
+      "emDash": "—",
+      "progress": "{loaded} of {total}",
+      "partialError": "Some data could not be loaded.",
+      "partialRetry": "Retry failed",
+      "loadErrorTitle": "We could not load the dashboard",
+      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
+      "retry": "Retry",
+      "emptyTitle": "No candidates to show",
+      "emptyDescription": "When applications have evaluation data, they will appear here.",
+      "emptyFilteredTitle": "No candidates match the filters",
+      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
+      "openVacancyTests": "View vacancy tests",
+      "back": "Back",
+      "kpis": {
+        "candidates": "Candidates",
+        "averageOverall": "Avg. combined score",
+        "completed": "Tests completed",
+        "passed": "Tests passed",
+        "pendingReview": "Pending review",
+        "rose": "Rose in ranking"
+      },
+      "filters": {
+        "region": "Dashboard filters",
+        "toggle": "Filters",
+        "vacancies": "Vacancies",
+        "vacanciesAll": "All",
+        "vacanciesPlaceholder": "Select vacancies",
+        "vacanciesSelected": "{count} vacancies selected",
+        "vacanciesSearch": "Search vacancy…",
+        "vacanciesSearchAria": "Search vacancies",
+        "vacanciesListAria": "Vacancy list",
+        "vacanciesNoResults": "No results",
+        "vacanciesLoading": "Loading…",
+        "vacanciesSelectVisible": "Select visible",
+        "vacanciesClear": "Clear selection",
+        "vacanciesMore": "+{count} more",
+        "vacanciesRemove": "Remove {label}",
+        "searchLabel": "Search candidate by name",
+        "searchPlaceholder": "Search candidate by name",
+        "score": "Score",
+        "scoreRange": "{min} — {max}",
+        "minScore": "Minimum score",
+        "maxScore": "Maximum score",
+        "testStatus": "Test status",
+        "testStatusNone": "No tests",
+        "testStatusPending": "Pending",
+        "testStatusPassed": "Passed",
+        "testStatusFailed": "Not passed",
+        "axes": "Axes",
+        "axesWithData": "Axes with data",
+        "rankChange": "Ranking change",
+        "rankUp": "Up",
+        "rankDown": "Down",
+        "rankSame": "Same",
+        "provisionalOnly": "Provisional only",
+        "matchCount": "{count} candidates match the active filters",
+        "clear": "Clear filters",
+        "vacancyOption": "{title} ({count})",
+        "axesMissing": "Axes without data"
+      },
+      "radar": {
+        "heading": "Evaluation axes",
+        "averageVacancy": "Vacancy average",
+        "average": "Average",
+        "candidate": "Candidate"
+      },
+      "ranking": {
+        "heading": "Candidate ranking",
+        "initial": "Initial",
+        "final": "Final",
+        "name": "Candidate",
+        "axes": "Axes",
+        "overall": "Combined",
+        "position": "Position",
+        "status": "Status",
+        "missingAxes": "Axes without data",
+        "rankInVacancy": "#{position} of {total} · {vacancy}",
+        "viewAll": "View all",
+        "viewLess": "View less",
+        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
+        "noScoreTitle": "No score",
+        "outOfRankingTitle": "Out of ranking"
+      },
+      "charts": {
+        "histogram": "Score distribution",
+        "status": "Test status",
+        "statusCompleted": "Completed",
+        "statusPending": "Pending",
+        "statusExpired": "Expired",
+        "statusCancelled": "Cancelled",
+        "matrix": "Average by axis and vacancy",
+        "heatmap": "Psychometric traits",
+        "correlation": "Soft-skill correlation",
+        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationN": "n={n}",
+        "guide": "How to read it",
+        "guideStrong": "≥ 0.70 — strong correlation",
+        "guideModerate": "0.40–0.69 — moderate",
+        "guideWeak": "0.20–0.39 — weak",
+        "guideMuted": "< 0.20 — little relationship",
+        "guideSample": "If n < 30, the value is indicative only.",
+        "guideStrongest": "The strongest pair right now is {a} ↔ {b} (r={r}).",
+        "correlationEmptyTitle": "Not enough data",
+        "correlationEmptyDescription": "At least {min} candidates with data are required.",
+        "viewAllVacancies": "View all ({count})",
+        "viewFewerVacancies": "View less"
+      },
+      "findings": {
+        "heading": "Findings",
+        "ranking_improved": "{count} candidates rose in ranking",
+        "ranking_declined": "{count} candidates fell in ranking",
+        "ranking_unchanged": "{count} candidates kept their position",
+        "tests_failed": "{count} candidates with failed tests",
+        "tests_pending_review": "{count} candidates pending review",
+        "missing_axes": "{count} candidates with missing axes",
+        "no_axis_data": "{count} candidates with no axis data",
+        "no_tests": "{count} candidates with no tests"
+      },
+      "summaries": {
+        "heading": "Saved AI summaries"
+      },
+      "detail": {
+        "heading": "Detail",
+        "close": "Close detail",
+        "selectPlaceholder": "Select a candidate from the table",
+        "overall": "Combined score",
+        "position": "Position",
+        "rankOf": "{position} of {total}",
+        "axes": "Axes",
+        "tests": "Assigned tests",
+        "traits": "Traits",
+        "aiSummary": "AI summary",
+        "strengths": "Strengths",
+        "provisional": "Provisional",
+        "loading": "Loading detail…",
+        "loadError": "The candidate detail could not be loaded."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Items per page",
+        "regionAria": "Ranking pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{from}–{to} of {total}"
+      },
+      "vacancyNotFound": "One or more selected vacancies are no longer available. That filter was cleared.",
+      "sampleCount": "{count} with data"
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
+      "candidateEvaluation": "Candidate evaluation",
       "newAi": "New AI assessment",
       "createManual": "Create manually",
       "addIpip": "Add psychometric (IPIP)",
@@ -5173,6 +5463,8 @@
           "score": "Score",
           "analysis": "View profile analysis",
           "analysisAria": "View profile analysis for {name}",
+          "evaluationDashboard": "Evaluation dashboard",
+          "evaluationDashboardAria": "View evaluation dashboard for {name}",
           "sourcePersonalAria": "Personal application (self-apply)",
           "sourceRecruiterAria": "Candidate uploaded by recruiter",
           "columnAria": "Column {stage}",
@@ -6108,8 +6400,6 @@
         "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
         "invalid_language": "Choose Español or English as the email language."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6157,7 +6447,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Sent at this stage"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6298,6 +6589,20 @@
         "vacancy_closed": "The vacancy is closed.",
         "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
         "invalid_language": "Choose Español or English as the email language."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Send automatically when the candidate enters",
+      "stageLabel": "Automatic sending stage",
+      "defaultOption": "Default (before the interview)",
+      "defaultOptionNamed": "Default ({stage})",
+      "unknownStage": "Configured stage",
+      "noInterviewStageHint": "The vacancy has no interview stage; nothing will be sent automatically.",
+      "errors": {
+        "failed": "We could not save automatic sending. Please try again.",
+        "stageInvalid": "The selected stage is not valid for automatic sending. Choose another one.",
+        "linkMissing": "The test is no longer linked to this vacancy.",
+        "forbidden": "You do not have permission to change automatic sending."
       }
     }
   },
@@ -7414,6 +7719,66 @@
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
     },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic alerts when failures or latency exceed thresholds.",
+        "refresh": "Refresh"
+      },
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "summary": {
+        "ariaLabel": "Period totals",
+        "totalCalls": "Total calls",
+        "failedCalls": "Failed calls",
+        "failureRate": "Failure rate",
+        "averageDuration": "Average duration",
+        "maxDuration": "Max duration",
+        "period": "Period"
+      },
+      "charts": {
+        "callsTitle": "Calls per day",
+        "callsTotal": "Total",
+        "callsFailed": "Failed",
+        "latencyTitle": "Average duration per day",
+        "latencyAverage": "Average duration",
+        "emptyTitle": "No calls in this period",
+        "emptyDescription": "There are no AI call records for the selected range."
+      },
+      "alerts": {
+        "title": "Automatic alerts",
+        "ariaList": "Automatic alerts list",
+        "emptyTitle": "No recent alerts",
+        "emptyDescription": "There are no open or resolved alerts in the last 7 days.",
+        "columns": {
+          "alert": "Alert",
+          "status": "Status",
+          "observed": "Observed",
+          "threshold": "Threshold",
+          "openedAt": "Opened",
+          "resolvedAt": "Resolved"
+        },
+        "status": {
+          "open": "Open",
+          "resolved": "Resolved"
+        },
+        "codes": {
+          "ai_failure_rate": "AI calls are failing above the threshold.",
+          "ai_latency": "AI calls are slower than the threshold."
+        }
+      },
+      "errors": {
+        "invalidRange": "Start date must be on or before end date.",
+        "forbidden": "You do not have administrator permissions to view this section.",
+        "usage": "We could not load usage metrics.",
+        "alerts": "We could not load automatic alerts.",
+        "retry": "Retry"
+      }
+    },
     "aiCost": {
       "page": {
         "title": "AI cost audit",
@@ -8111,8 +8476,7 @@
         "minutesInvalid": "Must be at least {min} min.",
         "attempts": "Attempts",
         "attemptsInvalid": "Must be a whole number of 1 or more.",
-        "autoAssignLabel": "Sending",
-        "autoAssign": "Send automatically when the candidate enters the interview stage"
+        "autoAssignLabel": "Sending"
       },
       "uncoveredHeading": "Traits that no test measures",
       "fields": {
@@ -8157,7 +8521,6 @@
         "inactive": "Deactivated"
       },
       "measuredAs": "measured as {scale}: {level}",
-      "autoAssign": "Send automatically at the interview stage",
       "remove": "Remove",
       "stopSending": "Stop sending to new candidates",
       "sentHint": "Already sent to candidates: it can't be removed, only stopped for new candidates.",
@@ -8188,7 +8551,9 @@
       "aiUnavailable": "The AI could not respond. Try again.",
       "durationBelowMinimum": "The minutes are below the test minimum.",
       "validation": "Check the highlighted fields.",
-      "generic": "We couldn't complete the action. Try again."
+      "generic": "We couldn't complete the action. Try again.",
+      "stageInvalid": "The stage selected for automatic sending is not valid.",
+      "linkMissing": "The test is no longer linked to the vacancy."
     },
     "fieldErrors": {
       "required": "This field is required.",

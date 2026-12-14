@@ -32,6 +32,12 @@ export type AssessmentOptionAvailableAction =
   | "copy_link"
   | "view_result"
 
+/** Etapa (id + nombre) a la que resuelve el envío automático de una prueba. */
+export interface AutoAssignStageRef {
+  id: string
+  name: string
+}
+
 export interface AssessmentOption {
   linkId: string
   assignmentId: string | null
@@ -43,6 +49,12 @@ export interface AssessmentOption {
   state: AssessmentOptionState
   action: AssessmentOptionAction
   autoAssigned: boolean
+  /** Si la prueba se envía sola al entrar a una etapa (config del link). */
+  autoAssign: boolean
+  /** Etapa elegida explícitamente; `null` = default (anterior a la entrevista). */
+  autoAssignStageId: string | null
+  /** Etapa efectiva resuelta por el backend; `null` si el default no resuelve. */
+  effectiveAutoAssignStage: AutoAssignStageRef | null
   expiresAtUtc: string | null
   /** T2799: el último intento se cerró por tiempo (sigue en true con una reanudación pendiente). */
   lastAttemptTimedOut: boolean
@@ -66,6 +78,8 @@ export interface AssessmentPrompt {
   applicationId: string
   candidateName: string
   options: AssessmentOption[]
+  /** `true` si la etapa destino dispara el envío de al menos una prueba. */
+  inEvaluationStage?: boolean
 }
 
 export interface SendAssessmentResult {
@@ -109,6 +123,7 @@ const SEND_ERROR_CODES = new Set<string>([
   "not_found",
   "link_missing",
   "forbidden",
+  "stage_invalid",
   "assignment_batch_rejected",
   "invalid_language",
 ])
@@ -144,6 +159,33 @@ function availableActions(r: Record<string, unknown>): AssessmentOptionAvailable
   )
 }
 
+/** Normaliza `{id,name}` de una etapa; `null` si falta el id. */
+export function normalizeAutoAssignStageRef(raw: unknown): AutoAssignStageRef | null {
+  const r = rec(raw)
+  if (!r) return null
+  const id = str(r, "id", "Id", "stageId", "StageId")
+  if (!id) return null
+  return { id, name: str(r, "name", "Name", "stageName", "StageName") ?? "" }
+}
+
+/** Campos de envío automático, comunes a todos los listados de pruebas de la vacante. */
+export function normalizeAutoAssignFields(r: Record<string, unknown>): {
+  autoAssign: boolean
+  autoAssignStageId: string | null
+  effectiveAutoAssignStage: AutoAssignStageRef | null
+} {
+  return {
+    autoAssign: (r.autoAssign ?? r.AutoAssign) === true,
+    autoAssignStageId: str(r, "autoAssignStageId", "AutoAssignStageId"),
+    effectiveAutoAssignStage: normalizeAutoAssignStageRef(
+      r.effectiveAutoAssignStage ??
+        r.EffectiveAutoAssignStage ??
+        r.effectiveStage ??
+        r.EffectiveStage,
+    ),
+  }
+}
+
 export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null {
   const r = rec(raw)
   if (!r) return null
@@ -162,6 +204,7 @@ export function normalizeAssessmentOption(raw: unknown): AssessmentOption | null
     state: state as AssessmentOptionState,
     action: action as AssessmentOptionAction,
     autoAssigned: (r.autoAssigned ?? r.AutoAssigned) === true,
+    ...normalizeAutoAssignFields(r),
     expiresAtUtc: str(r, "expiresAtUtc", "ExpiresAtUtc"),
     lastAttemptTimedOut: (r.lastAttemptTimedOut ?? r.LastAttemptTimedOut) === true,
     canResume: (r.canResume ?? r.CanResume) === true,
@@ -187,10 +230,12 @@ export function normalizeAssessmentPrompt(
     .map(normalizeAssessmentOption)
     .filter((o): o is AssessmentOption => o !== null)
   if (options.length === 0) return null
+  const inEvaluationStage = r.inEvaluationStage ?? r.InEvaluationStage
   return {
     applicationId: str(r, "applicationId", "ApplicationId") ?? fallbackApplicationId,
     candidateName: str(r, "candidateName", "CandidateName") ?? "",
     options,
+    ...(typeof inEvaluationStage === "boolean" ? { inEvaluationStage } : {}),
   }
 }
 
@@ -261,21 +306,37 @@ export async function regenerateAssignmentAccessLink(
 export interface AutoAssignResult {
   linkId: string
   autoAssign: boolean
+  autoAssignStageId: string | null
+  effectiveStage: AutoAssignStageRef | null
 }
 
+export interface AutoAssignInput {
+  autoAssign: boolean
+  /**
+   * `undefined` = no se manda (el backend conserva la etapa);
+   * `null` = volver al default; string = etapa elegida.
+   */
+  stageId?: string | null
+}
+
+/** PATCH único del envío automático por prueba (checkbox y/o etapa). */
 export async function setVacancyAssessmentAutoAssign(
   vacancyId: string,
   linkId: string,
-  autoAssign: boolean,
+  input: AutoAssignInput,
 ): Promise<AutoAssignResult> {
+  const body: Record<string, unknown> = { autoAssign: input.autoAssign }
+  if (input.stageId !== undefined) body.stageId = input.stageId
   const raw = await apiClient.patch(
     `/api/recruiter/vacancies/${encodeURIComponent(vacancyId)}/assessments/${encodeURIComponent(linkId)}/auto-assign`,
-    { autoAssign },
+    body,
   )
   const r = rec(raw) ?? {}
   return {
     linkId: str(r, "linkId", "LinkId") ?? linkId,
     autoAssign: (r.autoAssign ?? r.AutoAssign) === true,
+    autoAssignStageId: str(r, "autoAssignStageId", "AutoAssignStageId"),
+    effectiveStage: normalizeAutoAssignStageRef(r.effectiveStage ?? r.EffectiveStage),
   }
 }
 

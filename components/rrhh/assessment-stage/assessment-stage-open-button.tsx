@@ -21,11 +21,13 @@ export function AssessmentStageOpenButton({
   candidateName,
   vacancyId = null,
   candidateProfileId = null,
+  targetStageId = null,
 }: {
   applicationId: string
   candidateName: string
   vacancyId?: string | null
   candidateProfileId?: string | null
+  targetStageId?: string | null
 }) {
   const t = useTranslations("RecruiterPortal.assessmentStageSend")
   const [isLoading, setIsLoading] = useState(false)
@@ -73,6 +75,7 @@ export function AssessmentStageOpenButton({
           onClose={() => setPrompt(null)}
           vacancyId={vacancyId}
           candidateProfileId={candidateProfileId}
+          targetStageId={targetStageId}
         />
       ) : null}
     </>

@@ -1,4 +1,8 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
+import {
+  normalizeAutoAssignFields,
+  type AutoAssignStageRef,
+} from "@/lib/api/recruiter-assessment-stage-send"
 
 /**
  * T2798 · Perfil psicométrico esperado por vacante.
@@ -79,6 +83,10 @@ export interface ProfileAcceptedTest {
   maxAttempts: number | null
   isActive: boolean
   autoAssign: boolean
+  /** Etapa elegida; `null` = default (anterior a la entrevista). */
+  autoAssignStageId: string | null
+  /** Etapa efectiva resuelta por el back; `null` si el default no resuelve. */
+  effectiveAutoAssignStage: AutoAssignStageRef | null
   sent: boolean
   reason: string | null
   mappings: ProfileTestMapping[]
@@ -282,6 +290,11 @@ function normalizeMappings(record: Record<string, unknown>): ProfileTestMapping[
     .filter((m): m is ProfileTestMapping => m != null)
 }
 
+function stageFields(record: Record<string, unknown>) {
+  const { autoAssignStageId, effectiveAutoAssignStage } = normalizeAutoAssignFields(record)
+  return { autoAssignStageId, effectiveAutoAssignStage }
+}
+
 function normalizeAcceptedTest(raw: unknown): ProfileAcceptedTest | null {
   const record = asRecord(raw)
   if (!record) return null
@@ -298,6 +311,7 @@ function normalizeAcceptedTest(raw: unknown): ProfileAcceptedTest | null {
     maxAttempts: num(record, "maxAttempts"),
     isActive: bool(record, "isActive") ?? true,
     autoAssign: bool(record, "autoAssign") ?? false,
+    ...stageFields(record),
     sent: bool(record, "sent") ?? false,
     reason: str(record, "reason"),
     mappings: normalizeMappings(record),
@@ -415,6 +429,8 @@ export type PsychometricProfileErrorCode =
   | "no_recommendation"
   | "test_not_recommended"
   | "test_already_sent"
+  | "stage_invalid"
+  | "link_missing"
   | "ai_unavailable"
   | "ipip_duration_below_minimum"
 
@@ -503,6 +519,11 @@ export interface AcceptTestItemInput {
   durationMinutes?: number | null
   maxAttempts?: number | null
   autoAssign?: boolean
+  /**
+   * Etapa del envío automático. `undefined` = no se manda (pruebas ya vinculadas);
+   * `null` = default (anterior a la entrevista); string = etapa elegida.
+   */
+  autoAssignStageId?: string | null
 }
 
 // ----------------------------------------------------------------- endpoints
@@ -598,6 +619,9 @@ export async function acceptPsychometricTests(
         durationMinutes: item.durationMinutes ?? null,
         maxAttempts: item.maxAttempts ?? null,
         autoAssign: item.autoAssign ?? false,
+        ...(item.autoAssignStageId !== undefined
+          ? { autoAssignStageId: item.autoAssignStageId }
+          : {}),
       })),
     }),
   )
@@ -620,18 +644,6 @@ export async function deactivateVacancyAssessmentLink(
 ): Promise<void> {
   await apiClient.delete(
     `${RECRUITER_PATH}/vacancies/${encodeURIComponent(vacancyId)}/assessments/${encodeURIComponent(linkId)}`,
-  )
-}
-
-/** 3.10 (existente): cambia el envío automático sin depender de la recomendación. */
-export async function setVacancyAssessmentAutoAssign(
-  vacancyId: string,
-  linkId: string,
-  autoAssign: boolean,
-): Promise<void> {
-  await apiClient.patch(
-    `${RECRUITER_PATH}/vacancies/${encodeURIComponent(vacancyId)}/assessments/${encodeURIComponent(linkId)}/auto-assign`,
-    { autoAssign },
   )
 }
 

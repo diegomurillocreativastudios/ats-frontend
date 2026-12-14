@@ -13,6 +13,9 @@ import {
   canRemoveAcceptedTest,
   canStopSendingAcceptedTest,
 } from "@/lib/pruebas/psychometric-profile"
+import { AutoAssignStageControl } from "@/components/rrhh/assessment-stage/auto-assign-stage-control"
+import type { AutoAssignInput } from "@/lib/api/recruiter-assessment-stage-send"
+import type { RecruiterStageOption } from "@/lib/api/recruiter-companies"
 import { useLevelsLabel } from "./use-levels-label"
 
 export interface PsychometricAcceptedTestsProps {
@@ -22,7 +25,8 @@ export interface PsychometricAcceptedTestsProps {
   readOnly: boolean
   onRemove: (linkId: string) => Promise<boolean>
   onStopSending: (linkId: string) => Promise<boolean>
-  onAutoAssignChange: (linkId: string, autoAssign: boolean) => Promise<boolean>
+  stages: readonly RecruiterStageOption[]
+  onAutoAssignChange: (linkId: string, input: AutoAssignInput) => Promise<boolean>
 }
 
 type PendingAction = { kind: "remove" | "stop"; test: ProfileAcceptedTest }
@@ -35,6 +39,7 @@ export function PsychometricAcceptedTests({
   readOnly,
   onRemove,
   onStopSending,
+  stages,
   onAutoAssignChange,
 }: PsychometricAcceptedTestsProps) {
   const t = useTranslations("PsychometricProfile.accepted")
@@ -100,16 +105,17 @@ export function PsychometricAcceptedTests({
               {!readOnly ? (
                 <div className="flex flex-wrap items-center gap-3">
                   {canChangeAutoAssign(test) ? (
-                    <label className="flex cursor-pointer items-center gap-2 font-sans text-xs text-foreground">
-                      <input
-                        type="checkbox"
-                        checked={test.autoAssign}
-                        disabled={isBusy}
-                        onChange={(event) => void onAutoAssignChange(test.linkId, event.target.checked)}
-                        className="size-4 accent-vo-purple"
-                      />
-                      {t("autoAssign")}
-                    </label>
+                    <AutoAssignStageControl
+                      autoAssign={test.autoAssign}
+                      stageId={test.autoAssignStageId}
+                      effectiveStage={test.effectiveAutoAssignStage}
+                      stages={stages}
+                      disabled={isBusy}
+                      onAutoAssignChange={(autoAssign) => void onAutoAssignChange(test.linkId, { autoAssign })}
+                      onStageChange={(stageId) =>
+                        void onAutoAssignChange(test.linkId, { autoAssign: true, stageId })
+                      }
+                    />
                   ) : null}
                   {canRemoveAcceptedTest(test) ? (
                     <Button

@@ -1,6 +1,8 @@
 "use client"
 
 import Link from "next/link"
+import { usePathname, useSearchParams } from "next/navigation"
+import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
@@ -29,6 +31,8 @@ import {
   SendToStageButton,
 } from "@/components/rrhh/assessment-stage/vacancy-assessment-stage-actions"
 import { WIZARD_STEPS } from "@/lib/pruebas/assessment-wizard"
+import { currentRelativeUrl, withReturnTo } from "@/lib/navigation/return-to"
+import { buildEvaluationOverviewPath } from "@/lib/rrhh/evaluation-overview"
 import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
 
 export interface VacancyPruebasScreenProps {
@@ -51,6 +55,7 @@ const IPIP_TEMPLATES_PAGE_SIZE = 50
 export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }: VacancyPruebasScreenProps) {
   const t = useTranslations("PruebasPortal.vacancyTab")
   const [tab, setTab] = useState<VacancyAssessmentTab | null>(null)
+  const { stages } = useRecruiterStages(!readOnly)
   const [loadError, setLoadError] = useState(false)
   const [toDiscard, setToDiscard] = useState<VacancyAssessmentTabDraft | null>(null)
   const [discarding, setDiscarding] = useState(false)
@@ -72,6 +77,11 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
   }, [load])
 
   const newAiHref = `/portal-rrhh/vacantes/${vacancyId}/pruebas/nueva`
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  // Pestaña Pruebas de esta vacante: a donde vuelven el dashboard y el detalle de una prueba.
+  const returnTo = currentRelativeUrl(pathname ?? "", searchParams)
+  const evaluationDashboardHref = buildEvaluationOverviewPath({ vacancyId, returnTo })
 
   const confirmDiscard = async () => {
     if (!toDiscard) return
@@ -123,7 +133,15 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
           <h1 className="font-display text-2xl font-bold text-foreground">{t("title")}</h1>
           <p className="mt-1 font-sans text-sm text-muted-foreground">{t("lead")}</p>
         </div>
-        {actions}
+        <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
+          <Link
+            href={evaluationDashboardHref}
+            className="inline-flex items-center justify-center whitespace-nowrap rounded-md border border-border bg-background px-4 py-2.5 font-sans text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+          >
+            {t("candidateEvaluation")}
+          </Link>
+          {actions}
+        </div>
       </header>
 
       {readOnly ? (
@@ -208,7 +226,12 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
                           <AutoAssignToggle
                             vacancyId={vacancyId}
                             linkId={test.linkId}
-                            initial={test.autoAssign}
+                            initial={{
+                              autoAssign: test.autoAssign,
+                              autoAssignStageId: test.autoAssignStageId,
+                              effectiveAutoAssignStage: test.effectiveAutoAssignStage,
+                            }}
+                            stages={stages}
                           />
                           <SendToStageButton
                             vacancyId={vacancyId}
@@ -225,7 +248,7 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
                         {test.linkActive ? t("linked") : t("notLinked")}
                       </span>
                       <Link
-                        href={`/portal-pruebas/evaluaciones/${encodeURIComponent(test.testId)}`}
+                        href={withReturnTo(`/portal-pruebas/evaluaciones/${encodeURIComponent(test.testId)}`, returnTo)}
                         aria-label={`${t("view")}: ${test.title}`}
                         className="font-sans text-sm font-medium text-emerald-800 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple"
                       >

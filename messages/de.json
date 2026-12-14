@@ -88,6 +88,7 @@
     "myProfile": "Mein Profil",
     "documents": "Dokumente",
     "interviews": "Interviews",
+    "tests": "Tests",
     "evaluations": "Bewertungen",
     "opportunitiesPortal": "Stellenportal",
     "candidates": "Kandidaten",
@@ -114,6 +115,7 @@
     "dataProtectionLaws": "Datenschutzgesetze",
     "vacancyTypes": "Vakanztypen",
     "aiCostAudit": "KI-Kosten",
+    "metricsAlerts": "Metriken und Alarme",
     "backgroundJobs": "Hintergrundjobs",
     "restricted": "Gesperrt",
     "restrictionReasons": "Sperrgründe"
@@ -538,6 +540,10 @@
       "aiCost": {
         "title": "KI-Kostenprüfung",
         "description": "Geschätzte KI-Ausgaben pro Modul und Detail je Einheit"
+      },
+      "metricsAlerts": {
+        "title": "Metriken und Alarme",
+        "description": "Tägliche KI-Aufrufe und automatische Hinweise bei Fehlern oder Langsamkeit"
       }
     },
     "root": {
@@ -2472,7 +2478,6 @@
         "heading": "Send to candidates",
         "lead": "The assessment is published and linked to the vacancy.",
         "sendNow": "Send to candidates now",
-        "autoAssign": "Turn on automatic assignment",
         "backToTests": "Back to Assessments"
       },
       "actions": {
@@ -2514,7 +2519,8 @@
         "passingScorePercent": "Passing score must be between 0 and 100%.",
         "instructions": "Instructions must be at most 2000 characters.",
         "generationNotes": "Die Vorgaben dürfen höchstens 1000 Zeichen lang sein.",
-        "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben."
+        "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben.",
+        "autoAssignStageId": "Die für den automatischen Versand gewählte Phase ist nicht gültig. Wähle eine andere."
       }
     },
     "durationEstimate": {
@@ -2527,9 +2533,293 @@
         "exceeds_max_duration": "Die geschätzte Zeit (~{estimated} Min.) überschreitet das erlaubte Maximum ({max} Min.)."
       }
     },
+    "rrhhIndex": {
+      "breadcrumb": "Tests",
+      "title": "Tests und Bewertungen nach Stelle",
+      "lead": "Wählen Sie eine Stelle aus, um Tests zu verwalten oder das Bewertungs-Dashboard zu öffnen.",
+      "searchLabel": "Stelle nach Titel suchen",
+      "searchPlaceholder": "Stellen nach Titel filtern…",
+      "openTests": "Tests ansehen",
+      "openEvaluation": "Kandidatenbewertung",
+      "emptyTitle": "Keine Stellen verfügbar",
+      "emptyDescription": "Sobald Stellen für Ihr Team sichtbar sind, erscheinen sie hier.",
+      "noMatches": "Keine Stelle entspricht der Suche.",
+      "loadError": "Die Stellen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
+    },
+    "evaluationDashboard": {
+      "breadcrumb": "Bewertung",
+      "pageTitle": "Kandidatenbewertung",
+      "pageLead": "Gesamtübersicht über Achsen, Ranking, Tests und Erkenntnisse dieser Bewerbung.",
+      "backToTests": "Zurück zu Tests",
+      "changeCandidate": "Kandidat wechseln",
+      "generatedAt": "Berechnet am {date}",
+      "selector": {
+        "title": "Bewerbung auswählen",
+        "description": "Wählen Sie einen Kandidaten dieser Stelle aus, um das Bewertungs-Dashboard anzuzeigen.",
+        "searchLabel": "Nach Name suchen",
+        "searchPlaceholder": "Kandidaten nach Name filtern…",
+        "withdrawnBadge": "Zurückgezogen",
+        "openAction": "Bewertung ansehen",
+        "emptyTitle": "Keine Bewerbungen für diese Stelle",
+        "emptyDescription": "Sobald Bewerbungen eingehen, können Sie deren Bewertung hier einsehen.",
+        "noMatches": "Keine Kandidaten entsprechen der Suche.",
+        "loadError": "Die Bewerbungen für diese Stelle konnten nicht geladen werden."
+      },
+      "states": {
+        "loading": "Kandidatenbewertung wird geladen…",
+        "notFoundTitle": "Bewerbung nicht gefunden",
+        "notFoundDescription": "Die Bewerbung existiert nicht, die Stelle wurde gelöscht oder Sie haben keinen Zugriff.",
+        "loadErrorTitle": "Bewertung konnte nicht geladen werden",
+        "loadErrorDescription": "Beim Abrufen des Bewertungs-Dashboards ist ein Fehler aufgetreten.",
+        "retry": "Erneut versuchen"
+      },
+      "overall": {
+        "label": "Gesamtpunktzahl",
+        "noData": "Keine Daten"
+      },
+      "axes": {
+        "heading": "Bewertungsachsen",
+        "radarAria": "Vier-Achsen-Netzdiagramm: {summary}",
+        "noData": "Keine Daten",
+        "provisional": "Vorläufig",
+        "weight": "Gewichtung {weight}",
+        "labels": {
+          "cv": "Lebenslauf",
+          "technical": "Technisch",
+          "psychometric": "Psychometrisch",
+          "interview": "Interview"
+        }
+      },
+      "ranking": {
+        "heading": "Ranking in der Stelle",
+        "initialLabel": "Anfangsranking (Lebenslauf)",
+        "finalLabel": "Endranking (kombiniert)",
+        "positionOf": "#{position} von {total}",
+        "noScore": "Keine Punktzahl",
+        "outOfRanking": "Außerhalb des Rankings",
+        "changeImproved": "Um {count} Plätze gestiegen",
+        "changeDeclined": "Um {count} Plätze gefallen",
+        "changeUnchanged": "Keine Positionsänderung",
+        "initialApproximationNote": "Das Anfangsranking ist eine Näherung basierend auf dem gespeicherten Lebenslauf-Score."
+      },
+      "tests": {
+        "heading": "Zugewiesene Tests",
+        "empty": "Dieser Bewerbung sind keine Tests zugewiesen.",
+        "provisional": "Vorläufig",
+        "pendingManualReview": "Manuelle Prüfung ausstehend",
+        "passed": "Bestanden",
+        "failed": "Nicht bestanden",
+        "notApplicable": "—",
+        "categories": {
+          "Technical": "Technisch",
+          "Psychometric": "Psychometrisch"
+        },
+        "statuses": {
+          "Pending": "Ausstehend",
+          "InProgress": "In Bearbeitung",
+          "Completed": "Abgeschlossen",
+          "Expired": "Abgelaufen",
+          "Cancelled": "Abgebrochen"
+        }
+      },
+      "psychometricTraits": {
+        "heading": "Psychometrische Merkmale",
+        "empty": "Für diese Bewerbung liegt kein abgeschlossenes psychometrisches Ergebnis vor.",
+        "levels": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch"
+        }
+      },
+      "report": {
+        "heading": "Zusammenfassungsbericht",
+        "strongestAxis": "Stärkste Achse",
+        "weakestAxis": "Schwächste Achse",
+        "missingAxes": "Achsen ohne Daten",
+        "countsHeading": "Testübersicht",
+        "testsTotal": "Zugewiesen",
+        "testsCompleted": "Abgeschlossen",
+        "testsPassed": "Bestanden",
+        "testsFailed": "Nicht bestanden",
+        "testsPendingReview": "Ausstehend / vorläufig",
+        "highlightsHeading": "Erkenntnisse",
+        "aiSummariesHeading": "Gespeicherte KI-Zusammenfassungen",
+        "highlights": {
+          "no_axis_data": "Noch keine Bewertungsachse enthält Daten.",
+          "missing_axes": "Fehlende Daten in: {axes}.",
+          "ranking_improved": "Um {count} Plätze gegenüber dem Anfangsranking gestiegen.",
+          "ranking_declined": "Um {count} Plätze gegenüber dem Anfangsranking gefallen.",
+          "ranking_unchanged": "Position gegenüber dem Anfangsranking unverändert.",
+          "tests_pending_review": "Mindestens ein Test wartet auf manuelle Prüfung oder ist vorläufig.",
+          "tests_failed": "Mindestens ein Test wurde nicht bestanden.",
+          "no_tests": "Dieser Bewerbung sind keine Tests zugewiesen."
+        }
+      }
+    },
+    "evaluationOverview": {
+      "breadcrumb": "Tests",
+      "title": "Candidate evaluation",
+      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
+      "generatedAt": "Calculated on {date}",
+      "refresh": "Refresh",
+      "exportPdf": "Export PDF",
+      "exportingPdf": "PDF wird erstellt…",
+      "exportCandidatePdf": "Export candidate PDF",
+      "noData": "No data",
+      "emDash": "—",
+      "progress": "{loaded} of {total}",
+      "partialError": "Some data could not be loaded.",
+      "partialRetry": "Retry failed",
+      "loadErrorTitle": "We could not load the dashboard",
+      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
+      "retry": "Retry",
+      "emptyTitle": "No candidates to show",
+      "emptyDescription": "When applications have evaluation data, they will appear here.",
+      "emptyFilteredTitle": "No candidates match the filters",
+      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
+      "openVacancyTests": "View vacancy tests",
+      "back": "Zurück",
+      "kpis": {
+        "candidates": "Candidates",
+        "averageOverall": "Avg. combined score",
+        "completed": "Tests completed",
+        "passed": "Tests passed",
+        "pendingReview": "Pending review",
+        "rose": "Rose in ranking"
+      },
+      "filters": {
+        "region": "Dashboard filters",
+        "toggle": "Filters",
+        "vacancies": "Vacancies",
+        "vacanciesAll": "All",
+        "vacanciesPlaceholder": "Select vacancies",
+        "vacanciesSelected": "{count} vacancies selected",
+        "vacanciesSearch": "Search vacancy…",
+        "vacanciesSearchAria": "Search vacancies",
+        "vacanciesListAria": "Vacancy list",
+        "vacanciesNoResults": "No results",
+        "vacanciesLoading": "Loading…",
+        "vacanciesSelectVisible": "Select visible",
+        "vacanciesClear": "Clear selection",
+        "vacanciesMore": "+{count} more",
+        "vacanciesRemove": "Remove {label}",
+        "searchLabel": "Search candidate by name",
+        "searchPlaceholder": "Search candidate by name",
+        "score": "Score",
+        "scoreRange": "{min} — {max}",
+        "minScore": "Minimum score",
+        "maxScore": "Maximum score",
+        "testStatus": "Test status",
+        "testStatusNone": "No tests",
+        "testStatusPending": "Pending",
+        "testStatusPassed": "Passed",
+        "testStatusFailed": "Not passed",
+        "axes": "Achsen",
+        "axesWithData": "Axes with data",
+        "rankChange": "Ranking change",
+        "rankUp": "Up",
+        "rankDown": "Down",
+        "rankSame": "Same",
+        "provisionalOnly": "Provisional only",
+        "matchCount": "{count} candidates match the active filters",
+        "clear": "Clear filters",
+        "vacancyOption": "{title} ({count})",
+        "axesMissing": "Achsen ohne Daten"
+      },
+      "radar": {
+        "heading": "Evaluation axes",
+        "averageVacancy": "Vacancy average",
+        "average": "Average",
+        "candidate": "Candidate"
+      },
+      "ranking": {
+        "heading": "Candidate ranking",
+        "initial": "Initial",
+        "final": "Final",
+        "name": "Candidate",
+        "axes": "Axes",
+        "overall": "Combined",
+        "position": "Position",
+        "status": "Status",
+        "missingAxes": "Achsen ohne Daten",
+        "rankInVacancy": "#{position} von {total} · {vacancy}",
+        "viewAll": "View all",
+        "viewLess": "View less",
+        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
+        "noScoreTitle": "No score",
+        "outOfRankingTitle": "Out of ranking"
+      },
+      "charts": {
+        "histogram": "Score distribution",
+        "status": "Test status",
+        "statusCompleted": "Completed",
+        "statusPending": "Pending",
+        "statusExpired": "Expired",
+        "statusCancelled": "Cancelled",
+        "matrix": "Average by axis and vacancy",
+        "heatmap": "Psychometric traits",
+        "correlation": "Korrelation der Soft Skills",
+        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationN": "n={n}",
+        "guide": "How to read it",
+        "guideStrong": "≥ 0.70 — strong correlation",
+        "guideModerate": "0.40–0.69 — moderate",
+        "guideWeak": "0.20–0.39 — weak",
+        "guideMuted": "< 0.20 — little relationship",
+        "guideSample": "If n < 30, the value is indicative only.",
+        "guideStrongest": "Das stärkste Paar ist derzeit {a} ↔ {b} (r={r}).",
+        "correlationEmptyTitle": "Nicht genügend Daten",
+        "correlationEmptyDescription": "Es werden mindestens {min} Kandidaten mit Daten benötigt.",
+        "viewAllVacancies": "Alle anzeigen ({count})",
+        "viewFewerVacancies": "Weniger anzeigen"
+      },
+      "findings": {
+        "heading": "Findings",
+        "ranking_improved": "{count} candidates rose in ranking",
+        "ranking_declined": "{count} candidates fell in ranking",
+        "ranking_unchanged": "{count} candidates kept their position",
+        "tests_failed": "{count} candidates with failed tests",
+        "tests_pending_review": "{count} candidates pending review",
+        "missing_axes": "{count} candidates with missing axes",
+        "no_axis_data": "{count} candidates with no axis data",
+        "no_tests": "{count} candidates with no tests"
+      },
+      "summaries": {
+        "heading": "Saved AI summaries"
+      },
+      "detail": {
+        "heading": "Detail",
+        "close": "Close detail",
+        "selectPlaceholder": "Wählen Sie einen Kandidaten aus der Tabelle",
+        "overall": "Combined score",
+        "position": "Position",
+        "rankOf": "{position} of {total}",
+        "axes": "Axes",
+        "tests": "Assigned tests",
+        "traits": "Traits",
+        "aiSummary": "AI summary",
+        "strengths": "Strengths",
+        "provisional": "Provisional",
+        "loading": "Detail wird geladen…",
+        "loadError": "Das Kandidatendetail konnte nicht geladen werden."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Items per page",
+        "regionAria": "Ranking pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{from}–{to} of {total}"
+      },
+      "vacancyNotFound": "Eine oder mehrere ausgewählte Stellen sind nicht mehr verfügbar. Dieser Filter wurde entfernt.",
+      "sampleCount": "{count} mit Daten"
+    },
     "vacancyTab": {
       "title": "Vacancy assessments",
       "lead": "Every assessment for this vacancy, however it was created.",
+      "candidateEvaluation": "Kandidatenbewertung",
       "newAi": "New AI assessment",
       "createManual": "Create manually",
       "addIpip": "Add psychometric (IPIP)",
@@ -5173,6 +5463,8 @@
           "score": "Punktzahl",
           "analysis": "Profilanalyse anzeigen",
           "analysisAria": "Profilanalyse von {name} anzeigen",
+          "evaluationDashboard": "Bewertungs-Dashboard",
+          "evaluationDashboardAria": "Bewertungs-Dashboard von {name} anzeigen",
           "sourcePersonalAria": "Persönliche Bewerbung (Selbstbewerbung)",
           "sourceRecruiterAria": "Vom Recruiter hochgeladener Kandidat",
           "columnAria": "Spalte {stage}",
@@ -6108,8 +6400,6 @@
         "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
         "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
       },
-      "autoAssignToggle": "Send automatically when entering the assessment stage",
-      "autoAssignFailed": "Automatic sending could not be changed.",
       "regenerateLink": "Copy new link",
       "regenerateWarning": "Generates a new link; the previous one will stop working.",
       "bulk": {
@@ -6157,7 +6447,8 @@
           "es": "Español",
           "en": "English"
         }
-      }
+      },
+      "forThisStage": "Wird in dieser Phase gesendet"
     },
     "candidateApplicationHistory": {
       "title": "Application history",
@@ -6298,6 +6589,20 @@
         "vacancy_closed": "Die Stelle ist geschlossen.",
         "assignment_batch_rejected": "Der Test konnte nicht zugewiesen werden. Prüfe die Stelle und versuche es erneut.",
         "invalid_language": "Wähle Español oder English als Sprache der E-Mail."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Automatisch senden, sobald die Person in diese Phase wechselt:",
+      "stageLabel": "Phase für den automatischen Versand",
+      "defaultOption": "Standard (vor dem Interview)",
+      "defaultOptionNamed": "Standard ({stage})",
+      "unknownStage": "Konfigurierte Phase",
+      "noInterviewStageHint": "Die Stelle hat keine Interviewphase; es wird nichts automatisch gesendet.",
+      "errors": {
+        "failed": "Der automatische Versand konnte nicht gespeichert werden. Bitte versuche es erneut.",
+        "stageInvalid": "Die gewählte Phase ist für den automatischen Versand nicht gültig. Wähle eine andere.",
+        "linkMissing": "Der Test ist nicht mehr mit dieser Stelle verknüpft.",
+        "forbidden": "Du hast keine Berechtigung, den automatischen Versand zu ändern."
       }
     }
   },
@@ -7414,6 +7719,66 @@
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
     },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metriken und Alarme",
+        "description": "Tägliche KI-Aufrufe und automatische Hinweise, wenn Fehler oder Latenz die Schwellenwerte überschreiten.",
+        "refresh": "Aktualisieren"
+      },
+      "filters": {
+        "from": "Von",
+        "to": "Bis",
+        "apply": "Anwenden",
+        "clear": "Zurücksetzen"
+      },
+      "summary": {
+        "ariaLabel": "Gesamtwerte im Zeitraum",
+        "totalCalls": "Aufrufe gesamt",
+        "failedCalls": "Fehlgeschlagene Aufrufe",
+        "failureRate": "Fehlerrate",
+        "averageDuration": "Durchschnittliche Dauer",
+        "maxDuration": "Maximale Dauer",
+        "period": "Zeitraum"
+      },
+      "charts": {
+        "callsTitle": "Aufrufe pro Tag",
+        "callsTotal": "Gesamt",
+        "callsFailed": "Fehlgeschlagen",
+        "latencyTitle": "Durchschnittliche Dauer pro Tag",
+        "latencyAverage": "Durchschnittliche Dauer",
+        "emptyTitle": "Keine Aufrufe in diesem Zeitraum",
+        "emptyDescription": "Für den gewählten Zeitraum liegen keine KI-Aufrufe vor."
+      },
+      "alerts": {
+        "title": "Automatische Alarme",
+        "ariaList": "Liste der automatischen Alarme",
+        "emptyTitle": "Keine aktuellen Alarme",
+        "emptyDescription": "In den letzten 7 Tagen gibt es keine offenen oder gelösten Alarme.",
+        "columns": {
+          "alert": "Alarm",
+          "status": "Status",
+          "observed": "Beobachtet",
+          "threshold": "Schwellenwert",
+          "openedAt": "Geöffnet",
+          "resolvedAt": "Gelöst"
+        },
+        "status": {
+          "open": "Offen",
+          "resolved": "Gelöst"
+        },
+        "codes": {
+          "ai_failure_rate": "KI-Aufrufe schlagen über dem Schwellenwert fehl.",
+          "ai_latency": "KI-Aufrufe sind langsamer als der Schwellenwert."
+        }
+      },
+      "errors": {
+        "invalidRange": "Das Startdatum muss vor oder am Enddatum liegen.",
+        "forbidden": "Sie haben keine Administratorberechtigung für diesen Bereich.",
+        "usage": "Die Nutzungsmetriken konnten nicht geladen werden.",
+        "alerts": "Die automatischen Alarme konnten nicht geladen werden.",
+        "retry": "Erneut versuchen"
+      }
+    },
     "aiCost": {
       "page": {
         "title": "KI-Kostenprüfung",
@@ -8111,8 +8476,7 @@
         "minutesInvalid": "Muss mindestens {min} Min. betragen.",
         "attempts": "Versuche",
         "attemptsInvalid": "Muss eine ganze Zahl von mindestens 1 sein.",
-        "autoAssignLabel": "Versand",
-        "autoAssign": "Automatisch senden, wenn die Person die Interviewphase erreicht"
+        "autoAssignLabel": "Versand"
       },
       "uncoveredHeading": "Merkmale, die kein Test misst",
       "fields": {
@@ -8157,7 +8521,6 @@
         "inactive": "Deaktiviert"
       },
       "measuredAs": "gemessen als {scale}: {level}",
-      "autoAssign": "In der Interviewphase automatisch senden",
       "remove": "Entfernen",
       "stopSending": "Nicht mehr an neue Kandidaten senden",
       "sentHint": "Bereits an Kandidaten gesendet: Er kann nicht entfernt, nur für neue Kandidaten gestoppt werden.",
@@ -8188,7 +8551,9 @@
       "aiUnavailable": "Die KI konnte nicht antworten. Versuche es erneut.",
       "durationBelowMinimum": "Die Minuten liegen unter dem Minimum des Tests.",
       "validation": "Prüfe die markierten Felder.",
-      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut."
+      "generic": "Die Aktion konnte nicht abgeschlossen werden. Versuche es erneut.",
+      "stageInvalid": "Die für den automatischen Versand gewählte Phase ist nicht gültig.",
+      "linkMissing": "Der Test ist nicht mehr mit der Stelle verknüpft."
     },
     "fieldErrors": {
       "required": "Dieses Feld ist erforderlich.",

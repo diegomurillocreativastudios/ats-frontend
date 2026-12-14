@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 import { Sparkles } from "lucide-react"
 
 import { SelectionMark } from "@/components/pruebas/shared/selection-mark"
-import { FieldShell, TextAreaField, TextField } from "@/components/pruebas/wizard/wizard-fields"
+import { TextAreaField, TextField } from "@/components/pruebas/wizard/wizard-fields"
 import { Button } from "@/components/ui/Button"
 import {
   classifyAiSuggestionError,
@@ -23,6 +23,8 @@ import type {
 } from "@/lib/api/recruiter-vacancy-psychometric-profile"
 import type { PsychometricProfileBusyAction } from "@/hooks/use-vacancy-psychometric-profile"
 import { fieldErrorKey, isAcceptConfigLocked } from "@/lib/pruebas/psychometric-profile"
+import { AutoAssignStageControl } from "@/components/rrhh/assessment-stage/auto-assign-stage-control"
+import type { RecruiterStageOption } from "@/lib/api/recruiter-companies"
 import { useLevelsLabel } from "./use-levels-label"
 
 export interface PsychometricTestRecommendationProps {
@@ -32,6 +34,7 @@ export interface PsychometricTestRecommendationProps {
   acceptedTests: readonly ProfileAcceptedTest[]
   busy: PsychometricProfileBusyAction | null
   fieldErrors: readonly PsychometricProfileFieldError[]
+  stages: readonly RecruiterStageOption[]
   onAccept: (items: AcceptTestItemInput[]) => Promise<boolean>
   onRegenerate: () => void
 }
@@ -50,6 +53,8 @@ interface TestFormState {
   minutes: string
   attempts: string
   autoAssign: boolean
+  /** `null` = default (anterior a la entrevista). */
+  autoAssignStageId: string | null
 }
 
 function initialState(test: ProfileRecommendedTest, accepted: readonly ProfileAcceptedTest[]): TestFormState {
@@ -60,6 +65,7 @@ function initialState(test: ProfileRecommendedTest, accepted: readonly ProfileAc
     minutes: String(test.minutes),
     attempts: String(test.maxAttempts),
     autoAssign: link?.autoAssign ?? false,
+    autoAssignStageId: link?.autoAssignStageId ?? null,
   }
 }
 
@@ -70,6 +76,7 @@ export function PsychometricTestRecommendation({
   acceptedTests,
   busy,
   fieldErrors,
+  stages,
   onAccept,
   onRegenerate,
 }: PsychometricTestRecommendationProps) {
@@ -139,6 +146,7 @@ export function PsychometricTestRecommendation({
         durationMinutes: Number(state.minutes),
         maxAttempts: Number(state.attempts),
         autoAssign: state.autoAssign,
+        autoAssignStageId: state.autoAssignStageId,
       }
     })
     const ok = await onAccept(items)
@@ -316,18 +324,18 @@ export function PsychometricTestRecommendation({
                       </div>
                     </>
                   ) : null}
-                  <FieldShell id={`${idBase}-auto`} label={t("form.autoAssignLabel")}>
-                    <label className="flex cursor-pointer items-center gap-2 font-sans text-sm text-foreground">
-                      <input
-                        id={`${idBase}-auto`}
-                        type="checkbox"
-                        checked={state.autoAssign}
-                        onChange={(event) => patch(test.testId, { autoAssign: event.target.checked }, test)}
-                        className="size-4 accent-vo-purple"
-                      />
-                      {t("form.autoAssign")}
-                    </label>
-                  </FieldShell>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-sans text-xs font-medium text-foreground">{t("form.autoAssignLabel")}</span>
+                    <AutoAssignStageControl
+                      autoAssign={state.autoAssign}
+                      stageId={state.autoAssignStageId}
+                      stages={stages}
+                      onAutoAssignChange={(autoAssign) => patch(test.testId, { autoAssign }, test)}
+                      onStageChange={(autoAssignStageId) =>
+                        patch(test.testId, { autoAssignStageId, autoAssign: true }, test)
+                      }
+                    />
+                  </div>
                 </div>
               ) : null}
             </li>

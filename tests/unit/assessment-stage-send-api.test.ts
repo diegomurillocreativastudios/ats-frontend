@@ -5,6 +5,7 @@ import {
   fetchAssessmentOptions,
   getSendErrorCode,
   normalizeAssessmentOption,
+  normalizeAssessmentPrompt,
   regenerateAssignmentAccessLink,
   sendStageAssessment,
   setVacancyAssessmentAutoAssign,
@@ -49,10 +50,56 @@ describe("recruiter-assessment-stage-send", () => {
     expect(apiClient.post).toHaveBeenCalledWith("/api/recruiter/assessments/assignments/as1/access-link", {})
   })
 
-  it("auto-assign hace PATCH con autoAssign", async () => {
+  it("auto-assign sin stageId no manda la clave (conserva la etapa)", async () => {
     vi.mocked(apiClient.patch).mockResolvedValue({ linkId: "l1", autoAssign: true })
-    expect((await setVacancyAssessmentAutoAssign("v1", "l1", true)).autoAssign).toBe(true)
+    expect((await setVacancyAssessmentAutoAssign("v1", "l1", { autoAssign: true })).autoAssign).toBe(true)
     expect(apiClient.patch).toHaveBeenCalledWith("/api/recruiter/vacancies/v1/assessments/l1/auto-assign", { autoAssign: true })
+  })
+
+  it("auto-assign con stageId null vuelve al default y con guid elige etapa", async () => {
+    vi.mocked(apiClient.patch).mockResolvedValue({
+      linkId: "l1",
+      autoAssign: true,
+      autoAssignStageId: "s1",
+      effectiveStage: { id: "s1", name: "Entrevista" },
+    })
+    const res = await setVacancyAssessmentAutoAssign("v1", "l1", { autoAssign: true, stageId: "s1" })
+    expect(apiClient.patch).toHaveBeenLastCalledWith("/api/recruiter/vacancies/v1/assessments/l1/auto-assign", {
+      autoAssign: true,
+      stageId: "s1",
+    })
+    expect(res).toEqual({ linkId: "l1", autoAssign: true, autoAssignStageId: "s1", effectiveStage: { id: "s1", name: "Entrevista" } })
+
+    await setVacancyAssessmentAutoAssign("v1", "l1", { autoAssign: true, stageId: null })
+    expect(apiClient.patch).toHaveBeenLastCalledWith("/api/recruiter/vacancies/v1/assessments/l1/auto-assign", {
+      autoAssign: true,
+      stageId: null,
+    })
+  })
+
+  it("normaliza los campos de etapa de la opción y el prompt (inEvaluationStage opcional)", () => {
+    const option = {
+      linkId: "l1",
+      state: "not_sent",
+      action: "send",
+      autoAssign: true,
+      autoAssignStageId: "s1",
+      effectiveAutoAssignStage: { id: "s1", name: "Entrevista" },
+    }
+    expect(normalizeAssessmentOption(option)).toMatchObject({
+      autoAssign: true,
+      autoAssignStageId: "s1",
+      effectiveAutoAssignStage: { id: "s1", name: "Entrevista" },
+    })
+    expect(normalizeAssessmentOption({ ...option, AutoAssignStageId: undefined, autoAssignStageId: undefined, effectiveAutoAssignStage: undefined }))
+      .toMatchObject({ autoAssignStageId: null, effectiveAutoAssignStage: null })
+    expect(normalizeAssessmentPrompt({ options: [option], inEvaluationStage: true }, "a1")?.inEvaluationStage).toBe(true)
+    expect(normalizeAssessmentPrompt({ options: [option] }, "a1")).not.toHaveProperty("inEvaluationStage")
+  })
+
+  it("un prompt con options vacío o null equivale a no abrir diálogo", () => {
+    expect(normalizeAssessmentPrompt(null, "a1")).toBeNull()
+    expect(normalizeAssessmentPrompt({ applicationId: "a1", options: [] }, "a1")).toBeNull()
   })
 
   it("assign-stage resume sent y skipped", async () => {
