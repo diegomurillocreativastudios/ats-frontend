@@ -42,10 +42,14 @@ test.describe("Candidatos restringidos E2E", () => {
     await page.goto("/portal-rrhh/candidatos")
     const firstRow = page.locator("tbody tr").first()
     await expect(firstRow).toBeVisible()
-    const name = (await firstRow.getAttribute("aria-label"))?.replace(/^.*?:\s*/, "") ?? ""
+    // La fila se llama "Candidato {name}", sin dos puntos. El nombre sale del botón.
+    const restrictButton = firstRow.getByRole("button", { name: /^Restringir a / })
+    await expect(restrictButton).toBeVisible()
+    const name =
+      (await restrictButton.getAttribute("aria-label"))?.replace(/^Restringir a\s+/, "") ?? ""
     expect(name).not.toBe("")
 
-    await firstRow.getByRole("button", { name: `Restringir a ${name}` }).click()
+    await restrictButton.click()
     await restrictWithConduct(page)
     await expect(page.locator("tbody tr", { hasText: name })).toHaveCount(0)
 
