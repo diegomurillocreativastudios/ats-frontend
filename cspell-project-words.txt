@@ -246,6 +246,7 @@ rasterizar
 Reacceptance
 reactjs
 Reanalizando
+rebalance
 recalculan
 recalcular
 rechaz
