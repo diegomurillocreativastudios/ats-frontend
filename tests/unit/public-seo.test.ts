@@ -18,6 +18,7 @@ import {
   serializeJsonLd,
   shouldLeaveDocumentTitleToServer,
   slugRedirectPath,
+  toMetadataTitle,
   truncateMetaDescription,
   vacancyCanonicalPath,
   type PublicVacancySeoSource,
@@ -26,7 +27,9 @@ import {
   readMetadataBase,
   readPublicOrigin,
   resolveMetadataBase,
+  toOpenGraphLocale,
 } from "@/lib/seo/site-origin"
+import { getPageTitle } from "@/lib/pageTitles"
 import {
   listOpenPublicVacancies,
   loadPublicVacancyBySegment,
@@ -84,6 +87,55 @@ describe("public SEO metadata", () => {
     expect(shouldLeaveDocumentTitleToServer("/")).toBe(false)
   })
 
+  it("leaves entity detail titles to the page that loads the name", () => {
+    expect(
+      shouldLeaveDocumentTitleToServer(
+        `/portal-rrhh/vacantes/${VACANCY_ID}`,
+      ),
+    ).toBe(true)
+    expect(
+      shouldLeaveDocumentTitleToServer(
+        `/portal-rrhh/vacantes/${VACANCY_ID}/resultados`,
+      ),
+    ).toBe(true)
+    expect(
+      shouldLeaveDocumentTitleToServer(
+        `/portal-rrhh/candidatos/${VACANCY_ID}`,
+      ),
+    ).toBe(true)
+    expect(
+      shouldLeaveDocumentTitleToServer(
+        `/portal-rrhh/entrevistas/${VACANCY_ID}`,
+      ),
+    ).toBe(true)
+  })
+
+  it("avoids duplicating ApplicanTree in metadata titles", () => {
+    expect(toMetadataTitle("ApplicanTree | Portal RRHH | Inicio")).toEqual({
+      absolute: "ApplicanTree | Portal RRHH | Inicio",
+    })
+    expect(toMetadataTitle("Calendario de entrevistas | Portal Admin")).toEqual({
+      absolute: "ApplicanTree | Calendario de entrevistas | Portal Admin",
+    })
+    expect(toMetadataTitle("Página no encontrada")).toBe("Página no encontrada")
+  })
+
+  it("titles home and recruiter dashboard as Inicio", () => {
+    expect(getPageTitle("/")).toBe("ApplicanTree | Inicio")
+    expect(getPageTitle("/portal-rrhh")).toBe(
+      "ApplicanTree | Portal RRHH | Inicio",
+    )
+  })
+
+  it("maps app locales to Open Graph locale tags", () => {
+    expect(toOpenGraphLocale("es")).toBe("es_ES")
+    expect(toOpenGraphLocale("en")).toBe("en_US")
+    expect(toOpenGraphLocale("de")).toBe("de_DE")
+    expect(toOpenGraphLocale("fr")).toBe("fr_FR")
+    expect(toOpenGraphLocale("it")).toBe("it_IT")
+    expect(toOpenGraphLocale("xx")).toBe("es_ES")
+  })
+
   it("treats any list query as a filtered URL", () => {
     expect(hasPublicListQuery({})).toBe(false)
     expect(hasPublicListQuery({ page: "" })).toBe(false)
@@ -116,11 +168,25 @@ describe("public SEO metadata", () => {
       canonicalPath: "/portal-oportunidades",
       origin: "https://app.example.com",
       robots: NOINDEX_FOLLOW,
+      locale: "en",
     })
     expect(filtered.alternates).toEqual({ canonical: "/portal-oportunidades" })
     expect(filtered.robots).toEqual(NOINDEX_FOLLOW)
     expect(filtered.openGraph).toMatchObject({
       url: "https://app.example.com/portal-oportunidades",
+      locale: "en_US",
+      images: [
+        {
+          url: "/Applican_Tree.png",
+          width: 696,
+          height: 376,
+          alt: "ApplicanTree",
+        },
+      ],
+    })
+    expect(filtered.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: ["/Applican_Tree.png"],
     })
 
     const clean = buildPublicPageMetadata({
@@ -131,6 +197,7 @@ describe("public SEO metadata", () => {
       robots: INDEX_FOLLOW,
     })
     expect(clean.robots).toEqual(INDEX_FOLLOW)
+    expect(clean.openGraph).toMatchObject({ locale: "es_ES" })
   })
 
   it("omits JobPosting when the date, place, or company is missing", () => {
@@ -179,9 +246,25 @@ describe("public SEO metadata", () => {
     expect(serializeJsonLd({ title: "</script>" })).toBe('{"title":"\\u003c/script>"}')
   })
 
-  it("allows the site and blocks only the API in robots.txt", () => {
-    expect(buildRobots(null)).toEqual({
-      rules: { userAgent: "*", allow: "/", disallow: "/api/" },
+  it("allows the public site and blocks private areas in robots.txt", () => {
+    const robots = buildRobots(null)
+    expect(robots.rules).toEqual({
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/api/",
+        "/admin",
+        "/auth",
+        "/seleccion-portal",
+        "/portal-admin",
+        "/portal-rrhh",
+        "/portal-candidato",
+        "/portal-pruebas",
+        "/evaluacion",
+        "/assessments",
+        "/recuperar-contrasena",
+        "/mantenimiento",
+      ],
     })
     expect(buildRobots("https://app.example.com").sitemap).toBe(
       "https://app.example.com/sitemap.xml"

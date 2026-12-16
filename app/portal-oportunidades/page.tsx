@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 
 import { PublicVacanciesPage } from "@/components/public/PublicVacanciesPage"
 import { buildPublicOpportunitiesQueryString } from "@/lib/public-opportunities-query"
@@ -17,6 +17,7 @@ export async function generateMetadata({
 }) {
   const t = await getTranslations("Metadata.publicOpportunities.list")
   const query = await searchParams
+  const locale = await getLocale()
 
   return buildPublicPageMetadata({
     title: t("title"),
@@ -24,6 +25,7 @@ export async function generateMetadata({
     canonicalPath: "/portal-oportunidades",
     origin: readPublicOrigin(),
     robots: hasPublicListQuery(query) ? NOINDEX_FOLLOW : INDEX_FOLLOW,
+    locale,
   })
 }
 

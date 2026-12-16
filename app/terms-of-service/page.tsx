@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { PrivacyPolicyChrome } from "@/components/public/privacy-policy-chrome"
 import {
   PRIVACY_POLICY_CONTACT_EMAIL,
@@ -16,12 +16,14 @@ import { readPublicOrigin } from "@/lib/seo/site-origin"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata.termsOfService")
+  const locale = await getLocale()
   return buildPublicPageMetadata({
     title: t("title"),
     description: t("description"),
     canonicalPath: "/terms-of-service",
     origin: readPublicOrigin(),
     robots: INDEX_FOLLOW,
+    locale,
   })
 }
 

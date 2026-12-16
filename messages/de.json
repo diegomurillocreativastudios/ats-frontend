@@ -419,11 +419,11 @@
     "auth": {
       "login": {
         "title": "Anmelden",
-        "description": "Greifen Sie auf Ihr Applican Tree-Konto zu"
+        "description": "Greifen Sie auf Ihr ApplicanTree-Konto zu"
       },
       "forgotPassword": {
         "title": "Passwort vergessen?",
-        "description": "Fordern Sie Anweisungen per E-Mail an, um Ihr Passwort in Applican Tree zurückzusetzen"
+        "description": "Fordern Sie Anweisungen per E-Mail an, um Ihr Passwort in ApplicanTree zurückzusetzen"
       },
       "resetPassword": {
         "title": "Passwort zurücksetzen",
@@ -431,7 +431,7 @@
       },
       "register": {
         "title": "Registrarse",
-        "description": "Create tu cuenta en la plataforma Applican Tree"
+        "description": "Erstellen Sie Ihr Konto auf der ApplicanTree-Plattform"
       }
     },
     "portalSelection": {
@@ -468,7 +468,7 @@
         "description": "Fehlgeschlagene Hangfire-Jobs, die über das Admin-Portal erneut ausgeführt werden können"
       },
       "title": "Admin-Portal",
-      "description": "Verwaltung der Applican Tree-Plattform",
+      "description": "Verwaltung der ApplicanTree-Plattform",
       "companies": {
         "title": "Unternehmen",
         "description": "Verwaltung der Kundenunternehmen der Plattform"
@@ -2665,9 +2665,11 @@
       "refresh": "Refresh",
       "exportPdf": "Export PDF",
       "exportingPdf": "PDF wird erstellt…",
+      "exportPdfError": "Das PDF konnte nicht erstellt werden. Bitte erneut versuchen.",
       "exportCandidatePdf": "Export candidate PDF",
       "noData": "No data",
       "emDash": "—",
+      "unnamedVacancy": "Ohne Namen",
       "progress": "{loaded} of {total}",
       "partialError": "Some data could not be loaded.",
       "partialRetry": "Retry failed",
@@ -2682,7 +2684,12 @@
       "back": "Zurück",
       "kpis": {
         "candidates": "Candidates",
+        "applications": "Bewerbungen",
+        "uniqueCandidates": "Eindeutige Kandidaten",
         "averageOverall": "Avg. combined score",
+        "avgCv": "CV-Durchschnitt",
+        "avgCombined": "Kombinierter Durchschnitt",
+        "avgSample": "n={count}",
         "completed": "Tests completed",
         "passed": "Tests passed",
         "pendingReview": "Pending review",
@@ -2731,7 +2738,9 @@
         "heading": "Evaluation axes",
         "averageVacancy": "Vacancy average",
         "average": "Average",
-        "candidate": "Candidate"
+        "candidate": "Candidate",
+        "empty": "Weniger als 3 Achsen haben Daten. Das Radar erscheint ab 3 Achsen; eine Achse ohne Daten wird nicht als 0 gezeichnet.",
+        "omitted": "Ohne Daten: {axes}"
       },
       "ranking": {
         "heading": "Candidate ranking",
@@ -2748,7 +2757,39 @@
         "viewLess": "View less",
         "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
         "noScoreTitle": "No score",
-        "outOfRankingTitle": "Out of ranking"
+        "outOfRankingTitle": "Out of ranking",
+        "duplicate": "Mögliches Duplikat",
+        "duplicateOf": "Mögliches Duplikat von {id}",
+        "partial": "Teilweise",
+        "partialTooltip": "Berechnet mit {used} von {total} Achsen",
+        "statusCvOnly": "Nur CV",
+        "statusPartial": "Teilweise",
+        "statusComplete": "Vollständig",
+        "statusNoScore": "Ohne Punktzahl",
+        "statusAria": "Status: {status}",
+        "unrankedHeading": "Ohne Ranking",
+        "vacancyRankCount": "{count} im Ranking",
+        "axisEmpty": "ohne Daten",
+        "deltaUpAria": "Um {count} Positionen gestiegen",
+        "deltaDownAria": "Um {count} Positionen gefallen",
+        "deltaSameAria": "Gleiche Position",
+        "testVacancy": "Teststelle",
+        "continued": "(Forts.)",
+        "emptyRankedVacancies": "Stellen ohne gereihte Kandidaten ({count}): {names}",
+        "rowAria": "{name}, Position {rank}",
+        "axisShort": {
+          "cv": "CV",
+          "tecnica": "Tech",
+          "psicometrica": "Psy",
+          "entrevista": "Int"
+        },
+        "reasons": {
+          "no_cv": "Kein CV",
+          "cv_unprocessed": "CV nicht verarbeitet",
+          "no_data": "Keine Daten",
+          "cv_sin_procesar": "CV nicht verarbeitet",
+          "sin_puntaje": "Ohne Punktzahl"
+        }
       },
       "charts": {
         "histogram": "Score distribution",
@@ -2772,7 +2813,16 @@
         "correlationEmptyTitle": "Nicht genügend Daten",
         "correlationEmptyDescription": "Es werden mindestens {min} Kandidaten mit Daten benötigt.",
         "viewAllVacancies": "Alle anzeigen ({count})",
-        "viewFewerVacancies": "Weniger anzeigen"
+        "viewFewerVacancies": "Weniger anzeigen",
+        "histogramSourceCombined": "Basierend auf der kombinierten Punktzahl · n={count}",
+        "histogramSourceCv": "Basierend auf dem CV · n={count}",
+        "histogramEmpty": "Es gibt keine numerischen Punktzahlen für die Verteilung.",
+        "statusRatio": "{completed}/{assigned} abgeschlossen",
+        "statusApprovedCount": "{count} bestanden",
+        "statusPendingCount": "{count} ausstehend",
+        "matrixTooltip": "{axis}: {value} · n={count}",
+        "matrixEmptyTooltip": "{axis}: ohne Daten",
+        "matrixSample": "n={count}"
       },
       "findings": {
         "heading": "Findings",
@@ -2783,7 +2833,15 @@
         "tests_pending_review": "{count} candidates pending review",
         "missing_axes": "{count} candidates with missing axes",
         "no_axis_data": "{count} candidates with no axis data",
-        "no_tests": "{count} candidates with no tests"
+        "no_tests": "{count} candidates with no tests",
+        "withTests": "{count} Bewerbungen mit zusätzlichen Bewertungen (Test oder Interview)",
+        "withAdditionalEvaluations": "{count} Bewerbungen mit zusätzlichen Bewertungen (Test oder Interview)",
+        "testsCompleted": "{count} abgeschlossene Tests",
+        "withoutTests": "{count} Bewerbungen ohne Tests",
+        "unranked": "{count} Bewerbungen außerhalb des Rankings",
+        "rankUp": "{count} sind gestiegen",
+        "rankDown": "{count} sind gefallen",
+        "rankSame": "{count} haben die Position gehalten"
       },
       "summaries": {
         "heading": "Saved AI summaries"

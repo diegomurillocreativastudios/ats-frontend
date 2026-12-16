@@ -18,7 +18,21 @@ export const authPublicPaths = [
 export function isPublicPath(pathname: string): boolean {
   if (pathname.startsWith("/api/")) return true
   if (pathname.startsWith("/_next") || pathname.startsWith("/favicon")) return true
-  if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return true
+  if (
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/manifest.webmanifest"
+  ) {
+    return true
+  }
+  if (
+    pathname === "/icon.svg" ||
+    pathname === "/apple-icon" ||
+    pathname === "/apple-icon.png" ||
+    pathname === "/apple-touch-icon.png"
+  ) {
+    return true
+  }
   if (
     pathname === "/location-catalog" ||
     pathname.startsWith("/location-catalog/")

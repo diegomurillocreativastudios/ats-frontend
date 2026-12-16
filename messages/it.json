@@ -419,11 +419,11 @@
     "auth": {
       "login": {
         "title": "Accedi",
-        "description": "Accedi al tuo account Applican Tree"
+        "description": "Accedi al tuo account ApplicanTree"
       },
       "forgotPassword": {
         "title": "Hai dimenticato la password?",
-        "description": "Richiedi istruzioni via email per reimpostare la password in Applican Tree"
+        "description": "Richiedi istruzioni via email per reimpostare la password in ApplicanTree"
       },
       "resetPassword": {
         "title": "Reimposta password",
@@ -431,7 +431,7 @@
       },
       "register": {
         "title": "Registrarse",
-        "description": "Create tu cuenta en la plataforma Applican Tree"
+        "description": "Crea il tuo account sulla piattaforma ApplicanTree"
       }
     },
     "portalSelection": {
@@ -468,7 +468,7 @@
         "description": "Job Hangfire non riusciti che possono essere riprovati dal portale di amministrazione"
       },
       "title": "Portale Admin",
-      "description": "Amministrazione della piattaforma Applican Tree",
+      "description": "Amministrazione della piattaforma ApplicanTree",
       "companies": {
         "title": "Aziende",
         "description": "Gestione delle aziende clienti della piattaforma"
@@ -2665,9 +2665,11 @@
       "refresh": "Refresh",
       "exportPdf": "Export PDF",
       "exportingPdf": "Generazione del PDF…",
+      "exportPdfError": "Impossibile generare il PDF. Riprova.",
       "exportCandidatePdf": "Export candidate PDF",
       "noData": "No data",
       "emDash": "—",
+      "unnamedVacancy": "Senza nome",
       "progress": "{loaded} of {total}",
       "partialError": "Some data could not be loaded.",
       "partialRetry": "Retry failed",
@@ -2682,7 +2684,12 @@
       "back": "Indietro",
       "kpis": {
         "candidates": "Candidates",
+        "applications": "Candidature",
+        "uniqueCandidates": "Candidati unici",
         "averageOverall": "Avg. combined score",
+        "avgCv": "Media CV",
+        "avgCombined": "Media combinata",
+        "avgSample": "n={count}",
         "completed": "Tests completed",
         "passed": "Tests passed",
         "pendingReview": "Pending review",
@@ -2731,7 +2738,9 @@
         "heading": "Evaluation axes",
         "averageVacancy": "Vacancy average",
         "average": "Average",
-        "candidate": "Candidate"
+        "candidate": "Candidate",
+        "empty": "Meno di 3 assi hanno dati. Il radar si mostra da 3 assi; un asse senza dato non viene disegnato come 0.",
+        "omitted": "Senza dato: {axes}"
       },
       "ranking": {
         "heading": "Candidate ranking",
@@ -2748,7 +2757,39 @@
         "viewLess": "View less",
         "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
         "noScoreTitle": "No score",
-        "outOfRankingTitle": "Out of ranking"
+        "outOfRankingTitle": "Out of ranking",
+        "duplicate": "Possibile duplicato",
+        "duplicateOf": "Possibile duplicato di {id}",
+        "partial": "Parziale",
+        "partialTooltip": "Calcolato con {used} assi su {total}",
+        "statusCvOnly": "Solo CV",
+        "statusPartial": "Parziale",
+        "statusComplete": "Completo",
+        "statusNoScore": "Senza punteggio",
+        "statusAria": "Stato: {status}",
+        "unrankedHeading": "Fuori classifica",
+        "vacancyRankCount": "{count} in classifica",
+        "axisEmpty": "senza dato",
+        "deltaUpAria": "Salito di {count} posizioni",
+        "deltaDownAria": "Sceso di {count} posizioni",
+        "deltaSameAria": "Stessa posizione",
+        "testVacancy": "Vacante di prova",
+        "continued": "(cont.)",
+        "emptyRankedVacancies": "Posizioni senza candidati in classifica ({count}): {names}",
+        "rowAria": "{name}, posizione {rank}",
+        "axisShort": {
+          "cv": "CV",
+          "tecnica": "Tec",
+          "psicometrica": "Psi",
+          "entrevista": "Col"
+        },
+        "reasons": {
+          "no_cv": "Senza CV",
+          "cv_unprocessed": "CV non elaborato",
+          "no_data": "Nessun dato",
+          "cv_sin_procesar": "CV non elaborato",
+          "sin_puntaje": "Senza punteggio"
+        }
       },
       "charts": {
         "histogram": "Score distribution",
@@ -2772,7 +2813,16 @@
         "correlationEmptyTitle": "Dati insufficienti",
         "correlationEmptyDescription": "Sono necessari almeno {min} candidati con dati.",
         "viewAllVacancies": "Vedi tutte ({count})",
-        "viewFewerVacancies": "Vedi meno"
+        "viewFewerVacancies": "Vedi meno",
+        "histogramSourceCombined": "Basato sul punteggio combinato · n={count}",
+        "histogramSourceCv": "Basato sul CV · n={count}",
+        "histogramEmpty": "Non ci sono punteggi numerici da distribuire.",
+        "statusRatio": "{completed}/{assigned} completate",
+        "statusApprovedCount": "{count} superate",
+        "statusPendingCount": "{count} in attesa",
+        "matrixTooltip": "{axis}: {value} · n={count}",
+        "matrixEmptyTooltip": "{axis}: senza dato",
+        "matrixSample": "n={count}"
       },
       "findings": {
         "heading": "Findings",
@@ -2783,7 +2833,15 @@
         "tests_pending_review": "{count} candidates pending review",
         "missing_axes": "{count} candidates with missing axes",
         "no_axis_data": "{count} candidates with no axis data",
-        "no_tests": "{count} candidates with no tests"
+        "no_tests": "{count} candidates with no tests",
+        "withTests": "{count} candidature con valutazioni aggiuntive (prova o colloquio)",
+        "withAdditionalEvaluations": "{count} candidature con valutazioni aggiuntive (prova o colloquio)",
+        "testsCompleted": "{count} prove completate",
+        "withoutTests": "{count} candidature senza prove",
+        "unranked": "{count} candidature fuori classifica",
+        "rankUp": "{count} sono salite",
+        "rankDown": "{count} sono scese",
+        "rankSame": "{count} hanno mantenuto la posizione"
       },
       "summaries": {
         "heading": "Saved AI summaries"

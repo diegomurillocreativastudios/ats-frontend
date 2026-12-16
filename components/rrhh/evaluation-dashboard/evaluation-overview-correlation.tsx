@@ -16,6 +16,7 @@ export interface EvaluationOverviewCorrelationProps {
   isLoading: boolean
   className?: string
   guideClassName?: string
+  forPdf?: boolean
 }
 
 const BAND_STYLE = {
@@ -35,6 +36,7 @@ export function EvaluationOverviewCorrelation({
   isLoading,
   className = "",
   guideClassName = "",
+  forPdf = false,
 }: EvaluationOverviewCorrelationProps) {
   const t = useTranslations("PruebasPortal.evaluationOverview.charts")
   const tOverview = useTranslations("PruebasPortal.evaluationOverview")
@@ -50,7 +52,10 @@ export function EvaluationOverviewCorrelation({
 
   return (
     <>
-      <section className={`flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-xs md:p-5 ${className}`}>
+      <section
+        className={`flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-xs md:p-5 ${className}`}
+        {...(forPdf ? { "data-pdf-block": "true" } : {})}
+      >
         <h2 className="font-display text-base font-semibold text-foreground">
           {t("correlation")}
         </h2>
@@ -118,7 +123,10 @@ export function EvaluationOverviewCorrelation({
         )}
       </section>
 
-      <section className={`flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-xs md:p-5 ${guideClassName}`}>
+      <section
+        className={`flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-xs md:p-5 ${guideClassName}`}
+        {...(forPdf ? { "data-pdf-block": "true" } : {})}
+      >
         <h2 className="font-display text-base font-semibold text-foreground">
           {t("guide")}
         </h2>

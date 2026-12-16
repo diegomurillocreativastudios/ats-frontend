@@ -193,7 +193,7 @@ export function getOpportunityDetailStaticTitle() {
 
 /** Sufijo (puede incluir ` | `) que se antepone a `ApplicanTree | …` para rutas exactas. */
 const EXACT_PATH_SUFFIX = {
-  "/": joinDocumentTitle(PORTAL_CANDIDATO, "Inicio"),
+  "/": "Inicio",
   "/seleccion-portal": joinDocumentTitle(CUENTA, "Elegí un portal"),
   "/recuperar-contrasena": joinDocumentTitle(CUENTA, "Recuperar contraseña"),
   "/auth/iniciar-sesion": "Iniciar sesión",
@@ -220,7 +220,7 @@ function titlePortalRrhh(normalizedPath) {
   const rest = normalizedPath.slice(prefix.length)
   const segs = rest.split("/").filter(Boolean)
   if (segs.length === 0) {
-    return joinDocumentTitle(BASE_TITLE, PORTAL_RRHH, "Candidatos")
+    return joinDocumentTitle(BASE_TITLE, PORTAL_RRHH, "Inicio")
   }
 
   const labels = []

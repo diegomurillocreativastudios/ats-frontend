@@ -1,12 +1,16 @@
+import { createElement } from "react"
+import { render } from "@testing-library/react"
 import { describe, expect, it } from "vitest"
 import type { EvaluationDashboardDto } from "@/lib/api/recruiter-evaluation-dashboard"
 import {
   buildVacancyEvaluationApplicantOptions,
   buildVacancyEvaluationDashboardPath,
+  evaluationPercentStyle,
   formatEvaluationPercent,
   getDashboardRankingStates,
   hasAxisData,
   orderEvaluationAxes,
+  renderEvaluationPercent,
   resolveHighlightCode,
   resolveRankingSlotState,
 } from "@/lib/rrhh/evaluation-dashboard"
@@ -110,9 +114,39 @@ describe("lib/rrhh/evaluation-dashboard", () => {
     expect(resolveHighlightCode("future_unknown_code")).toBeNull()
   })
 
-  it("formats percent to 1 decimal place", () => {
+  it("formats percent to 1 decimal place without a space", () => {
     expect(formatEvaluationPercent(82)).toBe("82.0%")
     expect(formatEvaluationPercent(75.74)).toBe("75.7%")
+    expect(formatEvaluationPercent(81.9)).toBe("81.9%")
+    expect(formatEvaluationPercent(64.6)).toBe("64.6%")
+    expect(formatEvaluationPercent(81.9)).not.toMatch(/\s/)
+    expect(evaluationPercentStyle.fontVariantNumeric).toBe("proportional-nums")
+    expect(evaluationPercentStyle.fontKerning).toBe("normal")
+  })
+
+  it("renders the percent sign in its own span with one fixed gap", () => {
+    for (const value of [46.4, 40.5, 48.5, 71.1, 87.1, 47.1, 100, 0]) {
+      const { container, unmount } = render(
+        createElement(
+          "span",
+          { style: evaluationPercentStyle },
+          renderEvaluationPercent(value),
+        ),
+      )
+      const mark = container.querySelector("[data-pdf-percent]")
+      expect(mark).toBeInstanceOf(HTMLElement)
+      const element = mark as HTMLElement
+      expect(element.textContent).toBe("%")
+      expect(element.style.marginLeft).toBe("0.06em")
+      expect(element.style.letterSpacing).toBe("0px")
+      expect(element.style.marginLeft.startsWith("-")).toBe(false)
+      expect(container.textContent).toBe(formatEvaluationPercent(value))
+      expect(container.textContent).not.toMatch(/\s/)
+      const host = container.firstElementChild as HTMLElement
+      expect(host.style.fontVariantNumeric).toBe("proportional-nums")
+      expect(host.style.fontKerning).toBe("normal")
+      unmount()
+    }
   })
 
   it("extracts applicant options, omits rows without applicationId, and keeps withdrawn", () => {

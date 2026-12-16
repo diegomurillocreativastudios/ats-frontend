@@ -2,8 +2,29 @@ import type {
   EvaluationAxisKey,
   EvaluationDashboardCorrelationDto,
   EvaluationDashboardDistributionBucketDto,
+  EvaluationDashboardDto,
 } from "@/lib/api/recruiter-evaluation-dashboard"
-import { QUERY_PAGE_SIZE_OPTIONS } from "@/lib/api/query-paging"
+import {
+  fetchEvaluationDashboardPage,
+  fetchEvaluationDashboardRaw,
+  fetchEvaluationReportRaw,
+  normalizeEvaluationDashboardPage,
+  type EvaluationDashboardPageDto,
+} from "@/lib/api/recruiter-evaluation-dashboard"
+import {
+  adaptLegacyEvaluationDashboardPage,
+  candidateSelectionKey,
+  isCandidateEvaluationReport,
+  modelFromReport,
+  parseCandidateEvaluationReport,
+  type CandidateEvaluationReport,
+  type EvaluationOverviewModel,
+} from "@/lib/rrhh/candidate-evaluation-report"
+import {
+  QUERY_FETCH_ALL_MAX_PAGES,
+  QUERY_FETCH_ALL_PAGE_SIZE,
+  QUERY_PAGE_SIZE_OPTIONS,
+} from "@/lib/api/query-paging"
 import {
   EVALUATION_AXIS_ORDER,
   resolveHighlightCode,
@@ -305,6 +326,149 @@ export function buildEvaluationDashboardApiQuery(
   params.set("pageSize", String(Math.max(1, filters.pageSize)))
 
   return params.toString()
+}
+
+/**
+ * Loads every page of the filtered evaluation dashboard (pageSize 100).
+ * Aggregates come from the first response. Does not mutate the caller's filters.
+ * Propagates fetch failures so the PDF export can abort.
+ */
+export async function fetchAllEvaluationDashboardPages(
+  filters: EvaluationOverviewFilters,
+): Promise<EvaluationDashboardPageDto> {
+  const items: EvaluationDashboardDto[] = []
+  let first: EvaluationDashboardPageDto | null = null
+  let page = 1
+
+  for (;;) {
+    const query = buildEvaluationDashboardApiQuery({
+      ...filters,
+      page,
+      pageSize: QUERY_FETCH_ALL_PAGE_SIZE,
+    })
+    const result = await fetchEvaluationDashboardPage(query)
+    if (!first) first = result
+    items.push(...result.items)
+
+    const done =
+      result.items.length === 0 ||
+      items.length >= result.totalCount ||
+      page >= result.totalPages ||
+      page >= QUERY_FETCH_ALL_MAX_PAGES
+    if (done) break
+    page += 1
+  }
+
+  if (!first) {
+    throw new Error("No se pudo cargar el tablero de evaluación.")
+  }
+
+  return {
+    ...first,
+    items,
+    page: 1,
+    pageSize: items.length,
+    totalCount: first.totalCount,
+    totalPages: 1,
+  }
+}
+
+function reportKeepsListFilters(filters: EvaluationOverviewFilters): boolean {
+  return (
+    filters.search.trim() !== "" ||
+    filters.minScore !== DEFAULT_MIN ||
+    filters.maxScore !== DEFAULT_MAX ||
+    filters.testStatus !== null ||
+    filters.axesWithData.length > 0 ||
+    filters.axesMissing.length > 0 ||
+    filters.provisionalOnly ||
+    filters.rankingChange !== null
+  )
+}
+
+function buildEvaluationReportQuery(filters: EvaluationOverviewFilters): string {
+  const params = new URLSearchParams()
+  for (const vacancyId of filters.vacancyIds) {
+    if (vacancyId.trim()) params.append("vacancyIds", vacancyId.trim())
+  }
+  params.set("includeTest", "false")
+  params.set("rankBy", filters.sortBy === "cv" ? "cv" : "combined")
+  return params.toString()
+}
+
+function indexReportWithLegacy(
+  report: CandidateEvaluationReport,
+  page: EvaluationDashboardPageDto,
+): EvaluationOverviewModel {
+  const allowed = new Set<string>()
+  for (const vacancy of report.vacancies) {
+    for (const row of vacancy.ranking) {
+      allowed.add(candidateSelectionKey(vacancy.vacancyId, row.candidateId))
+    }
+    for (const row of vacancy.unranked) {
+      allowed.add(candidateSelectionKey(vacancy.vacancyId, row.candidateId))
+    }
+  }
+  const items = page.items.filter((item) => {
+    const candidateId = item.candidateProfileId?.trim()
+    if (!candidateId) return false
+    return allowed.has(candidateSelectionKey(item.vacancyId, candidateId))
+  })
+  const applicationIdByCandidate: Record<string, string> = {}
+  for (const item of items) {
+    const candidateId = item.candidateProfileId?.trim()
+    if (!candidateId) continue
+    applicationIdByCandidate[candidateSelectionKey(item.vacancyId, candidateId)] =
+      item.applicationId
+  }
+  return {
+    report,
+    legacyPage: { ...page, items },
+    applicationIdByCandidate,
+  }
+}
+
+/**
+ * Loads the candidate-evaluation report. The report endpoint applies test-data
+ * exclusion, display names and vacancy labels. Search and score filters still
+ * use the legacy list. A failed report request falls back to that list.
+ */
+export async function fetchEvaluationOverviewModel(
+  filters: EvaluationOverviewFilters,
+): Promise<EvaluationOverviewModel> {
+  if (!reportKeepsListFilters(filters)) {
+    try {
+      const raw = await fetchEvaluationReportRaw(buildEvaluationReportQuery(filters))
+      if (isCandidateEvaluationReport(raw)) {
+        const report = parseCandidateEvaluationReport(raw)
+        try {
+          const legacy = await fetchAllEvaluationDashboardPages(filters)
+          return indexReportWithLegacy(report, legacy)
+        } catch {
+          return modelFromReport(report)
+        }
+      }
+    } catch {
+      // The list below still paints the screen when the report endpoint is unavailable.
+    }
+  }
+
+  const query = buildEvaluationDashboardApiQuery({
+    ...filters,
+    page: 1,
+    pageSize: QUERY_FETCH_ALL_PAGE_SIZE,
+  })
+  const raw = await fetchEvaluationDashboardRaw(query)
+  if (isCandidateEvaluationReport(raw)) {
+    return modelFromReport(parseCandidateEvaluationReport(raw))
+  }
+
+  const first = normalizeEvaluationDashboardPage(raw)
+  if (first.totalPages <= 1 || first.items.length >= first.totalCount) {
+    return adaptLegacyEvaluationDashboardPage(first)
+  }
+  const full = await fetchAllEvaluationDashboardPages(filters)
+  return adaptLegacyEvaluationDashboardPage(full)
 }
 
 /** Builds `/portal-rrhh/pruebas` with optional vacancy and application query. */

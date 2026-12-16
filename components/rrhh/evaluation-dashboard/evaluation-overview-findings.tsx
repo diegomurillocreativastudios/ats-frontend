@@ -1,59 +1,76 @@
 "use client"
 
-import { useMemo } from "react"
 import { useTranslations } from "next-intl"
 
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
-import { orderHighlightFindings } from "@/lib/rrhh/evaluation-overview"
+import { evaluationHeadingStyle } from "@/lib/rrhh/evaluation-dashboard"
+import type { CandidateEvaluationFindings } from "@/lib/rrhh/candidate-evaluation-report"
 
 export interface EvaluationOverviewFindingsProps {
-  highlightCounts: Readonly<Record<string, number>>
+  findings: CandidateEvaluationFindings | null
   isLoading: boolean
   className?: string
+  forPdf?: boolean
 }
 
+const FINDING_KEYS = [
+  "withAdditionalEvaluations",
+  "testsCompleted",
+  "withoutTests",
+  "unranked",
+  "rankUp",
+  "rankDown",
+  "rankSame",
+] as const
+
 export function EvaluationOverviewFindings({
-  highlightCounts,
+  findings,
   isLoading,
   className = "",
+  forPdf = false,
 }: EvaluationOverviewFindingsProps) {
   const t = useTranslations("PruebasPortal.evaluationOverview.findings")
   const tOverview = useTranslations("PruebasPortal.evaluationOverview")
-  const findings = useMemo(
-    () => orderHighlightFindings(highlightCounts),
-    [highlightCounts],
-  )
 
   return (
     <section
       className={`flex min-w-0 flex-col rounded-xl border border-border bg-card p-4 shadow-xs md:p-5 ${className}`}
       aria-busy={isLoading || undefined}
+      {...(forPdf ? { "data-pdf-block": "true" } : {})}
     >
-      <h2 className="font-display text-base font-semibold text-foreground">
+      <h2
+        className="font-display text-base font-semibold text-foreground"
+        style={forPdf ? evaluationHeadingStyle : undefined}
+      >
         {t("heading")}
       </h2>
       {isLoading ? (
         <LoadingSkeleton variant="list" rows={3} className="mt-4" />
-      ) : findings.length === 0 ? (
+      ) : !findings ? (
         <p className="mt-6 text-center font-sans text-sm text-muted-foreground">
           {tOverview("noData")}
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-border">
-          {findings.map((finding) => (
-            <li
-              key={finding.code}
-              className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0"
-            >
-              <p className="font-sans text-sm font-medium text-foreground">
-                {t(finding.code, { count: finding.count })}
-              </p>
-              <span className="rounded-full bg-ats-arena px-2.5 py-1 font-sans text-xs font-semibold tabular-nums text-[color:var(--color-green-deep)]">
-                {finding.count}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <table
+          className="mt-3 w-full border-collapse text-left"
+          style={{ width: "100%", borderCollapse: "collapse" }}
+        >
+          <tbody>
+            {FINDING_KEYS.map((key) => {
+              const count = findings[key]
+              return (
+                <tr key={key} className="border-b border-border">
+                  <td className="py-3 pr-3 font-sans text-sm font-medium text-foreground">
+                    {t(key, { count })}
+                  </td>
+                  <td className="w-16 py-3 text-right font-sans text-xs font-semibold tabular-nums text-foreground">
+                    {count}
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
       )}
     </section>
   )

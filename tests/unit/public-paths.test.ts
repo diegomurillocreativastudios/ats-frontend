@@ -38,6 +38,10 @@ describe("isPublicPath", () => {
   it("allows crawler files without auth", () => {
     expect(isPublicPath("/robots.txt")).toBe(true)
     expect(isPublicPath("/sitemap.xml")).toBe(true)
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true)
+    expect(isPublicPath("/icon.svg")).toBe(true)
+    expect(isPublicPath("/apple-icon.png")).toBe(true)
+    expect(isPublicPath("/apple-touch-icon.png")).toBe(true)
   })
   it("allows the anonymous assessment take link without auth", () => {
     expect(isPublicPath("/assessments/take/abc123")).toBe(true)

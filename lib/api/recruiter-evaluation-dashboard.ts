@@ -300,11 +300,21 @@ export async function fetchEvaluationDashboard(
  * Fetches one page of evaluation dashboards plus server-computed aggregates.
  * `query` is the already-serialized query string (without leading `?`); pass "" for defaults.
  */
+export async function fetchEvaluationDashboardRaw(query: string): Promise<unknown> {
+  const suffix = query ? `?${query}` : ""
+  return apiClient.get(`/api/recruiter/evaluation-dashboard${suffix}`)
+}
+
+/** Fetches the candidate-evaluation report. `query` has no leading `?`. */
+export async function fetchEvaluationReportRaw(query: string): Promise<unknown> {
+  const suffix = query ? `?${query}` : ""
+  return apiClient.get(`/api/recruiter/evaluation-dashboard/report${suffix}`)
+}
+
 export async function fetchEvaluationDashboardPage(
   query: string,
 ): Promise<EvaluationDashboardPageDto> {
-  const suffix = query ? `?${query}` : ""
-  const raw = await apiClient.get(`/api/recruiter/evaluation-dashboard${suffix}`)
+  const raw = await fetchEvaluationDashboardRaw(query)
   return normalizeEvaluationDashboardPage(raw)
 }
 

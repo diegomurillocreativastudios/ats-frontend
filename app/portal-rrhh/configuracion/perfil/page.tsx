@@ -2,12 +2,13 @@ import { Suspense } from "react"
 import { getTranslations } from "next-intl/server"
 import { LoadingSpinner } from "@/components/common/loading-spinner"
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
+import { toMetadataTitle } from "@/lib/seo/public-metadata"
 import { ProfileSettingsClient } from "./profile-settings-client"
 
 export async function generateMetadata() {
   const t = await getTranslations("Metadata.recruiterProfile")
   return {
-    title: t("title"),
+    title: toMetadataTitle(t("title")),
     description: t("description"),
   }
 }

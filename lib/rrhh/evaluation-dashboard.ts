@@ -1,3 +1,5 @@
+import { createElement, Fragment, type ReactNode } from "react"
+
 import type {
   EvaluationAxisDto,
   EvaluationAxisKey,
@@ -118,10 +120,66 @@ export function resolveHighlightCode(
   return KNOWN_HIGHLIGHT_CODES[code] ?? null
 }
 
-/** Formats a numeric percent to 1 decimal place. */
+const evaluationPercentFormatter = new Intl.NumberFormat("es-SV", {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+  useGrouping: false,
+})
+
+/**
+ * One decimal in es-SV. The percent sign is appended here for labels and
+ * tooltips. Visible report values go through `renderEvaluationPercent`.
+ * `style: "percent"` is avoided because several locales insert a space.
+ */
 export function formatEvaluationPercent(percent: number): string {
-  return `${percent.toFixed(1)}%`
+  return `${evaluationPercentFormatter.format(percent)}%`
 }
+
+/** Fixed gap before "%". Same for every digit, including 1 and 4. */
+export const evaluationPercentMarkStyle = {
+  marginLeft: "0.06em",
+  letterSpacing: "0px",
+  fontKerning: "normal",
+} as const
+
+/**
+ * The only visual percent in the candidate-evaluation report.
+ * Proportional figures keep a "1" from looking like a space before "%".
+ */
+export function renderEvaluationPercent(percent: number): ReactNode {
+  return createElement(
+    Fragment,
+    null,
+    evaluationPercentFormatter.format(percent),
+    createElement(
+      "span",
+      {
+        "data-pdf-percent": "true",
+        style: evaluationPercentMarkStyle,
+      },
+      "%",
+    ),
+  )
+}
+
+export const evaluationPercentStyle = {
+  whiteSpace: "nowrap",
+  fontVariantNumeric: "proportional-nums",
+  letterSpacing: "0px",
+  fontKerning: "normal",
+} as const
+
+/** Keeps words apart in the PDF capture. html2canvas drops a space glyph otherwise. */
+export const evaluationHeadingStyle = {
+  wordSpacing: "0.1em",
+  letterSpacing: "0px",
+  fontKerning: "none",
+} as const
+
+export const evaluationPrintColorStyle = {
+  WebkitPrintColorAdjust: "exact",
+  printColorAdjust: "exact",
+} as const
 
 /** Extracts selectable applicant options from raw vacancy applications, omitting rows without applicationId. */
 export function buildVacancyEvaluationApplicantOptions(

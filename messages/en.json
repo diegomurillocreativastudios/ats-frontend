@@ -419,11 +419,11 @@
     "auth": {
       "login": {
         "title": "Sign in",
-        "description": "Access your Applican Tree account"
+        "description": "Access your ApplicanTree account"
       },
       "forgotPassword": {
         "title": "Forgot your password?",
-        "description": "Request instructions by email to reset your password in Applican Tree"
+        "description": "Request instructions by email to reset your password in ApplicanTree"
       },
       "resetPassword": {
         "title": "Reset password",
@@ -431,7 +431,7 @@
       },
       "register": {
         "title": "Registrarse",
-        "description": "Create tu cuenta en la plataforma Applican Tree"
+        "description": "Create your account on the ApplicanTree platform"
       }
     },
     "portalSelection": {
@@ -468,7 +468,7 @@
         "description": "Failed Hangfire jobs that can be retried from the admin portal"
       },
       "title": "Admin Portal",
-      "description": "Applican Tree platform administration",
+      "description": "ApplicanTree platform administration",
       "companies": {
         "title": "Companies",
         "description": "Manage the platform's client companies"
@@ -2665,9 +2665,11 @@
       "refresh": "Refresh",
       "exportPdf": "Export PDF",
       "exportingPdf": "Generating PDF…",
+      "exportPdfError": "Could not generate the PDF. Please try again.",
       "exportCandidatePdf": "Export candidate PDF",
       "noData": "No data",
       "emDash": "—",
+      "unnamedVacancy": "Unnamed",
       "progress": "{loaded} of {total}",
       "partialError": "Some data could not be loaded.",
       "partialRetry": "Retry failed",
@@ -2682,7 +2684,12 @@
       "back": "Back",
       "kpis": {
         "candidates": "Candidates",
+        "applications": "Applications",
+        "uniqueCandidates": "Unique candidates",
         "averageOverall": "Avg. combined score",
+        "avgCv": "Average CV",
+        "avgCombined": "Average combined",
+        "avgSample": "n={count}",
         "completed": "Tests completed",
         "passed": "Tests passed",
         "pendingReview": "Pending review",
@@ -2731,7 +2738,9 @@
         "heading": "Evaluation axes",
         "averageVacancy": "Vacancy average",
         "average": "Average",
-        "candidate": "Candidate"
+        "candidate": "Candidate",
+        "empty": "Fewer than 3 axes have data. The radar is shown from 3 axes; a missing axis is not drawn as 0.",
+        "omitted": "No data: {axes}"
       },
       "ranking": {
         "heading": "Candidate ranking",
@@ -2748,7 +2757,39 @@
         "viewLess": "View less",
         "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
         "noScoreTitle": "No score",
-        "outOfRankingTitle": "Out of ranking"
+        "outOfRankingTitle": "Out of ranking",
+        "duplicate": "Possible duplicate",
+        "duplicateOf": "Possible duplicate of {id}",
+        "partial": "Partial",
+        "partialTooltip": "Calculated with {used} of {total} axes",
+        "statusCvOnly": "CV only",
+        "statusPartial": "Partial",
+        "statusComplete": "Complete",
+        "statusNoScore": "No score",
+        "statusAria": "Status: {status}",
+        "unrankedHeading": "Unranked",
+        "vacancyRankCount": "{count} in the ranking",
+        "axisEmpty": "no data",
+        "deltaUpAria": "Moved up {count} positions",
+        "deltaDownAria": "Moved down {count} positions",
+        "deltaSameAria": "Same position",
+        "testVacancy": "Test vacancy",
+        "continued": "(cont.)",
+        "emptyRankedVacancies": "Vacancies with no ranked candidates ({count}): {names}",
+        "rowAria": "{name}, position {rank}",
+        "axisShort": {
+          "cv": "CV",
+          "tecnica": "Tech",
+          "psicometrica": "Psy",
+          "entrevista": "Int"
+        },
+        "reasons": {
+          "no_cv": "No CV",
+          "cv_unprocessed": "CV not processed",
+          "no_data": "No data",
+          "cv_sin_procesar": "CV not processed",
+          "sin_puntaje": "No score"
+        }
       },
       "charts": {
         "histogram": "Score distribution",
@@ -2772,7 +2813,16 @@
         "correlationEmptyTitle": "Not enough data",
         "correlationEmptyDescription": "At least {min} candidates with data are required.",
         "viewAllVacancies": "View all ({count})",
-        "viewFewerVacancies": "View less"
+        "viewFewerVacancies": "View less",
+        "histogramSourceCombined": "Based on the combined score · n={count}",
+        "histogramSourceCv": "Based on CV · n={count}",
+        "histogramEmpty": "There are no numeric scores to distribute.",
+        "statusRatio": "{completed}/{assigned} completed",
+        "statusApprovedCount": "{count} passed",
+        "statusPendingCount": "{count} pending",
+        "matrixTooltip": "{axis}: {value} · n={count}",
+        "matrixEmptyTooltip": "{axis}: no data",
+        "matrixSample": "n={count}"
       },
       "findings": {
         "heading": "Findings",
@@ -2783,7 +2833,15 @@
         "tests_pending_review": "{count} candidates pending review",
         "missing_axes": "{count} candidates with missing axes",
         "no_axis_data": "{count} candidates with no axis data",
-        "no_tests": "{count} candidates with no tests"
+        "no_tests": "{count} candidates with no tests",
+        "withTests": "{count} applications with additional evaluations (test or interview)",
+        "withAdditionalEvaluations": "{count} applications with additional evaluations (test or interview)",
+        "testsCompleted": "{count} tests completed",
+        "withoutTests": "{count} applications without tests",
+        "unranked": "{count} applications outside the ranking",
+        "rankUp": "{count} moved up",
+        "rankDown": "{count} moved down",
+        "rankSame": "{count} kept their position"
       },
       "summaries": {
         "heading": "Saved AI summaries"

@@ -35,6 +35,19 @@ vi.mock("@/lib/pdf/download-element-as-pdf", () => ({
   downloadElementAsPdf: vi.fn(),
 }))
 
+vi.mock("@/lib/pdf/export-evaluation-overview-pdf", () => ({
+  exportEvaluationOverviewPdfFromRoot: vi.fn(),
+}))
+
+vi.mock("@/lib/rrhh/evaluation-overview", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/rrhh/evaluation-overview")>()
+  return {
+    ...actual,
+    fetchAllEvaluationDashboardPages: vi.fn(),
+  }
+})
+
 vi.mock("@/lib/api/recruiter-evaluation-dashboard", async (importOriginal) => {
   const actual =
     await importOriginal<
@@ -43,6 +56,8 @@ vi.mock("@/lib/api/recruiter-evaluation-dashboard", async (importOriginal) => {
   return {
     ...actual,
     fetchEvaluationDashboardPage: vi.fn(),
+    fetchEvaluationDashboardRaw: vi.fn(),
+    fetchEvaluationReportRaw: vi.fn(),
     fetchEvaluationDashboardVacancies: vi.fn(),
     fetchEvaluationDashboard: vi.fn(),
   }
@@ -50,10 +65,12 @@ vi.mock("@/lib/api/recruiter-evaluation-dashboard", async (importOriginal) => {
 
 import {
   fetchEvaluationDashboard,
-  fetchEvaluationDashboardPage,
+  fetchEvaluationDashboardRaw,
   fetchEvaluationDashboardVacancies,
+  fetchEvaluationReportRaw,
 } from "@/lib/api/recruiter-evaluation-dashboard"
 import { downloadElementAsPdf } from "@/lib/pdf/download-element-as-pdf"
+import { exportEvaluationOverviewPdfFromRoot } from "@/lib/pdf/export-evaluation-overview-pdf"
 
 function makeItem(
   overrides: Partial<EvaluationDashboardDto> = {},
@@ -185,7 +202,8 @@ describe("EvaluationOverviewScreen", () => {
     vi.mocked(fetchEvaluationDashboardVacancies).mockResolvedValue([
       { vacancyId: "vac-1", title: "Backend Developer", candidateCount: 1 },
     ])
-    vi.mocked(fetchEvaluationDashboardPage).mockResolvedValue(makePage())
+    vi.mocked(fetchEvaluationReportRaw).mockRejectedValue(new Error("report unavailable"))
+    vi.mocked(fetchEvaluationDashboardRaw).mockResolvedValue(makePage())
     vi.mocked(fetchEvaluationDashboard).mockResolvedValue(makeItem())
   })
 
@@ -218,11 +236,11 @@ describe("EvaluationOverviewScreen", () => {
 
     await waitFor(() => {
       const query = vi
-        .mocked(fetchEvaluationDashboardPage)
+        .mocked(fetchEvaluationDashboardRaw)
         .mock.calls.at(-1)?.[0]
       expect(query).toContain("vacancyIds=vac-1")
     })
-    const query = vi.mocked(fetchEvaluationDashboardPage).mock.calls.at(-1)?.[0]
+    const query = vi.mocked(fetchEvaluationDashboardRaw).mock.calls.at(-1)?.[0]
     expect(query).toContain("testStatus=passed")
     expect(query).toContain("sortBy=finalPosition")
   })
@@ -262,7 +280,7 @@ describe("EvaluationOverviewScreen", () => {
 
   it("shows a loading state while the dashboard PDF is generating", async () => {
     let releaseExport: () => void = () => {}
-    vi.mocked(downloadElementAsPdf).mockImplementation(
+    vi.mocked(exportEvaluationOverviewPdfFromRoot).mockImplementation(
       () =>
         new Promise<void>((resolve) => {
           releaseExport = resolve
@@ -271,7 +289,7 @@ describe("EvaluationOverviewScreen", () => {
 
     renderWithIntl(<EvaluationOverviewScreen />)
 
-    await screen.findByText("#2 de 9 · Backend Developer")
+    await screen.findByText("▲2")
     fireEvent.click(screen.getByRole("button", { name: "Exportar PDF" }))
 
     const busyButton = await screen.findByRole("button", {
@@ -279,7 +297,9 @@ describe("EvaluationOverviewScreen", () => {
     })
     expect(busyButton).toBeDisabled()
     expect(busyButton).toHaveAttribute("aria-busy", "true")
-    expect(downloadElementAsPdf).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      expect(exportEvaluationOverviewPdfFromRoot).toHaveBeenCalledTimes(1)
+    })
 
     releaseExport()
 
@@ -326,13 +346,13 @@ describe("EvaluationOverviewScreen", () => {
 
     await waitFor(() => {
       const query = vi
-        .mocked(fetchEvaluationDashboardPage)
+        .mocked(fetchEvaluationDashboardRaw)
         .mock.calls.at(-1)?.[0]
       expect(query).toContain("sortBy=overall")
       expect(query).toContain("sortDir=desc")
     })
-    expect(
-      await screen.findByText("#2 de 9 · Backend Developer"),
-    ).toBeInTheDocument()
+    expect(await screen.findByText("▲2")).toBeInTheDocument()
+    expect(screen.getByText("#2")).toBeInTheDocument()
+    expect(screen.queryByText(/#2 de 9/)).not.toBeInTheDocument()
   })
 })

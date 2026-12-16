@@ -1,11 +1,38 @@
 import type { Metadata, MetadataRoute } from "next"
 
 import { APP_NAME } from "@/lib/app-brand"
+import {
+  DEFAULT_SOCIAL_IMAGE,
+  toOpenGraphLocale,
+} from "@/lib/seo/site-origin"
 import { buildPublicVacancyPath } from "@/lib/vacancies/vacancy-public-path"
+import {
+  isCandidatoDetailPath,
+  isEntrevistasByVacancyPath,
+  isVacancyDetailPath,
+} from "@/lib/pageTitles"
 
 export const INDEX_FOLLOW = { index: true, follow: true } as const
 export const NOINDEX_FOLLOW = { index: false, follow: true } as const
 export const NOINDEX_NOFOLLOW = { index: false, follow: false } as const
+
+const ROBOTS_DISALLOW = [
+  "/api/",
+  "/admin",
+  "/auth",
+  "/seleccion-portal",
+  "/portal-admin",
+  "/portal-rrhh",
+  "/portal-candidato",
+  "/portal-pruebas",
+  "/evaluacion",
+  "/assessments",
+  "/recuperar-contrasena",
+  "/mantenimiento",
+] as const
+
+const VACANCY_RESULTADOS_PATH =
+  /^\/portal-rrhh\/vacantes\/[^/]+\/resultados$/
 
 const META_DESCRIPTION_MAX = 160
 const UNSPECIFIED_COMPANY_NAME = "Empresa no especificada"
@@ -45,10 +72,31 @@ export function shouldLeaveDocumentTitleToServer(pathname: string): boolean {
   if (normalized === "/evaluacion" || normalized.startsWith("/evaluacion/")) {
     return true
   }
+  // Client pages set `document.title` with the loaded entity name.
+  if (isVacancyDetailPath(normalized)) return true
+  if (isCandidatoDetailPath(normalized)) return true
+  if (isEntrevistasByVacancyPath(normalized)) return true
+  if (VACANCY_RESULTADOS_PATH.test(normalized)) return true
   return (
     normalized === "/portal-oportunidades" ||
     normalized.startsWith("/portal-oportunidades/")
   )
+}
+
+/**
+ * Avoids duplicating `ApplicanTree` when copy already includes the brand
+ * or a multi-segment title with ` | `.
+ */
+export function toMetadataTitle(title: string): Metadata["title"] {
+  const trimmed = title.trim()
+  if (!trimmed) return trimmed
+  if (trimmed === APP_NAME || trimmed.startsWith(`${APP_NAME} |`)) {
+    return { absolute: trimmed }
+  }
+  if (trimmed.includes(" | ")) {
+    return { absolute: `${APP_NAME} | ${trimmed}` }
+  }
+  return trimmed
 }
 
 export function hasPublicListQuery(
@@ -149,8 +197,18 @@ export function buildPublicPageMetadata(input: {
   canonicalPath: string
   origin: string | null
   robots: Metadata["robots"]
+  locale?: string | null
 }): Metadata {
   const description = truncateMetaDescription(input.description)
+  const locale = toOpenGraphLocale(input.locale)
+  const images = [
+    {
+      url: DEFAULT_SOCIAL_IMAGE.url,
+      width: DEFAULT_SOCIAL_IMAGE.width,
+      height: DEFAULT_SOCIAL_IMAGE.height,
+      alt: DEFAULT_SOCIAL_IMAGE.alt,
+    },
+  ]
   return {
     title: { absolute: input.title },
     description,
@@ -159,10 +217,17 @@ export function buildPublicPageMetadata(input: {
     openGraph: {
       type: "website",
       siteName: APP_NAME,
-      locale: "es",
+      locale,
       title: input.title,
       description,
       url: absoluteUrl(input.origin, input.canonicalPath),
+      images,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: input.title,
+      description,
+      images: [DEFAULT_SOCIAL_IMAGE.url],
     },
   }
 }
@@ -225,7 +290,7 @@ export function buildRobots(origin: string | null): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/api/",
+      disallow: [...ROBOTS_DISALLOW],
     },
     ...(origin ? { sitemap: `${origin}/sitemap.xml` } : {}),
   }

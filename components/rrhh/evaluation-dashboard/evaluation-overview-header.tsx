@@ -8,8 +8,12 @@ import { useCountUp } from "@/hooks/use-count-up"
 import { formatEvaluationPercent } from "@/lib/rrhh/evaluation-dashboard"
 
 export interface EvaluationOverviewKpis {
-  totalCandidates: number
-  averageOverall: number | null
+  totalApplications: number
+  uniqueCandidates: number
+  avgCv: number | null
+  avgCvSample: number
+  avgCombined: number | null
+  avgCombinedSample: number
   completed: number
   passed: number
   pendingReview: number
@@ -30,11 +34,13 @@ function KpiCard({
   label,
   value,
   format,
+  sample,
   isLoading,
 }: {
   label: string
   value: number | null
   format: "int" | "score"
+  sample?: number
   isLoading: boolean
 }) {
   const t = useTranslations("PruebasPortal.evaluationOverview")
@@ -56,6 +62,11 @@ function KpiCard({
       <p className="mt-1 font-sans text-xs text-muted-foreground md:text-sm">
         {label}
       </p>
+      {sample !== undefined && sample > 0 && !isLoading ? (
+        <p className="mt-0.5 font-sans text-[11px] tabular-nums text-foreground">
+          {t("kpis.avgSample", { count: sample })}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -107,7 +118,7 @@ export function EvaluationOverviewHeader({
             aria-busy={isRefreshing}
           >
             <RefreshCw
-              className={`mr-2 size-4 ${isRefreshing ? "animate-spin" : ""}`}
+              className={`mr-2 size-4 ${isRefreshing ? "motion-safe:animate-spin" : ""}`}
               aria-hidden
             />
             {t("refresh")}
@@ -130,17 +141,31 @@ export function EvaluationOverviewHeader({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <KpiCard
-          label={t("kpis.candidates")}
-          value={kpis?.totalCandidates ?? null}
+          label={t("kpis.applications")}
+          value={kpis?.totalApplications ?? null}
           format="int"
           isLoading={isLoading}
         />
         <KpiCard
-          label={t("kpis.averageOverall")}
-          value={kpis?.averageOverall ?? null}
+          label={t("kpis.uniqueCandidates")}
+          value={kpis?.uniqueCandidates ?? null}
+          format="int"
+          isLoading={isLoading}
+        />
+        <KpiCard
+          label={t("kpis.avgCv")}
+          value={kpis?.avgCv ?? null}
           format="score"
+          sample={kpis?.avgCvSample}
+          isLoading={isLoading}
+        />
+        <KpiCard
+          label={t("kpis.avgCombined")}
+          value={kpis?.avgCombined ?? null}
+          format="score"
+          sample={kpis?.avgCombinedSample}
           isLoading={isLoading}
         />
         <KpiCard

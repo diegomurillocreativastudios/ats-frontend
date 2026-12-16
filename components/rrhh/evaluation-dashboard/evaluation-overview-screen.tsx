@@ -34,21 +34,28 @@ import {
 import { EvaluationOverviewRadar } from "@/components/rrhh/evaluation-dashboard/evaluation-overview-radar"
 import { EvaluationOverviewRanking } from "@/components/rrhh/evaluation-dashboard/evaluation-overview-ranking"
 import { EvaluationOverviewSummaries } from "@/components/rrhh/evaluation-dashboard/evaluation-overview-summaries"
+import {
+  EvaluationOverviewPdfDocument,
+  EVALUATION_PDF_WIDTH_PX,
+} from "@/components/rrhh/evaluation-dashboard/evaluation-overview-pdf-document"
 import { RrhhInterviewsShell } from "@/components/rrhh/interviews/rrhh-interviews-shell"
 import { Button } from "@/components/ui/Button"
 import {
   fetchEvaluationDashboard,
-  fetchEvaluationDashboardPage,
   fetchEvaluationDashboardVacancies,
   isEvaluationDashboardNotFoundError,
   type EvaluationDashboardDto,
-  type EvaluationDashboardPageDto,
   type EvaluationDashboardVacancyOptionDto,
 } from "@/lib/api/recruiter-evaluation-dashboard"
-import { downloadElementAsPdf } from "@/lib/pdf/download-element-as-pdf"
+import { exportEvaluationOverviewPdfFromRoot } from "@/lib/pdf/export-evaluation-overview-pdf"
 import {
-  buildEvaluationDashboardApiQuery,
+  averageSampleSize,
+  candidateSelectionKey,
+  type EvaluationOverviewModel,
+} from "@/lib/rrhh/candidate-evaluation-report"
+import {
   clearEvaluationOverviewFilters,
+  fetchEvaluationOverviewModel,
   hasActiveEvaluationOverviewFilters,
   parseEvaluationOverviewSearchParams,
   serializeEvaluationOverviewFilters,
@@ -74,20 +81,25 @@ function EvaluationOverviewContent() {
     EvaluationDashboardVacancyOptionDto[]
   >([])
   const [vacanciesLoading, setVacanciesLoading] = useState(true)
-  const [page, setPage] = useState<EvaluationDashboardPageDto | null>(null)
+  const [model, setModel] = useState<EvaluationOverviewModel | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isFetching, setIsFetching] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [vacancyNotFound, setVacancyNotFound] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
   const [isExportingPdf, setIsExportingPdf] = useState(false)
+  const [exportPdfError, setExportPdfError] = useState(false)
+  const [pdfModel, setPdfModel] = useState<EvaluationOverviewModel | null>(null)
+  const [selectedCandidateKey, setSelectedCandidateKey] = useState<string | null>(
+    null,
+  )
 
   const [detail, setDetail] = useState<EvaluationDashboardDto | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState(false)
 
   const [hoveredId, setHoveredId] = useState<string | null>(null)
-  const gridRef = useRef<HTMLDivElement>(null)
+  const pdfRootRef = useRef<HTMLDivElement>(null)
   const exportingPdfRef = useRef(false)
   const fetchToken = useRef(0)
 
@@ -109,15 +121,10 @@ function EvaluationOverviewContent() {
     }
   }, [filters, searchParams])
 
-  const apiQuery = useMemo(
-    () => buildEvaluationDashboardApiQuery(listFilters),
-    [listFilters],
-  )
-
-  const pageRef = useRef(page)
+  const modelRef = useRef(model)
   useEffect(() => {
-    pageRef.current = page
-  }, [page])
+    modelRef.current = model
+  }, [model])
   const filtersRef = useRef(filters)
   useEffect(() => {
     filtersRef.current = filters
@@ -163,15 +170,15 @@ function EvaluationOverviewContent() {
   // The list + aggregates. Re-requested on any filter / sort / paging change (never recomputed on the front).
   useEffect(() => {
     const token = ++fetchToken.current
-    if (pageRef.current) setIsFetching(true)
+    if (modelRef.current) setIsFetching(true)
     else setIsLoading(true)
     setLoadError(false)
 
     const timer = window.setTimeout(() => {
-      void fetchEvaluationDashboardPage(apiQuery)
+      void fetchEvaluationOverviewModel(listFilters)
         .then((result) => {
           if (token !== fetchToken.current) return
-          setPage(result)
+          setModel(result)
         })
         .catch((error) => {
           if (token !== fetchToken.current) return
@@ -189,7 +196,7 @@ function EvaluationOverviewContent() {
             })
           } else {
             setLoadError(true)
-            setPage(null)
+            setModel(null)
           }
         })
         .finally(() => {
@@ -200,7 +207,7 @@ function EvaluationOverviewContent() {
     }, 250)
 
     return () => window.clearTimeout(timer)
-  }, [apiQuery, reloadToken])
+  }, [listFilters, reloadToken])
 
   // Drawer detail comes from the per-application endpoint. Seeded from the current page for an instant paint.
   useEffect(() => {
@@ -212,7 +219,8 @@ function EvaluationOverviewContent() {
       return
     }
     const seed =
-      pageRef.current?.items.find((item) => item.applicationId === id) ?? null
+      modelRef.current?.legacyPage?.items.find((item) => item.applicationId === id) ??
+      null
     if (seed) {
       setDetail(seed)
       setDetailError(false)
@@ -255,24 +263,73 @@ function EvaluationOverviewContent() {
   }, [vacancies, vacanciesLoading, filters, replaceFilters])
 
   const kpis = useMemo<EvaluationOverviewKpis | null>(() => {
-    if (!page) return null
-    const { aggregates } = page
+    if (!model) return null
+    const { report } = model
     return {
-      totalCandidates: page.totalCount,
-      averageOverall: aggregates.overallAveragePercent,
-      completed: aggregates.tests.completed,
-      passed: aggregates.tests.passed,
-      pendingReview: aggregates.tests.pendingReview,
-      improved: aggregates.rankingChange.improved,
+      totalApplications: report.kpis.totalApplications,
+      uniqueCandidates: report.kpis.uniqueCandidates,
+      avgCv: report.kpis.avgCv,
+      avgCvSample: averageSampleSize(report, "cv"),
+      avgCombined: report.kpis.avgCombined,
+      avgCombinedSample: averageSampleSize(report, "combined"),
+      completed: report.kpis.testsCompleted,
+      passed: report.kpis.testsApproved,
+      pendingReview: report.kpis.pendingReview,
+      improved: report.kpis.rankUp,
     }
-  }, [page])
+  }, [model])
 
-  const singleVacancy =
-    filters.vacancyIds.length === 1 ||
-    (page != null && page.aggregates.byVacancy.length === 1)
+  const selectedRow = useMemo(() => {
+    if (!model) return null
+    const locate = (vacancyId: string, candidateId: string) => {
+      const vacancy = model.report.vacancies.find(
+        (item) => item.vacancyId === vacancyId,
+      )
+      const row = vacancy?.ranking.find((item) => item.candidateId === candidateId)
+      return vacancy && row ? { vacancyId: vacancy.vacancyId, row } : null
+    }
+    if (filters.applicationId) {
+      const entry = Object.entries(model.applicationIdByCandidate).find(
+        ([, applicationId]) => applicationId === filters.applicationId,
+      )
+      if (entry) {
+        const [vacancyId, candidateId] = entry[0].split("\u0001")
+        const found = locate(vacancyId ?? "", candidateId ?? "")
+        if (found) return found
+      }
+    }
+    if (!selectedCandidateKey) return null
+    const separator = selectedCandidateKey.indexOf(":")
+    if (separator < 0) return null
+    return locate(
+      selectedCandidateKey.slice(0, separator),
+      selectedCandidateKey.slice(separator + 1),
+    )
+  }, [model, filters.applicationId, selectedCandidateKey])
 
-  const handleSelect = (applicationId: string) => {
-    replaceFilters({ ...filters, applicationId })
+  const hoveredApplicationId = useMemo(() => {
+    if (!hoveredId || !model) return null
+    const separator = hoveredId.indexOf(":")
+    if (separator < 0) return null
+    return (
+      model.applicationIdByCandidate[
+        candidateSelectionKey(
+          hoveredId.slice(0, separator),
+          hoveredId.slice(separator + 1),
+        )
+      ] ?? null
+    )
+  }, [hoveredId, model])
+
+  const handleSelect = (vacancyId: string, candidateId: string) => {
+    setSelectedCandidateKey(`${vacancyId}:${candidateId}`)
+    const applicationId =
+      model?.applicationIdByCandidate[
+        candidateSelectionKey(vacancyId, candidateId)
+      ]
+    if (applicationId) {
+      replaceFilters({ ...filters, applicationId })
+    }
   }
 
   const handleCloseDetail = () => {
@@ -287,30 +344,39 @@ function EvaluationOverviewContent() {
     replaceFilters({ ...filters, sortBy, sortDir, page: 1 })
   }
 
-  const handlePageChange = (nextPage: number) => {
-    replaceFilters({ ...filters, page: nextPage })
-  }
-
-  const handlePageSizeChange = (nextPageSize: number) => {
-    replaceFilters({ ...filters, pageSize: nextPageSize, page: 1 })
-  }
-
   const handleRefresh = () => {
     setReloadToken((token) => token + 1)
   }
 
+  const waitForPdfRoot = useCallback(async () => {
+    const started = Date.now()
+    for (;;) {
+      if (pdfRootRef.current) return pdfRootRef.current
+      if (Date.now() - started > 15_000) {
+        throw new Error("Timeout waiting for PDF document.")
+      }
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve())
+      })
+    }
+  }, [])
+
   const handleExportGrid = async () => {
-    if (!gridRef.current || exportingPdfRef.current) return
+    if (exportingPdfRef.current || !model || !kpis) return
     exportingPdfRef.current = true
     setIsExportingPdf(true)
+    setExportPdfError(false)
     try {
-      await downloadElementAsPdf({
-        element: gridRef.current,
-        fileName: `evaluacion-candidatos-${new Date().toISOString().slice(0, 10)}.pdf`,
-        orientation: "landscape",
-        marginMm: 6,
-      })
+      setPdfModel(model)
+      const root = await waitForPdfRoot()
+      await exportEvaluationOverviewPdfFromRoot(
+        root,
+        `evaluacion-candidatos-${new Date().toISOString().slice(0, 10)}.pdf`,
+      )
+    } catch {
+      setExportPdfError(true)
     } finally {
+      setPdfModel(null)
       exportingPdfRef.current = false
       setIsExportingPdf(false)
     }
@@ -321,9 +387,8 @@ function EvaluationOverviewContent() {
       ? buildRecruiterVacancyPath({ id: filters.vacancyIds[0]! }, "pruebas")
       : null
 
-  const items = page?.items ?? []
-  const aggregates = page?.aggregates ?? null
-  const totalCount = page?.totalCount ?? 0
+  const report = model?.report ?? null
+  const totalCount = report?.kpis.totalApplications ?? 0
   const showFilteredEmpty = hasActiveEvaluationOverviewFilters(filters)
 
   return (
@@ -343,7 +408,7 @@ function EvaluationOverviewContent() {
           </Link>
         ) : null}
         <EvaluationOverviewHeader
-          generatedAtUtc={page?.generatedAtUtc ?? null}
+          generatedAtUtc={report?.generatedAt ?? null}
           kpis={kpis}
           isLoading={isLoading}
           isRefreshing={isFetching || isLoading}
@@ -351,6 +416,11 @@ function EvaluationOverviewContent() {
           isExportingPdf={isExportingPdf}
           onExportPdf={() => void handleExportGrid()}
         />
+        {exportPdfError ? (
+          <p role="alert" className="font-sans text-sm text-destructive">
+            {t("exportPdfError")}
+          </p>
+        ) : null}
 
         {loadError ? (
           <ErrorState
@@ -401,7 +471,7 @@ function EvaluationOverviewContent() {
                 </div>
               ) : null}
 
-              {isLoading && !page ? (
+              {isLoading && !model ? (
                 <LoadingSkeleton variant="card" rows={6} />
               ) : !isLoading && totalCount === 0 ? (
                 showFilteredEmpty ? (
@@ -426,77 +496,96 @@ function EvaluationOverviewContent() {
                   />
                 )
               ) : (
-                <div ref={gridRef} className="flex flex-col gap-5">
+                <div className="flex flex-col gap-5">
                   <OverviewRow>
                     <EvaluationOverviewRadar
                       className="min-w-0 flex-[1_1_300px]"
-                      axisAverages={aggregates?.axisAverages ?? []}
-                      selected={detail}
-                      singleVacancy={singleVacancy}
+                      axesRadar={
+                        report?.axesRadar ?? {
+                          cv: null,
+                          tecnica: null,
+                          psicometrica: null,
+                          entrevista: null,
+                        }
+                      }
+                      selectedScores={selectedRow?.row.scores ?? null}
+                      selectedLabel={selectedRow?.row.displayName ?? null}
                       isLoading={isLoading}
                     />
                     <EvaluationOverviewRanking
                       className="min-w-0 flex-[2_1_560px]"
-                      rows={items}
-                      page={filters.page}
-                      pageSize={filters.pageSize}
-                      totalCount={totalCount}
-                      selectedId={filters.applicationId}
-                      hoveredId={hoveredId}
+                      vacancies={report?.vacancies ?? []}
+                      emptyVacancies={report?.emptyVacancies}
+                      selectedKey={
+                        selectedCandidateKey ??
+                        (selectedRow
+                          ? `${selectedRow.vacancyId}:${selectedRow.row.candidateId}`
+                          : null)
+                      }
+                      hoveredKey={hoveredId}
                       sortBy={listFilters.sortBy}
                       sortDir={listFilters.sortDir}
                       isLoading={isLoading}
-                      singleVacancy={filters.vacancyIds.length === 1}
                       onSelect={handleSelect}
                       onHover={setHoveredId}
                       onSortChange={handleSortChange}
-                      onPageChange={handlePageChange}
-                      onPageSizeChange={handlePageSizeChange}
                     />
                   </OverviewRow>
                   <OverviewRow>
                     <EvaluationOverviewHistogram
                       className="min-w-0 flex-[1_1_320px]"
-                      distribution={aggregates?.distribution ?? []}
+                      distribution={
+                        report?.scoreDistribution ?? {
+                          source: "combined",
+                          buckets: [],
+                        }
+                      }
                       isLoading={isLoading}
                     />
                     <EvaluationOverviewStatusStacks
                       className="min-w-0 flex-[1_1_320px]"
-                      byVacancy={aggregates?.byVacancy ?? []}
+                      vacancies={report?.vacancies ?? []}
                       isLoading={isLoading}
                     />
                   </OverviewRow>
-                  <OverviewRow>
-                    <EvaluationOverviewCorrelation
-                      className="min-w-0 flex-[2_1_480px]"
-                      guideClassName="min-w-0 flex-[1_1_280px]"
-                      correlation={aggregates?.correlation ?? null}
-                      isLoading={isLoading}
-                    />
-                  </OverviewRow>
+                  {model?.legacyPage ? (
+                    <OverviewRow>
+                      <EvaluationOverviewCorrelation
+                        className="min-w-0 flex-[2_1_480px]"
+                        guideClassName="min-w-0 flex-[1_1_280px]"
+                        correlation={model.legacyPage.aggregates.correlation}
+                        isLoading={isLoading}
+                      />
+                    </OverviewRow>
+                  ) : null}
                   <OverviewRow>
                     <EvaluationOverviewAxisMatrix
                       className="min-w-0 flex-[1_1_380px]"
-                      byVacancy={aggregates?.byVacancy ?? []}
+                      vacancies={report?.vacancies ?? []}
                       isLoading={isLoading}
                     />
-                    <EvaluationOverviewTraitHeatmap
-                      className="min-w-0 flex-[1_1_380px]"
-                      rows={items}
-                      hoveredId={hoveredId}
-                      isLoading={isLoading}
-                    />
+                    {model?.legacyPage ? (
+                      <EvaluationOverviewTraitHeatmap
+                        className="min-w-0 flex-[1_1_380px]"
+                        rows={model.legacyPage.items}
+                        hoveredId={hoveredApplicationId}
+                        isLoading={isLoading}
+                        vacancies={report?.vacancies ?? []}
+                      />
+                    ) : null}
                   </OverviewRow>
                   <OverviewRow>
                     <EvaluationOverviewFindings
                       className="min-w-0 flex-[1_1_380px]"
-                      highlightCounts={aggregates?.highlightCounts ?? {}}
+                      findings={report?.findings ?? null}
                       isLoading={isLoading}
                     />
-                    <EvaluationOverviewSummaries
-                      className="min-w-0 flex-[1_1_380px]"
-                      rows={items}
-                    />
+                    {model?.legacyPage ? (
+                      <EvaluationOverviewSummaries
+                        className="min-w-0 flex-[1_1_380px]"
+                        rows={model.legacyPage.items}
+                      />
+                    ) : null}
                   </OverviewRow>
                 </div>
               )}
@@ -515,6 +604,26 @@ function EvaluationOverviewContent() {
           </div>
         )}
       </div>
+      {pdfModel && kpis ? (
+        <div
+          style={{
+            position: "fixed",
+            left: -12000,
+            top: 0,
+            width: EVALUATION_PDF_WIDTH_PX,
+            pointerEvents: "none",
+          }}
+          aria-hidden
+        >
+          <EvaluationOverviewPdfDocument
+            ref={pdfRootRef}
+            model={pdfModel}
+            filters={listFilters}
+            vacancies={vacancies}
+            kpis={kpis}
+          />
+        </div>
+      ) : null}
     </RrhhInterviewsShell>
   )
 }
