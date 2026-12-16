@@ -223,7 +223,9 @@ function asNullableId(value: unknown): string | null {
 }
 
 /** True when the payload is the new report, not the paginated legacy dashboard. */
-export function isCandidateEvaluationReport(raw: unknown): boolean {
+export function isCandidateEvaluationReport(
+  raw: unknown,
+): raw is Record<string, unknown> {
   if (!isRecord(raw)) return false
   return (
     typeof raw.generatedAt === "string" &&
