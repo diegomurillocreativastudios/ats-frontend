@@ -6,8 +6,11 @@ import type {
   WizardFieldError,
 } from "@/lib/api/recruiter-assessment-wizard"
 
-/** Pasos del wizard (ATS-PR-003). Los dos primeros los valida el backend; el 3 genera, el 4 publica. */
-export const WIZARD_STEPS = ["context", "configuration", "summary", "review", "application"] as const
+/**
+ * Pasos del wizard (ATS-PR-003). "configuration" y "difficulty" son dos pantallas del mismo paso 2 del backend:
+ * el paso 2 se completa en servidor al salir de "difficulty".
+ */
+export const WIZARD_STEPS = ["context", "configuration", "difficulty", "summary", "review", "application"] as const
 export type WizardStepId = (typeof WIZARD_STEPS)[number]
 
 /** Espera tras la última tecla antes de guardar en servidor (CA-F6). */
@@ -23,7 +26,66 @@ const WEIGHT_TOLERANCE = 0.01
 export function initialStepForDraft(draft: { status: WizardDraftStatus; currentStep: number }): WizardStepId {
   if (draft.status === "Published") return "application"
   if (draft.status === "Confirmed") return "review"
-  return WIZARD_STEPS[Math.min(Math.max(draft.currentStep, 1), 3) - 1]
+  return BACKEND_STEP_TO_UI[Math.min(Math.max(draft.currentStep, 1), 3) - 1]
+}
+
+const BACKEND_STEP_TO_UI: readonly WizardStepId[] = ["context", "configuration", "summary"]
+
+/** Número de paso (1-based) que ve el reclutador para un borrador. */
+export function uiStepNumberForDraft(draft: { status: WizardDraftStatus; currentStep: number }): number {
+  return WIZARD_STEPS.indexOf(initialStepForDraft(draft)) + 1
+}
+
+/**
+ * Cambia el valor `index` y reparte la diferencia entre los demás en proporción a lo que ya tenían,
+ * para que la suma siga siendo 100 (enteros, método del mayor resto).
+ */
+export function rebalancePercents(values: readonly number[], index: number, nextValue: number): number[] {
+  const value = Math.max(0, Math.min(100, Math.round(nextValue)))
+  if (values.length <= 1) return [100]
+  const others = values.map((v, i) => (i === index ? 0 : Math.max(0, v)))
+  const othersTotal = others.reduce((sum, v) => sum + v, 0)
+  const target = 100 - value
+  const raw = others.map((v, i) =>
+    i === index ? 0 : othersTotal > 0 ? (v / othersTotal) * target : target / (values.length - 1),
+  )
+  const result = distributeRounded(raw, target, index)
+  result[index] = value
+  return result
+}
+
+/** Reparte 100 en partes iguales entre `count` elementos. */
+export function evenPercents(count: number): number[] {
+  if (count <= 0) return []
+  const base = Math.floor(100 / count)
+  return Array.from({ length: count }, (_, i) => base + (i < 100 - base * count ? 1 : 0))
+}
+
+/** Lleva cualquier lista de pesos a enteros que suman 100, conservando proporciones. */
+export function normalizePercents(values: readonly number[]): number[] {
+  const total = values.reduce((sum, v) => sum + Math.max(0, v), 0)
+  if (values.length === 0) return []
+  if (total <= 0) return evenPercents(values.length)
+  return distributeRounded(values.map((v) => (Math.max(0, v) / total) * 100), 100, -1)
+}
+
+/** Preguntas aproximadas por competencia según su peso (mayor resto; suman `questionCount`). */
+export function questionsPerWeight(weights: readonly number[], questionCount: number | null | undefined): number[] {
+  const count = Math.max(0, Math.trunc(questionCount ?? 0))
+  const total = weights.reduce((sum, v) => sum + Math.max(0, v), 0)
+  if (total <= 0) return weights.map(() => 0)
+  return distributeRounded(weights.map((w) => (Math.max(0, w) / total) * count), count, -1)
+}
+
+function distributeRounded(raw: readonly number[], target: number, skip: number): number[] {
+  const floors = raw.map((v) => Math.floor(v))
+  let remainder = target - floors.reduce((sum, v) => sum + v, 0)
+  const order = raw
+    .map((v, i) => ({ i, frac: v - Math.floor(v) }))
+    .filter(({ i }) => i !== skip)
+    .sort((a, b) => b.frac - a.frac)
+  for (let k = 0; remainder > 0 && order.length > 0; k = (k + 1) % order.length, remainder--) floors[order[k].i]++
+  return floors
 }
 
 /** Errores del backend (`context.*`, `configuration.*`) que pertenecen a un paso, por campo. */
@@ -31,7 +93,7 @@ export function fieldErrorsForStep(errors: readonly WizardFieldError[], step: Wi
   const prefix =
     step === "context"
       ? "context."
-      : step === "configuration"
+      : step === "configuration" || step === "difficulty"
         ? "configuration."
         : step === "application"
           ? "application."

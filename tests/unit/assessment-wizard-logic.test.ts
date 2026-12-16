@@ -15,11 +15,37 @@ import {
   suggestCompetencies,
   weightTotal,
   WIZARD_STEPS,
+  questionsPerWeight,
+  rebalancePercents,
+  uiStepNumberForDraft,
 } from "@/lib/pruebas/assessment-wizard"
 
 describe("assessment wizard logic (ATS-PR-003 FE)", () => {
-  it("CAF6_HasFiveSteps", () => {
-    expect(WIZARD_STEPS).toEqual(["context", "configuration", "summary", "review", "application"])
+  it("CAF6_HasSixStepsWithDifficultySeparatedFromCompetencies", () => {
+    expect(WIZARD_STEPS).toEqual(["context", "configuration", "difficulty", "summary", "review", "application"])
+  })
+
+  it("MapsBackendStepToTheStepNumberTheRecruiterSees", () => {
+    expect(uiStepNumberForDraft({ status: "InProgress", currentStep: 2 })).toBe(2)
+    expect(uiStepNumberForDraft({ status: "InProgress", currentStep: 3 })).toBe(4)
+    expect(uiStepNumberForDraft({ status: "Confirmed", currentStep: 3 })).toBe(5)
+  })
+
+  it("RebalancesPercentsSoTheyAlwaysAddUpTo100", () => {
+    expect(rebalancePercents([25, 25, 25, 25], 0, 40)).toEqual([40, 20, 20, 20])
+    expect(rebalancePercents([50, 50, 0], 0, 70)).toEqual([70, 30, 0])
+    expect(rebalancePercents([100, 0, 0], 0, 40)).toEqual([40, 30, 30])
+    expect(rebalancePercents([30, 40, 30], 1, 100)).toEqual([0, 100, 0])
+    expect(rebalancePercents([100], 0, 30)).toEqual([100])
+    for (const result of [rebalancePercents([33, 33, 34], 2, 55), rebalancePercents([10, 20, 30, 40], 3, 5)]) {
+      expect(result.reduce((sum, v) => sum + v, 0)).toBe(100)
+    }
+  })
+
+  it("SplitsQuestionsByWeight", () => {
+    expect(questionsPerWeight([25, 25, 25, 25], 20)).toEqual([5, 5, 5, 5])
+    expect(questionsPerWeight([50, 30, 20], 10)).toEqual([5, 3, 2])
+    expect(questionsPerWeight([34, 33, 33], 10).reduce((sum, v) => sum + v, 0)).toBe(10)
   })
 
   it("CAF6_OpensDraftOnTheStepItWasLeftAt", () => {

@@ -2342,10 +2342,11 @@
         "navLabel": "Pasos del asistente",
         "progress": "Paso {step} de {total}: {label}",
         "context": "Contexto",
-        "configuration": "Configuración",
+        "configuration": "Competencias",
         "summary": "Resumen",
         "review": "Revisión",
-        "application": "Aplicación"
+        "application": "Aplicación",
+        "difficulty": "Dificultad"
       },
       "source": {
         "title": "Desde la vacante",
@@ -2381,20 +2382,14 @@
       },
       "configuration": {
         "heading": "¿Qué debe medir la evaluación?",
-        "lead": "Elige las competencias y cuánto pesa cada una. El resto ya tiene valores recomendados.",
+        "lead": "Elige las competencias y cuánto pesa cada una. Al mover un peso, los demás se ajustan solos para sumar 100 %.",
         "competencies": "Competencias y peso",
         "competencyName": "Competencia {index}",
         "weightOf": "Peso de {name}",
         "fromRequirements": "de los requisitos",
         "removeCompetency": "Quitar {name}",
         "addCompetency": "Agregar competencia",
-        "totalOk": "Suman 100 %",
-        "totalBad": "Suman {total} %. Deben sumar 100 %.",
-        "customizeDifficulty": "Personalizar dificultad de {name}",
-        "inheritsGlobalDifficulty": "Hereda global ({difficulty})",
         "difficultyMixLabel": "Dificultad de {name}",
-        "difficultyMixBad": "Suma {total} %. Debe sumar 100 %.",
-        "useGlobalDifficulty": "Usar global",
         "difficultyLevelOf": "Porcentaje {level} de {name}",
         "questionTypes": "Tipos de pregunta",
         "questionCount": "Cantidad de preguntas",
@@ -2412,7 +2407,15 @@
         "instructionsHint": "Se muestran al candidato antes de empezar.",
         "generationNotes": "Indicaciones para generar las preguntas (opcional)",
         "generationNotesHint": "Qué temas o enfoques priorizar. Solo las usa la generación; el candidato no las ve.",
-        "minimumQuestions": "Pon al menos {count}: una por competencia."
+        "minimumQuestions": "Pon al menos {count}: una por competencia.",
+        "competenciesHint": "Más peso = más preguntas de esa competencia y más valor en la nota final.",
+        "splitEvenly": "Repartir en partes iguales",
+        "difficultyShort": "Dificultad:",
+        "difficultyGlobal": "Como la general ({difficulty})",
+        "difficultyCustom": "Mezcla",
+        "difficultyCustomHint": "Qué parte de las preguntas de esta competencia será de cada nivel.",
+        "weightValue": "{weight} %, unas {questions} preguntas",
+        "questionsApprox": "{count, plural, one {≈ # pregunta} other {≈ # preguntas}}"
       },
       "questionTypes": {
         "SingleChoice": "Selección única",
@@ -2521,6 +2524,19 @@
         "generationNotes": "Las indicaciones no pueden superar 1000 caracteres.",
         "competencyDifficultyMix": "Cada mezcla de dificultad debe tener porcentajes entre 0 y 100 que sumen 100 %.",
         "autoAssignStageId": "La etapa elegida para el envío automático no es válida. Elige otra."
+      },
+      "difficultyStep": {
+        "heading": "¿Qué tan difícil debe ser?",
+        "lead": "Elige un nivel para toda la evaluación. Si alguna competencia necesita otro nivel, cámbialo solo en esa.",
+        "global": "Dificultad general",
+        "globalHint": "Se aplica a todas las competencias que dejes en «Como la general».",
+        "levelHint": {
+          "Easy": "Conceptos y uso básico",
+          "Medium": "Casos prácticos habituales",
+          "Hard": "Problemas complejos y criterio"
+        },
+        "perCompetency": "Ajuste por competencia (opcional)",
+        "perCompetencyHint": "Con «Mezcla» repartes las preguntas entre niveles con los deslizadores; siempre suman 100 %."
       }
     },
     "durationEstimate": {
