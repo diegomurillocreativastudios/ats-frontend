@@ -30,7 +30,7 @@ import {
   AutoAssignToggle,
   SendToStageButton,
 } from "@/components/rrhh/assessment-stage/vacancy-assessment-stage-actions"
-import { WIZARD_STEPS } from "@/lib/pruebas/assessment-wizard"
+import { WIZARD_STEPS, uiStepNumberForDraft } from "@/lib/pruebas/assessment-wizard"
 import { currentRelativeUrl, withReturnTo } from "@/lib/navigation/return-to"
 import { buildEvaluationOverviewPath } from "@/lib/rrhh/evaluation-overview"
 import { isIpipCatalogTemplate } from "@/lib/pruebas/ipip"
@@ -174,10 +174,7 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
               <h2 id="tab-drafts" className="mb-3 font-sans text-sm font-semibold text-foreground">{t("draftsHeading")}</h2>
               <ul className="divide-y divide-border rounded-xl border border-border bg-white">
                 {visibleDrafts.map((draft) => {
-                    const step =
-                      draft.status === "Confirmed"
-                        ? 4
-                        : Math.min(draft.currentStep, WIZARD_STEPS.length)
+                    const step = uiStepNumberForDraft(draft)
                     return (
                       <li key={draft.draftId} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
                         <div className="min-w-0 max-w-full">
