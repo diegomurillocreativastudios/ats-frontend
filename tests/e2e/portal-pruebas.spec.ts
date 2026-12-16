@@ -26,9 +26,7 @@ test.describe("Portal Pruebas demo E2E (UI-15)", () => {
     }
   })
 
-  test("recorre dashboard, asignaciones con retorno y resolución demo", async ({
-    page,
-  }) => {
+  test("recorre dashboard y asignaciones con retorno", async ({ page }) => {
     await expect(
       page.getByRole("heading", {
         name: /dashboard de pruebas|assessments dashboard/i,
@@ -44,24 +42,6 @@ test.describe("Portal Pruebas demo E2E (UI-15)", () => {
     const backLink = page.getByTestId("assignments-back-to-rrhh")
     await expect(backLink).toBeVisible()
     await expect(backLink).toHaveAttribute("href", "/portal-rrhh/vacantes")
-
-    await page.goto("/pruebas/asg-maria-dup")
-    await expect(page.getByTestId("candidate-welcome")).toBeVisible()
-    await expect(
-      page.getByRole("heading", {
-        name: /razonamiento lógico|logical reasoning/i,
-      }),
-    ).toBeVisible()
-    await expect(
-      page.getByRole("button", { name: /comenzar|start/i }),
-    ).toBeVisible()
-
-    await page.goto("/pruebas/asg-carlos-expired")
-    await expect(
-      page.getByRole("heading", {
-        name: /asignación vencida|assignment expired|expired/i,
-      }),
-    ).toBeVisible()
   })
 
   test("no desborda horizontalmente en viewport móvil", async ({ page }) => {

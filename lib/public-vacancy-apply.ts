@@ -4,6 +4,7 @@ import {
   CV_OUTPUT_LANGUAGE_FIELD,
   type CvOutputLanguage,
 } from "@/lib/cv-output-language"
+import { sanitizePhoneDigits } from "@/lib/phone-format"
 import { MIME_PDF, UPLOAD_MAX_BYTES_35_MB, formatCvTooLargeMessage } from "@/lib/upload-constraints"
 
 /** Límite alineado con backend security-hardening (CV ≤ 35 MiB). */
@@ -290,7 +291,7 @@ export function buildPublicApplyFormData(
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
     email: values.email.trim(),
-    phoneNumber: values.phone?.trim() ?? "",
+    phoneNumber: sanitizePhoneDigits(values.phone ?? ""),
     linkedinUrl: values.linkedinUrl?.trim() ?? "",
     websiteUrl: values.websiteUrl?.trim() ?? "",
     source: values.source?.trim() ?? "",

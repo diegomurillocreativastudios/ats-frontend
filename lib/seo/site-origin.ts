@@ -1,4 +1,8 @@
 import { APP_NAME } from "@/lib/app-brand"
+import type { Locale } from "@/i18n/routing"
+
+/** Brand green from `app/globals.css` (`--color-green-primary`). */
+export const APP_THEME_COLOR = "#6EB940"
 
 /** Logo PNG used for social cards. Dimensions match `public/Applican_Tree.png`. */
 export const DEFAULT_SOCIAL_IMAGE = {
@@ -7,6 +11,22 @@ export const DEFAULT_SOCIAL_IMAGE = {
   height: 376,
   alt: APP_NAME,
 } as const
+
+const OPEN_GRAPH_LOCALE_BY_APP_LOCALE: Record<Locale, string> = {
+  es: "es_ES",
+  en: "en_US",
+  de: "de_DE",
+  fr: "fr_FR",
+  it: "it_IT",
+}
+
+/** Open Graph locale tag for the active app locale. Unknown → `es_ES`. */
+export function toOpenGraphLocale(locale: string | undefined | null): string {
+  if (locale && locale in OPEN_GRAPH_LOCALE_BY_APP_LOCALE) {
+    return OPEN_GRAPH_LOCALE_BY_APP_LOCALE[locale as Locale]
+  }
+  return OPEN_GRAPH_LOCALE_BY_APP_LOCALE.es
+}
 
 /**
  * Public site origin from `NEXT_PUBLIC_APP_URL`.

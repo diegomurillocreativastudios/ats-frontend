@@ -87,6 +87,7 @@ import NuevaVacanteModal from "@/components/rrhh/NuevaVacanteModal"
 
 const form = esMessages.RecruiterPortal.vacancies.form
 const switchLabel = form.fields.isPublished.label
+const allowedCountries = esMessages.RecruiterPortal.vacancies.allowedCountries
 
 function renderModal(onClose = vi.fn()) {
   render(
@@ -113,6 +114,7 @@ async function fillRequiredFields() {
   })
   fireEvent.click(await screen.findByRole("button", { name: /Leyes de protección de datos/ }))
   fireEvent.click(await screen.findByRole("checkbox", { name: /Ley de El Salvador/ }))
+  fireEvent.click(screen.getByRole("switch", { name: allowedCountries.openToAll }))
 }
 
 function submit() {
@@ -143,6 +145,20 @@ describe("NuevaVacanteModal publication", () => {
     expect(payload.dataProtectionLawIds).toEqual(["law-sv"])
     expect(payload.vacancyTypeId).toBe("type-hh")
     expect(payload.presentationDueAtUtc).toBeTruthy()
+    expect(payload.isOpenToAllCountries).toBe(true)
+    expect(payload.allowedCountryCodes).toEqual([])
+  })
+
+  it("blocks saving when not open to all and no allowed country is selected", async () => {
+    renderModal()
+    await fillRequiredFields()
+    fireEvent.click(screen.getByRole("switch", { name: allowedCountries.openToAll }))
+    submit()
+
+    expect(
+      await screen.findByText(form.validation.allowedCountriesRequired)
+    ).toBeInTheDocument()
+    expect(apiPost).not.toHaveBeenCalled()
   })
 
   it("sends isPublished: false when the recruiter turns the switch off", async () => {

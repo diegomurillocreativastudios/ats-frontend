@@ -1,5 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation"
-import { getTranslations } from "next-intl/server"
+import { getLocale, getTranslations } from "next-intl/server"
 import { Suspense } from "react"
 
 import { PublicVacancyDetailPage } from "@/components/public/PublicVacancyDetailPage"
@@ -26,6 +26,7 @@ export async function generateMetadata({
   const tMeta = await getTranslations("Metadata.publicOpportunities.detail")
   const result = await loadPublicVacancyForSeo(vacanteId)
   const origin = readPublicOrigin()
+  const locale = await getLocale()
 
   if (result.status !== "ok") {
     return buildPublicPageMetadata({
@@ -34,6 +35,7 @@ export async function generateMetadata({
       canonicalPath: `/portal-oportunidades/${encodeURIComponent(vacanteId)}`,
       origin,
       robots: result.status === "not_found" ? NOINDEX_NOFOLLOW : INDEX_FOLLOW,
+      locale,
     })
   }
 
@@ -46,6 +48,7 @@ export async function generateMetadata({
     canonicalPath: vacancyCanonicalPath(result.vacancy),
     origin,
     robots: INDEX_FOLLOW,
+    locale,
   })
 }
 

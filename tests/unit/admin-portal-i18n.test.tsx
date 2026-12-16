@@ -98,7 +98,6 @@ vi.mock("next-intl/server", async () => {
 
 import AdminEmpresasContent from "@/components/portal-admin/AdminEmpresasContent"
 import AdminUsuariosContent from "@/components/portal-admin/AdminUsuariosContent"
-import PortalAdminConfiguracionPage from "@/app/portal-admin/configuracion/page"
 
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
@@ -176,34 +175,6 @@ describe("AdminUsuariosContent i18n (Etapa 13)", () => {
   })
 })
 
-describe("PortalAdminConfiguracionPage i18n (Etapa 13)", () => {
-  it("renderiza textos estáticos de configuración en español", async () => {
-    hoisted.locale = "es"
-    const ui = await PortalAdminConfiguracionPage()
-    render(ui)
-
-    expect(screen.getByText("Configuracion")).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "Esta vista queda lista para centralizar las configuraciones del portal admin.",
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it("renderiza textos estáticos de configuración en inglés", async () => {
-    hoisted.locale = "en"
-    const ui = await PortalAdminConfiguracionPage()
-    render(ui)
-
-    expect(screen.getByText("Settings")).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        "This view is ready to centralize the admin portal settings.",
-      ),
-    ).toBeInTheDocument()
-  })
-})
-
 describe("AdminPortal namespace parity (Etapa 13)", () => {
   it("expone el namespace AdminPortal en los 5 idiomas", () => {
     for (const locale of locales) {
@@ -214,14 +185,13 @@ describe("AdminPortal namespace parity (Etapa 13)", () => {
     }
   })
 
-  it("mantiene las subsecciones companies/users/configuration en los 5 idiomas", () => {
+  it("mantiene las subsecciones companies/users/presentationReminders en los 5 idiomas", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].AdminPortal as Record<string, unknown>
       expect(Object.keys(ns), `subsecciones en ${locale}.json`).toEqual(
         expect.arrayContaining([
           "companies",
           "users",
-          "configuration",
           "presentationReminders",
         ]),
       )

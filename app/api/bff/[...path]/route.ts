@@ -32,6 +32,10 @@ const FORWARD_REQUEST_HEADERS = new Set([
   "if-none-match",
   "if-modified-since",
   "range",
+  // T2799: señales de integridad de la toma. El back compara dispositivo por este header y,
+  // si falta, por el User-Agent del candidato.
+  "x-take-device",
+  "user-agent",
 ])
 
 const FORWARD_RESPONSE_HEADERS = [

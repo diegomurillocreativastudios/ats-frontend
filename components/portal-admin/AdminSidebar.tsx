@@ -3,9 +3,11 @@
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import {
+  Activity,
   Briefcase,
   Building2,
   Calendar,
+  CircleDollarSign,
   CircleDot,
   ClipboardList,
   FileText,
@@ -13,11 +15,13 @@ import {
   IdCard,
   ListChecks,
   Mail,
+  RotateCcw,
   Scale,
   Shield,
   Tags,
   Target,
   Users,
+  UserX,
   Video,
   type LucideIcon,
 } from "lucide-react"
@@ -33,10 +37,7 @@ import {
   type AdminPortalNavLabelKey,
 } from "@/lib/admin-portal-nav"
 
-const NAV_ICONS: Record<
-  Exclude<AdminPortalNavLabelKey, "settings">,
-  LucideIcon
-> = {
+const NAV_ICONS: Record<AdminPortalNavLabelKey, LucideIcon> = {
   administration: Shield,
   vacancies: Briefcase,
   stages: ClipboardList,
@@ -54,6 +55,10 @@ const NAV_ICONS: Record<
   users: Users,
   documentTypes: IdCard,
   presentationReminders: Mail,
+  aiCostAudit: CircleDollarSign,
+  metricsAlerts: Activity,
+  backgroundJobs: RotateCcw,
+  restrictionReasons: UserX,
   companies: Building2,
   interviewsCalendar: Calendar,
 }

@@ -75,14 +75,11 @@ describe("proxy portal selection (no role from ats_user)", () => {
 })
 
 describe("proxy PORTAL_PRUEBAS gate", () => {
-  it("con token y bandera apagada redirige /portal-pruebas y /pruebas a selección", () => {
+  it("con token y bandera apagada redirige /portal-pruebas a selección", () => {
     vi.stubEnv("PORTAL_PRUEBAS", "false")
 
     expect(
       redirectPath(proxy(requestWithToken("/portal-pruebas/evaluaciones", "admin"))),
-    ).toBe(PORTAL_SELECTION_PATH)
-    expect(
-      redirectPath(proxy(requestWithToken("/pruebas/demo", "recruiter"))),
     ).toBe(PORTAL_SELECTION_PATH)
   })
 

@@ -1,10 +1,16 @@
 import { apiClient } from "@/lib/api"
+import {
+  normalizeApplicationStatusKey,
+  type CandidateApplicationStatusKey,
+} from "@/lib/candidate-dashboard"
 
 /** Respuesta de GET /api/candidate/applications/by-vacancy/{vacancyId}. */
 export interface CandidateApplicationByVacancy {
   hasApplied: boolean
   applicationId?: string | null
   statusLabel?: string | null
+  /** `null` si no hay postulación (o valor desconocido). */
+  statusKey?: CandidateApplicationStatusKey | null
   currentStageId?: string | null
   currentStageName?: string | null
 }
@@ -37,6 +43,9 @@ export function normalizeCandidateApplicationByVacancy(
       record.applicationId ?? record.ApplicationId
     ),
     statusLabel: asOptionalString(record.statusLabel ?? record.StatusLabel),
+    statusKey:
+      normalizeApplicationStatusKey(record.statusKey ?? record.StatusKey) ??
+      null,
     currentStageId: asOptionalString(
       record.currentStageId ?? record.CurrentStageId
     ),

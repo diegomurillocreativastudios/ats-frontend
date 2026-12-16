@@ -21,6 +21,12 @@ import {
   loadPhoneCountries,
   type PhoneCountryOption,
 } from "@/lib/phone-countries"
+import {
+  clampPhoneDigits,
+  formatNationalPhone,
+  getPhonePlaceholder,
+  sanitizePhoneDigits,
+} from "@/lib/phone-format"
 
 export type PhoneCountryInputSurface = "default" | "public-light" | "public-dark"
 
@@ -335,13 +341,47 @@ export const PhoneCountryInput = memo(function PhoneCountryInput({
 
   const handleSelectCountry = useCallback(
     (iso2: string) => {
-      onCountryChange(iso2)
+      const nextIso2 = iso2.toUpperCase()
+      const currentDigits = sanitizePhoneDigits(phone)
+      const clampedDigits = clampPhoneDigits(currentDigits, nextIso2)
+      if (clampedDigits !== phone) {
+        onPhoneChange(clampedDigits)
+      }
+      onCountryChange(nextIso2)
       handleClose()
       window.requestAnimationFrame(() => {
         phoneRef.current?.focus()
       })
     },
-    [handleClose, onCountryChange]
+    [handleClose, onCountryChange, onPhoneChange, phone]
+  )
+
+  const formattedPhone = useMemo(
+    () => formatNationalPhone(phone, normalizedIso2),
+    [phone, normalizedIso2]
+  )
+
+  const resolvedPlaceholder = useMemo(
+    () => placeholder ?? getPhonePlaceholder(normalizedIso2),
+    [placeholder, normalizedIso2]
+  )
+
+  const handlePhoneInputChange = useCallback(
+    (rawValue: string) => {
+      const currentDigits = clampPhoneDigits(phone, normalizedIso2)
+      let nextDigits = clampPhoneDigits(rawValue, normalizedIso2)
+
+      if (
+        rawValue.length < formattedPhone.length &&
+        nextDigits === currentDigits &&
+        nextDigits.length > 0
+      ) {
+        nextDigits = nextDigits.slice(0, -1)
+      }
+
+      onPhoneChange(nextDigits)
+    },
+    [formattedPhone.length, normalizedIso2, onPhoneChange, phone]
   )
 
   const handleToggleOpen = useCallback(() => {
@@ -437,13 +477,13 @@ export const PhoneCountryInput = memo(function PhoneCountryInput({
         id={phoneId}
         name={name}
         type="tel"
-        inputMode="tel"
+        inputMode="numeric"
         autoComplete="tel-national"
         disabled={disabled}
         required={required}
-        value={phone}
-        onChange={(event) => onPhoneChange(event.target.value)}
-        placeholder={placeholder}
+        value={formattedPhone}
+        onChange={(event) => handlePhoneInputChange(event.target.value)}
+        placeholder={resolvedPlaceholder}
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         className={classes.input}

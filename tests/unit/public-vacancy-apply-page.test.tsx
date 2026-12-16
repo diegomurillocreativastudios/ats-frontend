@@ -326,4 +326,45 @@ describe("PublicVacancyApplyPage", () => {
     expect(screen.queryByText("confirmación logueada")).not.toBeInTheDocument()
     expect(screen.queryByText("formulario de postulación")).not.toBeInTheDocument()
   })
+
+  it.each([
+    ["Withdrawn", "withdrawnTitle", "withdrawnBody"],
+    ["Closed", "closedTitle", "closedBody"],
+  ] as const)(
+    "con statusKey %s muestra su texto, el CTA al portal y no permite repostular",
+    async (statusKey, titleKey, bodyKey) => {
+      useCurrentUserMock.mockReturnValue({
+        user: {
+          id: "u1",
+          name: "Ana",
+          email: "ana@example.com",
+          role: "candidate",
+          hasPhoto: false,
+        },
+        loading: false,
+      })
+      apiGetMock.mockResolvedValue(readyProfile)
+      fetchApplicationByVacancyMock.mockResolvedValue({
+        hasApplied: true,
+        applicationId: "app-1",
+        statusLabel: "Concluido",
+        statusKey,
+      })
+
+      renderApply()
+
+      const copy = esMessages.PublicOpportunities.apply.alreadyApplied
+      expect(
+        await screen.findByRole("heading", { name: copy[titleKey] })
+      ).toBeInTheDocument()
+      expect(screen.getByText(copy[bodyKey])).toBeInTheDocument()
+      expect(screen.queryByText(copy.body)).not.toBeInTheDocument()
+      expect(screen.getByRole("link", { name: copy.cta })).toHaveAttribute(
+        "href",
+        "/portal-candidato"
+      )
+      expect(screen.queryByText("confirmación logueada")).not.toBeInTheDocument()
+      expect(screen.queryByText("formulario de postulación")).not.toBeInTheDocument()
+    }
+  )
 })

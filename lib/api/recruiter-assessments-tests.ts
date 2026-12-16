@@ -1,5 +1,6 @@
 import { apiClient, type ApiClientError } from "@/lib/api"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { normalizeDurationEstimate } from "@/lib/pruebas/duration-estimate"
 import type {
   AssessmentKind,
   AssessmentLifecycleStatus,
@@ -65,6 +66,8 @@ export interface UpdateAssessmentTestInput {
   ownerCompanyId?: string | null
   instructions?: string
   durationMinutes?: number
+  /** Removes the time limit (IPIP copies). Ignored when durationMinutes is set. */
+  clearDurationMinutes?: boolean
   maxAttempts?: number
   /** Full draft list. Omit to keep the metadata-only patch. */
   questions?: readonly MockQuestion[]
@@ -114,6 +117,7 @@ const QUESTION_KIND_TO_API: Record<QuestionKind, string> = {
   likert: "Likert",
   numeric: "Numeric",
   open: "OpenText",
+  short_text: "ShortText",
 }
 
 const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
@@ -124,6 +128,8 @@ const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
   Numeric: "numeric",
   OpenText: "open",
   Open: "open",
+  ShortText: "short_text",
+  short_text: "short_text",
   single_choice: "single_choice",
   multiple_choice: "multiple_choice",
   true_false: "true_false",
@@ -133,6 +139,8 @@ const QUESTION_KIND_FROM_API: Record<string, QuestionKind> = {
 }
 
 const KNOWN_ERROR_CODES = new Set([
+  "template_source_not_published",
+  "assessment_is_template",
   "not_found",
   "not_draft",
   "not_published",
@@ -142,6 +150,12 @@ const KNOWN_ERROR_CODES = new Set([
   "questions_required",
   "questions_incompatible",
   "publish_integrity",
+  "ipip_locked",
+  "ipip_required",
+  "ipip_official_instructions_required",
+  "ipip_duration_below_minimum",
+  "ai_unavailable",
+  "ai_invalid_response",
 ])
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -289,6 +303,7 @@ const QUESTION_KIND_FROM_NUMBER: Record<number, QuestionKind> = {
   2: "true_false",
   3: "likert",
   4: "open",
+  6: "short_text",
 }
 
 function mapQuestionKind(raw: string | number | null): QuestionKind | null {
@@ -319,6 +334,7 @@ export function normalizeAssessmentTest(
     description: pickString(record, ["description"]) ?? "",
     kind: mapKind(pickString(record, ["type", "category", "kind"])),
     lifecycleStatus: mapStatus(pickString(record, ["status", "lifecycleStatus"])),
+    origin: (pickString(record, ["origin", "Origin"]) as AssessmentTestView["origin"]) ?? undefined,
     draftVersion: Math.max(
       0,
       Math.floor(
@@ -334,7 +350,56 @@ export function normalizeAssessmentTest(
         "created_at_utc",
         "created_at",
       ]) ?? "",
+    ...readTemplateFields(record),
   }
+}
+
+function readTemplateFields(
+  record: Record<string, unknown>,
+): Partial<AssessmentTestView> {
+  const out: Partial<AssessmentTestView> = {}
+  const isTemplate = pickBoolean(record, ["isTemplate", "IsTemplate"])
+  if (isTemplate != null) out.isTemplate = isTemplate
+  const origin = pickString(record, ["origin", "Origin"])
+  if (origin) out.origin = origin
+  const area = pickString(record, ["area", "Area"])
+  if (area) out.area = area
+  const roleTitle = pickString(record, ["roleTitle", "RoleTitle"])
+  if (roleTitle) out.roleTitle = roleTitle
+  const seniority = pickString(record, ["seniority", "Seniority"])
+  if (seniority) out.seniority = seniority
+  const language = pickString(record, ["language", "Language"])
+  if (language) out.language = language
+  const updatedAt = pickString(record, ["updatedAtUtc", "updatedAt"])
+  if (updatedAt) out.updatedAt = updatedAt
+  if ("ownerCompanyId" in record) {
+    out.ownerCompanyId = pickString(record, ["ownerCompanyId"])
+  }
+  return { ...out, ...readIpipFields(record) }
+}
+
+function readIpipFields(
+  record: Record<string, unknown>,
+): Partial<AssessmentTestView> {
+  const out: Partial<AssessmentTestView> = {}
+  if ("catalogFormCode" in record) {
+    out.catalogFormCode = pickString(record, ["catalogFormCode"])
+  }
+  const locked = pickBoolean(record, ["isContentLocked", "IsContentLocked"])
+  if (locked != null) out.isContentLocked = locked
+  if ("sourceIpipInstrumentVersionId" in record) {
+    out.sourceIpipInstrumentVersionId = pickString(record, [
+      "sourceIpipInstrumentVersionId",
+    ])
+  }
+  // Kept verbatim: the intro split compares this exact suffix.
+  const official = record.ipipOfficialInstructions
+  if (typeof official === "string" && official.trim() !== "") {
+    out.ipipOfficialInstructions = official
+  }
+  const minimum = pickNumber(record, ["minimumDurationMinutes"], 0)
+  if (minimum > 0) out.minimumDurationMinutes = Math.ceil(minimum)
+  return out
 }
 
 function mapOptions(raw: unknown): MockQuestionOption[] {
@@ -558,6 +623,21 @@ export function normalizeAssessmentQuestion(
         ...linkMeta,
       }
     }
+    case "short_text": {
+      return {
+        id,
+        kind,
+        prompt,
+        acceptedAnswers: mapOptions(optionsRaw)
+          .map((option) => option.label)
+          .filter((label) => label.trim() !== ""),
+        points: Math.max(
+          0,
+          pickNumber(record, ["points", "score", "Points", "Score"], 1),
+        ),
+        ...linkMeta,
+      }
+    }
     case "open": {
       return {
         id,
@@ -635,7 +715,9 @@ export function normalizeAssessmentVersion(
       0,
       Math.floor(pickNumber(record, ["versionNumber", "number"], 0)),
     ),
-    instructions: pickString(record, ["instructions"]) ?? "",
+    instructions:
+      typeof record.instructions === "string" ? record.instructions : "",
+    ...(record.durationMinutes === null ? { hasNoTimeLimit: true } : {}),
     durationMinutes: Math.max(
       1,
       Math.floor(pickNumber(record, ["durationMinutes", "duration"], 45)),
@@ -649,6 +731,9 @@ export function normalizeAssessmentVersion(
       questionIdsFromObjects.length > 0
         ? questionIdsFromObjects
         : questionIdsArray,
+    durationEstimate: normalizeDurationEstimate(
+      record.durationEstimate ?? record.DurationEstimate,
+    ),
   }
 }
 
@@ -672,8 +757,12 @@ export function normalizeAssessmentTestDetail(
   if (!root) return null
 
   const nestedTest = asRecord(root.test) ?? asRecord(root.assessment)
-  const test = normalizeAssessmentTest(nestedTest ?? root)
-  if (!test) return null
+  const normalized = normalizeAssessmentTest(nestedTest ?? root)
+  if (!normalized) return null
+  // IPIP detail fields may sit on the root when the test is nested.
+  const test = nestedTest
+    ? { ...readIpipFields(root), ...normalized }
+    : normalized
 
   const openDraftRaw = root.openDraft ?? root.OpenDraft ?? null
   const openDraft = openDraftRaw
@@ -831,6 +920,16 @@ export function questionToApiBody(
         rubric: question.rubric,
         maxPoints: question.maxPoints,
       }
+    case "short_text":
+      // Las opciones son las respuestas aceptadas, todas correctas (backend CA-15).
+      return {
+        ...base,
+        points: question.points,
+        options: question.acceptedAnswers
+          .map((answer) => answer.trim())
+          .filter((answer) => answer !== "")
+          .map((answer) => ({ label: answer, value: answer, isCorrect: true, weight: 1 })),
+      }
   }
 }
 
@@ -851,7 +950,7 @@ export function buildReusableQuestionsQuery(
   return qs === "" ? "" : `?${qs}`
 }
 
-function questionRowsForDraft(
+export function questionRowsForDraft(
   questions: readonly MockQuestion[],
   linkQuestionIds: ReadonlySet<string> | undefined,
 ): Record<string, unknown>[] {
@@ -997,6 +1096,8 @@ export async function updateAssessmentTest(
   if (input.instructions !== undefined) body.instructions = input.instructions
   if (input.durationMinutes !== undefined) {
     body.durationMinutes = input.durationMinutes
+  } else if (input.clearDurationMinutes) {
+    body.clearDurationMinutes = true
   }
   if (input.maxAttempts !== undefined) body.maxAttempts = input.maxAttempts
   if (input.questions !== undefined) {
@@ -1022,7 +1123,48 @@ export async function publishAssessmentTest(
   testId: string,
 ): Promise<AssessmentVersionView | null> {
   const raw = await apiClient.post(testPath(testId, "/publish"), {})
+  const record = asRecord(raw)
+  // La respuesta es la prueba con `versions`: su `id` es el de la prueba, no el de la versión.
+  // Hay que tomar la versión publicada más reciente (sin depender de durationMinutes, que puede ser null).
+  const versionsRaw = record
+    ? Array.isArray(record.versions)
+      ? record.versions
+      : Array.isArray(record.Versions)
+        ? record.Versions
+        : null
+    : null
+  if (versionsRaw) {
+    // `isPublished` manda sobre la fecha: el backend puede no enviar `publishedAtUtc`.
+    const published = versionsRaw
+      .filter((item) => {
+        const row = asRecord(item)
+        return (
+          row !== null &&
+          (pickBoolean(row, ["isPublished", "published"]) ??
+            Boolean(pickString(row, ["publishedAtUtc", "publishedAt"])))
+        )
+      })
+      .map((item) => normalizeAssessmentVersion(item, testId))
+      .filter((item): item is AssessmentVersionView => item != null)
+      .sort((a, b) => b.versionNumber - a.versionNumber)
+    return published[0] ?? null
+  }
   return normalizeAssessmentVersion(raw, testId)
+}
+
+/** Publica y vincula la prueba a su vacante (`?linkToVacancy=true`). 400 `vacancy_missing` si no tiene vacante. */
+export async function publishAssessmentTestLinked(
+  testId: string,
+): Promise<{ vacancyLinkId: string | null }> {
+  const raw = await apiClient.post(
+    `${testPath(testId, "/publish")}?linkToVacancy=true`,
+    {},
+  )
+  const link =
+    typeof raw === "object" && raw !== null
+      ? (raw as Record<string, unknown>).vacancyLinkId
+      : null
+  return { vacancyLinkId: typeof link === "string" && link ? link : null }
 }
 
 export async function openAssessmentTestDraft(
@@ -1153,4 +1295,19 @@ export function resolveVersionQuestionOrderIds(
     const question = byId.get(id)
     return question?.versionQuestionId ?? id
   })
+}
+
+export async function regenerateAssessmentQuestion(
+  testId: string,
+  questionId: string,
+): Promise<AssessmentTestDetailView> {
+  const raw = await apiClient.post(
+    testPath(testId, `/questions/${encodeURIComponent(questionId)}/regenerate`),
+    {},
+  )
+  const detail = normalizeAssessmentTestDetail(raw)
+  if (!detail) {
+    return getAssessmentTestDetail(testId)
+  }
+  return detail
 }

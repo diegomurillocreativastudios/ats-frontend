@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "reportKey": "ai-cost-audit",
+  "title": "Auditoría de costos de IA",
+  "layout": { "pageSize": "Letter", "orientation": "portrait" },
+  "sections": [
+    {
+      "type": "heroHeader",
+      "logoBinding": "logoUrl",
+      "eyebrow": "AUDITORÍA DE COSTOS DE IA",
+      "title": "Gasto estimado de IA por módulo",
+      "description": "{{estimateNote}}",
+      "meta": [
+        { "label": "Periodo", "value": "{{periodLabel}}" },
+        { "label": "Generado", "value": "{{generatedAt}}" }
+      ]
+    },
+    {
+      "type": "kpiGrid",
+      "title": "Resumen",
+      "columns": 3,
+      "items": [
+        { "label": "Costo total estimado", "value": "{{totalEstimatedCost}}" },
+        { "label": "Llamadas totales", "value": "{{totalCalls}}" },
+        { "label": "Tokens totales", "value": "{{totalTokens}}" }
+      ]
+    },
+    {
+      "type": "groupedTable",
+      "title": "Detalle por módulo",
+      "groupsBinding": "moduleGroups",
+      "groupTitle": "{{label}}",
+      "groupTotal": "{{estimatedCost}}",
+      "groupSubtitle": "{{totalCalls}} llamadas · {{totalTokens}} tokens · {{itemsTotal}} unidades",
+      "groupFooter": "{{truncatedNote}}",
+      "rowsBinding": "items",
+      "emptyText": "Sin unidades con gasto en el periodo.",
+      "columns": [
+        { "header": "Título", "binding": "title" },
+        { "header": "Empresa", "binding": "companyName" },
+        { "header": "Generado por", "binding": "actorName" },
+        { "header": "Fecha", "binding": "firstUsedAt" },
+        { "header": "Tokens", "binding": "totalTokens", "align": "right" },
+        { "header": "Costo", "binding": "estimatedCost", "align": "right" }
+      ]
+    }
+  ]
+}

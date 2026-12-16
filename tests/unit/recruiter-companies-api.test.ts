@@ -116,6 +116,7 @@ describe("listRecruiterStages", () => {
         final: true,
         isHiredStage: true,
         isInterviewStage: false,
+        isEvaluationStage: false,
       },
       {
         id: "reject",
@@ -125,8 +126,32 @@ describe("listRecruiterStages", () => {
         final: true,
         isHiredStage: false,
         isInterviewStage: false,
+        isEvaluationStage: false,
       },
     ])
+  })
+
+  it("maps isFinal and is_final variants to final", async () => {
+    apiGet.mockResolvedValueOnce([
+      {
+        id: "camel",
+        name: "Contratado",
+        orderIndex: 1,
+        isFinal: true,
+        isHiredStage: true,
+      },
+      {
+        id: "snake",
+        name: "Descartado",
+        orderIndex: 2,
+        is_final: true,
+      },
+    ])
+
+    const result = await listRecruiterStages()
+
+    expect(result.find((s) => s.id === "camel")?.final).toBe(true)
+    expect(result.find((s) => s.id === "snake")?.final).toBe(true)
   })
 
   it("maps isInterviewStage from the catalog payload", async () => {
@@ -149,6 +174,28 @@ describe("listRecruiterStages", () => {
 
     expect(result.find((s) => s.id === "interview")?.isInterviewStage).toBe(true)
     expect(result.find((s) => s.id === "offer")?.isInterviewStage).toBe(false)
+  })
+
+  it("maps isEvaluationStage from the catalog payload", async () => {
+    apiGet.mockResolvedValueOnce([
+      {
+        id: "eval",
+        name: "Evaluation",
+        orderIndex: 2,
+        isEvaluationStage: true,
+      },
+      {
+        id: "offer",
+        name: "Offer",
+        orderIndex: 4,
+        is_evaluation_stage: false,
+      },
+    ])
+
+    const result = await listRecruiterStages()
+
+    expect(result.find((s) => s.id === "eval")?.isEvaluationStage).toBe(true)
+    expect(result.find((s) => s.id === "offer")?.isEvaluationStage).toBe(false)
   })
 
   it("breaks orderIndex ties by id", async () => {

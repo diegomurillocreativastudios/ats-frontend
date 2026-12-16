@@ -14,6 +14,11 @@ import {
   extractRecruiterCandidateDetail,
   type RecruiterCandidateDetailState,
 } from "@/lib/recruiter-candidate-profile-api"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
+import {
+  readCandidateRestrictionSummary,
+  type CandidateRestrictionSummary,
+} from "@/lib/api/candidate-restrictions"
 import {
   mergeRecruiterNormalizedWithCanonicalProfile,
   pickEmbeddedCanonicalProfile,
@@ -76,6 +81,9 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
   const t = useTranslations("RecruiterPortal.candidateDetail")
   const [profile, setProfile] = useState<RecruiterCandidateDetailState | null>(null)
   const [canonicalProfile, setCanonicalProfile] = useState<CandidateProfile | null>(null)
+  const [hired, setHired] = useState(false)
+  const [restriction, setRestriction] = useState<CandidateRestrictionSummary | null>(null)
+  const [possibleRestrictionMatch, setPossibleRestrictionMatch] = useState(false)
   const [loading, setLoading] = useState(true)
   const [fetchError, setFetchError] = useState<RecruiterCandidateLoadError | null>(null)
   const [saving, setSaving] = useState(false)
@@ -90,6 +98,7 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
           setFetchError({ message: t("errors.missingCandidateId"), canRetry: false })
           setProfile(null)
           setCanonicalProfile(null)
+          setHired(false)
         }
         return
       }
@@ -119,6 +128,10 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
           canonicalRaw
         )
         setProfile({ ...base, normalizedData: normalized })
+        setHired(readCandidateHired(canonicalRaw) || readCandidateHired(root))
+        const rootRecord = (root ?? {}) as Record<string, unknown>
+        setRestriction(readCandidateRestrictionSummary(rootRecord.restriction))
+        setPossibleRestrictionMatch(rootRecord.possibleRestrictionMatch === true)
         setCanonicalProfile(
           canonicalRaw != null ? normalizeCandidateProfileFromApi(canonicalRaw) : null
         )
@@ -131,6 +144,7 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
         setFetchError(mapRecruiterCandidateLoadError(err, t))
         setProfile(null)
         setCanonicalProfile(null)
+        setHired(false)
       } finally {
         if (!silent) setLoading(false)
       }
@@ -144,7 +158,7 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
   const reload = useCallback(() => load(), [load])
 
   const save = useCallback(
-    async (body: CandidateProfileSaveBody) => {
+    async (body: CandidateProfileSaveBody & { hired?: boolean }) => {
       if (!candidateId) {
         throw new Error(t("errors.missingCandidateId"))
       }
@@ -152,7 +166,11 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
       setSaveError(null)
       try {
         const existingNd = profile?.normalizedData ?? {}
-        const payload = buildRecruiterCandidateProfilePutPayload(body, existingNd)
+        const { hired: nextHired, ...profileBody } = body
+        const payload = buildRecruiterCandidateProfilePutPayload(profileBody, existingNd)
+        if (typeof nextHired === "boolean") {
+          payload.candidateProfile = { ...payload.candidateProfile, hired: nextHired }
+        }
         await apiClient.put(
           `/api/recruiter/candidates/${encodeURIComponent(String(candidateId))}/profile`,
           payload
@@ -176,6 +194,12 @@ export function useRecruiterCandidateProfile(candidateId: string | null) {
   return {
     profile,
     canonicalProfile,
+    /** Informational "Contratado" flag from the API. */
+    hired,
+    /** CA-43: restricción activa del candidato (o `null`). */
+    restriction,
+    /** CA-41: posible coincidencia con un restringido, pendiente de revisión. */
+    possibleRestrictionMatch,
     loading,
     fetchError,
     /** Background refresh: does not flip full-page loading or clear profile on error. */

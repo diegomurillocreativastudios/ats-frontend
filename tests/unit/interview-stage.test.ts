@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  applyHiredStageToggleLocal,
   applyInterviewDoneToggleLocal,
   applyInterviewStageToggleLocal,
   buildActiveInterviewIdByCandidate,
@@ -53,20 +54,28 @@ describe("readIsInterviewStageFromApi", () => {
 })
 
 describe("interview stage flag compatibility", () => {
-  it("does not enable interview on a final or hired stage", () => {
+  it("does not enable interview on a final, hired, or evaluation stage", () => {
     expect(canEnableInterviewStage({ final: true, isHiredStage: false })).toBe(
       false
     )
     expect(canEnableInterviewStage({ final: false, isHiredStage: true })).toBe(
       false
     )
+    expect(
+      canEnableInterviewStage({
+        final: false,
+        isHiredStage: false,
+        isEvaluationStage: true,
+      })
+    ).toBe(false)
     expect(canEnableInterviewStage({ final: false, isHiredStage: false })).toBe(
       true
     )
   })
 
-  it("does not enable final or hired on the interview stage", () => {
+  it("does not enable final or hired on the interview or evaluation stage", () => {
     expect(canEnableFinalOrHiredStage({ isInterviewStage: true })).toBe(false)
+    expect(canEnableFinalOrHiredStage({ isEvaluationStage: true })).toBe(false)
     expect(canEnableFinalOrHiredStage({ isInterviewStage: false })).toBe(true)
   })
 
@@ -88,6 +97,34 @@ describe("applyInterviewStageToggleLocal", () => {
     )
     expect(next.find((s) => s.id === "a")?.isInterviewStage).toBe(false)
     expect(next.find((s) => s.id === "b")?.isInterviewStage).toBe(true)
+  })
+})
+
+describe("applyHiredStageToggleLocal", () => {
+  it("clears the previous hired stage when enabling another", () => {
+    const next = applyHiredStageToggleLocal(
+      [
+        { id: "a", isHiredStage: true },
+        { id: "b", isHiredStage: false },
+      ],
+      "b",
+      true
+    )
+    expect(next.find((s) => s.id === "a")?.isHiredStage).toBe(false)
+    expect(next.find((s) => s.id === "b")?.isHiredStage).toBe(true)
+  })
+
+  it("only clears the target when disabling", () => {
+    const next = applyHiredStageToggleLocal(
+      [
+        { id: "a", isHiredStage: true },
+        { id: "b", isHiredStage: false },
+      ],
+      "a",
+      false
+    )
+    expect(next.find((s) => s.id === "a")?.isHiredStage).toBe(false)
+    expect(next.find((s) => s.id === "b")?.isHiredStage).toBe(false)
   })
 })
 

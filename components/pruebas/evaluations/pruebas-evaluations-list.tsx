@@ -17,9 +17,21 @@ import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import { ListPaginationBar } from "@/components/ui/list-pagination-bar"
+import { Button } from "@/components/ui/Button"
+import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import { ResponsiveFilters } from "@/components/ui/responsive-filters"
 import Snackbar from "@/components/ui/Snackbar"
+import { VacancyPickerField } from "@/components/pruebas/wizard/vacancy-picker-field"
+import {
+  fetchRecruiterVacancyOptions,
+  type RecruiterVacancyOption,
+} from "@/lib/api/admin-interviews-calendar"
+import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
+import {
+  resolveTemplateErrorMessage,
+  saveAssessmentAsTemplate,
+} from "@/lib/api/recruiter-assessments-templates"
 import {
   archiveAssessmentTest,
   deleteAssessmentTest,
@@ -36,7 +48,8 @@ import {
   type EvaluationAction,
   type EvaluationListFilters,
 } from "@/lib/pruebas/evaluations"
-import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { isPortalListedKind } from "@/lib/pruebas/assessment-kind"
+import { isIpipLockedCopy } from "@/lib/pruebas/ipip"
 import { formatMockDate } from "@/lib/pruebas/formatters"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import type { AssessmentLifecycleStatus } from "@/lib/pruebas/types"
@@ -150,6 +163,8 @@ export function PruebasEvaluationsList({
   initialCreateOpen = false,
 }: PruebasEvaluationsListProps) {
   const t = useTranslations("PruebasPortal.evaluations")
+  const tTab = useTranslations("PruebasPortal.vacancyTab")
+  const tLibrary = useTranslations("PruebasPortal.library")
   const locale = useLocale()
   const router = useRouter()
 
@@ -168,6 +183,7 @@ export function PruebasEvaluationsList({
     null,
   )
   const [isConfirmLoading, setIsConfirmLoading] = useState(false)
+  const [saveToLibraryOnPublish, setSaveToLibraryOnPublish] = useState(false)
   const [snackbar, setSnackbar] = useState<SnackbarState>({
     open: false,
     variant: "success",
@@ -178,10 +194,11 @@ export function PruebasEvaluationsList({
     setIsLoading(true)
     setLoadError(null)
     try {
-      const rows = await listAssessmentTests({ type: PORTAL_ASSESSMENT_KIND })
-      const technical = rows.filter((row) => row.kind === PORTAL_ASSESSMENT_KIND)
-      setTests(technical)
-      setIsStoreEmpty(technical.length === 0)
+      // GET /tests ignores `type`: filter on the client.
+      const rows = await listAssessmentTests()
+      const listed = rows.filter((row) => isPortalListedKind(row.kind))
+      setTests(listed)
+      setIsStoreEmpty(listed.length === 0)
     } catch (error) {
       setTests([])
       setIsStoreEmpty(false)
@@ -253,6 +270,11 @@ export function PruebasEvaluationsList({
     test: AssessmentTestView,
   ) => {
     if (action === "edit") {
+      // IPIP copies use their own page editor (texts only, questions locked).
+      if (isIpipLockedCopy(test)) {
+        router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`)
+        return
+      }
       setIsCreateOpen(false)
       setEditingTestId(test.id)
       return
@@ -292,7 +314,22 @@ export function PruebasEvaluationsList({
     try {
       if (confirmKind === "publish") {
         await publishAssessmentTest(confirmTest.id)
-        showToast("success", t("toasts.published"))
+        if (saveToLibraryOnPublish) {
+          try {
+            await saveAssessmentAsTemplate(confirmTest.id, {
+              title: confirmTest.title,
+            })
+            showToast("success", tLibrary("toasts.publishedAndSaved"))
+          } catch (templateError) {
+            // The test is already published; only the library step failed.
+            showToast(
+              "error",
+              `${t("toasts.published")} ${resolveTemplateErrorMessage(templateError, tLibrary)}`,
+            )
+          }
+        } else {
+          showToast("success", t("toasts.published"))
+        }
       } else if (confirmKind === "archive") {
         await archiveAssessmentTest(confirmTest.id)
         showToast("success", t("toasts.archived"))
@@ -302,6 +339,7 @@ export function PruebasEvaluationsList({
       }
       setConfirmKind(null)
       setConfirmTest(null)
+      setSaveToLibraryOnPublish(false)
       await load()
     } catch (error) {
       showToast(
@@ -334,15 +372,107 @@ export function PruebasEvaluationsList({
     setIsCreateOpen(true)
   }
 
+  const [isAiPickerOpen, setIsAiPickerOpen] = useState(false)
+  const [isContinuingAi, setIsContinuingAi] = useState(false)
+  const [aiVacancies, setAiVacancies] = useState<RecruiterVacancyOption[] | null>(null)
+  const [aiVacancyError, setAiVacancyError] = useState(false)
+  const [selectedAiVacancyId, setSelectedAiVacancyId] = useState("")
+
+  useEffect(() => {
+    if (!isAiPickerOpen) return
+    let cancelled = false
+    setAiVacancyError(false)
+    fetchRecruiterVacancyOptions()
+      .then((list) => {
+        if (!cancelled) setAiVacancies(list)
+      })
+      .catch(() => {
+        if (!cancelled) setAiVacancyError(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [isAiPickerOpen])
+
   const createButton = (
-    <button
-      type="button"
-      onClick={openCreate}
-      className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+    <div className="flex flex-wrap items-center gap-2">
+      {SHOW_VACANCY_ASSESSMENT_WIZARD ? (
+          <Button
+            variant="outline"
+            className="h-11 whitespace-nowrap px-5"
+            onClick={() => {
+              setSelectedAiVacancyId("")
+              setIsContinuingAi(false)
+              setIsAiPickerOpen(true)
+            }}
+          >
+          <Plus className="size-4 shrink-0" aria-hidden />
+          {t("createWithAi")}
+        </Button>
+      ) : null}
+      <button
+        type="button"
+        onClick={openCreate}
+        className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-vo-purple px-6 font-sans text-sm font-medium text-white transition-colors hover:bg-vo-purple focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple focus-visible:ring-offset-2"
+      >
+        <Plus className="size-4 shrink-0" aria-hidden />
+        {t("create")}
+      </button>
+    </div>
+  )
+
+  const aiVacancyModal = (
+    <Modal
+      isOpen={isAiPickerOpen}
+      onClose={() => setIsAiPickerOpen(false)}
+      title={t("aiPicker.title")}
     >
-      <Plus className="size-4" aria-hidden />
-      {t("create")}
-    </button>
+      <div className="flex flex-col gap-4">
+        <p className="font-sans text-sm text-muted-foreground">{t("aiPicker.description")}</p>
+        {aiVacancyError ? (
+          <p role="alert" className="font-sans text-sm text-destructive">
+            {t("aiPicker.loadError")}
+          </p>
+        ) : aiVacancies === null ? (
+          <VacancyPickerField
+            id="evaluations-ai-vacancy"
+            vacancies={[]}
+            value=""
+            onChange={() => {}}
+            isLoading
+          />
+        ) : aiVacancies.length === 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="font-sans text-sm text-foreground">{t("aiPicker.emptyTitle")}</p>
+            <Link href="/portal-rrhh/vacantes" className="font-sans text-sm font-medium text-vo-purple underline">
+              {t("aiPicker.goToVacancies")}
+            </Link>
+          </div>
+        ) : (
+          <VacancyPickerField
+            id="evaluations-ai-vacancy"
+            vacancies={aiVacancies}
+            value={selectedAiVacancyId}
+            onChange={setSelectedAiVacancyId}
+          />
+        )}
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" disabled={isContinuingAi} onClick={() => setIsAiPickerOpen(false)}>
+            {t("aiPicker.cancel")}
+          </Button>
+          <Button
+            disabled={!selectedAiVacancyId || isContinuingAi}
+            loading={isContinuingAi}
+            onClick={() => {
+              setIsContinuingAi(true)
+              router.push(`${PRUEBAS_HOME_HREF}/evaluaciones/nueva-ia?vacancyId=${encodeURIComponent(selectedAiVacancyId)}`)
+            }}
+          >
+            {t("aiPicker.continue")}
+          </Button>
+        </div>
+      </div>
+    </Modal>
   )
 
   const editorModal = isCreateOpen ? (
@@ -421,6 +551,7 @@ export function PruebasEvaluationsList({
           description={t("states.emptyDescription")}
         />
         {editorModal}
+        {aiVacancyModal}
       </div>
     )
   }
@@ -557,12 +688,24 @@ export function PruebasEvaluationsList({
                         >
                           {test.title}
                         </Link>
+                        {test.origin === "Template" ? (
+                          <span className="ml-2 inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">
+                            {tLibrary("originTemplate")}
+                          </span>
+                        ) : null}
                       </td>
                       <td className="px-4 py-3">
-                        <AssessmentTypeBadge
-                          kind={test.kind}
-                          label={t(`kind.${test.kind}`)}
-                        />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <AssessmentTypeBadge
+                            kind={test.kind}
+                            label={t(`kind.${test.kind}`)}
+                          />
+                          {test.origin ? (
+                            <span className="rounded-full bg-ats-arena px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-900">
+                              {tTab(`origin.${test.origin}`)}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-3">
                         <AssessmentStatusBadge
@@ -616,6 +759,11 @@ export function PruebasEvaluationsList({
                       >
                         {test.title}
                       </Link>
+                      {test.origin === "Template" ? (
+                        <span className="inline-flex items-center rounded-full border border-border bg-background px-2 py-0.5 font-sans text-xs font-medium text-muted-foreground">
+                          {tLibrary("originTemplate")}
+                        </span>
+                      ) : null}
                       <AssessmentStatusBadge
                         lifecycleStatus={test.lifecycleStatus}
                         label={t(`status.${test.lifecycleStatus}`)}
@@ -626,6 +774,11 @@ export function PruebasEvaluationsList({
                         kind={test.kind}
                         label={t(`kind.${test.kind}`)}
                       />
+                      {test.origin ? (
+                        <span className="rounded-full bg-ats-arena px-2.5 py-0.5 font-sans text-xs font-medium text-emerald-900">
+                          {tTab(`origin.${test.origin}`)}
+                        </span>
+                      ) : null}
                       <span className="font-sans text-xs text-muted-foreground">
                         {formatMockDate(test.createdAt, locale)}
                       </span>
@@ -691,10 +844,32 @@ export function PruebasEvaluationsList({
           if (!isConfirmLoading) {
             setConfirmKind(null)
             setConfirmTest(null)
+            setSaveToLibraryOnPublish(false)
           }
         }}
         isConfirmLoading={isConfirmLoading}
-      />
+      >
+        {confirmKind === "publish" ? (
+          <label className="mt-4 flex min-h-11 items-start gap-3 font-sans text-sm text-foreground">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-emerald-700"
+              checked={saveToLibraryOnPublish}
+              onChange={(event) =>
+                setSaveToLibraryOnPublish(event.target.checked)
+              }
+            />
+            <span>
+              {tLibrary("publishAlso")}
+              <span className="block text-xs text-muted-foreground">
+                {tLibrary("publishAlsoHint")}
+              </span>
+            </span>
+          </label>
+        ) : null}
+      </ConfirmDialog>
+
+      {aiVacancyModal}
 
       <Snackbar
         open={snackbar.open}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 
 import { PruebasEvaluationDetail } from "@/components/pruebas/evaluations/pruebas-evaluation-detail"
@@ -8,6 +8,18 @@ import esMessages from "@/messages/es.json"
 
 const getAssessmentTestDetail = vi.fn()
 const getAssessmentVersionSnapshot = vi.fn()
+const listAssessmentTestLinks = vi.fn()
+
+vi.mock("@/lib/api/recruiter-assessments-links", async () => {
+  const actual = await vi.importActual<
+    typeof import("@/lib/api/recruiter-assessments-links")
+  >("@/lib/api/recruiter-assessments-links")
+  return {
+    ...actual,
+    listAssessmentTestLinks: (...args: unknown[]) =>
+      listAssessmentTestLinks(...args),
+  }
+})
 
 vi.mock("@/lib/api/recruiter-assessments-tests", async () => {
   const actual = await vi.importActual<
@@ -87,9 +99,28 @@ function detail(lifecycleStatus: "published" | "draft" | "archived") {
   }
 }
 
+function linkRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "link-1",
+    testVersionId: "v1",
+    testId: "t-pub",
+    testTitle: "Razonamiento lógico",
+    versionNumber: 2,
+    vacancyId: "vac-1",
+    vacancyTitle: "React Senior",
+    companyId: "co-1",
+    companyName: "Creativa",
+    active: true,
+    linkedAt: "2026-11-18T19:42:45.3057124Z",
+    ...overrides,
+  }
+}
+
 beforeEach(() => {
   getAssessmentTestDetail.mockReset()
   getAssessmentVersionSnapshot.mockReset()
+  listAssessmentTestLinks.mockReset()
+  listAssessmentTestLinks.mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -157,6 +188,98 @@ describe("PruebasEvaluationDetail", () => {
     expect(
       screen.getByTitle("Solo las evaluaciones publicadas se pueden vincular."),
     ).toBeInTheDocument()
+  })
+
+  it("lista los vínculos de todas las versiones, activos e inactivos", async () => {
+    getAssessmentTestDetail.mockResolvedValue(detail("published"))
+    listAssessmentTestLinks.mockResolvedValue([
+      linkRow(),
+      linkRow({
+        id: "link-2",
+        versionNumber: 1,
+        vacancyId: "vac-2",
+        vacancyTitle: "Frontend Dev",
+        active: false,
+      }),
+    ])
+
+    renderDetail()
+
+    const heading = await screen.findByRole("heading", {
+      name: "Vínculos con vacantes",
+    })
+    const section = heading.closest("section") as HTMLElement
+    const rows = await within(section).findAllByRole("listitem")
+    expect(rows).toHaveLength(2)
+    expect(within(rows[0]!).getByText("React Senior")).toBeInTheDocument()
+    expect(within(rows[0]!).getByText("Activo")).toBeInTheDocument()
+    expect(within(rows[0]!).getByText(/Versión 2/)).toBeInTheDocument()
+    expect(within(rows[0]!).getByText(/Creativa/)).toBeInTheDocument()
+    expect(within(rows[1]!).getByText("Frontend Dev")).toBeInTheDocument()
+    expect(within(rows[1]!).getByText("Inactivo")).toBeInTheDocument()
+    expect(within(rows[1]!).getByText(/Versión 1/)).toBeInTheDocument()
+    expect(
+      within(section).queryByText("No hay vacantes vinculadas aquí."),
+    ).not.toBeInTheDocument()
+    expect(listAssessmentTestLinks).toHaveBeenCalledWith("t-pub")
+  })
+
+  it("mantiene el estado vacío y el CTA cuando no hay vínculos", async () => {
+    getAssessmentTestDetail.mockResolvedValue(detail("published"))
+
+    renderDetail()
+
+    expect(
+      await screen.findByText("No hay vacantes vinculadas aquí."),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole("link", { name: "Vincular vacante" })).toHaveLength(
+      2,
+    )
+  })
+
+  it("pinta la evaluación sin esperar los vínculos", async () => {
+    getAssessmentTestDetail.mockResolvedValue(detail("published"))
+    listAssessmentTestLinks.mockReturnValue(new Promise(() => {}))
+
+    renderDetail()
+
+    expect(
+      await screen.findByRole("heading", { name: "Razonamiento lógico" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("heading", { name: "Vínculos con vacantes" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText("Cargando vínculos…", { selector: "p" }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("No hay vacantes vinculadas aquí."),
+    ).not.toBeInTheDocument()
+  })
+
+  it("un fallo de vínculos no tumba la evaluación y permite reintentar", async () => {
+    getAssessmentTestDetail.mockResolvedValue(detail("published"))
+    listAssessmentTestLinks.mockRejectedValueOnce(new Error("network"))
+    listAssessmentTestLinks.mockResolvedValueOnce([linkRow()])
+
+    renderDetail()
+
+    expect(
+      await screen.findByRole("heading", { name: "Razonamiento lógico" }),
+    ).toBeInTheDocument()
+    const alert = await screen.findByRole("alert")
+    expect(
+      within(alert).getByText("No se pudieron cargar los vínculos"),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText("No hay vacantes vinculadas aquí."),
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(within(alert).getByRole("button", { name: "Reintentar" }))
+
+    expect(await screen.findByText("React Senior")).toBeInTheDocument()
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(listAssessmentTestLinks).toHaveBeenCalledTimes(2)
   })
 
   it("offers neither edit action on an archived evaluation", async () => {

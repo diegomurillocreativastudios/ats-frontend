@@ -20,6 +20,7 @@ function listItem(
   overrides: Partial<VacancyListItem> & Pick<VacancyListItem, "id" | "status" | "isPublished">
 ): VacancyListItem {
   return {
+    isPendingActivation: false,
     publicSlug: null,
     title: overrides.id,
     description: "",

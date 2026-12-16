@@ -88,6 +88,8 @@
     "myProfile": "Il mio profilo",
     "documents": "Documenti",
     "interviews": "Colloqui",
+    "tests": "Test",
+    "evaluations": "Valutazioni",
     "opportunitiesPortal": "Portale opportunità",
     "candidates": "Candidati",
     "vacancies": "Posizioni",
@@ -111,7 +113,12 @@
     "tailorProfile": "Adatta il mio profilo",
     "softSkills": "Competenze trasversali",
     "dataProtectionLaws": "Leggi sulla protezione dei dati",
-    "vacancyTypes": "Tipi di vacante"
+    "vacancyTypes": "Tipi di vacante",
+    "aiCostAudit": "Costi IA",
+    "metricsAlerts": "Metriche e avvisi",
+    "backgroundJobs": "Job in background",
+    "restricted": "Limitati",
+    "restrictionReasons": "Motivi di limitazione"
   },
   "Topbar": {
     "portalCandidate": "Portale candidato",
@@ -412,11 +419,11 @@
     "auth": {
       "login": {
         "title": "Accedi",
-        "description": "Accedi al tuo account Applican Tree"
+        "description": "Accedi al tuo account ApplicanTree"
       },
       "forgotPassword": {
         "title": "Hai dimenticato la password?",
-        "description": "Richiedi istruzioni via email per reimpostare la password in Applican Tree"
+        "description": "Richiedi istruzioni via email per reimpostare la password in ApplicanTree"
       },
       "resetPassword": {
         "title": "Reimposta password",
@@ -424,7 +431,7 @@
       },
       "register": {
         "title": "Registrarse",
-        "description": "Create tu cuenta en la plataforma Applican Tree"
+        "description": "Crea il tuo account sulla piattaforma ApplicanTree"
       }
     },
     "portalSelection": {
@@ -456,8 +463,12 @@
       "description": "Profilo dettagliato del candidato nel portale HR"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Job in background",
+        "description": "Job Hangfire non riusciti che possono essere riprovati dal portale di amministrazione"
+      },
       "title": "Portale Admin",
-      "description": "Amministrazione della piattaforma Applican Tree",
+      "description": "Amministrazione della piattaforma ApplicanTree",
       "companies": {
         "title": "Aziende",
         "description": "Gestione delle aziende clienti della piattaforma"
@@ -514,10 +525,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Impostazioni",
-        "description": "Impostazioni generali del portale di amministrazione"
-      },
       "softSkills": {
         "title": "Competenze trasversali",
         "description": "Gestione del catalogo globale delle competenze trasversali per il feedback del colloquio"
@@ -529,6 +536,14 @@
       "vacancyTypes": {
         "title": "Tipi di vacante",
         "description": "Gestione dei tipi di vacante e delle scadenze di presentazione"
+      },
+      "aiCost": {
+        "title": "Audit dei costi IA",
+        "description": "Spesa IA stimata per modulo e dettaglio per unità"
+      },
+      "metricsAlerts": {
+        "title": "Metriche e avvisi",
+        "description": "Utilizzo giornaliero delle chiamate IA e avvisi automatici di errore o lentezza"
       }
     },
     "root": {
@@ -546,6 +561,14 @@
       "interviews": {
         "title": "ApplicanTree | Portal Candidate | Interviews",
         "description": "View tus interviews agendadas e historial en el portal del candidate"
+      },
+      "evaluations": {
+        "title": "ApplicanTree | Portale candidato | Valutazioni",
+        "description": "Consulta e svolge le valutazioni assegnate alle tue candidature",
+        "detailTitle": "ApplicanTree | Portale candidato | Dettaglio valutazione",
+        "detailDescription": "Protocollo e istruzioni della valutazione assegnata",
+        "takeTitle": "ApplicanTree | Svolgi valutazione",
+        "takeDescription": "Completa la valutazione assegnata nel tuo processo di selezione"
       },
       "profileTailoring": {
         "title": "ApplicanTree | Portale candidato | Adatta profilo",
@@ -610,10 +633,6 @@
     "pruebasPortal": {
       "title": "Portale Prove",
       "description": "Valutazioni tecniche con dati dimostrativi"
-    },
-    "pruebasCandidateDemo": {
-      "title": "Svolgi valutazione (demo)",
-      "description": "Esperienza candidato per svolgere una valutazione in modalità dimostrazione."
     }
   },
   "Maintenance": {
@@ -659,7 +678,9 @@
       "tracking": "Monitoraggio",
       "review": "Revisione",
       "results": "Risultati",
-      "reports": "Report"
+      "reports": "Report",
+      "ipipCatalog": "Catalogo IPIP",
+      "library": "Libreria"
     },
     "dashboard": {
       "title": "Dashboard valutazioni",
@@ -739,8 +760,30 @@
     },
     "evaluations": {
       "title": "Valutazioni",
-      "description": "Catalogo di prove tecniche. Stati di definizione: bozza, pubblicata e archiviata.",
+      "description": "Catalogo di prove tecniche e psicometriche. Stati di definizione: bozza, pubblicata e archiviata.",
       "create": "Nuova valutazione",
+      "createWithAi": "New with AI",
+      "aiPicker": {
+        "title": "New AI assessment",
+        "description": "Choose the vacancy to preload role, area, and requirements in the wizard.",
+        "vacancyLabel": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "continue": "Continue to wizard",
+        "cancel": "Cancel",
+        "loadError": "We could not load vacancies.",
+        "emptyTitle": "No vacancies available",
+        "emptyDescription": "Create or publish a vacancy first to generate its AI assessment.",
+        "goToVacancies": "Go to vacancies",
+        "backToEvaluations": "Back to assessments",
+        "searchPlaceholder": "Search by role, company, area, or code…",
+        "companyFilter": "Filter by company",
+        "allCompanies": "All companies",
+        "resultsCount": "{count} vacancies",
+        "noMatches": "No vacancies match your search.",
+        "clearFilters": "Clear filters",
+        "closedBadge": "Closed",
+        "loadingVacancies": "Loading vacancies…"
+      },
       "search": "Cerca per titolo",
       "searchPlaceholder": "Nome della valutazione",
       "filters": {
@@ -792,7 +835,8 @@
         "true_false": "Vero o falso",
         "likert": "Likert",
         "numeric": "Numerica",
-        "open": "Aperta"
+        "open": "Aperta",
+        "short_text": "Short answer"
       },
       "duplicateTitle": "Copia di {title}",
       "confirmPublish": {
@@ -837,7 +881,16 @@
         "questions_required": "Aggiungi almeno una domanda prima di pubblicare.",
         "questions_incompatible": "Alcune domande sono incompatibili con la categoria.",
         "publish_integrity": "Impossibile pubblicare senza alterare le versioni esistenti.",
-        "scenario_error": "Impossibile completare l’azione."
+        "scenario_error": "Impossibile completare l’azione.",
+        "vacancy_closed": "La posizione è chiusa e non può essere collegata.",
+        "duplicate_link": "Esiste già un collegamento per quella versione e posizione.",
+        "forbidden": "Non hai i permessi per l'azienda di questa posizione.",
+        "ipip_locked": "Le domande di un test IPIP non possono essere modificate.",
+        "ipip_required": "Questa azione è disponibile solo per i test IPIP.",
+        "ipip_official_instructions_required": "Le istruzioni devono includere il blocco ufficiale.",
+        "ipip_duration_below_minimum": "La durata è inferiore al minimo consentito.",
+        "ai_unavailable": "Non siamo riusciti a generare il suggerimento. Riprova.",
+        "ai_invalid_response": "Non siamo riusciti a generare il suggerimento. Riprova."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -887,7 +940,15 @@
         "openVersions": "Vedi versioni",
         "questionCount": "{count} domande",
         "versionCaption": "Versione",
-        "linksCtaDescription": "I collegamenti si gestiscono da Collegamenti, associati a una posizione."
+        "linksCtaDescription": "I collegamenti si gestiscono da Collegamenti, associati a una posizione.",
+        "linksLoading": "Caricamento dei collegamenti…",
+        "linksErrorTitle": "Impossibile caricare i collegamenti",
+        "linksErrorDescription": "La valutazione è mostrata per intero; è fallito solo l'elenco delle posizioni collegate. Riprova.",
+        "linkedOn": "Collegata il {date}",
+        "linkedTo": "Collegata a {vacancy}",
+        "linkedToMany": "Collegata a {count} posizioni",
+        "linkAnotherVacancy": "Collega a un'altra posizione",
+        "linkedCtaDescription": "Questa valutazione è già collegata. Puoi aggiungerla a un'altra posizione se serve."
       },
       "candidatePreview": {
         "notice": "Anteprima per il personale. Così il candidato vedrà la prova. Non viene inviato alcun tentativo.",
@@ -1012,7 +1073,9 @@
           "confirmTitle": "Pubblica valutazione",
           "confirmDescription": "Si congela la versione {number}. Modificare dopo non altera questo snapshot.",
           "confirm": "Pubblica",
-          "cancel": "Annulla"
+          "cancel": "Annulla",
+          "vacancySummaryTitle": "Pronto per creare e collegare",
+          "vacancyNotice": "La valutazione verrà creata, pubblicata e collegata a questa posizione in un solo passaggio. Assegnarla ai candidati è un passaggio separato."
         },
         "clonePublished": {
           "title": "Crea bozza dalla versione pubblicata",
@@ -1024,7 +1087,8 @@
           "back": "Indietro",
           "next": "Avanti",
           "save": "Salva",
-          "saving": "Salvataggio…"
+          "saving": "Salvataggio…",
+          "createAndLink": "Crea e collega"
         },
         "toasts": {
           "saved": "Valutazione salvata.",
@@ -1068,7 +1132,8 @@
         "true_false": "Vero o falso",
         "likert": "Likert",
         "numeric": "Numerica",
-        "open": "Aperta"
+        "open": "Aperta",
+        "short_text": "Short answer"
       },
       "table": {
         "prompt": "Testo",
@@ -1108,13 +1173,18 @@
         "rubric": "Rubrica",
         "moveUp": "Sposta su l’opzione {index}",
         "moveDown": "Sposta giù l’opzione {index}",
-        "removeOption": "Rimuovi l’opzione {index}"
+        "removeOption": "Rimuovi l’opzione {index}",
+        "acceptedAnswers": "Accepted answers",
+        "acceptedAnswer": "Accepted answer {index}",
+        "addAcceptedAnswer": "Add accepted answer",
+        "removeAcceptedAnswer": "Remove accepted answer {index}"
       },
       "hints": {
         "multipleChoiceScoring": "Il punteggio è tutto o niente: i punti solo se si selezionano tutte le opzioni corrette e nessuna errata.",
         "likertScale": "La scala Likert è fissa da 1 a 5. Non ci sono risposta corretta né punti.",
         "numericDemo": "La tolleranza definisce il margine accettato rispetto al valore atteso.",
-        "openReview": "Le risposte aperte richiedono revisione manuale nella coda di revisione."
+        "openReview": "Le risposte aperte richiedono revisione manuale nella coda di revisione.",
+        "shortTextScoring": "Graded automatically: it is correct when it matches an accepted answer, ignoring case, accents and spaces."
       },
       "validation": {
         "promptRequired": "Inserisci un testo.",
@@ -1127,7 +1197,8 @@
         "dimensionRequired": "Indica la dimensione dell’item.",
         "expectedRequired": "Indica la risposta numerica attesa.",
         "toleranceRange": "La tolleranza deve essere zero o un numero positivo.",
-        "rubricRequired": "Inserisci la rubrica di valutazione."
+        "rubricRequired": "Inserisci la rubrica di valutazione.",
+        "acceptedAnswersRequired": "Add at least one accepted answer."
       },
       "preview": {
         "title": "Anteprima candidato",
@@ -1180,20 +1251,85 @@
         "missingTestDescription": "Apri la banca da una valutazione selezionata per creare o modificare domande."
       }
     },
+    "ipipCatalog": {
+      "title": "Catalogo IPIP",
+      "description": "Strumenti psicometrici versionati dell’International Personality Item Pool. Solo lettura.",
+      "table": {
+        "code": "Codice",
+        "name": "Nome",
+        "latestVersion": "Ultima versione pubblicata",
+        "versionCount": "Versioni",
+        "openInstrument": "Vedi versioni di {name}",
+        "versionLabel": "Versione",
+        "status": "Stato",
+        "itemCount": "Item",
+        "publishedAt": "Pubblicata",
+        "contentHash": "Hash",
+        "materialized": "Materializzata",
+        "openVersion": "Vedi dettaglio di {label}",
+        "scale": "Scala",
+        "itemCode": "Codice",
+        "prompt": "Enunciato",
+        "weight": "Peso",
+        "reverseScored": "Punteggio",
+        "expectedItems": "Item attesi"
+      },
+      "status": {
+        "Draft": "Bozza",
+        "Published": "Pubblicata",
+        "Retired": "Ritirata"
+      },
+      "labels": {
+        "unpublished": "Non pubblicata",
+        "noDate": "Senza data",
+        "materializedYes": "Materializzata",
+        "materializedNo": "Non materializzata",
+        "instructions": "Istruzioni",
+        "scaleRange": "Scala Likert {min}–{max}",
+        "scalesTitle": "Scale",
+        "itemsTitle": "Item",
+        "reversed": "Invertito",
+        "notReversed": "Diretto",
+        "ungroupedScale": "Senza scala",
+        "backToInstruments": "Torna agli strumenti",
+        "backToVersions": "Torna alle versioni",
+        "instrumentMeta": "{code} · {count, plural, one {# versione} other {# versioni}}"
+      },
+      "states": {
+        "loading": "Caricamento del catalogo…",
+        "emptyTitle": "Nessuno strumento",
+        "emptyDescription": "Non ci sono ancora strumenti nel catalogo. Quando il team ne pubblicherà uno, comparirà qui.",
+        "emptyVersionsTitle": "Nessuna versione",
+        "emptyVersionsDescription": "Questo strumento non ha ancora versioni.",
+        "errorTitle": "Impossibile caricare il catalogo",
+        "errorDescription": "Si è verificato un problema durante il recupero dei dati. Riprova.",
+        "retry": "Riprova",
+        "notFoundInstrumentTitle": "Strumento non trovato",
+        "notFoundInstrumentDescription": "Non esiste uno strumento con questo identificatore oppure non hai accesso.",
+        "notFoundVersionTitle": "Versione non trovata",
+        "notFoundVersionDescription": "Non esiste una versione con questo identificatore oppure non hai accesso."
+      }
+    },
     "links": {
       "title": "Collegamenti",
       "description": "Associa una versione pubblicata a una posizione aperta. Collegare non assegna candidati e non invia inviti.",
       "form": {
         "title": "Nuovo collegamento",
+        "openCreate": "Nuovo collegamento",
         "version": "Versione pubblicata",
         "versionPlaceholder": "Seleziona una versione",
         "vacancy": "Posizione",
         "vacancyPlaceholder": "Seleziona una posizione",
         "companySummary": "Azienda: {company}",
         "companyEmpty": "Seleziona una posizione per vedere l'azienda.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Posizioni non disponibili: {list}.",
         "excludedVacancyItem": "{title} (chiusa)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# posizione chiusa} other {# posizioni chiuse}}",
+        "closedListLabel": "Posizioni chiuse",
+        "noOptions": "Nessuna corrispondenza",
+        "openOptions": "Apri opzioni",
         "submit": "Collega"
       },
       "validation": {
@@ -1210,6 +1346,11 @@
         "status": "Stato",
         "statusActive": "Attivo",
         "statusInactive": "Inattivo",
+        "statusAll": "Tutti",
+        "searchLabel": "Cerca",
+        "searchPlaceholder": "Valutazione, posizione o azienda",
+        "statusFilterLabel": "Stato",
+        "clearFilters": "Cancella filtri",
         "linkedAt": "Data",
         "actions": "Azioni",
         "deactivate": "Disattiva",
@@ -1249,12 +1390,14 @@
         "errorDescription": "Impossibile caricare il catalogo. Riprova.",
         "retry": "Riprova",
         "listEmptyTitle": "Nessun collegamento",
-        "listEmptyDescription": "Non ci sono ancora versioni collegate a posizioni."
+        "listEmptyDescription": "Non ci sono ancora versioni collegate a posizioni.",
+        "filterEmptyTitle": "Nessuna corrispondenza",
+        "filterEmptyDescription": "Nessun collegamento soddisfa i filtri. Modifica o cancella i filtri."
       }
     },
     "assignments": {
       "title": "Assegnazioni",
-      "description": "Assegna una versione collegata alle candidature attive della posizione. Nella demo non vengono inviate e-mail.",
+      "description": "Scegli un collegamento vacante–valutazione e assegna il test ai candidati nella fase di valutazione.",
       "backToRrhh": "Indietro",
       "backToRrhhAria": "Torna alle Risorse umane",
       "form": {
@@ -1270,7 +1413,7 @@
         "excludedListSeparator": "; ",
         "noActiveLinks": "Questa posizione non ha versioni con collegamento attivo. Collega prima una prova pubblicata.",
         "expiresAt": "Scade il",
-        "expiresHint": "Valore demo: {days} giorni dall’orologio simulato.",
+        "expiresHint": "Predefinito: {days} giorni da oggi.",
         "attempts": "Tentativi consentiti",
         "submit": "Assegna selezionati"
       },
@@ -1278,11 +1421,11 @@
         "vacancyRequired": "Seleziona una posizione aperta.",
         "versionRequired": "Seleziona una versione con collegamento attivo.",
         "selectionRequired": "Seleziona almeno un candidato idoneo.",
-        "expiresInvalid": "La data di scadenza non può essere precedente a oggi nella demo.",
+        "expiresInvalid": "La data di scadenza non può essere precedente a oggi.",
         "attemptsInvalid": "I tentativi devono essere un intero maggiore o uguale a 1."
       },
       "candidates": {
-        "title": "Candidature della posizione",
+        "title": "Candidati nella fase di valutazione",
         "select": "Seleziona",
         "selectAria": "Seleziona {name}",
         "name": "Candidato",
@@ -1307,41 +1450,68 @@
       "preview": {
         "title": "Anteprima destinatari",
         "summary": "{version} · {vacancy} · scade {expires} · {attempts, plural, one {# tentativo} other {# tentativi}}",
-        "noEmail": "Non verrà inviata alcuna e-mail. Viene creata solo l’assegnazione demo."
+        "noEmail": "Non verrà inviata alcuna email alla creazione dell’assegnazione."
       },
       "confirm": {
         "title": "Conferma assegnazione",
-        "description": "Assegnerai {count, plural, one {# candidato} other {# candidati}} a {version} su {vacancy}. Scade il {expires}. Tentativi: {attempts}. Non verranno inviate e-mail.",
+        "description": "Assegnerai {count, plural, one {# candidato} other {# candidati}} a {version} su {vacancy}. Scade il {expires}. Tentativi: {attempts}. Non verranno inviate email.",
         "confirm": "Assegna",
         "cancel": "Annulla"
       },
       "toasts": {
-        "assigned": "{count, plural, one {# assegnazione creata in modalità demo.} other {# assegnazioni create in modalità demo.}}",
+        "assigned": "{count, plural, one {# assegnazione creata.} other {# assegnazioni create.}}",
         "rejected": "Non è stata creata alcuna assegnazione. {details}",
         "failureItem": "{name}: {reason}",
         "failureSeparator": "; "
       },
       "errors": {
-        "generic": "Impossibile completare l’azione demo.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
-        "link_missing": "Non esiste un collegamento attivo per quella versione e posizione."
+        "generic": "Impossibile completare l’azione.",
+        "scenario_error": "Impossibile caricare le assegnazioni.",
+        "link_missing": "Non esiste un collegamento attivo per quella versione e vacante.",
+        "not_found": "La risorsa richiesta non è stata trovata.",
+        "assignment_batch_rejected": "Non è stata creata alcuna assegnazione. Controlla i candidati selezionati.",
+        "vacancy_closed": "La vacante è chiusa e non può essere assegnata.",
+        "version_not_published": "Si possono assegnare solo versioni pubblicate.",
+        "test_not_published": "Si possono assegnare solo valutazioni pubblicate.",
+        "selection_required": "Seleziona almeno un candidato idoneo.",
+        "expires_invalid": "La data di scadenza non è valida.",
+        "attempts_invalid": "I tentativi devono essere un intero maggiore o uguale a 1."
       },
       "states": {
         "loading": "Caricamento assegnazioni…",
-        "emptyTitle": "Nessun dato demo",
-        "emptyDescription": "Lo scenario simulato è vuoto. Ripristina i dati demo per continuare.",
+        "emptyTitle": "Nessun dato",
+        "emptyDescription": "Non ci sono ancora collegamenti tecnici disponibili.",
         "errorTitle": "Impossibile caricare le assegnazioni",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
+        "errorDescription": "Impossibile caricare il catalogo. Riprova.",
         "retry": "Riprova",
-        "selectPromptTitle": "Scegli posizione e versione",
-        "selectPromptDescription": "Seleziona una posizione aperta e una versione con collegamento attivo per vedere le candidature idonee.",
-        "noApplicationsTitle": "Nessuna candidatura",
-        "noApplicationsDescription": "Non ci sono candidature per questa posizione nella demo."
+        "listEmptyTitle": "Nessun collegamento tecnico",
+        "listEmptyDescription": "Collega una valutazione tecnica pubblicata a una vacante prima di assegnare i candidati.",
+        "noEvaluationCandidatesTitle": "Nessun candidato in valutazione",
+        "noEvaluationCandidatesDescription": "Non ci sono candidature nella fase di valutazione per questa vacante."
+      },
+      "list": {
+        "title": "Collegamenti vacante–valutazione",
+        "test": "Valutazione",
+        "version": "Versione",
+        "versionValue": "v{number}",
+        "vacancy": "Vacante",
+        "company": "Azienda",
+        "status": "Stato",
+        "statusActive": "Attivo",
+        "statusInactive": "Inattivo",
+        "linkedAt": "Collegato",
+        "actions": "Azioni",
+        "assign": "Assegna"
+      },
+      "modal": {
+        "title": "Nuova assegnazione",
+        "description": "{version} · {vacancy}",
+        "close": "Chiudi"
       }
     },
     "tracking": {
       "title": "Monitoraggio",
-      "description": "Consulta lo stato delle assegnazioni e gestisci scadenze o nuovi tentativi in modalità dimostrazione.",
+      "description": "Consulta lo stato delle assegnazioni e gestisci scadenze o nuovi tentativi.",
       "search": "Cerca",
       "searchPlaceholder": "Candidato, posizione o valutazione",
       "filters": {
@@ -1378,42 +1548,95 @@
         "remind": "Promemoria",
         "cancel": "Annulla",
         "extend": "Prolunga scadenza",
-        "retry": "Autorizza nuovo tentativo"
+        "retry": "Autorizza nuovo tentativo",
+        "resume": "Consenti la ripresa"
       },
       "detail": {
         "title": "Monitoraggio di {name}",
         "titleFallback": "Dettaglio assegnazione",
+        "subtitle": "{vacancy} · {version}",
         "close": "Chiudi",
         "vacancy": "Posizione",
         "version": "Versione",
         "assignedAt": "Assegnata",
         "expiresAt": "Scade",
+        "submittedAt": "Consegnata",
         "attempts": "Tentativi",
         "attemptsValue": "{used} di {allowed}",
         "status": "Stato",
+        "scoreHeading": "Punteggio",
+        "scoreEmpty": "Non ancora valutato",
+        "tabsAria": "Sezioni del monitoraggio",
+        "tabs": {
+          "results": "Risultati",
+          "timeline": "Cronologia"
+        },
         "applicationInactive": "La candidatura non è più attiva. Puoi annullare solo se lo stato lo consente.",
         "applicationFinal": "La candidatura è in uno stato finale. Puoi annullare solo se lo stato lo consente.",
         "extendDate": "Nuova data di scadenza",
-        "extendHint": "La data deve essere successiva all’orologio della demo.",
-        "simulateFailure": "Simula errore dell’operazione",
-        "openCandidate": "Apri esperienza candidato",
+        "extendHint": "La data deve essere successiva a oggi.",
         "openReview": "Apri revisione manuale",
         "openResult": "Vedi risultato"
       },
+      "results": {
+        "hide": "Nascondi risultato",
+        "loading": "Caricamento risultati…",
+        "errorGeneric": "Impossibile caricare i risultati. Riprova.",
+        "retry": "Riprova",
+        "title": "Risultati della valutazione",
+        "noAssignmentTitle": "Nessuna prova assegnata",
+        "versionLabel": "Versione {version}",
+        "statusLabel": "Stato",
+        "assignedAt": "Assegnata: {date}",
+        "expiresAt": "Scade: {date}",
+        "submittedAt": "Consegnata: {date}",
+        "pendingHint": "Il candidato non ha ancora completato la prova. Punteggio e risposte compariranno qui dopo l’invio.",
+        "scoreLabel": "Punteggio {score} / {maxScore}",
+        "questionsAria": "Risposte della valutazione",
+        "selectedAnswer": "Risposta scelta",
+        "correctAnswer": "Risposta corretta",
+        "emptyValue": "—",
+        "outcomes": {
+          "not_assigned": "Non assegnata",
+          "not_started": "Da avviare",
+          "in_progress": "In corso",
+          "expired": "Scaduta",
+          "cancelled": "Annullata",
+          "completed": "Completata"
+        },
+        "verdicts": {
+          "correct": "Corretta",
+          "incorrect": "Errata",
+          "unanswered": "Senza risposta",
+          "not_applicable": "Senza verdetto automatico"
+        }
+      },
       "timeline": {
         "title": "Cronologia",
-        "empty": "Non ci sono ancora azioni registrate nella demo.",
+        "empty": "Non ci sono ancora eventi registrati per questa assegnazione.",
         "kind": {
-          "reminded": "Promemoria simulato",
+          "reminded": "Promemoria inviato",
           "cancelled": "Assegnazione annullata",
-          "extended": "Scadenza prolungata",
+          "extended": "Scadenza estesa",
           "retried": "Nuovo tentativo autorizzato",
-          "reviewed": "Revisione manuale completata"
+          "reviewed": "Revisione manuale completata",
+          "created": "Assegnazione creata",
+          "expired": "Assegnazione scaduta",
+          "started": "Sessione avviata",
+          "submitted": "Risposte inviate",
+          "attempt_authorized": "Tentativo autorizzato",
+          "answer_reviewed": "Risposta revisionata",
+          "scored": "Valutazione punteggiata",
+          "unknown": "Evento registrato",
+          "timed_out": "Il tempo è scaduto",
+          "resume_granted": "Le risorse umane hanno consentito la ripresa",
+          "resumed": "Il candidato ha ripreso",
+          "auto_submitted": "Inviata automaticamente"
         }
       },
       "confirm": {
         "cancelTitle": "Annulla assegnazione",
-        "cancelDescription": "Stai per annullare l’assegnazione di {name}. La riga resta nella demo.",
+        "cancelDescription": "Stai per annullare l’assegnazione di {name}. La riga resta nell’elenco.",
         "cancelConfirm": "Annulla assegnazione",
         "extendTitle": "Prolunga scadenza",
         "extendDescription": "Stai per prolungare la scadenza di {name} al {date}. Se era scaduta, torna in attesa.",
@@ -1421,19 +1644,18 @@
         "dismiss": "Indietro"
       },
       "toasts": {
-        "reminded": "Promemoria registrato in modalità dimostrazione. Non è stata inviata alcuna e-mail.",
-        "cancelled": "Assegnazione annullata in modalità dimostrazione.",
-        "extended": "Scadenza prolungata in modalità dimostrazione.",
-        "retried": "Nuovo tentativo autorizzato in modalità dimostrazione.",
-        "simulatedFailure": "L’operazione è fallita in modo simulato. Non è stata applicata alcuna modifica."
+        "reminded": "Promemoria inviato.",
+        "cancelled": "Assegnazione annullata.",
+        "extended": "Scadenza estesa.",
+        "retried": "Nuovo tentativo autorizzato."
       },
       "errors": {
-        "generic": "Non è stato possibile completare l’azione di dimostrazione.",
+        "generic": "Non è stato possibile completare l’azione.",
         "not_found": "Assegnazione non trovata.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
         "action_not_allowed": "Questa azione non è disponibile nello stato attuale.",
         "application_closed": "La candidatura è chiusa per questa azione.",
-        "invalid_expires_at": "La data di scadenza non è valida nella demo."
+        "invalid_expires_at": "La data di scadenza non è valida.",
+        "forbidden": "Non hai i permessi per eseguire questa azione."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -1446,22 +1668,92 @@
       },
       "states": {
         "loading": "Caricamento del monitoraggio…",
-        "emptyTitle": "Nessun dato di dimostrazione",
-        "emptyDescription": "Lo scenario simulato è vuoto. Reimposta i dati di dimostrazione per continuare.",
+        "emptyTitle": "Nessuna assegnazione",
+        "emptyDescription": "Quando assegnerai valutazioni tecniche, appariranno qui per il monitoraggio.",
         "errorTitle": "Impossibile caricare il monitoraggio",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
+        "errorDescription": "Impossibile caricare il monitoraggio. Riprova.",
         "retry": "Riprova",
         "filterEmptyTitle": "Nessuna corrispondenza",
         "filterEmptyDescription": "Nessuna assegnazione soddisfa i filtri. Modifica o cancella i filtri."
+      },
+      "resume": {
+        "title": "Consenti la ripresa",
+        "loading": "Caricamento…",
+        "cancel": "Annulla",
+        "close": "Chiudi",
+        "confirm": "Consenti la ripresa",
+        "retry": "Riprova",
+        "pending": "Gli mancavano {pending} domande su {total}.",
+        "minutes": "Minuti per continuare",
+        "minutesHelp": "Consigliato: {suggested} min (proporzionale ai {duration} min del test)",
+        "sendEmail": "Invia il link via e-mail",
+        "reasons": {
+          "not_timed_out": "Il tentativo non si è interrotto per il tempo",
+          "no_pending_questions": "Non ci sono più domande a cui rispondere",
+          "resume_limit_reached": "La ripresa consentita è già stata usata per questo tentativo",
+          "resume_pending": "C'è già una ripresa in sospeso",
+          "application_closed": "La candidatura o la posizione è chiusa",
+          "no_time_limit": "Il test non ha un limite di tempo",
+          "no_attempt": "Il candidato non ha ancora iniziato il test",
+          "unknown": "Non è possibile riprendere questo tentativo"
+        },
+        "errors": {
+          "load": "Impossibile caricare le informazioni sulla ripresa.",
+          "generic": "Impossibile consentire la ripresa. Riprova."
+        },
+        "done": {
+          "emailed": "È stato richiesto l'invio del link via e-mail al candidato. Puoi anche copiarlo:",
+          "noEmail": "Ripresa concessa. Copia il link e condividilo con il candidato:",
+          "linkLabel": "Link per riprendere",
+          "copy": "Copia",
+          "copied": "Copiato",
+          "oldLink": "Il link precedente non funziona più."
+        }
       }
     },
     "review": {
+      "ai": {
+        "heading": "Valutazione con IA",
+        "forRecruiters": "Solo per HR: il candidato non la vede mai.",
+        "queue": {
+          "queued": "In coda per l'IA",
+          "running": "Valutazione con IA…",
+          "completed": "Valutata con IA",
+          "failed": "L'IA non ha potuto valutare tutto"
+        },
+        "status": {
+          "accepted": "Accettata dall'IA",
+          "needs_review": "Richiede la tua revisione",
+          "not_graded": "Non valutata dall'IA"
+        },
+        "suggests": "Suggerisce {points} su {max} punti",
+        "suggestsNoMax": "Suggerisce {points} punti",
+        "confidence": "Affidabilità {percent} %",
+        "reasons": {
+          "empty_answer": "La risposta è vuota.",
+          "low_confidence": "L'IA non è sicura di questo punteggio.",
+          "model_flagged": "L'IA ha segnalato questa risposta per la revisione.",
+          "ai_unavailable": "L'IA non era disponibile.",
+          "ai_invalid_response": "L'IA ha restituito una risposta non valida.",
+          "missing_rubric": "La domanda non ha una rubrica.",
+          "disabled": "La valutazione con IA è disattivata."
+        },
+        "justification": "Motivazione",
+        "criteria": "Criteri",
+        "met": {
+          "met": "Soddisfatto",
+          "partial": "Parzialmente soddisfatto",
+          "not_met": "Non soddisfatto"
+        },
+        "countsNote": "Questo punteggio conta già. Se inserisci dei punti, diventa il tuo punteggio manuale.",
+        "manualNote": "Il tuo punteggio manuale sostituisce il suggerimento dell'IA.",
+        "use": "Usa il suggerimento ({points})"
+      },
       "title": "Revisione manuale",
-      "description": "Valuta le risposte aperte in attesa con la rubrica della dimostrazione.",
+      "description": "Valuta le risposte aperte dei tentativi inviati.",
       "pendingCount": "{count, plural, one {# in attesa} other {# in attesa}}",
-      "filteredCount": "{count, plural, one {# visibile} other {# visibili}}",
       "search": "Cerca",
-      "searchPlaceholder": "Candidato o posizione",
+      "searchPlaceholder": "Candidato, e-mail o posizione",
       "filters": {
         "title": "Filtri",
         "toggle": "Filtri",
@@ -1477,7 +1769,10 @@
         "openQuestions": "Aperte",
         "completedAt": "Inviata",
         "actions": "Azioni",
-        "open": "Revisiona"
+        "open": "Revisiona",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Tentativo {n}",
+        "lockedBy": "In revisione da {name}"
       },
       "detail": {
         "title": "Revisione di {name}",
@@ -1491,15 +1786,23 @@
         "rubric": "Rubrica",
         "maxPoints": "Massimo: {max} punti",
         "points": "Punti assegnati",
-        "pointsHint": "Intero da 0 a {max}.",
+        "pointsHint": "Numero tra 0 e {max}.",
         "notes": "Osservazioni (facoltativo)",
         "save": "Salva",
         "saving": "Salvataggio…",
-        "finish": "Termina revisione"
+        "finish": "Termina revisione",
+        "progress": "{graded}/{open} valutate",
+        "lastSaved": "Ultimo salvataggio di {name}, {at}",
+        "reviewed": "Rivista",
+        "remaining": "{count, plural, one {Manca # da valutare} other {Mancano # da valutare}}",
+        "reopen": "Riapri",
+        "reopening": "Riapertura…",
+        "finalizedNotice": "Questa revisione è finalizzata. Riaprila per modificarla.",
+        "missing": "Questa risposta deve ancora essere valutata.",
+        "notesHint": "Interno, mai mostrato al candidato. Massimo {max} caratteri."
       },
       "validation": {
-        "pointsRequired": "Indica i punti assegnati.",
-        "pointsInvalid": "Usa un intero da 0 a {max}."
+        "pointsInvalid": "Usa un numero tra 0 e {max}."
       },
       "confirm": {
         "finishTitle": "Termina revisione",
@@ -1508,30 +1811,25 @@
         "dismiss": "Indietro"
       },
       "toasts": {
-        "saved": "Bozza di revisione salvata in modalità dimostrazione.",
-        "finished": "Revisione terminata in modalità dimostrazione.",
-        "validationFailed": "Correggi i punti non validi prima di continuare."
+        "saved": "Bozza di revisione salvata.",
+        "finished": "Revisione finalizzata.",
+        "reopened": "Revisione riaperta.",
+        "validationFailed": "Correggi i campi non validi prima di continuare."
       },
       "errors": {
-        "generic": "Non è stato possibile completare l’azione di dimostrazione.",
-        "not_found": "Revisione non trovata.",
-        "scenario_error": "Il servizio simulato ha restituito un errore.",
-        "action_not_allowed": "Questa azione non è disponibile nello stato attuale.",
-        "invalid_points": "I punti indicati non sono validi."
+        "generic": "Impossibile completare l'azione.",
+        "not_found": "Revisione non trovata."
       },
       "states": {
         "loading": "Caricamento della coda di revisione…",
-        "emptyTitle": "Nessun dato di dimostrazione",
-        "emptyDescription": "Lo scenario simulato è vuoto. Reimposta i dati di dimostrazione per continuare.",
         "queueEmptyTitle": "Niente in attesa di revisione",
-        "queueEmptyDescription": "Non ci sono risultati con risposte aperte in attesa nella demo.",
+        "queueEmptyDescription": "Nessun tentativo con risposte aperte in sospeso.",
         "filterEmptyTitle": "Nessuna corrispondenza",
-        "filterEmptyDescription": "Nessuna riga soddisfa i filtri. Modificali o puliscili.",
+        "filterEmptyDescription": "Nessun tentativo corrisponde ai filtri. Modificali o cancellali.",
         "errorTitle": "Impossibile caricare la revisione",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova",
         "notFoundTitle": "Revisione non disponibile",
-        "notFoundDescription": "Questa assegnazione non è in coda di revisione o è già stata valutata."
+        "notFoundDescription": "Questo tentativo non esiste o non hai accesso."
       }
     },
     "results": {
@@ -1640,7 +1938,7 @@
         "errorTitle": "Impossibile caricare i risultati",
         "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
         "retry": "Riprova",
-        "notFoundTitle": "Risultato non disponibile",
+        "notFoundTitle": "Risultato non trovato",
         "notFoundDescription": "Questa assegnazione non esiste o non è ancora completata nella dimostrazione."
       }
     },
@@ -1749,7 +2047,6 @@
         "durationValue": "{minutes} minuti",
         "expires": "Scadenza assegnazione",
         "instructions": "Istruzioni",
-        "privacy": "Modalità dimostrazione: le risposte sono salvate solo in questa sessione locale simulata. Non vengono inviate a un server e non servono per decisioni di assunzione.",
         "start": "Inizia",
         "resume": "Continua"
       },
@@ -1759,9 +2056,7 @@
         "prev": "Precedente",
         "next": "Successiva",
         "submit": "Invia valutazione",
-        "required": "Rispondi a questa domanda prima di continuare.",
-        "saveFailed": "Non è stato possibile salvare le risposte nella demo. Riprova.",
-        "submitFailed": "Non è stato possibile inviare la valutazione nella demo."
+        "required": "Rispondi a questa domanda prima di continuare."
       },
       "question": {
         "optionsAria": "Opzioni di risposta",
@@ -1770,57 +2065,1232 @@
         "trueLabel": "Vero",
         "falseLabel": "Falso",
         "numericLabel": "La tua risposta numerica",
-        "openLabel": "La tua risposta"
-      },
-      "confirm": {
-        "title": "Invia valutazione",
-        "description": "Stai per inviare le risposte in modalità dimostrazione. Non vedrai punteggi né soluzioni al termine.",
-        "submit": "Invia",
-        "cancel": "Continua a rispondere"
-      },
-      "done": {
-        "title": "Valutazione inviata",
-        "description": "Le risposte sono state registrate nella demo. Il risultato non viene mostrato al candidato."
-      },
-      "blocked": {
-        "invalid": {
-          "title": "Link non valido",
-          "description": "Non abbiamo trovato un’assegnazione demo per questo link."
-        },
-        "applicationClosed": {
-          "title": "Candidatura chiusa",
-          "description": "Questa candidatura non è più attiva. Non puoi svolgere questa valutazione."
-        },
-        "cancelled": {
-          "title": "Assegnazione annullata",
-          "description": "Questa assegnazione è stata annullata nella demo."
-        },
-        "expired": {
-          "title": "Assegnazione scaduta",
-          "description": "Il termine di questa assegnazione è scaduto."
-        },
-        "timeUp": {
-          "title": "Tempo scaduto",
-          "description": "Il tempo di questa sessione è terminato. Non puoi inviare altre risposte."
-        },
-        "attemptsExhausted": {
-          "title": "Tentativi esauriti",
-          "description": "Hai usato tutti i tentativi consentiti per questa assegnazione."
-        }
-      },
-      "demo": {
-        "simulateSaveFailure": "Simula errore di salvataggio",
-        "simulateTimeUp": "Simula tempo scaduto"
+        "openLabel": "La tua risposta",
+        "shortTextCounter": "{count} / {max}"
       },
       "actions": {
-        "back": "Indietro",
-        "exit": "Esci al monitoraggio"
+        "back": "Indietro"
+      }
+    },
+    "resultsComparison": {
+      "technicalSummary": {
+        "title": "Riepilogo IA per HR",
+        "aiLabel": "Generato dall'IA, da verificare",
+        "empty": "Genera un riepilogo di questo risultato a supporto del colloquio.",
+        "generate": "Genera riepilogo IA",
+        "generating": "Generazione del riepilogo… può richiedere alcuni secondi",
+        "regenerate": "Rigenera",
+        "regenerateConfirm": "Verrà generato un nuovo riepilogo che sostituirà quello attuale. Continuare?",
+        "confirm": "Continua",
+        "cancel": "Annulla",
+        "retry": "Riprova",
+        "finishReview": "Termina la revisione per generare il riepilogo",
+        "overview": "Riepilogo",
+        "explore": "Competenze da verificare nel colloquio",
+        "strengths": "Punti di forza",
+        "questions": "Domande tecniche per il colloquio",
+        "footer": "Riepilogo generato dall'IA a partire dal risultato. Verificalo prima di prendere qualsiasi decisione. Non modifica il punteggio né lo stato del candidato.",
+        "generatedAt": "Generato il {date}",
+        "errors": {
+          "not_found": "La valutazione non è stata trovata o non hai accesso.",
+          "conflict": "Il risultato non è ancora definitivo. Termina la revisione per generare il riepilogo.",
+          "ai_failed": "L'IA non è riuscita a scrivere il riepilogo. Riprova.",
+          "generic": "Impossibile generare il riepilogo. Riprova."
+        },
+        "integrity": {
+          "title": "Integrità",
+          "disclaimer": "I segnali sono informativi e da soli non provano come è stato svolto il test.",
+          "timelineButton": "Vedi cronologia dettagliata",
+          "flagged": "Segnalata",
+          "table": {
+            "caption": "Segnali di integrità per domanda",
+            "question": "Domanda",
+            "questionNumber": "Domanda {order}",
+            "points": "Punti",
+            "away": "Tempo fuori",
+            "copies": "Copiati",
+            "pastes": "Incollati",
+            "pastedShare": "% incollato",
+            "awayValue": "{count, plural, one {# volta} other {# volte}} · {duration}",
+            "pastesValue": "{count, plural, one {# volta} other {# volte}} ({chars} car.)"
+          }
+        }
+      },
+      "title": "Risultati",
+      "description": "Confronta i risultati dei candidati in un test tecnico o psicometrico.",
+      "filters": {
+        "title": "Filtri",
+        "toggle": "Filtri",
+        "regionLabel": "Filtri di confronto",
+        "test": "Test",
+        "testPlaceholder": "Seleziona un test",
+        "noTests": "Nessun test disponibile.",
+        "vacancy": "Posizione",
+        "vacancyPlaceholder": "Seleziona una posizione",
+        "version": "Versione",
+        "versionPlaceholder": "Seleziona una versione",
+        "versionValue": "Versione {version}",
+        "versionInactive": "Versione {version} (collegamento inattivo)"
+      },
+      "candidates": {
+        "title": "Candidati",
+        "mode": {
+          "manual": "Scegli candidati",
+          "all": "Tutti",
+          "top": "Seleziona un intervallo"
+        },
+        "orderBy": "Ordina per",
+        "order": {
+          "score_desc": "Punteggio più alto",
+          "score_asc": "Punteggio più basso",
+          "name_asc": "Nome A-Z",
+          "name_desc": "Nome Z-A",
+          "date_desc": "Data (più recente)"
+        },
+        "topLabel": "Mostra i candidati da 1 a…",
+        "topInvalid": "Inserisci un numero intero maggiore o uguale a 1.",
+        "search": "Cerca candidato",
+        "searchPlaceholder": "Nome del candidato",
+        "selectedCount": "{count, plural, one {# candidato selezionato} other {# candidati selezionati}}",
+        "clearSelection": "Rimuovi selezione",
+        "optionsTruncated": "Ci sono più candidati di quelli elencabili. Usa la ricerca.",
+        "listLabel": "Candidati che hanno inviato il test",
+        "loading": "Caricamento dei candidati…",
+        "noOptions": "Nessun candidato ha inviato questo test.",
+        "rangeHint": "Mostra i candidati da 1 a {count} nell’ordine scelto. Con «Punteggio più alto» sono i migliori {count}.",
+        "multi": {
+          "label": "Candidati",
+          "placeholder": "Seleziona uno o più candidati",
+          "searchPlaceholder": "Cerca per nome…",
+          "selectVisible": "Seleziona i visibili",
+          "more": "+{count} altri",
+          "remove": "Rimuovi {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidato} other {# candidati}} · Media: {average} · Migliore: {best} · Da revisionare: {pending}"
+      },
+      "chart": {
+        "title": "Miglior tentativo per candidato",
+        "ariaLabel": "{count, plural, one {# Grafico a barre con il miglior punteggio di # candidato} other {# Grafico a barre con il miglior punteggio di # candidati}}",
+        "attempts": "{count, plural, one {# tentativo} other {# tentativi}}",
+        "provisionalLegend": "Ci sono risposte aperte non valutate; il punteggio può aumentare.",
+        "tooltipScore": "Punteggio: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Inviato: {date}",
+        "tooltipVersion": "Versione {version}"
+      },
+      "table": {
+        "title": "Dettaglio",
+        "columns": {
+          "candidateName": "Candidato",
+          "bestScorePercent": "Miglior %",
+          "rawScore": "Punteggio",
+          "attempts": "Tentativi",
+          "versionNumber": "Versione",
+          "bestSubmittedAt": "Data",
+          "status": "Stato"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Valutato",
+          "pending_review": "Da revisionare"
+        }
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Dimensione pagina",
+        "regionAria": "Paginazione del dettaglio",
+        "summary": "Pagina {page} di {totalPages}",
+        "prev": "Precedente",
+        "next": "Successivo",
+        "count": "{count, plural, one {# candidato} other {# candidati}}"
+      },
+      "notices": {
+        "truncated": "Visualizzati {shown} di {total} candidati. Affina i filtri per vedere gli altri.",
+        "otherVersion": "{count, plural, one {# candidato ha svolto} other {# candidati hanno svolto}} un’altra versione di questo test."
       },
       "states": {
-        "loading": "Caricamento esperienza candidato…",
-        "errorTitle": "Impossibile caricare la demo",
-        "errorDescription": "Il servizio simulato ha restituito un errore. Riprova.",
+        "selectTest": "Seleziona un test per iniziare.",
+        "selectVacancy": "Seleziona una posizione e una versione per vedere i risultati.",
+        "selectCandidates": "Scegli almeno un candidato da confrontare.",
+        "invalidTop": "Indica quanti candidati mostrare (1 o più).",
+        "noLinks": "Questo test non è collegato a nessuna posizione.",
+        "noItems": "Nessun candidato ha inviato questo test.",
+        "loading": "Caricamento dei risultati…"
+      },
+      "errors": {
+        "title": "Impossibile caricare i risultati",
+        "generic": "Si è verificato un errore. Riprova.",
         "retry": "Riprova"
+      },
+      "detail": {
+        "title": "Risultato di {name}",
+        "attempt": "Tentativo {number}",
+        "consentAccepted": "Consenso accettato il {date} ({version})",
+        "consentMissing": "Nessun consenso registrato",
+        "scoring": {
+          "scored": "Valutato",
+          "pending_review": "Da revisionare",
+          "other": "In corso"
+        },
+        "score": "Punteggio: {raw} / {max}",
+        "noSessions": "Questo candidato non ha tentativi inviati.",
+        "noOpenAnswers": "Questo tentativo non ha risposte aperte.",
+        "noAnswerText": "Nessuna risposta",
+        "reviewed": "Valutata",
+        "notReviewed": "Non valutata",
+        "awardedPoints": "Punti assegnati: {points} / {max}",
+        "aiAwardedPoints": "Punti dell'IA: {points} / {max}",
+        "goToReview": "Vai alla revisione per valutare"
+      },
+      "interpretation": {
+        "traitsTitle": "Tratti di personalità",
+        "levels": {
+          "low": "Basso",
+          "medium": "Medio",
+          "high": "Alto"
+        },
+        "percentTooltip": "Dove si collocano le risposte tra l’opzione più bassa (0 %) e quella più alta (100 %). Non è un confronto con altri candidati.",
+        "viewFacets": "Mostra le sfaccettature ({count})",
+        "validity": {
+          "reliable": "Risposte affidabili",
+          "cautionTitle": "Da interpretare con cautela",
+          "cautionNote": "Questo avviso è informativo e non squalifica il candidato.",
+          "incompleteTitle": "Test incompleto: i livelli non sono stati calcolati"
+        },
+        "flags": {
+          "same_answers": "Ha risposto al {value}% delle domande con la stessa opzione.",
+          "long_string": "Ha scelto la stessa opzione per {value} domande di fila.",
+          "too_fast": "Ha risposto molto rapidamente: {value} s per domanda (minimo previsto: {threshold} s).",
+          "inconsistent": "Ha dato risposte contraddittorie nel {value}% delle scale esaminate.",
+          "incomplete": "Ha risposto a {value} domande su {threshold}.",
+          "unknown": "Schema di risposte insolito."
+        },
+        "summary": {
+          "title": "Riepilogo per le HR (IA)",
+          "empty": "Genera un riepilogo che collega questo risultato alla posizione.",
+          "generate": "Genera riepilogo con l’IA",
+          "generating": "Generazione del riepilogo… può richiedere qualche secondo",
+          "overview": "Riepilogo",
+          "strengths": "Punti di forza per il ruolo",
+          "explore": "Punti da approfondire nel colloquio",
+          "questions": "Domande suggerite per il colloquio",
+          "validityNote": "Nota sulla validità",
+          "footer": "Riepilogo generato dall’IA a partire dai risultati calcolati. Controllalo prima di prendere qualsiasi decisione.",
+          "generatedAt": "Generato il {date}",
+          "regenerate": "Rigenera",
+          "regenerateConfirm": "Verrà generato un nuovo riepilogo che sostituirà quello attuale. Continuare?",
+          "confirm": "Continua",
+          "cancel": "Annulla",
+          "retry": "Riprova",
+          "errors": {
+            "not_found": "Valutazione non trovata.",
+            "conflict": "Non è possibile generare il riepilogo per questa valutazione.",
+            "ai_failed": "L’IA non è riuscita a generare il riepilogo. Riprova tra un momento.",
+            "generic": "Impossibile generare il riepilogo. Riprova."
+          },
+          "generatingAnalyzing": "Analisi dei tratti…",
+          "generatingWriting": "Stesura del riepilogo…",
+          "generatingSlow": "Sta richiedendo più tempo del solito. L'elaborazione è in corso, non chiudere questa finestra.",
+          "integrityNote": "Integrità del test"
+        },
+        "legacyNote": "Questo risultato non include l’interpretazione: è stato valutato prima che fosse disponibile."
+      },
+      "psychometric": {
+        "searchLabel": "Cerca candidato",
+        "searchPlaceholder": "Nome del candidato",
+        "orderBy": "Ordina per",
+        "order": {
+          "date_desc": "Ultimo invio (più recente)",
+          "name_asc": "Nome A-Z",
+          "name_desc": "Nome Z-A"
+        },
+        "count": "{count, plural, one {# candidato} other {# candidati}}",
+        "truncated": "Mostrati {shown} candidati su {total}. Affina la ricerca per vedere il resto.",
+        "empty": "Nessun candidato ha inviato questo test.",
+        "columns": {
+          "candidate": "Candidato",
+          "attempts": "Tentativi",
+          "lastSubmitted": "Ultimo invio",
+          "status": "Stato",
+          "validity": "Validità",
+          "aiSummary": "Riepilogo IA"
+        },
+        "status": {
+          "scored": "Valutata",
+          "pending_review": "In revisione"
+        },
+        "validity": {
+          "reliable": "Affidabile",
+          "caution": "Con cautela",
+          "incomplete": "Incompleta"
+        },
+        "aiSummary": {
+          "generated": "Generato"
+        },
+        "errors": {
+          "invalidOrder": "Ordinamento non valido.",
+          "notFound": "Test non trovato per questa posizione."
+        }
+      }
+    },
+    "wizard": {
+      "title": "New AI assessment",
+      "steps": {
+        "navLabel": "Wizard steps",
+        "progress": "Step {step} of {total}: {label}",
+        "context": "Context",
+        "configuration": "Settings",
+        "summary": "Summary",
+        "review": "Review",
+        "application": "Send"
+      },
+      "source": {
+        "title": "From the vacancy",
+        "hint": "This data comes from the vacancy. You can change it in the assessment without editing the vacancy.",
+        "role": "Role",
+        "area": "Area",
+        "requirements": "Requirements",
+        "language": "Language",
+        "empty": "Not set",
+        "toggle": "Show vacancy data"
+      },
+      "context": {
+        "heading": "Which role is the assessment for?",
+        "lead": "Check what we took from the vacancy and fill in anything missing.",
+        "name": "Assessment name",
+        "nameHint": "This is how it appears in the assessments list.",
+        "roleTitle": "Role",
+        "area": "Area",
+        "seniority": "Seniority",
+        "seniorityPlaceholder": "Choose a level",
+        "language": "Question language",
+        "requirements": "Requirements to cover",
+        "technicalSheet": "Technical sheet (optional)"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid-level",
+        "Senior": "Senior"
+      },
+      "languages": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "configuration": {
+        "heading": "What should the assessment measure?",
+        "lead": "Choose the competencies and how much each one weighs. Everything else has recommended values.",
+        "competencies": "Competencies and weight",
+        "competencyName": "Competency {index}",
+        "weightOf": "Weight of {name}",
+        "fromRequirements": "from the requirements",
+        "removeCompetency": "Remove {name}",
+        "addCompetency": "Add competency",
+        "totalOk": "Total 100 %",
+        "totalBad": "Total {total} %. Must add up to 100 %.",
+        "customizeDifficulty": "Personalizza difficoltà per {name}",
+        "inheritsGlobalDifficulty": "Eredita globale ({difficulty})",
+        "difficultyMixLabel": "Difficoltà per {name}",
+        "difficultyMixBad": "Totale {total} %. Deve sommare 100 %.",
+        "useGlobalDifficulty": "Usa globale",
+        "difficultyLevelOf": "Percentuale {level} per {name}",
+        "questionTypes": "Question types",
+        "questionCount": "Number of questions",
+        "difficulty": "Difficulty",
+        "theoryPercent": "Theory and practice",
+        "theoryValue": "{theory} % theory · {practice} % practice",
+        "durationMinutes": "Duration (minutes)",
+        "moreOptions": "More options",
+        "moreOptionsHint": "Tentativi, validità, voto minimo, ordine e istruzioni per il candidato",
+        "maxAttempts": "Allowed attempts",
+        "validityDays": "Validity (days)",
+        "passingScorePercent": "Passing score (%)",
+        "shuffleQuestions": "Show questions in random order",
+        "instructions": "Instructions for the candidate (optional)",
+        "instructionsHint": "Shown to the candidate before starting.",
+        "generationNotes": "Indicazioni per scrivere le domande (facoltativo)",
+        "generationNotesHint": "Quali temi o approcci privilegiare. Usate solo per generare le domande; il candidato non le vede.",
+        "minimumQuestions": "Metti almeno {count}: una per competenza."
+      },
+      "questionTypes": {
+        "SingleChoice": "Single choice",
+        "MultipleChoice": "Multiple choice",
+        "TrueFalse": "True / false",
+        "ShortText": "Short answer",
+        "OpenText": "Open answer"
+      },
+      "difficulty": {
+        "Easy": "Basic",
+        "Medium": "Medium",
+        "Hard": "Advanced"
+      },
+      "summary": {
+        "heading": "Check before generating",
+        "lead": "AI will create the questions with these settings. You can review and edit them afterwards.",
+        "edit": "Edit",
+        "generate": "Generate assessment",
+        "generating": "Generating the assessment… this can take a minute.",
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "Le tue scelte",
+        "suggestionsSection": "Suggerimenti di sistema",
+        "suggestionsSourceSystem": "Sistema",
+        "editConfiguration": "Modifica configurazione",
+        "competenciesTitle": "Competenze e distribuzione",
+        "noCompetenciesChosen": "Nessuna competenza selezionata.",
+        "colCompetency": "Competenza",
+        "colWeight": "Peso",
+        "colQuestions": "Domande",
+        "colSplit": "Teoria / Pratica",
+        "colDifficulty": "Difficoltà",
+        "difficultyOwn": "Propria",
+        "difficultyGlobal": "Globale",
+        "shuffleLabel": "Ordine casuale",
+        "yes": "Sì",
+        "no": "No",
+        "hasGenerationNotes": "Include note private per l'IA.",
+        "loadError": "Impossibile caricare il riepilogo prima della generazione."
+      },
+      "review": {
+        "heading": "Review and publish",
+        "lead": "Review each generated question. You can edit it manually or regenerate only the one that needs work.",
+        "editQuestions": "Review and edit questions",
+        "editManually": "Edit manually",
+        "regenerateAi": "Regenerate with AI",
+        "regenerating": "Regenerating…",
+        "previewLoading": "Loading question preview…",
+        "previewError": "We could not load the question preview.",
+        "previewEmpty": "This assessment has no questions yet.",
+        "generating": "Generating the assessment with AI…",
+        "generatingHint": "This can take a few seconds. You can stay on this screen; publishing will be enabled when it finishes.",
+        "questionCount": "{count} questions",
+        "points": "{points} pts",
+        "acceptedAnswers": "Accepted answers:",
+        "rubric": "Rubric:",
+        "saveAsTemplate": "Also save as a template",
+        "templateTitle": "Template name",
+        "publish": "Approve and publish",
+        "partialTitle": "Generate {generated} domande su {requested}.",
+        "partialBody": "{missing, plural, one {Una non ha superato i controlli di qualità e non è stata salvata.} other {# non hanno superato i controlli di qualità e non sono state salvate.}} Puoi aggiungerle in «Rivedi e modifica le domande»."
+      },
+      "application": {
+        "heading": "Send to candidates",
+        "lead": "The assessment is published and linked to the vacancy.",
+        "sendNow": "Send to candidates now",
+        "backToTests": "Back to Assessments"
+      },
+      "actions": {
+        "back": "Back",
+        "next": "Next",
+        "nextTo": "Next: {label}"
+      },
+      "save": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "offline": "Offline. Retrying…"
+      },
+      "errors": {
+        "generation_unavailable": "AI generation is not available yet. Your draft is saved; try again later.",
+        "generation_failed": "The assessment could not be generated. Your draft is saved; try again.",
+        "generation_daily_limit_reached": "You reached the daily AI generation limit. Your draft is saved; try again tomorrow.",
+        "wizard_not_confirmed": "Generate the assessment first.",
+        "not_found": "This draft does not exist or is no longer available.",
+        "publish": "The assessment could not be published.",
+        "fixInEditor": "Fix in the editor",
+        "load": "We could not load the wizard.",
+        "retry": "Retry",
+        "wizard_summary_stale": "La configurazione della bozza è cambiata dopo il caricamento del riepilogo. Abbiamo aggiornato i dati; controlla e genera di nuovo."
+      },
+      "fieldErrors": {
+        "name": "Enter a name up to 120 characters.",
+        "roleTitle": "Enter the role title (maximum 200 characters).",
+        "area": "Area must be at most 100 characters.",
+        "seniority": "Choose a seniority level (Junior, Mid or Senior).",
+        "language": "Choose a valid language.",
+        "competencies": "Add at least one competency with a name and weights adding up to 100%.",
+        "allowedQuestionTypes": "Select at least one allowed question type.",
+        "questionCount": "Choose between 1 and 100 questions.",
+        "difficulty": "Choose a valid difficulty.",
+        "theoryPercent": "Theory percentage must be between 0 and 100.",
+        "durationMinutes": "Duration must be between 1 and 240 minutes.",
+        "maxAttempts": "Attempts must be between 1 and 5.",
+        "validityDays": "Validity must be between 1 and 365 days.",
+        "passingScorePercent": "Passing score must be between 0 and 100%.",
+        "instructions": "Instructions must be at most 2000 characters.",
+        "generationNotes": "Le indicazioni non possono superare 1000 caratteri.",
+        "competencyDifficultyMix": "Ogni mix di difficoltà deve avere percentuali tra 0 e 100 che sommano 100 %.",
+        "autoAssignStageId": "La fase scelta per l'invio automatico non è valida. Scegline un'altra."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Durata stimata:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Limite configurato: {configured} min · max. {max} min",
+      "maxOnly": "Massimo consentito: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Il tempo stimato (~{estimated} min) supera la durata configurata ({configured} min). Puoi continuare, regolare le domande o aumentare il limite.",
+        "exceeds_max_duration": "Il tempo stimato (~{estimated} min) supera il massimo consentito ({max} min)."
+      }
+    },
+    "rrhhIndex": {
+      "breadcrumb": "Test",
+      "title": "Test e valutazioni per posizione",
+      "lead": "Scegli una posizione per gestire i test o aprire la dashboard di valutazione dei candidati.",
+      "searchLabel": "Cerca posizione per titolo",
+      "searchPlaceholder": "Filtra posizioni per titolo…",
+      "openTests": "Vedi test",
+      "openEvaluation": "Valutazione dei candidati",
+      "emptyTitle": "Nessuna posizione disponibile",
+      "emptyDescription": "Quando ci saranno posizioni visibili al tuo team, appariranno qui.",
+      "noMatches": "Nessuna posizione corrisponde alla ricerca.",
+      "loadError": "Impossibile caricare le posizioni.",
+      "retry": "Riprova"
+    },
+    "evaluationDashboard": {
+      "breadcrumb": "Valutazione",
+      "pageTitle": "Valutazione del candidato",
+      "pageLead": "Riepilogo completo di assi, classifica, test ed evidenze della candidatura.",
+      "backToTests": "Torna ai test",
+      "changeCandidate": "Cambia candidato",
+      "generatedAt": "Calcolato il {date}",
+      "selector": {
+        "title": "Seleziona una candidatura",
+        "description": "Scegli un candidato di questa posizione per visualizzare la dashboard di valutazione.",
+        "searchLabel": "Cerca per nome",
+        "searchPlaceholder": "Filtra i candidati per nome…",
+        "withdrawnBadge": "Ritirata",
+        "openAction": "Vedi valutazione",
+        "emptyTitle": "Nessuna candidatura per questa posizione",
+        "emptyDescription": "Quando ci saranno candidati, potrai consultare qui la loro valutazione.",
+        "noMatches": "Nessun candidato corrisponde alla ricerca.",
+        "loadError": "Impossibile caricare le candidature di questa posizione."
+      },
+      "states": {
+        "loading": "Caricamento valutazione del candidato…",
+        "notFoundTitle": "Candidatura non trovata",
+        "notFoundDescription": "La candidatura non esiste, la posizione è stata eliminata o non hai accesso.",
+        "loadErrorTitle": "Impossibile caricare la valutazione",
+        "loadErrorDescription": "Si è verificato un errore durante il caricamento della dashboard di valutazione.",
+        "retry": "Riprova"
+      },
+      "overall": {
+        "label": "Punteggio combinato",
+        "noData": "Nessun dato"
+      },
+      "axes": {
+        "heading": "Assi di valutazione",
+        "radarAria": "Grafico radar a quattro assi: {summary}",
+        "noData": "Nessun dato",
+        "provisional": "Provvisorio",
+        "weight": "Peso {weight}",
+        "labels": {
+          "cv": "CV",
+          "technical": "Tecnica",
+          "psychometric": "Psicometrica",
+          "interview": "Colloquio"
+        }
+      },
+      "ranking": {
+        "heading": "Classifica nella posizione",
+        "initialLabel": "Classifica iniziale (CV)",
+        "finalLabel": "Classifica finale (combinata)",
+        "positionOf": "#{position} di {total}",
+        "noScore": "Nessun punteggio",
+        "outOfRanking": "Fuori classifica",
+        "changeImproved": "Salito di {count} posizioni",
+        "changeDeclined": "Sceso di {count} posizioni",
+        "changeUnchanged": "Nessun cambio di posizione",
+        "initialApproximationNote": "La classifica iniziale è un'approssimazione basata sul punteggio CV conservato."
+      },
+      "tests": {
+        "heading": "Test assegnati",
+        "empty": "Nessun test assegnato a questa candidatura.",
+        "provisional": "Provvisorio",
+        "pendingManualReview": "Revisione manuale in attesa",
+        "passed": "Superato",
+        "failed": "Non superato",
+        "notApplicable": "—",
+        "categories": {
+          "Technical": "Tecnico",
+          "Psychometric": "Psicometrico"
+        },
+        "statuses": {
+          "Pending": "In attesa",
+          "InProgress": "In corso",
+          "Completed": "Completato",
+          "Expired": "Scaduto",
+          "Cancelled": "Annullato"
+        }
+      },
+      "psychometricTraits": {
+        "heading": "Tratti psicometrici",
+        "empty": "Non è presente un risultato psicometrico completato per questa candidatura.",
+        "levels": {
+          "low": "Basso",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "report": {
+        "heading": "Report riepilogativo",
+        "strongestAxis": "Asse più forte",
+        "weakestAxis": "Asse più debole",
+        "missingAxes": "Assi senza dati",
+        "countsHeading": "Riepilogo test",
+        "testsTotal": "Assegnati",
+        "testsCompleted": "Completati",
+        "testsPassed": "Superati",
+        "testsFailed": "Non superati",
+        "testsPendingReview": "In attesa / provvisori",
+        "highlightsHeading": "Evidenze",
+        "aiSummariesHeading": "Riepiloghi IA salvati",
+        "highlights": {
+          "no_axis_data": "Nessun asse di valutazione ha ancora dati.",
+          "missing_axes": "Dati mancanti in: {axes}.",
+          "ranking_improved": "Salito di {count} posizioni rispetto alla classifica iniziale.",
+          "ranking_declined": "Sceso di {count} posizioni rispetto alla classifica iniziale.",
+          "ranking_unchanged": "Mantiene la stessa posizione rispetto alla classifica iniziale.",
+          "tests_pending_review": "Alcuni test sono in attesa di revisione manuale o hanno un risultato provvisorio.",
+          "tests_failed": "Almeno un test non ha raggiunto il punteggio di superamento.",
+          "no_tests": "Nessun test assegnato a questa candidatura."
+        }
+      }
+    },
+    "evaluationOverview": {
+      "breadcrumb": "Tests",
+      "title": "Candidate evaluation",
+      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
+      "generatedAt": "Calculated on {date}",
+      "refresh": "Refresh",
+      "exportPdf": "Export PDF",
+      "exportingPdf": "Generazione del PDF…",
+      "exportPdfError": "Impossibile generare il PDF. Riprova.",
+      "exportCandidatePdf": "Export candidate PDF",
+      "noData": "No data",
+      "emDash": "—",
+      "unnamedVacancy": "Senza nome",
+      "progress": "{loaded} of {total}",
+      "partialError": "Some data could not be loaded.",
+      "partialRetry": "Retry failed",
+      "loadErrorTitle": "We could not load the dashboard",
+      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
+      "retry": "Retry",
+      "emptyTitle": "No candidates to show",
+      "emptyDescription": "When applications have evaluation data, they will appear here.",
+      "emptyFilteredTitle": "No candidates match the filters",
+      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
+      "openVacancyTests": "View vacancy tests",
+      "back": "Indietro",
+      "kpis": {
+        "candidates": "Candidates",
+        "applications": "Candidature",
+        "uniqueCandidates": "Candidati unici",
+        "averageOverall": "Avg. combined score",
+        "avgCv": "Media CV",
+        "avgCombined": "Media combinata",
+        "avgSample": "n={count}",
+        "completed": "Tests completed",
+        "passed": "Tests passed",
+        "pendingReview": "Pending review",
+        "rose": "Rose in ranking"
+      },
+      "filters": {
+        "region": "Dashboard filters",
+        "toggle": "Filters",
+        "vacancies": "Vacancies",
+        "vacanciesAll": "All",
+        "vacanciesPlaceholder": "Select vacancies",
+        "vacanciesSelected": "{count} vacancies selected",
+        "vacanciesSearch": "Search vacancy…",
+        "vacanciesSearchAria": "Search vacancies",
+        "vacanciesListAria": "Vacancy list",
+        "vacanciesNoResults": "No results",
+        "vacanciesLoading": "Loading…",
+        "vacanciesSelectVisible": "Select visible",
+        "vacanciesClear": "Clear selection",
+        "vacanciesMore": "+{count} more",
+        "vacanciesRemove": "Remove {label}",
+        "searchLabel": "Search candidate by name",
+        "searchPlaceholder": "Search candidate by name",
+        "score": "Score",
+        "scoreRange": "{min} — {max}",
+        "minScore": "Minimum score",
+        "maxScore": "Maximum score",
+        "testStatus": "Test status",
+        "testStatusNone": "No tests",
+        "testStatusPending": "Pending",
+        "testStatusPassed": "Passed",
+        "testStatusFailed": "Not passed",
+        "axes": "Assi",
+        "axesWithData": "Axes with data",
+        "rankChange": "Ranking change",
+        "rankUp": "Up",
+        "rankDown": "Down",
+        "rankSame": "Same",
+        "provisionalOnly": "Provisional only",
+        "matchCount": "{count} candidates match the active filters",
+        "clear": "Clear filters",
+        "vacancyOption": "{title} ({count})",
+        "axesMissing": "Assi senza dati"
+      },
+      "radar": {
+        "heading": "Evaluation axes",
+        "averageVacancy": "Vacancy average",
+        "average": "Average",
+        "candidate": "Candidate",
+        "empty": "Meno di 3 assi hanno dati. Il radar si mostra da 3 assi; un asse senza dato non viene disegnato come 0.",
+        "omitted": "Senza dato: {axes}"
+      },
+      "ranking": {
+        "heading": "Candidate ranking",
+        "initial": "Initial",
+        "final": "Final",
+        "name": "Candidate",
+        "axes": "Axes",
+        "overall": "Combined",
+        "position": "Posizione",
+        "status": "Stato",
+        "missingAxes": "Assi senza dati",
+        "rankInVacancy": "#{position} di {total} · {vacancy}",
+        "viewAll": "View all",
+        "viewLess": "View less",
+        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
+        "noScoreTitle": "No score",
+        "outOfRankingTitle": "Out of ranking",
+        "duplicate": "Possibile duplicato",
+        "duplicateOf": "Possibile duplicato di {id}",
+        "partial": "Parziale",
+        "partialTooltip": "Calcolato con {used} assi su {total}",
+        "statusCvOnly": "Solo CV",
+        "statusPartial": "Parziale",
+        "statusComplete": "Completo",
+        "statusNoScore": "Senza punteggio",
+        "statusAria": "Stato: {status}",
+        "unrankedHeading": "Fuori classifica",
+        "vacancyRankCount": "{count} in classifica",
+        "axisEmpty": "senza dato",
+        "deltaUpAria": "Salito di {count} posizioni",
+        "deltaDownAria": "Sceso di {count} posizioni",
+        "deltaSameAria": "Stessa posizione",
+        "testVacancy": "Vacante di prova",
+        "continued": "(cont.)",
+        "emptyRankedVacancies": "Posizioni senza candidati in classifica ({count}): {names}",
+        "rowAria": "{name}, posizione {rank}",
+        "axisShort": {
+          "cv": "CV",
+          "tecnica": "Tec",
+          "psicometrica": "Psi",
+          "entrevista": "Col"
+        },
+        "reasons": {
+          "no_cv": "Senza CV",
+          "cv_unprocessed": "CV non elaborato",
+          "no_data": "Nessun dato",
+          "cv_sin_procesar": "CV non elaborato",
+          "sin_puntaje": "Senza punteggio"
+        }
+      },
+      "charts": {
+        "histogram": "Score distribution",
+        "status": "Test status",
+        "statusCompleted": "Completed",
+        "statusPending": "Pending",
+        "statusExpired": "Expired",
+        "statusCancelled": "Cancelled",
+        "matrix": "Average by axis and vacancy",
+        "heatmap": "Psychometric traits",
+        "correlation": "Correlazione delle competenze trasversali",
+        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationN": "n={n}",
+        "guide": "How to read it",
+        "guideStrong": "≥ 0.70 — strong correlation",
+        "guideModerate": "0.40–0.69 — moderate",
+        "guideWeak": "0.20–0.39 — weak",
+        "guideMuted": "< 0.20 — little relationship",
+        "guideSample": "If n < 30, the value is indicative only.",
+        "guideStrongest": "La coppia più marcata al momento è {a} ↔ {b} (r={r}).",
+        "correlationEmptyTitle": "Dati insufficienti",
+        "correlationEmptyDescription": "Sono necessari almeno {min} candidati con dati.",
+        "viewAllVacancies": "Vedi tutte ({count})",
+        "viewFewerVacancies": "Vedi meno",
+        "histogramSourceCombined": "Basato sul punteggio combinato · n={count}",
+        "histogramSourceCv": "Basato sul CV · n={count}",
+        "histogramEmpty": "Non ci sono punteggi numerici da distribuire.",
+        "statusRatio": "{completed}/{assigned} completate",
+        "statusApprovedCount": "{count} superate",
+        "statusPendingCount": "{count} in attesa",
+        "matrixTooltip": "{axis}: {value} · n={count}",
+        "matrixEmptyTooltip": "{axis}: senza dato",
+        "matrixSample": "n={count}"
+      },
+      "findings": {
+        "heading": "Findings",
+        "ranking_improved": "{count} candidates rose in ranking",
+        "ranking_declined": "{count} candidates fell in ranking",
+        "ranking_unchanged": "{count} candidates kept their position",
+        "tests_failed": "{count} candidates with failed tests",
+        "tests_pending_review": "{count} candidates pending review",
+        "missing_axes": "{count} candidates with missing axes",
+        "no_axis_data": "{count} candidates with no axis data",
+        "no_tests": "{count} candidates with no tests",
+        "withTests": "{count} candidature con valutazioni aggiuntive (prova o colloquio)",
+        "withAdditionalEvaluations": "{count} candidature con valutazioni aggiuntive (prova o colloquio)",
+        "testsCompleted": "{count} prove completate",
+        "withoutTests": "{count} candidature senza prove",
+        "unranked": "{count} candidature fuori classifica",
+        "rankUp": "{count} sono salite",
+        "rankDown": "{count} sono scese",
+        "rankSame": "{count} hanno mantenuto la posizione"
+      },
+      "summaries": {
+        "heading": "Saved AI summaries"
+      },
+      "detail": {
+        "heading": "Detail",
+        "close": "Close detail",
+        "selectPlaceholder": "Seleziona un candidato dalla tabella",
+        "overall": "Combined score",
+        "position": "Posizione",
+        "rankOf": "{position} of {total}",
+        "axes": "Axes",
+        "tests": "Assigned tests",
+        "traits": "Traits",
+        "aiSummary": "AI summary",
+        "strengths": "Strengths",
+        "provisional": "Provisional",
+        "loading": "Caricamento del dettaglio…",
+        "loadError": "Impossibile caricare il dettaglio del candidato."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Items per page",
+        "regionAria": "Ranking pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{from}–{to} of {total}"
+      },
+      "vacancyNotFound": "Una o più posizioni selezionate non sono più disponibili. Quel filtro è stato rimosso.",
+      "sampleCount": "{count} con dati"
+    },
+    "vacancyTab": {
+      "title": "Vacancy assessments",
+      "lead": "Every assessment for this vacancy, however it was created.",
+      "candidateEvaluation": "Valutazione dei candidati",
+      "newAi": "New AI assessment",
+      "createManual": "Create manually",
+      "addIpip": "Add psychometric (IPIP)",
+      "testsHeading": "Assessments",
+      "draftsHeading": "Unfinished drafts",
+      "emptyTitle": "This vacancy has no assessments yet",
+      "emptyDescription": "Create a technical assessment with AI, build one by hand, or add a psychometric test.",
+      "readOnly": "The vacancy is closed: assessments are read-only.",
+      "draftStep": "Step {step} of {total}",
+      "continue": "Continue",
+      "discard": "Discard",
+      "discardTitle": "Discard this draft?",
+      "discardDescription": "What you entered in the wizard will be lost. This cannot be undone.",
+      "discardConfirm": "Yes, discard",
+      "cancel": "Cancel",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "view": "View",
+      "origin": {
+        "AiGenerated": "AI generated",
+        "Template": "From template",
+        "Catalog": "IPIP catalog",
+        "Manual": "Manual"
+      },
+      "type": {
+        "Technical": "Technical",
+        "Psychometric": "Psychometric"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Archived": "Archived"
+      },
+      "loadError": "We could not load the vacancy assessments.",
+      "retry": "Retry",
+      "ipip": {
+        "title": "Add psychometric test",
+        "description": "Scegli un test ufficiale IPIP. Viene collegato alla posizione come test separato; puoi aggiungerne diversi.",
+        "empty": "Non ci sono test IPIP disponibili nel catalogo.",
+        "link": "Link to vacancy",
+        "cancel": "Cancel",
+        "linked": "Psychometric test linked to the vacancy.",
+        "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
+        "alreadyLinked": "Questo test è già collegato a questa posizione.",
+        "error": "Impossibile collegare il test.",
+        "linkedBadge": "Già collegata"
+      },
+      "manualCreated": "Assessment created and linked to the vacancy.",
+      "manualDraft": "Assessment created.",
+      "detail": "Vacancy"
+    },
+    "library": {
+      "title": "Libreria di valutazioni",
+      "description": "Modelli di test salvati. Usane uno per creare una copia modificabile senza toccare l'originale.",
+      "filters": {
+        "toggle": "Filtri",
+        "title": "Filtra modelli",
+        "regionLabel": "Filtri della libreria",
+        "search": "Ricerca",
+        "searchPlaceholder": "Titolo o descrizione",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "type": "Tipo",
+        "language": "Lingua",
+        "scope": "Ambito",
+        "all": "Tutti",
+        "clear": "Cancella filtri"
+      },
+      "scope": {
+        "all": "Tutte",
+        "company": "La mia azienda",
+        "catalog": "Catalogo"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Tecnica",
+        "psychometric": "Psicometrica"
+      },
+      "language": {
+        "es": "Spagnolo",
+        "en": "Inglese"
+      },
+      "table": {
+        "title": "Titolo",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "type": "Tipo",
+        "updatedAt": "Aggiornata",
+        "actions": "Azioni",
+        "catalogBadge": "Catalogo"
+      },
+      "actions": {
+        "view": "Vedi",
+        "use": "Usa",
+        "edit": "Modifica dati",
+        "delete": "Elimina",
+        "useTemplate": "Usa modello",
+        "back": "Torna alla libreria",
+        "openActions": "Azioni per {title}"
+      },
+      "states": {
+        "loading": "Caricamento modelli…",
+        "emptyTitle": "Ancora nessun modello",
+        "emptyDescription": "Pubblica un test e salvalo come modello dal suo dettaglio.",
+        "filterEmptyTitle": "Nessuna corrispondenza",
+        "filterEmptyDescription": "Nessun modello corrisponde ai filtri. Modificali o cancellali.",
+        "errorTitle": "Impossibile caricare la libreria",
+        "errorDescription": "Riprova.",
+        "retry": "Riprova",
+        "notFoundTitle": "Modello non trovato",
+        "notFoundDescription": "Il modello non esiste o non hai accesso."
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Risultati per pagina",
+        "regionAria": "Paginazione dei modelli",
+        "summary": "Pagina {page} di {totalPages}",
+        "prev": "Precedente",
+        "next": "Successivo",
+        "count": "{count} modelli"
+      },
+      "preview": {
+        "readOnly": "Le domande di un modello non si modificano. Per cambiare il contenuto, usa il modello, modifica la copia e salvala come nuovo modello.",
+        "questions": "Domande",
+        "questionCount": "{count} domande",
+        "noQuestions": "Questo modello non ha domande.",
+        "correct": "Corretta",
+        "points": "{points} pt",
+        "dimension": "Dimensione: {dimension}"
+      },
+      "use": {
+        "title": "Usa modello",
+        "description": "Viene creata una copia modificabile in bozza. Il modello originale non cambia.",
+        "company": "Azienda",
+        "companyPlaceholder": "Seleziona un'azienda",
+        "vacancy": "Posizione aperta (facoltativo)",
+        "vacancyNone": "Nessuna posizione",
+        "titleLabel": "Titolo (facoltativo)",
+        "titleHint": "Se vuoto, viene usato il titolo del modello.",
+        "submit": "Crea copia",
+        "cancel": "Annulla",
+        "vacancyNeedsCompany": "Scegli prima un'azienda per vedere le sue posizioni.",
+        "vacancyEmpty": "Questa azienda non ha posizioni disponibili.",
+        "loadError": "Impossibile caricare aziende o posizioni. Controlla la connessione e riprova.",
+        "vacanciesLoading": "Caricamento posizioni…",
+        "vacancyNoResults": "Nessun risultato",
+        "openOptions": "Apri opzioni posizioni",
+        "clearVacancy": "Rimuovi posizione"
+      },
+      "edit": {
+        "title": "Modifica dati del modello",
+        "fieldTitle": "Titolo",
+        "fieldDescription": "Descrizione",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "none": "Non specificato",
+        "submit": "Salva modifiche",
+        "cancel": "Annulla"
+      },
+      "saveAs": {
+        "button": "Salva come modello",
+        "title": "Salva come modello",
+        "description": "Salva l'ultima versione pubblicata nella libreria per riutilizzarla.",
+        "fieldTitle": "Titolo",
+        "company": "Azienda",
+        "area": "Area",
+        "roleTitle": "Posizione",
+        "seniority": "Livello",
+        "language": "Lingua",
+        "catalog": "Salva nel catalogo",
+        "submit": "Salva modello",
+        "cancel": "Annulla"
+      },
+      "confirmDelete": {
+        "title": "Elimina modello",
+        "description": "Il modello non sarà più disponibile. Le copie già create non sono interessate.",
+        "confirm": "Elimina",
+        "cancel": "Annulla"
+      },
+      "toasts": {
+        "used": "Copia creata dal modello.",
+        "updated": "Modello aggiornato.",
+        "deleted": "Modello eliminato.",
+        "saved": "Modello salvato nella libreria.",
+        "publishedAndSaved": "Valutazione pubblicata e salvata nella libreria."
+      },
+      "errors": {
+        "forbidden": "Non hai il permesso.",
+        "not_found": "Il modello non esiste.",
+        "conflict": "L'operazione è in conflitto con lo stato attuale.",
+        "owner_required": "Seleziona l'azienda proprietaria.",
+        "template_source_not_published": "Pubblica il test prima di salvarlo come modello.",
+        "assessment_is_template": "Questa azione non è disponibile per i modelli.",
+        "ipip_locked": "I test ufficiali IPIP non possono essere modificati né eliminati.",
+        "ipip_already_linked": "Questo test IPIP è già collegato alla posizione scelta."
+      },
+      "originTemplate": "Da modello",
+      "publishAlso": "Salva anche nella libreria",
+      "publishAlsoHint": "Crea un modello dalla versione pubblicata. Puoi completare area, posizione e livello più tardi con Modifica dati."
+    },
+    "ipipCopy": {
+      "title": "Modifica test IPIP",
+      "description": "Personalizza i testi della tua copia. Le domande e le istruzioni ufficiali non cambiano.",
+      "badges": {
+        "officialSource": "Fonte ufficiale IPIP",
+        "notEditable": "Non modificabile",
+        "questionsLocked": "Domande bloccate"
+      },
+      "sections": {
+        "info": "Informazioni",
+        "instructions": "Istruzioni",
+        "config": "Impostazioni",
+        "questions": "Domande"
+      },
+      "fields": {
+        "title": "Nome",
+        "description": "Descrizione",
+        "intro": "Introduzione",
+        "introHint": "Il candidato la legge prima delle istruzioni ufficiali. Facoltativa.",
+        "official": "Istruzioni ufficiali (non modificabili)",
+        "officialMissing": "Nessuna istruzione ufficiale.",
+        "duration": "Durata (minuti)",
+        "durationHint": "Almeno {min} minuti in base al numero di domande.",
+        "noTimeLimit": "Senza limite di tempo",
+        "maxAttempts": "Tentativi massimi"
+      },
+      "questions": {
+        "lead": "Provengono dallo strumento ufficiale: non si possono modificare, spostare né rigenerare.",
+        "count": "{count, plural, =0 {Nessuna domanda.} one {# domanda.} other {# domande.}}",
+        "empty": "Impossibile caricare le domande."
+      },
+      "ai": {
+        "suggesting": "Generazione del suggerimento…",
+        "lead": "Puoi chiedere all'IA la descrizione o l'introduzione separatamente, in base alla posizione. Non si salva nulla finché non accetti.",
+        "suggestionFor": "Suggerimento IA · {field}",
+        "accept": "Accetta",
+        "discard": "Scarta",
+        "accepted": "Suggerimento salvato.",
+        "retry": "Riprova",
+        "errors": {
+          "unavailable": "Non siamo riusciti a generare il suggerimento. Riprova.",
+          "vacancy_required": "Collega il test a una posizione per ricevere suggerimenti.",
+          "locked": "I modelli del catalogo non accettano suggerimenti. Usa il modello per creare la tua copia.",
+          "not_ipip": "I suggerimenti sono disponibili solo per i test IPIP.",
+          "not_found": "Il test o la posizione non esiste più.",
+          "unknown": "Impossibile generare il suggerimento."
+        },
+        "suggestDescription": "Suggerisci la descrizione con l'IA",
+        "suggestIntro": "Suggerisci l'introduzione con l'IA",
+        "regenerate": "Rigenera",
+        "regenerating": "Generazione…",
+        "regenerateOptions": {
+          "longer": "Più lungo",
+          "shorter": "Più corto",
+          "rephrase": "Riformula",
+          "fresh": "Nuova versione"
+        }
+      },
+      "draft": {
+        "publishedNotice": "Questo test è pubblicato. Apri una bozza per modificarne i testi; la versione pubblicata non cambia.",
+        "open": "Apri bozza"
+      },
+      "errors": {
+        "titleRequired": "Inserisci un nome.",
+        "titleTooLong": "Il nome ammette fino a {max} caratteri.",
+        "descriptionTooLong": "La descrizione ammette fino a {max} caratteri.",
+        "durationBelowMinimum": "La durata minima è di {min} minuti.",
+        "durationTooLong": "La durata massima è di {max} minuti.",
+        "attemptsInvalid": "I tentativi devono essere tra {min} e {max}.",
+        "officialRequired": "Le istruzioni devono includere il blocco ufficiale. Ricarica la pagina e riprova.",
+        "publishLinkFailed": "Le modifiche sono state salvate, ma non è stato possibile pubblicare e collegare il test. Riprova.",
+        "alreadyLinked": "Questo test è già collegato alla vacante.",
+        "vacancyNotOpen": "Il test è stato pubblicato, ma la vacante non è attiva e aperta, quindi non è stato possibile collegarlo. Aprila o scegline un'altra e collegalo da Collegamenti."
+      },
+      "actions": {
+        "cancel": "Annulla",
+        "save": "Salva modifiche",
+        "saving": "Salvataggio…",
+        "saveAndPublish": "Salva e pubblica"
+      },
+      "discard": {
+        "title": "Scartare le modifiche?",
+        "description": "Le modifiche non salvate andranno perse.",
+        "confirm": "Scarta",
+        "cancel": "Continua a modificare"
+      }
+    },
+    "integrity": {
+      "timeline": {
+        "button": "Vedi dettaglio",
+        "title": "Cronologia di integrità",
+        "intro": "Cosa è successo a ogni domanda e a che ora. Solo informativo, non influisce sul punteggio.",
+        "attempt": "Tentativo {number}",
+        "loading": "Caricamento della cronologia…",
+        "error": "Impossibile caricare la cronologia.",
+        "notFound": "Il tentativo non è stato trovato o non hai accesso.",
+        "technicalOnly": "La cronologia è disponibile solo per i test tecnici.",
+        "retry": "Riprova",
+        "general": "Generale",
+        "noSignals": "Nessun segnale",
+        "question": "Domanda {order}",
+        "pastedShare": "Il {percent} % della risposta finale coincide con ciò che ha incollato",
+        "events": {
+          "away": "Ha lasciato il test per {seconds} s",
+          "awayNoReturn": "Ha lasciato il test e non è tornato",
+          "viewed": "È rimasto {seconds} s sulla domanda",
+          "copy_question": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} dalla domanda",
+          "copy_answer": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} dalla propria risposta",
+          "copy_other": "Ha copiato {chars, plural, one {# carattere} other {# caratteri}} da altrove",
+          "cut_question": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} dalla domanda",
+          "cut_answer": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} dalla propria risposta",
+          "cut_other": "Ha tagliato {chars, plural, one {# carattere} other {# caratteri}} da altrove",
+          "paste_answer": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} nella risposta",
+          "paste_other": "Ha incollato {chars, plural, one {# carattere} other {# caratteri}} fuori dalla risposta",
+          "parallel_tab": "Ha aperto il test in un'altra scheda",
+          "device_changed": "Ha continuato da un altro dispositivo",
+          "webcam_snapshot": "Foto",
+          "camera_lost": "La fotocamera si è spenta",
+          "camera_restored": "La fotocamera è tornata dopo {seconds} s"
+        }
+      },
+      "heading": "Rischio di integrità",
+      "hint": "Solo a scopo informativo: non influisce sul punteggio",
+      "none": "Nessun segnale rilevante",
+      "footer": "Questi segnali sono informativi e non influiscono sul punteggio. Un cambio di dispositivo o una lunga assenza possono dipendere da un'interruzione di corrente o di internet.",
+      "level": {
+        "low": "Rischio basso",
+        "medium": "Rischio medio",
+        "high": "Rischio alto"
+      },
+      "severity": {
+        "info": "informativo",
+        "medium": "medio",
+        "high": "alto"
+      },
+      "reasons": {
+        "tab_hidden": "Ha lasciato la scheda {count, plural, one {# volta} other {# volte}}",
+        "tab_hidden_time": "Ha lasciato la scheda {count, plural, one {# volta} other {# volte}} ({duration} in totale)",
+        "paste": "Ha incollato contenuti {count, plural, one {# volta} other {# volte}}",
+        "copy": "Ha copiato contenuti {count, plural, one {# volta} other {# volte}}",
+        "cut": "Ha tagliato contenuti {count, plural, one {# volta} other {# volte}}",
+        "device_changed": "Ha cambiato dispositivo durante il test",
+        "parallel_tab": "Ha aperto il test in un'altra scheda",
+        "resumed_by_recruiter": "Il tentativo è stato ripreso con il permesso delle risorse umane",
+        "seen_before_cut": "Ha visto {count, plural, one {# domanda} other {# domande}} prima dello scadere del tempo",
+        "auto_submitted_at_deadline": "Inviata automaticamente allo scadere del tempo"
+      }
+    },
+    "webcam": {
+      "title": "Fotocamera",
+      "note": "Si conta soltanto quante persone compaiono in ogni foto. Confermare che sia la stessa persona spetta al team di selezione.",
+      "summaryPhotos": "{count, plural, one {# foto} other {# foto}}",
+      "summaryNoFace": "{count} senza persone",
+      "summaryMultiple": "{count} con più di una persona",
+      "summaryConsent": "Consenso accettato il {date} ({version})",
+      "filterLabel": "Filtro delle foto",
+      "filterAll": "Tutte",
+      "filterAlerts": "Solo avvisi",
+      "noAlerts": "Non ci sono foto con avvisi.",
+      "loading": "Caricamento delle foto della fotocamera…",
+      "error": "Impossibile caricare le foto della fotocamera.",
+      "notFound": "Tentativo non trovato o accesso non consentito.",
+      "retry": "Riprova",
+      "unavailable": "Foto non disponibile",
+      "unanalyzed": "Non analizzata",
+      "faces": {
+        "one": "1 persona",
+        "none": "Nessuna persona",
+        "many": "{count} persone"
+      },
+      "question": "Domanda {order}",
+      "photo": "Foto",
+      "open": "Apri la foto delle {time}",
+      "viewer": {
+        "title": "Foto della fotocamera",
+        "position": "Foto {current} di {total}",
+        "previous": "Precedente",
+        "next": "Successiva",
+        "close": "Chiudi"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Inviata",
+        "opened": "Aperta",
+        "link_copied": "Link copiato",
+        "failed": "Invio non riuscito",
+        "skipped": "Saltato"
+      },
+      "reasons": {
+        "provider_error": "Il servizio email ha rifiutato l’invio",
+        "template_missing": "Manca il modello dell’email",
+        "config_missing": "Il link pubblico dei test non è configurato",
+        "email_missing": "Il candidato non ha un indirizzo email",
+        "notifications_disabled": "Le email automatiche sono disattivate",
+        "unknown": "Non è stato possibile inviare l’email"
+      },
+      "tooltip": {
+        "sent": "Inviata",
+        "linkIssued": "Link generato",
+        "opened": "Aperta",
+        "reason": "Motivo",
+        "reminders": "{count, plural, one {# promemoria inviato} other {# promemoria inviati}}",
+        "openedHint": "Alcuni filtri email aprono i link in automatico; consideralo indicativo."
       }
     }
   },
@@ -1849,14 +3319,25 @@
       "title": "Prossime attività",
       "emptyTitle": "Non hai attività in programma",
       "emptyDescription": "Quando avrai colloqui, valutazioni o appuntamenti programmati, appariranno qui.",
-      "interviewLinkAria": "Vedi i colloqui"
+      "interviewLinkAria": "Vedi i colloqui",
+      "evaluationLinkAria": "Inizia la valutazione"
     },
     "applications": {
       "title": "Le mie candidature",
       "emptyTitle": "Non hai candidature attive",
       "emptyDescription": "Quando ti candidi a una posizione, potrai seguire qui l'avanzamento del tuo processo.",
       "stageProgress": "Fase {current} di {total}",
-      "progressAria": "Avanzamento: {percentage}%"
+      "progressAria": "Avanzamento: {percentage}%",
+      "withdraw": {
+        "button": "Ritira candidatura",
+        "dialogTitle": "Ritirare la tua candidatura?",
+        "dialogBody": "Stai per ritirare la tua candidatura per «{jobTitle}». L'azienda non ti considererà più per questa posizione e l'azione non può essere annullata.",
+        "cancel": "Annulla",
+        "confirm": "Sì, ritira",
+        "confirming": "Ritiro in corso…",
+        "success": "La tua candidatura è stata ritirata.",
+        "genericError": "Non siamo riusciti a ritirare la candidatura. Riprova più tardi."
+      }
     },
     "process": {
       "title": "Monitoraggio del mio processo",
@@ -1871,7 +3352,9 @@
       "stageLabel": "Fase {order}",
       "stageCompleted": "Completata",
       "stageCurrent": "In corso",
-      "stagePending": "In sospeso"
+      "stagePending": "In sospeso",
+      "stageRejected": "Rifiutata",
+      "stageSkipped": "Non raggiunta"
     },
     "interviews": {
       "breadcrumb": "Colloqui",
@@ -1899,6 +3382,94 @@
       "durationMinutes": "{minutes} min",
       "durationHours": "{hours} h",
       "durationHoursMinutes": "{hours} h {minutes} min"
+    },
+    "evaluations": {
+      "breadcrumb": "Valutazioni",
+      "detailBreadcrumb": "Dettaglio valutazione",
+      "takeBreadcrumb": "Svolgi valutazione",
+      "doneBreadcrumb": "Valutazione inviata",
+      "headerTitle": "Le tue valutazioni",
+      "headerDescription": "Test assegnati alle tue candidature: consulta il protocollo e inizia quando sei pronto.",
+      "detailHeaderDescription": "Istruzioni, scadenze e tentativi di questa valutazione.",
+      "detailTitleFallback": "Valutazione",
+      "loading": "Caricamento delle valutazioni…",
+      "loadError": "Non siamo riusciti a caricare le tue valutazioni. Riprova tra pochi secondi.",
+      "retry": "Riprova",
+      "empty": "Non hai ancora valutazioni. Quando HR ti assegnerà un test, lo vedrai qui raggruppato per posizione.",
+      "notFound": "Non abbiamo trovato questa valutazione. Il link potrebbe non essere valido.",
+      "vacancyGroupAria": "Valutazioni di {title}",
+      "vacancyGroupDescription": "Valutazioni collegate a questa posizione.",
+      "backToList": "Torna alle valutazioni",
+      "backToDetail": "Torna al dettaglio",
+      "privacy": "Le tue risposte vengono salvate in modo sicuro mentre completi la valutazione. Non vedrai punteggi né soluzioni al termine.",
+      "questionCount": "{count} domande",
+      "card": {
+        "version": "Versione {version}",
+        "expires": "Scade: {date}"
+      },
+      "status": {
+        "pending": "In attesa",
+        "in_progress": "In corso",
+        "completed": "Completata",
+        "expired": "Scaduta",
+        "cancelled": "Annullata"
+      },
+      "cta": {
+        "start": "Inizia",
+        "continue": "Continua",
+        "viewDetail": "Vedi dettaglio"
+      },
+      "fields": {
+        "vacancy": "Posizione",
+        "duration": "Durata",
+        "durationValue": "{minutes} minuti",
+        "expires": "Scadenza",
+        "attempts": "Tentativi",
+        "attemptsValue": "{used} di {allowed}",
+        "questions": "Domande",
+        "description": "Descrizione",
+        "instructions": "Istruzioni"
+      },
+      "gate": {
+        "pending": "Puoi iniziare questa valutazione quando sei pronto.",
+        "in_progress": "Hai una sessione in corso. Continua per terminarla.",
+        "completed": "Hai già inviato questa valutazione. Non puoi rifarla.",
+        "expired": "Il termine di questa valutazione è scaduto.",
+        "cancelled": "Questa valutazione è stata annullata.",
+        "notFound": "Non abbiamo trovato questa valutazione.",
+        "attempts_exhausted": "Hai esaurito tutti i tentativi consentiti.",
+        "time_up": "Il tempo di questa sessione è scaduto.",
+        "application_closed": "La tua candidatura non è più attiva. Non puoi continuare questa valutazione.",
+        "session_closed": "Questa sessione non accetta più risposte.",
+        "retry_not_authorized": "Serve l'autorizzazione delle Risorse Umane per un altro tentativo. Contattale per richiederla.",
+        "validation": "Non siamo riusciti ad aprire questa valutazione. Ricarica la pagina o riprova più tardi."
+      },
+      "gateTitle": {
+        "not_found": "Valutazione non trovata",
+        "expired": "Valutazione scaduta",
+        "cancelled": "Valutazione annullata",
+        "completed": "Valutazione già inviata",
+        "attempts_exhausted": "Tentativi esauriti",
+        "time_up": "Tempo scaduto",
+        "application_closed": "Candidatura chiusa",
+        "session_closed": "Sessione chiusa",
+        "retry_not_authorized": "Autorizzazione necessaria",
+        "validation": "Impossibile aprire"
+      },
+      "taking": {
+        "saveFailed": "Non siamo riusciti a salvare le risposte. Riprova.",
+        "submitFailed": "Non siamo riusciti a inviare la valutazione. Riprova."
+      },
+      "confirm": {
+        "title": "Invia valutazione",
+        "description": "Stai per inviare le tue risposte. Non vedrai punteggi né soluzioni al termine.",
+        "submit": "Invia",
+        "cancel": "Continua a rispondere"
+      },
+      "done": {
+        "title": "Valutazione inviata",
+        "description": "Le tue risposte sono state registrate. Il team di selezione le esaminerà; qui non viene mostrato il risultato."
+      }
     },
     "documents": {
       "breadcrumb": "Documenti",
@@ -2685,6 +4256,17 @@
     "french": "Francese"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Esporta",
+      "exporting": "Esportazione…",
+      "tooltip": "Esporta in Excel (.xlsx) con i filtri applicati",
+      "aria": "Esporta in Excel",
+      "vacancyNotFound": "Posizione non trovata",
+      "errors": {
+        "invalidFilters": "Controlla i filtri e riprova.",
+        "generic": "Esportazione non riuscita. Riprova."
+      }
+    },
     "reports": {
       "breadcrumb": "Report",
       "page": {
@@ -2895,6 +4477,10 @@
         "prev": "Precedente",
         "next": "Successiva",
         "count": "{count, plural, one {# candidato} other {# candidati}}"
+      },
+      "hiredBadge": {
+        "label": "Assunto",
+        "tooltip": "Candidato già assunto. In caso di errore o se non è più assunto, puoi rimuovere questo stato in Profilo del candidato → Modifica profilo."
       }
     },
     "candidateDetail": {
@@ -2905,7 +4491,9 @@
         "backToCandidates": "Torna ai candidati",
         "backToCandidatesAria": "Torna ai candidati",
         "interviews": "Colloqui",
-        "interviewsAria": "Vedi i colloqui di questo candidato"
+        "interviewsAria": "Vedi i colloqui di questo candidato",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Vai alla sezione del profilo",
@@ -3134,6 +4722,10 @@
           "requiredFields": "Nomi, cognomi, titolo, riepilogo e pretesa salariale sono obbligatori.",
           "jobMinSalaryRequired": "Inserisci la pretesa salariale (importo mensile in USD).",
           "resumeRequired": "Il profilo deve includere il curriculum in testo. Carica un CV o contatta il supporto."
+        },
+        "hired": {
+          "label": "Assunto",
+          "hint": "Indicatore informativo. Deselezionalo se il candidato non è più assunto o per errore; non blocca alcuna azione."
         }
       },
       "options": {
@@ -3368,7 +4960,8 @@
         "loadFailed": "Impossibile caricare le posizioni."
       },
       "toasts": {
-        "created": "Posizione creata con successo."
+        "created": "Posizione creata con successo.",
+        "createdAsDraft": "Posizione creata come bozza. Attivala per pubblicarla."
       },
       "pagination": {
         "perPage": "Per pagina",
@@ -3446,8 +5039,8 @@
             "removeAria": "Elimina requisito {index}"
           },
           "isPublished": {
-            "label": "Pubblica sul portale delle opportunità",
-            "helper": "Se la disattivi, la posizione viene salvata come Archiviata: i candidati non la vedranno e potrai pubblicarla in seguito."
+            "label": "Pubblica sul portale all'attivazione",
+            "helper": "La posizione viene creata come bozza. Attivo: comparirà sul portale delle opportunità quando la attivi. Disattivo: resterà archiviata anche dopo l'attivazione e potrai pubblicarla in seguito."
           },
           "vacancyType": {
             "label": "Tipo di vacante",
@@ -3487,7 +5080,8 @@
           "lawsRequired": "Seleziona almeno una legge sulla protezione dei dati.",
           "vacancyTypeRequired": "Seleziona un tipo di vacante",
           "presentationDueAtRequired": "La scadenza di presentazione è obbligatoria",
-          "presentationDueAtInvalid": "Inserisci una data valida"
+          "presentationDueAtInvalid": "Inserisci una data valida",
+          "allowedCountriesRequired": "Seleziona almeno un paese consentito o contrassegna la posizione come aperta a tutto il mondo."
         },
         "errors": {
           "createFailed": "Impossibile creare la posizione. Riprova.",
@@ -3554,15 +5148,21 @@
           "interviewsAria": "Vedi i colloqui di questa posizione",
           "assignTest": "Assegna prova",
           "assignTestAria": "Vai alle assegnazioni delle prove (demo)",
+          "createEvaluation": "Crea valutazione",
+          "createEvaluationAria": "Crea una valutazione tecnica per questa posizione",
           "results": "Risultati",
           "resultsAria": "Vedi risultati e metriche di questa posizione",
           "copy": "Copia",
           "copyAria": "Copia questa posizione",
           "copyLink": "Copia link",
           "copyLinkAria": "Copia il link pubblico di questa posizione",
+          "publishLinkedIn": "Pubblica su LinkedIn",
+          "publishLinkedInAria": "Pubblica questa posizione su LinkedIn",
           "addRequirement": "Aggiungi",
           "addRequirementAria": "Aggiungi requisito",
-          "companyChangeHint": "Cambiare il cliente non modifica lo stato della posizione né le candidature esistenti."
+          "companyChangeHint": "Cambiare il cliente non modifica lo stato della posizione né le candidature esistenti.",
+          "tests": "Assessments",
+          "testsAria": "View and create the assessments for this vacancy"
         },
         "loadingStates": {
           "loading": "Caricamento posizione..."
@@ -3586,8 +5186,43 @@
           "copyFailed": "Impossibile copiare la posizione.",
           "linkCopied": "Link pubblico copiato.",
           "linkCopyFailed": "Impossibile copiare il link pubblico.",
+          "linkedInPublished": "Posizione pubblicata sul tuo profilo LinkedIn.",
+          "linkedInAuthorizing": "Reindirizzamento a LinkedIn per autorizzare la pubblicazione…",
+          "linkedInErrors": {
+            "user_cancelled": "Hai annullato l'autorizzazione su LinkedIn.",
+            "invalid_state": "La richiesta di autorizzazione è scaduta o non è valida. Riprova.",
+            "token_exchange_failed": "Impossibile completare l'autorizzazione con LinkedIn. Riprova.",
+            "vacancy_not_found": "La posizione non esiste o non è più disponibile.",
+            "vacancy_not_publishable": "La posizione deve essere attiva, pubblicata e aperta per essere condivisa su LinkedIn.",
+            "already_published": "Questa posizione è già stata pubblicata di recente sul tuo LinkedIn. Clicca di nuovo per pubblicare un altro post.",
+            "publish_in_progress": "È già in corso una pubblicazione per questa posizione. Attendi un momento.",
+            "permission_not_approved": "LinkedIn non ha ancora approvato l'autorizzazione di pubblicazione per il tuo account.",
+            "rate_limited": "Limite di pubblicazioni su LinkedIn raggiunto. Riprova più tardi.",
+            "linkedin_failed": "LinkedIn ha restituito un errore durante la pubblicazione. Riprova.",
+            "not_configured": "La pubblicazione su LinkedIn non è configurata sul server.",
+            "unknown": "Impossibile pubblicare la posizione su LinkedIn. Riprova."
+          },
           "published": "Posizione pubblicata sul portale delle opportunità.",
-          "archived": "Posizione archiviata: non compare più sul portale delle opportunità."
+          "archived": "Posizione archiviata: non compare più sul portale delle opportunità.",
+          "evaluationCreated": "Valutazione creata.",
+          "evaluationLinked": "Valutazione creata e collegata alla posizione."
+        },
+        "linkedInPreview": {
+          "title": "Anteprima su LinkedIn",
+          "description": "Controlla come apparirà il post prima di condividerlo sul tuo profilo.",
+          "loading": "Caricamento anteprima del post…",
+          "previewErrorTitle": "Impossibile caricare l'anteprima",
+          "retry": "Riprova",
+          "notPublishableTitle": "Questa posizione non può essere pubblicata su LinkedIn",
+          "unpublishableFallback": "Questa posizione non soddisfa i requisiti per la pubblicazione su LinkedIn.",
+          "postCardAria": "Anteprima del post LinkedIn",
+          "postHeaderLabel": "Post LinkedIn",
+          "readOnlyHint": "Anteprima in sola lettura",
+          "characterCount": "{count} / {max} caratteri",
+          "cancel": "Annulla",
+          "confirmPublish": "Conferma e pubblica su LinkedIn",
+          "confirmRepublish": "Pubblica nuovamente su LinkedIn",
+          "publishing": "Pubblicazione…"
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -3602,6 +5237,10 @@
             "title": "Processo concluso — sola lettura",
             "body": "Questa posizione ha completato il processo di reclutamento. Puoi consultare tutte le informazioni e i risultati, ma non apportare modifiche."
           }
+        },
+        "aiClosed": {
+          "notice": "Questa posizione è chiusa. Viene mostrato lo storico delle valutazioni IA già generate; non ne verranno calcolate di nuove.",
+          "disabledReason": "Non disponibile: la posizione è chiusa e l'IA non viene più eseguita."
         },
         "finishedSummary": {
           "title": "Valutazione del processo",
@@ -3634,7 +5273,12 @@
           "archived": "Archiviata",
           "helperPublished": "Visibile sul portale delle opportunità: i candidati possono vederla e candidarsi.",
           "helperArchived": "Nascosta sul portale delle opportunità. Il processo di selezione resta attivo.",
-          "readOnlyHint": "Una posizione conclusa o in sola lettura non può essere né pubblicata né archiviata."
+          "readOnlyHint": "Una posizione conclusa o in sola lettura non può essere né pubblicata né archiviata.",
+          "publishOnActivation": "Verrà pubblicata all'attivazione",
+          "helperPublishOnActivation": "È una bozza: comparirà sul portale delle opportunità quando la attivi."
+        },
+        "activation": {
+          "draftHint": "Non sarà visibile al pubblico finché non la attivi."
         }
       },
       "results": {
@@ -3877,6 +5521,8 @@
           "score": "Punteggio",
           "analysis": "Vedi analisi del profilo",
           "analysisAria": "Vedi analisi del profilo di {name}",
+          "evaluationDashboard": "Dashboard di valutazione",
+          "evaluationDashboardAria": "Vedi dashboard di valutazione di {name}",
           "sourcePersonalAria": "Candidatura personale (auto-candidatura)",
           "sourceRecruiterAria": "Candidato caricato dal recruiter",
           "columnAria": "Colonna {stage}",
@@ -3895,7 +5541,10 @@
           "hiredColumnAria": "Colonna di assunzione {stage}",
           "confirmStageMoveTitle": "Conferma cambio di fase",
           "confirmStageMoveMessage": "Spostare {name} da «{fromStage}» a «{toStage}»?",
-          "confirmStageMoveConfirm": "Conferma spostamento"
+          "confirmStageMoveConfirm": "Conferma spostamento",
+          "withdrawnBadge": "Ritirata dal candidato",
+          "withdrawnBadgeWithDate": "Ritirata dal candidato il {date}",
+          "withdrawnCount": "{count, plural, one {+# ritirata} other {+# ritirate}}"
         },
         "interviewFeedback": {
           "button": "Feedback del colloquio",
@@ -3937,6 +5586,42 @@
           "historyAnonymous": "Voce precedente",
           "historyScore": "{previous}% → {next}% ({signedDelta})",
           "conflictInterviewNotDone": "Segna il colloquio come effettuato prima di continuare."
+        },
+        "evaluationFollowUp": {
+          "button": "Risultati della valutazione",
+          "buttonAria": "Vedi i risultati della valutazione di {name}",
+          "modalTitle": "Risultati della valutazione",
+          "modalDescription": "Stato del test di {name}",
+          "loading": "Caricamento dei risultati…",
+          "errorGeneric": "Impossibile caricare i risultati. Riprova.",
+          "retry": "Riprova",
+          "close": "Chiudi",
+          "statusLabel": "Stato",
+          "noAssignmentTitle": "Nessun test assegnato",
+          "versionLabel": "Versione {version}",
+          "assignedAt": "Assegnato: {date}",
+          "expiresAt": "Scade: {date}",
+          "submittedAt": "Consegnato: {date}",
+          "pendingHint": "Il candidato non ha ancora completato il test. Qui vedrai il punteggio e le risposte dopo la consegna.",
+          "scoreLabel": "Punteggio {score} / {maxScore}",
+          "questionsAria": "Risposte della valutazione",
+          "selectedAnswer": "Risposta scelta",
+          "correctAnswer": "Risposta corretta",
+          "emptyValue": "—",
+          "outcomes": {
+            "not_assigned": "Non assegnato",
+            "not_started": "Da avviare",
+            "in_progress": "In corso",
+            "expired": "Scaduto",
+            "cancelled": "Annullato",
+            "completed": "Completato"
+          },
+          "verdicts": {
+            "correct": "Corretta",
+            "incorrect": "Errata",
+            "unanswered": "Senza risposta",
+            "not_applicable": "Senza verdetto automatico"
+          }
         },
         "aria": {
           "matchedCandidates": "Candidati con corrispondenza",
@@ -3992,7 +5677,8 @@
           "goToStagesAria": "Vai alla sezione Fasi per gestire gli stati di candidatura",
           "openProfileAria": "Apri il profilo del candidato in una nuova scheda",
           "interviewNotDone": "Segna il colloquio come effettuato prima di continuare.",
-          "interviewFeedbackRequired": "Invia il feedback del colloquio prima di avanzare di fase."
+          "interviewFeedbackRequired": "Invia il feedback del colloquio prima di avanzare di fase.",
+          "applicationWithdrawn": "Il candidato ha ritirato questa candidatura."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Misura quanto il contenuto del CV è allineato alla descrizione della posizione, usando il confronto semantico del testo.",
@@ -4002,6 +5688,63 @@
         "emptyApplicants": "Non ci sono ancora candidati su questa posizione.",
         "kanbanBoardAria": "Contenitore della board Kanban",
         "kanbanStagesAria": "Fasi dei candidati",
+        "criteriaFilters": {
+          "regionLabel": "Filtri della bacheca",
+          "country": "Paese",
+          "anyCountry": "Qualsiasi paese",
+          "noResults": "Nessun risultato",
+          "openOptions": "Apri opzioni",
+          "minScore": "Punteggio minimo (%)",
+          "minYears": "Anni minimi di esperienza",
+          "languagesLabel": "Lingue",
+          "languagesPlaceholder": "Qualsiasi lingua",
+          "languagesSelected": "{count, plural, one {# lingua} other {# lingue}}",
+          "searchPlaceholder": "Cerca lingua",
+          "searchAria": "Cerca lingua",
+          "loading": "Caricamento…",
+          "selectVisible": "Seleziona visibili",
+          "clearSelection": "Cancella selezione",
+          "moreSelected": "+{count} altri",
+          "removeOption": "Rimuovi {label}",
+          "education": "Livello di istruzione minimo",
+          "anyEducation": "Qualsiasi livello",
+          "salaryNear": "Stipendio simile a quello della posizione",
+          "vacancyWithoutSalary": "La posizione non ha uno stipendio definito",
+          "activeSummary": "{count, plural, one {# criterio attivo} other {# criteri attivi}}. Le schede sono ordinate per criteri soddisfatti; nessuna viene nascosta.",
+          "hint": "Attiva dei criteri per ordinare le schede per corrispondenza.",
+          "clear": "Cancella filtri",
+          "loadFailed": "Impossibile applicare i filtri.",
+          "matchedTitle": "Soddisfa",
+          "missingTitle": "Non soddisfa",
+          "badgeAria": "Soddisfa {matched} criteri su {total}",
+          "criteria": {
+            "country": "Paese",
+            "salary": "Stipendio",
+            "score": "Punteggio",
+            "experience": "Esperienza",
+            "languages": "Lingue",
+            "education": "Istruzione"
+          },
+          "languages": {
+            "ingles": "Inglese",
+            "espanol": "Spagnolo",
+            "frances": "Francese",
+            "portugues": "Portoghese",
+            "aleman": "Tedesco",
+            "italiano": "Italiano",
+            "japones": "Giapponese",
+            "coreano": "Coreano",
+            "ruso": "Russo",
+            "arabe": "Arabo"
+          },
+          "educationLevels": {
+            "HighSchool": "Diploma",
+            "Technical": "Tecnico",
+            "University": "Universitario",
+            "Postgraduate": "Post-laurea / Master",
+            "Doctorate": "Dottorato"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -4026,6 +5769,21 @@
         "processError": "Errore di elaborazione",
         "toastSuccess": "Corrispondenza ricalibrata correttamente.",
         "toastError": "Errore durante la ricalibrazione della corrispondenza"
+      },
+      "activate": {
+        "label": "Attiva",
+        "loading": "Attivazione…",
+        "aria": "Attiva posizione",
+        "toastSuccess": "Posizione attivata.",
+        "toastError": "Impossibile attivare la posizione."
+      },
+      "allowedCountries": {
+        "openToAll": "Aperta a tutto il mondo",
+        "label": "Paesi che possono candidarsi",
+        "placeholder": "Aggiungi paese…",
+        "selectedLabel": "Paesi consentiti",
+        "remove": "Rimuovi {country}",
+        "helper": "Solo i candidati di questi paesi possono candidarsi. La sede della posizione è solo informativa."
       }
     },
     "interviews": {
@@ -4652,9 +6410,350 @@
       "percentComplete": "{percent} per cento",
       "assistedByAi": "Assistito da IA",
       "tailoringStepsAria": "Fasi di adattamento del profilo"
+    },
+    "assessmentStageSend": {
+      "title": "Assessments for {name}",
+      "description": "This stage allows sending tests. Choose which to send now; you can also do it later.",
+      "notNow": "Not now",
+      "autoAssigned": "Sent automatically",
+      "newExpiry": "New expiry date",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "expiresAt": "Expires: {date}",
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out, closed",
+        "completed": "Already completed"
+      },
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendLink": "Resend link",
+        "resendWithExpiry": "Resend with new date"
+      },
+      "warnings": {
+        "pending": "The previous link will stop working.",
+        "inProgress": "Keeps the answers so far; the timer does not restart."
+      },
+      "errors": {
+        "generic": "The test could not be sent. Please try again.",
+        "copyFailed": "The link could not be copied.",
+        "expires_at_required": "Choose a new expiry date.",
+        "invalid_expires_at": "The date is invalid: it must be in the future and within the allowed maximum.",
+        "already_completed": "The candidate already completed this test.",
+        "timed_out": "The test time ran out and it was closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This test link is inactive.",
+        "test_not_published": "The test is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "application_closed": "This application's process is closed.",
+        "duplicate_assignment": "The candidate already has this test assigned.",
+        "action_not_allowed": "This action is not allowed in the test's current state.",
+        "not_found": "The application was not found.",
+        "link_missing": "The linked test no longer exists on this vacancy.",
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
+      },
+      "regenerateLink": "Copy new link",
+      "regenerateWarning": "Generates a new link; the previous one will stop working.",
+      "bulk": {
+        "open": "Send to whole stage",
+        "title": "Send “{test}” to the assessment stage",
+        "loading": "Loading candidates…",
+        "loadFailed": "Candidates could not be loaded.",
+        "empty": "There are no candidates in the assessment stage.",
+        "summary": "{eligible} eligible · {skipped} skipped",
+        "expiry": "Expiry date (optional; defaults to 14 days)",
+        "send": "Send to {count} candidates",
+        "close": "Close",
+        "result": "Sent: {sent}. Skipped: {skipped}.",
+        "notEligible": "Skipped: {reason}"
+      },
+      "reasons": {
+        "duplicate_assignment": "already had it",
+        "application_final": "process closed",
+        "vacancy_closed": "vacancy closed",
+        "link_inactive": "link inactive",
+        "test_not_published": "test not published",
+        "action_not_allowed": "action not allowed"
+      },
+      "open": {
+        "button": "Assessments",
+        "aria": "Assessments for {name}: send or resend",
+        "noTests": "This vacancy has no linked, published tests.",
+        "loadFailed": "The assessments could not be loaded. Please try again."
+      },
+      "notices": {
+        "sent": "Test sent to {name}.",
+        "resent": "Test resent to {name}. The previous link no longer works."
+      },
+      "viewResults": "Vedi i risultati",
+      "viewResultsAria": "Vedi i risultati di {test}",
+      "timedOut": "Interrotta per scadenza del tempo",
+      "allowResume": "Consenti la ripresa",
+      "resumePending": "Ripresa concessa, in attesa del candidato",
+      "allowResumeAria": "Consenti la ripresa di {test}",
+      "autoSubmitted": "Inviata automaticamente allo scadere del tempo",
+      "language": {
+        "label": "Lingua dell’email",
+        "hint": "L’email e i suoi promemoria saranno inviati in questa lingua.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      },
+      "forThisStage": "Inviato in questa fase"
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Test",
+      "description": "Test delle posizioni a cui il candidato si è candidato. Puoi inviarli, annullarli o concedere un altro tentativo.",
+      "loading": "Caricamento dei test…",
+      "loadError": "Impossibile caricare i test del candidato.",
+      "retry": "Riprova",
+      "empty": "Questo candidato non ha test. I test si inviano da una posizione con test collegati.",
+      "appliedAt": "Candidatura del {date}",
+      "types": {
+        "technical": "Tecnico",
+        "psychometric": "Psicometrico",
+        "unknown": "Test"
+      },
+      "states": {
+        "not_sent": "Non inviato",
+        "pending": "Inviato, non iniziato",
+        "in_progress": "In corso",
+        "expired": "Scaduto",
+        "timed_out": "Tempo esaurito",
+        "completed": "Completato"
+      },
+      "attempts": "Tentativi: {used} / {allowed}",
+      "expiresAt": "Scadenza: {date}",
+      "cancelledAt": "Annullato il {date}",
+      "actions": {
+        "send": "Invia",
+        "resend": "Invia di nuovo",
+        "resendWithExpiry": "Invia con nuova data",
+        "cancel": "Annulla test",
+        "retry": "Concedi un altro tentativo",
+        "authorizeRetry": "Consenti tentativo successivo",
+        "copyLink": "Copia link",
+        "viewResult": "Vedi risultato"
+      },
+      "actionsAria": "Azioni per {test}",
+      "confirm": {
+        "back": "Indietro",
+        "send": {
+          "title": "Invia «{test}»",
+          "body": "Il candidato riceverà il test via email.",
+          "confirm": "Invia test"
+        },
+        "resend": {
+          "title": "Invia di nuovo «{test}»",
+          "body": "Il link precedente smetterà di funzionare.",
+          "confirm": "Invia di nuovo il test"
+        },
+        "resendWithExpiry": {
+          "title": "Invia di nuovo «{test}»",
+          "body": "Il test è scaduto. Scegli una nuova scadenza nella tua ora locale.",
+          "dateLabel": "Nuova scadenza",
+          "confirm": "Invia con questa data"
+        },
+        "cancel": {
+          "title": "Annulla «{test}»",
+          "body": "Il link del candidato smetterà di funzionare e non potrà continuare il test.",
+          "confirm": "Sì, annulla test"
+        },
+        "retry": {
+          "title": "Concedi un altro tentativo per «{test}»",
+          "body": "Il candidato avrà un tentativo in più e una nuova scadenza.",
+          "confirm": "Sì, concedi tentativo"
+        },
+        "copyLink": {
+          "title": "Copia link di «{test}»",
+          "body": "Viene generato un nuovo link e quello precedente sarà annullato.",
+          "confirm": "Genera e copia"
+        }
+      },
+      "notices": {
+        "sent": "Test inviato.",
+        "resent": "Test inviato di nuovo. Il link precedente non funziona più.",
+        "cancelled": "Test annullato.",
+        "retried": "Al candidato è stato concesso un altro tentativo.",
+        "authorized": "Il candidato può ora iniziare il tentativo successivo.",
+        "copied": "Link copiato negli appunti."
+      },
+      "manualCopyLabel": "Link del test",
+      "manualCopyHint": "Copia automatica non riuscita. Seleziona il link e copialo.",
+      "reasons": {
+        "stage_not_evaluation": "La candidatura non è nella fase dei test.",
+        "application_closed": "Il processo di questa candidatura è chiuso.",
+        "vacancy_closed": "La posizione è chiusa.",
+        "already_completed": "Il candidato ha già completato questo test.",
+        "timed_out": "Il tempo del test è scaduto.",
+        "action_not_allowed": "Non può essere inviato nello stato attuale.",
+        "duplicate_assignment": "Il candidato ha già questo test.",
+        "link_inactive": "Il collegamento di questo test è inattivo.",
+        "test_not_published": "Il test non è pubblicato.",
+        "unknown": "Non può essere inviato ora."
+      },
+      "errors": {
+        "generic": "Impossibile completare l'azione. Riprova.",
+        "authorizeRetryFailed": "Impossibile consentire il tentativo successivo. Ricarica e riprova.",
+        "takeUrlMissing": "Impossibile generare il link: l'URL pubblico dei test non è configurato.",
+        "action_not_allowed": "Questa azione non è consentita nello stato attuale del test.",
+        "invalid_expires_at": "La data non è valida: deve essere futura e non superare il massimo consentito.",
+        "expires_at_required": "Scegli una nuova scadenza.",
+        "application_closed": "Il processo di questa candidatura è chiuso.",
+        "stage_not_evaluation": "La candidatura non è nella fase dei test.",
+        "link_inactive": "Il collegamento di questo test è inattivo.",
+        "test_not_published": "Il test non è pubblicato.",
+        "vacancy_closed": "La posizione è chiusa.",
+        "assignment_batch_rejected": "Impossibile assegnare il test. Controlla la posizione e riprova.",
+        "invalid_language": "Scegli Español o English come lingua dell’email."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Invia automaticamente quando il candidato entra nella fase",
+      "stageLabel": "Fase di invio automatico",
+      "defaultOption": "Predefinita (prima del colloquio)",
+      "defaultOptionNamed": "Predefinita ({stage})",
+      "unknownStage": "Fase configurata",
+      "noInterviewStageHint": "La posizione non ha una fase di colloquio; non verrà inviato nulla automaticamente.",
+      "errors": {
+        "failed": "Impossibile salvare l'invio automatico. Riprova.",
+        "stageInvalid": "La fase scelta non è valida per l'invio automatico. Scegline un'altra.",
+        "linkMissing": "Il test non è più collegato a questa posizione.",
+        "forbidden": "Non hai il permesso di modificare l'invio automatico."
+      }
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Job in background",
+        "description": "Job Hangfire non riusciti in attesa di revisione. Puoi riprovarli uno alla volta."
+      },
+      "count": {
+        "summary": "{count, plural, one {# job non riuscito} other {# job non riusciti}}",
+        "historySummary": "{count, plural, one {# nuovo tentativo registrato} other {# nuovi tentativi registrati}}"
+      },
+      "tabs": {
+        "aria": "Sezioni dei job in background",
+        "failed": "Non riusciti",
+        "history": "Cronologia dei tentativi"
+      },
+      "actions": {
+        "refresh": "Aggiorna",
+        "retry": "Riprova",
+        "retryJob": "Riprova job {jobId}",
+        "showMore": "Mostra di più",
+        "showLess": "Mostra meno"
+      },
+      "table": {
+        "aria": "Job in background non riusciti",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Data dell'errore",
+        "exceptionType": "Tipo di errore",
+        "reason": "Motivo",
+        "action": "Azione"
+      },
+      "loading": "Caricamento dei job in background…",
+      "empty": {
+        "title": "Nessun job in background non riuscito",
+        "description": "Quando un job fallisce, comparirà qui per poterlo riprovare."
+      },
+      "disabled": {
+        "title": "I job in background sono disabilitati in questo ambiente",
+        "description": "Questa vista sarà disponibile quando i job in background saranno attivati."
+      },
+      "errors": {
+        "loadFailed": "Impossibile caricare l'elenco dei job non riusciti.",
+        "loadAria": "Errore nel caricamento dei job in background",
+        "retryConflict": "Questo job è già stato riprovato o non esiste più. L'elenco è stato aggiornato."
+      },
+      "toasts": {
+        "retried": "Job {jobId} messo in coda per il nuovo tentativo.",
+        "retryError": "Non è stato possibile riprovare il job. Riprova."
+      },
+      "pagination": {
+        "perPage": "Per pagina",
+        "pageSizeAria": "Job per pagina",
+        "regionAria": "Paginazione dei job non riusciti",
+        "summary": "Pagina {page} di {total}",
+        "prev": "Precedente",
+        "next": "Successivo"
+      },
+      "history": {
+        "loading": "Caricamento della cronologia dei tentativi…",
+        "fallbackActor": "Amministratore",
+        "resolvedAt": "Risolto: {date}",
+        "empty": {
+          "title": "Nessun nuovo tentativo registrato",
+          "description": "Quando riprovi un job non riuscito, il relativo registro di audit comparirà qui."
+        },
+        "errors": {
+          "loadFailed": "Impossibile caricare la cronologia dei tentativi.",
+          "loadAria": "Errore nel caricamento della cronologia dei tentativi"
+        },
+        "table": {
+          "aria": "Cronologia dei nuovi tentativi dei job in background",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Errore originale",
+          "retriedBy": "Riprovato da",
+          "retriedAt": "Data nuovo tentativo",
+          "currentStatus": "Stato attuale"
+        },
+        "status": {
+          "succeeded": "Risolto",
+          "inProgress": "In corso",
+          "failed": "Fallito di nuovo",
+          "unknown": "Non in coda"
+        },
+        "pagination": {
+          "pageSizeAria": "Tentativi per pagina",
+          "regionAria": "Paginazione della cronologia dei tentativi"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Aziende",
@@ -4914,7 +7013,8 @@
         "defaultStage": "Fase predefinita",
         "finalStage": "Fase finale",
         "hiredStage": "Fase di assunzione",
-        "interviewStage": "Fase colloquio"
+        "interviewStage": "Fase colloquio",
+        "evaluationStage": "Fase di valutazione"
       },
       "switches": {
         "defaultActive": "{name}: fase predefinita attiva",
@@ -4924,7 +7024,9 @@
         "hiredActive": "{name}: fase di assunzione attiva",
         "markHired": "Segna {name} come fase di assunzione",
         "interviewActive": "{name}: fase colloquio attiva",
-        "markInterview": "Segna {name} come fase colloquio"
+        "markInterview": "Segna {name} come fase colloquio",
+        "evaluationActive": "{name}: fase di valutazione attiva",
+        "markEvaluation": "Segna {name} come fase di valutazione"
       },
       "loadingStates": {
         "savingOrder": "Salvataggio ordine...",
@@ -4943,10 +7045,17 @@
         "updateFailed": "Impossibile aggiornare la fase. Riprova.",
         "hiredUpdateFailed": "Impossibile aggiornare la fase di assunzione. Riprova.",
         "interviewUpdateFailed": "Impossibile aggiornare la fase colloquio. Riprova.",
+        "evaluationUpdateFailed": "Impossibile aggiornare la fase di valutazione. Riprova.",
         "interviewCannotCombineFinal": "Una fase colloquio non può essere una fase finale.",
         "interviewCannotCombineHired": "Una fase colloquio non può essere una fase di assunzione.",
+        "interviewCannotCombineEvaluation": "Una fase colloquio non può essere una fase di valutazione.",
+        "evaluationCannotCombineInterview": "Una fase di valutazione non può essere una fase colloquio.",
+        "evaluationCannotCombineFinal": "Una fase di valutazione non può essere una fase finale.",
+        "evaluationCannotCombineHired": "Una fase di valutazione non può essere una fase di assunzione.",
         "finalCannotCombineInterview": "Una fase colloquio non può essere contrassegnata come finale.",
+        "finalCannotCombineEvaluation": "Una fase di valutazione non può essere contrassegnata come finale.",
         "hiredCannotCombineInterview": "Una fase colloquio non può essere contrassegnata come fase di assunzione.",
+        "hiredCannotCombineEvaluation": "Una fase di valutazione non può essere contrassegnata come fase di assunzione.",
         "forbidden": "Non hai i permessi per modificare questa fase.",
         "notFound": "La fase non esiste più. Ricaricamento elenco...",
         "deleteFailed": "Impossibile eliminare la fase. Riprova.",
@@ -4962,6 +7071,8 @@
         "hiredUnmarked": "Fase non più contrassegnata come fase di assunzione.",
         "interviewMarked": "Fase contrassegnata come fase colloquio.",
         "interviewUnmarked": "Fase non più contrassegnata come fase colloquio.",
+        "evaluationMarked": "Fase contrassegnata come fase di valutazione.",
+        "evaluationUnmarked": "Fase non più contrassegnata come fase di valutazione.",
         "deleted": "Fase eliminata correttamente.",
         "orderSaved": "Ordine salvato correttamente."
       },
@@ -5588,11 +7699,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Impostazioni del portale admin",
-      "title": "Impostazioni",
-      "description": "Questa vista è pronta per centralizzare le impostazioni del portale admin."
-    },
     "presentationReminders": {
       "page": {
         "title": "Promemoria di presentazione",
@@ -5670,6 +7776,142 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metriche e avvisi",
+        "description": "Utilizzo giornaliero delle chiamate IA e avvisi automatici quando aumentano errori o lentezza.",
+        "refresh": "Aggiorna"
+      },
+      "filters": {
+        "from": "Da",
+        "to": "A",
+        "apply": "Applica",
+        "clear": "Pulisci"
+      },
+      "summary": {
+        "ariaLabel": "Totali del periodo",
+        "totalCalls": "Chiamate totali",
+        "failedCalls": "Chiamate fallite",
+        "failureRate": "Tasso di errore",
+        "averageDuration": "Durata media",
+        "maxDuration": "Durata massima",
+        "period": "Periodo"
+      },
+      "charts": {
+        "callsTitle": "Chiamate al giorno",
+        "callsTotal": "Totali",
+        "callsFailed": "Fallite",
+        "latencyTitle": "Durata media al giorno",
+        "latencyAverage": "Durata media",
+        "emptyTitle": "Nessuna chiamata in questo periodo",
+        "emptyDescription": "Non ci sono registrazioni di chiamate IA per l'intervallo selezionato."
+      },
+      "alerts": {
+        "title": "Avvisi automatici",
+        "ariaList": "Elenco avvisi automatici",
+        "emptyTitle": "Nessun avviso recente",
+        "emptyDescription": "Non ci sono avvisi aperti o risolti negli ultimi 7 giorni.",
+        "columns": {
+          "alert": "Avviso",
+          "status": "Stato",
+          "observed": "Osservato",
+          "threshold": "Soglia",
+          "openedAt": "Aperto",
+          "resolvedAt": "Risolto"
+        },
+        "status": {
+          "open": "Aperto",
+          "resolved": "Risolto"
+        },
+        "codes": {
+          "ai_failure_rate": "Le chiamate IA stanno fallendo oltre la soglia.",
+          "ai_latency": "Le chiamate IA sono più lente della soglia."
+        }
+      },
+      "errors": {
+        "invalidRange": "La data iniziale deve essere precedente o uguale alla data finale.",
+        "forbidden": "Non hai i permessi di amministratore per vedere questa sezione.",
+        "usage": "Impossibile caricare le metriche di utilizzo.",
+        "alerts": "Impossibile caricare gli avvisi automatici.",
+        "retry": "Riprova"
+      }
+    },
+    "aiCost": {
+      "page": {
+        "title": "Audit dei costi IA",
+        "description": "Spesa IA stimata per modulo. Apri un modulo per vedere ogni unità che ha generato spesa."
+      },
+      "estimateNote": "Costo stimato in base alla tariffa configurata; non è la fattura reale del fornitore.",
+      "filters": {
+        "from": "Dal",
+        "to": "Al",
+        "company": "Azienda",
+        "allCompanies": "Tutte le aziende",
+        "apply": "Applica",
+        "clear": "Cancella"
+      },
+      "errors": {
+        "overview": "Impossibile caricare il riepilogo dei costi.",
+        "detail": "Impossibile caricare il dettaglio del modulo.",
+        "monthly": "Impossibile caricare il consumo mensile.",
+        "invalidRange": "La data «Dal» non può essere successiva ad «Al».",
+        "retry": "Riprova",
+        "forbidden": "Solo gli amministratori possono vedere queste informazioni."
+      },
+      "summary": {
+        "totalCost": "Costo totale stimato",
+        "totalCalls": "Chiamate totali",
+        "totalTokens": "Token totali",
+        "period": "Periodo"
+      },
+      "modules": {
+        "title": "Spesa per modulo",
+        "empty": "Nessuna spesa IA nel periodo selezionato.",
+        "calls": "{count} chiamate",
+        "failed": "{count} non riuscite",
+        "details": "Dettagli",
+        "hide": "Nascondi",
+        "ariaList": "Moduli IA"
+      },
+      "detail": {
+        "title": "Dettaglio di {module}",
+        "colTitle": "Titolo",
+        "colCompany": "Azienda",
+        "colActor": "Generato da",
+        "colDate": "Data",
+        "colTokens": "Token",
+        "colCost": "Costo",
+        "system": "Sistema",
+        "platform": "Piattaforma",
+        "moduleTotal": "Totale del modulo",
+        "empty": "Nessun dettaglio per questo modulo.",
+        "previous": "Precedente",
+        "next": "Successivo",
+        "pageOf": "Pagina {page} di {pages}",
+        "units": "{count} unità"
+      },
+      "monthly": {
+        "title": "Consumo per azienda e mese",
+        "colMonth": "Mese",
+        "colCompany": "Azienda",
+        "colCalls": "Chiamate",
+        "colTokens": "Token",
+        "colCost": "Costo",
+        "platform": "Piattaforma",
+        "empty": "Nessun consumo mensile nel periodo selezionato."
+      },
+      "report": {
+        "generate": "Genera report",
+        "generating": "Generazione…",
+        "checking": "Verifica del modello…",
+        "missingTemplate": "Il modello del report (ai-cost-audit) non è configurato. Un amministratore deve crearlo e collegarlo dalla schermata dei collegamenti report.",
+        "success": "Report generato e salvato nella cronologia.",
+        "historyWarning": "Report scaricato, ma non è stato possibile salvarlo nella cronologia.",
+        "error": "Impossibile generare il report.",
+        "templateInvalid": "Il modello collegato non è valido.",
+        "forbidden": "Solo gli amministratori possono generare questo report."
+      }
     }
   },
   "CvOutputLanguage": {
@@ -5791,6 +8033,7 @@
         "emailRequired": "Inserisci la tua email.",
         "emailInvalid": "Inserisci un'email valida.",
         "phoneRequired": "Inserisci il tuo telefono.",
+        "phoneInvalid": "Inserisci un numero di telefono valido per il paese selezionato.",
         "documentTypeRequired": "Seleziona un tipo di documento.",
         "documentNumberRequired": "Inserisci il numero di documento.",
         "cvRequired": "Allega il tuo CV in PDF.",
@@ -5925,7 +8168,11 @@
       "alreadyApplied": {
         "title": "Sei già in processo",
         "body": "Hai già candidatura per questa posizione. Puoi seguire lo stato dal tuo portale candidato.",
-        "cta": "Vai al portale candidato"
+        "cta": "Vai al portale candidato",
+        "withdrawnTitle": "Candidatura ritirata",
+        "withdrawnBody": "Hai ritirato la tua candidatura per questa posizione.",
+        "closedTitle": "Processo concluso",
+        "closedBody": "Il processo di selezione per la tua candidatura è concluso."
       },
       "loggedIn": {
         "sectionLabel": "Candidatura con il tuo profilo",
@@ -5957,6 +8204,11 @@
       "title": "Questa offerta non è più disponibile",
       "body": "La posizione potrebbe essere già stata coperta. Scopri altre opportunità che potrebbero fare al caso tuo.",
       "cta": "Vedi le offerte disponibili"
+    },
+    "allowedCountries": {
+      "worldwide": "Disponibile in tutto il mondo",
+      "availableIn": "Disponibile in: {countries}",
+      "availableInMore": "Disponibile in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {
@@ -6130,6 +8382,558 @@
         "title": "Contatto",
         "p1": "Per domande su questi Termini di servizio, contattaci a:"
       }
+    }
+  },
+  "PublicAssessmentTake": {
+    "metaTitle": "Assessment | ApplicanTree",
+    "loading": "Loading the assessment…",
+    "welcome": {
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "duration": "Time: {minutes} min",
+      "expires": "Available until {date}",
+      "instructions": "Instructions",
+      "timerNotice": "The timer starts when you begin and does not stop if you close the page.",
+      "start": "Start the assessment",
+      "resume": "Continue the assessment"
+    },
+    "taking": {
+      "progress": "Question {current} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "required": "Answer this question to continue.",
+      "timeLeftAria": "Time left: {time}"
+    },
+    "confirm": {
+      "title": "Submit your answers?",
+      "description": "Dopo l’invio non potrai più modificare le tue risposte.",
+      "review": "Review answers",
+      "submit": "Submit answers"
+    },
+    "done": {
+      "title": "Done! We received your answers",
+      "description": "Thanks for completing the assessment. The hiring team will contact you about next steps."
+    },
+    "errors": {
+      "generic": "Could not save. Check your connection and try again."
+    },
+    "gate": {
+      "link_invalid": {
+        "title": "This link is not valid",
+        "description": "The link may be incomplete, or you may have received a newer one. Use the link from the latest email."
+      },
+      "assessment_expired": {
+        "title": "The assessment expired",
+        "description": "The deadline has passed. If you need more time, contact the hiring team."
+      },
+      "assessment_completed": {
+        "title": "You already completed this assessment",
+        "description": "Your answers were already submitted. There is nothing else to do."
+      },
+      "assessment_cancelled": {
+        "title": "The assessment was cancelled",
+        "description": "This assessment is no longer available. If you have questions, contact the hiring team."
+      },
+      "time_up": {
+        "title": "Time is up",
+        "description": "The assessment time ended and what you answered was saved."
+      },
+      "no_attempts_left": {
+        "title": "No attempts left",
+        "description": "You have used all the allowed attempts for this assessment."
+      },
+      "rate_limited": {
+        "title": "Too many attempts",
+        "description": "Wait a few minutes and open the link again."
+      },
+      "process_closed": {
+        "title": "The process is closed",
+        "description": "The vacancy or your application is no longer active, so the assessment is unavailable."
+      },
+      "unavailable": {
+        "title": "The assessment is unavailable",
+        "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
+      }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Profilo psicometrico atteso",
+    "lead": "Definisci quali tratti di personalità cerca questa posizione per confrontare ogni candidato con quel profilo.",
+    "loadError": "Impossibile caricare il profilo psicometrico della posizione.",
+    "retry": "Riprova",
+    "readOnly": "La posizione è chiusa o inattiva: il profilo è mostrato in sola lettura.",
+    "emptyReadOnly": "Per questa posizione non è definito alcun profilo psicometrico.",
+    "aiWorking": "L'IA sta lavorando; potrebbero volerci alcuni secondi.",
+    "expectedLevel": "Atteso: {level}",
+    "levels": {
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "range": "{from}-{to}"
+    },
+    "request": {
+      "label": "Quale profilo psicometrico cerchi per questa posizione?",
+      "hint": "Solo tratti di personalità: responsabile, gentile, collaborativo nel team…",
+      "suggest": "Suggerisci il profilo con l'IA"
+    },
+    "draft": {
+      "heading": "Anteprima del profilo (versione {version})",
+      "aiLegend": "Suggerimento generato dall'IA; controllalo prima di confermare.",
+      "manualLegend": "Profilo modificato a mano; controllalo prima di confermare.",
+      "confirm": "Conferma il profilo",
+      "regenerate": "Rigenera",
+      "requestChanges": "Chiedi modifiche",
+      "edit": "Modifica a mano",
+      "cancel": "Annulla",
+      "feedbackLabel": "Cosa vuoi cambiare?",
+      "feedbackHint": "Ad esempio: aggiungi la tolleranza alla pressione, togli la gentilezza.",
+      "feedbackSend": "Invia le modifiche",
+      "feedbackCancel": "Chiudi"
+    },
+    "current": {
+      "heading": "Profilo confermato (versione {version})",
+      "aiLegend": "Generato con l'IA e confermato dalle risorse umane."
+    },
+    "outOfScope": {
+      "heading": "Questo non si misura con i test di personalità"
+    },
+    "manual": {
+      "title": "Modifica il profilo a mano",
+      "description": "Regola la descrizione e i tratti. Le modifiche restano in una bozza finché non le confermi.",
+      "descriptionLabel": "Descrizione del profilo",
+      "traitName": "Tratto",
+      "traitLevels": "Livello atteso",
+      "traitDescription": "Descrizione del tratto (facoltativa)",
+      "traitRationale": "Perché è richiesto (facoltativo)",
+      "removeTrait": "Rimuovi il tratto",
+      "addTrait": "Aggiungi un tratto",
+      "maxTraits": "Massimo {max} tratti.",
+      "save": "Salva la bozza",
+      "cancel": "Annulla"
+    },
+    "recommendation": {
+      "heading": "Test consigliati",
+      "aiLegend": "Suggerimento generato dall'IA; controllalo prima di accettare.",
+      "request": "Consiglia i test",
+      "regenerate": "Rigenera la raccomandazione",
+      "totalMinutes": "Durata totale: {minutes} min",
+      "exceedsMax": "La durata totale supera quella consigliata ({max} min).",
+      "state": {
+        "available": "Disponibile",
+        "linked": "Già collegato",
+        "sent": "Già inviato"
+      },
+      "testMeta": "{items} domande · {minutes} min",
+      "measuredAs": "misurato come {scale}: {level}",
+      "lockedHint": "Questo test è già collegato: puoi modificare solo l'invio automatico.",
+      "form": {
+        "intro": "Introduzione per il candidato (facoltativa)",
+        "introHint": "Mostrata prima delle istruzioni ufficiali, che non cambiano.",
+        "minutes": "Minuti",
+        "minutesHint": "Minimo {min} min.",
+        "minutesInvalid": "Deve essere di almeno {min} min.",
+        "attempts": "Tentativi",
+        "attemptsInvalid": "Deve essere un numero intero maggiore o uguale a 1.",
+        "autoAssignLabel": "Invio"
+      },
+      "uncoveredHeading": "Tratti che nessun test misura",
+      "fields": {
+        "durationMinutes": "Minuti",
+        "maxAttempts": "Tentativi",
+        "instructions": "Introduzione",
+        "title": "Titolo",
+        "items": "Test",
+        "generic": "Campo"
+      },
+      "useTests": "Usa i test",
+      "useTestsHint": "I test vengono collegati alla posizione. In questo passaggio non viene inviato nulla ai candidati.",
+      "ai": {
+        "write": "Scrivi con l'IA",
+        "writing": "Scrittura…",
+        "regenerate": "Scrivi un'altra versione",
+        "suggestion": "Suggerimento dell'IA",
+        "use": "Usa questo testo",
+        "discard": "Scarta",
+        "errors": {
+          "unavailable": "Non siamo riusciti a scrivere il testo. Riprova.",
+          "locked": "Questo modello del catalogo non supporta ancora la scrittura con IA. Accetta il test e modificalo dopo.",
+          "not_found": "Il test o la posizione non esiste più.",
+          "unknown": "Non è stato possibile scrivere il testo."
+        },
+        "adjustLabel": "Regola il testo",
+        "adjust": {
+          "longer": "Più lungo",
+          "shorter": "Più corto",
+          "rephrase": "Riformula"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Test del profilo",
+      "uncoveredWarning": "Il confronto non includerà: {traits}.",
+      "meta": "{items} domande · {minutes} min · {attempts} tentativo/i",
+      "status": {
+        "ready": "Pronto per l'invio",
+        "sent": "Già inviato",
+        "stopped": "Non viene più inviato",
+        "inactive": "Disattivato"
+      },
+      "measuredAs": "misurato come {scale}: {level}",
+      "remove": "Rimuovi",
+      "stopSending": "Smetti di inviare ai nuovi candidati",
+      "sentHint": "Già inviato ai candidati: non si può rimuovere, solo smettere di inviarlo ai nuovi candidati.",
+      "removeTitle": "Rimuovere questo test dal profilo?",
+      "removeDescription": "Non è ancora stato inviato a nessun candidato. Potrai aggiungerlo di nuovo dalla raccomandazione.",
+      "removeConfirm": "Sì, rimuovi",
+      "stopTitle": "Smettere di inviare questo test?",
+      "stopDescription": "Non verrà inviato ai nuovi candidati. Risultati e storico vengono conservati.",
+      "stopConfirm": "Sì, smetti di inviare",
+      "cancel": "Annulla"
+    },
+    "reviewSuggested": {
+      "question": "Il profilo è cambiato. Vuoi analizzare di nuovo i test consigliati?",
+      "yes": "Analizza di nuovo",
+      "no": "Non ora"
+    },
+    "errors": {
+      "notFound": "La posizione non esiste o non hai accesso.",
+      "vacancyClosed": "La posizione è chiusa o inattiva; sola lettura.",
+      "notPsychometric": "Questo campo è solo per i tratti di personalità (ad esempio: responsabile, gentile, collaborativo nel team). Le competenze tecniche e l'esperienza si verificano altrove.",
+      "staleProfile": "Qualcun altro ha modificato il profilo. Mostriamo la versione attuale.",
+      "noDraft": "Non c'è nessuna bozza da confermare.",
+      "noConfirmedProfile": "Conferma il profilo prima di richiedere o usare i test.",
+      "noCatalogTests": "Non ci sono test di personalità nel catalogo.",
+      "noRecommendation": "Richiedi prima la raccomandazione dei test.",
+      "testNotRecommended": "Il test non è nella raccomandazione attuale.",
+      "testAlreadySent": "Il test è già stato inviato ai candidati. Puoi smettere di inviarlo ai nuovi candidati.",
+      "aiUnavailable": "L'IA non ha potuto rispondere. Riprova.",
+      "durationBelowMinimum": "I minuti sono inferiori al minimo del test.",
+      "validation": "Controlla i campi evidenziati.",
+      "generic": "Impossibile completare l'azione. Riprova.",
+      "stageInvalid": "La fase scelta per l'invio automatico non è valida.",
+      "linkMissing": "Il test non è più collegato alla posizione."
+    },
+    "fieldErrors": {
+      "required": "Questo campo è obbligatorio.",
+      "tooLong": "Il testo è troppo lungo.",
+      "tooMany": "Ci sono troppi elementi (massimo {max}).",
+      "invalidKey": "L'identificatore non è valido.",
+      "duplicatedKey": "Ci sono tratti duplicati.",
+      "invalidLevels": "Scegli un livello, oppure due livelli vicini.",
+      "testNotRecommended": "Il test non è nella raccomandazione attuale.",
+      "durationBelowMinimum": "I minuti sono inferiori al minimo.",
+      "invalid": "Valore non valido."
+    },
+    "fit": {
+      "heading": "Confronto con il profilo atteso",
+      "legend": "Confronto con il profilo atteso; non scarta né ordina i candidati.",
+      "version": "Profilo della posizione, versione {version}",
+      "column": "Profilo atteso",
+      "summary": "{met} su {total} soddisfano l'atteso",
+      "status": {
+        "inside": "Nell'atteso",
+        "exceeds": "Sopra l'atteso",
+        "outside": "Sotto l'atteso",
+        "borderline": "Al limite",
+        "not_measured": "Questo test non misura questo tratto"
+      },
+      "expected": "Atteso: {level}",
+      "scaleDetail": "{scale}: {level} ({percent}% della scala; atteso: {expected})",
+      "chips": {
+        "outside": "{count} sotto",
+        "borderline": "{count} al limite",
+        "notMeasured": "{count} non misurati"
+      },
+      "outdatedSummary": "Questo riepilogo è stato generato con un profilo precedente; puoi rigenerarlo."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Domanda {current} di {total}",
+      "section": "{title} · Domanda {current} di {total}",
+      "answered": "Risposte {answered} di {total}"
+    },
+    "sections": {
+      "heading": "Sezioni",
+      "item": "{title} · {count, plural, one {# domanda} other {# domande}}"
+    },
+    "noQuestions": "Questo test non ha domande disponibili. Avvisa chi te l’ha inviato.",
+    "confirm": {
+      "unanswered": "Mancano {count} domande su {total}.",
+      "allAnswered": "Hai risposto a tutte le domande."
+    },
+    "unansweredRequired": "Rispondi a tutte le domande per inviare questo test.",
+    "multipleClearNotSaved": "La tua ultima risposta salvata viene mantenuta.",
+    "timer": {
+      "remaining": "{minutes, plural, one {Manca # minuto} other {Mancano # minuti}}"
+    },
+    "likert": {
+      "scaleAria": "Scala di risposta"
+    },
+    "autosave": {
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "offline": "Offline",
+      "offlinePending": "Offline. Salveremo le tue risposte quando la connessione tornerà.",
+      "error": "Impossibile salvare",
+      "retry": "Riprova",
+      "submitBlocked": "Alcune risposte non sono ancora salvate. Controlla la connessione e riprova.",
+      "answerRejected": "Non è stato possibile salvare questa risposta. Rispondi di nuovo."
+    },
+    "integrityNotice": "Durante il test viene registrata l'attività (uscite dalla pagina, copia e incolla).",
+    "consent": {
+      "step": "Prima di iniziare",
+      "title": "Consenso per svolgere il test",
+      "purposeTitle": "A cosa serve questo test",
+      "purpose": "Questo test fa parte del tuo processo di selezione. I suoi risultati aiutano il team di selezione a valutare la tua candidatura.",
+      "controlsTitle": "Cosa viene controllato durante il test",
+      "controlsIntro": "Mentre lo svolgi si applicano questi controlli:",
+      "controls": {
+        "webcam": "Fotocamera: vengono scattate foto periodiche per verificare che sia tu a svolgere il test.",
+        "tab": "Scheda: vengono registrate le uscite da questa pagina.",
+        "clipboard": "Copia e incolla: viene registrato quando copi o incolli contenuti.",
+        "questionTime": "Tempo per domanda: viene misurato quanto impieghi a rispondere a ciascuna.",
+        "autosave": "Salvataggio automatico: le tue risposte vengono salvate da sole mentre procedi.",
+        "timeLimit": "Tempo limite: hai {minutes} minuti e il timer non si ferma una volta iniziato."
+      },
+      "usageTitle": "Uso del risultato e privacy",
+      "usage": "Il risultato e le registrazioni del test sono visibili solo al team di selezione dell'azienda e vengono conservati per la durata del processo di selezione.",
+      "privacy": "Puoi esercitare i tuoi diritti di accesso, rettifica, cancellazione e opposizione secondo la nostra <link>informativa sulla privacy</link>.",
+      "psychometricTitle": "Sulle domande",
+      "psychometric": "Non ci sono risposte giuste o sbagliate; il risultato è indicativo.",
+      "checkbox": "Ho letto e accetto le condizioni di questo test.",
+      "version": "Versione del testo: {version}",
+      "acceptStart": "Accetta e inizia",
+      "acceptContinue": "Accetta e continua",
+      "continue": "Continua",
+      "required": "Devi accettare le condizioni per svolgere il test.",
+      "changed": "Le condizioni sono cambiate. Leggile e accettale di nuovo per continuare."
+    },
+    "resume": {
+      "notice": "Il test è stato interrotto per scadenza del tempo. Puoi continuare con le domande mancanti; quelle già risposte non possono essere modificate.",
+      "button": "Continua"
+    },
+    "locked": "Risposta data prima dell'interruzione",
+    "webcam": {
+      "title": "Uso della tua fotocamera durante il test",
+      "resumeTitle": "Attiva la fotocamera per continuare il test",
+      "resumeNotice": "Il tuo test è ancora aperto e il tempo continua a scorrere.",
+      "intro": "Per confermare che svolgi il test da solo, durante la valutazione verranno scattate foto periodiche con la tua fotocamera.",
+      "noFaceRecognition": "Si verifica soltanto che ci sia una persona davanti alla fotocamera. Non viene usato il riconoscimento facciale né il tuo volto viene confrontato con altre immagini.",
+      "visibility": "Solo il team di selezione di {company} potrà vedere le foto, per questa posizione.",
+      "companyFallback": "l'azienda",
+      "storage": "Vengono conservate in modo privato come parte del fascicolo del tuo processo di selezione.",
+      "arco": "Puoi esercitare i tuoi diritti ARCO secondo l'<link>informativa sulla privacy</link>.",
+      "needCamera": "Hai bisogno di una fotocamera funzionante per svolgere questo test.",
+      "consent": "Ho letto e accetto l'uso della mia fotocamera durante questo test.",
+      "consentVersion": "Versione dell'informativa: {version}",
+      "start": "Attiva la fotocamera e inizia",
+      "resumeStart": "Attiva la fotocamera e continua",
+      "startWithoutCamera": "Inizia senza fotocamera",
+      "waitingPermission": "In attesa dell'autorizzazione della fotocamera…",
+      "preparing": "Preparazione della fotocamera…",
+      "retry": "Riprova",
+      "consentChanged": "L'informativa sull'uso della fotocamera è cambiata. Leggila e accettala di nuovo.",
+      "previewLabel": "Anteprima della tua fotocamera",
+      "active": "Fotocamera attiva",
+      "errors": {
+        "denied": "Non hai consentito l'uso della fotocamera. Fai clic sull'icona della fotocamera nella barra degli indirizzi, scegli \"Consenti\" e premi Riprova.",
+        "notFound": "Non abbiamo trovato una fotocamera su questo dispositivo. Collegane una e premi Riprova.",
+        "inUse": "Un'altra applicazione sta usando la fotocamera. Chiudila e premi Riprova.",
+        "unsupported": "Il tuo browser non consente l'uso della fotocamera in questa pagina. Apri il test in una versione recente di Chrome, Edge, Firefox o Safari.",
+        "unknown": "Non siamo riusciti ad attivare la fotocamera. Premi Riprova.",
+        "optional": "Non siamo riusciti ad attivare la fotocamera. Puoi iniziare il test senza.",
+        "firstSnapshot": "Non siamo riusciti a inviare la prima foto. Controlla la connessione e premi Riprova.",
+        "covered": "La fotocamera sembra coperta o senza luce. Scoprila o illumina l'ambiente e premi Riprova.",
+        "previewDark": "La fotocamera appare nera: sembra coperta o senza luce. Scoprila o illumina l'ambiente per poter iniziare."
+      },
+      "lost": {
+        "title": "Riattiva la fotocamera per continuare",
+        "description": "La fotocamera si è spenta. Il tempo del test continua a scorrere.",
+        "button": "Riattiva la fotocamera"
+      },
+      "covered": {
+        "title": "La fotocamera sembra coperta",
+        "description": "Scoprila o illumina l'ambiente per continuare. Il tempo del test continua a scorrere.",
+        "button": "Controlla la fotocamera"
+      }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "Tutti",
+      "restricted": "Limitati",
+      "matches": "Possibili corrispondenze"
+    },
+    "view": {
+      "title": "Candidati limitati",
+      "description": "Persone che non devono avanzare nella selezione, per condotta o perché non sono disponibili.",
+      "statusLabel": "Stato",
+      "statusActive": "Attive",
+      "statusExpired": "Scadute",
+      "statusRevoked": "Rimosse",
+      "reasonFilter": "Filtra per motivo",
+      "allReasons": "Tutti i motivi",
+      "add": "Aggiungi",
+      "empty": "Nessun candidato limitato.",
+      "emptyHint": "Limita dalla scheda, dall'elenco o dalla pipeline, oppure aggiungi chi non ha ancora un account.",
+      "loadError": "Impossibile caricare l'elenco.",
+      "retry": "Riprova",
+      "noEndDate": "Senza data",
+      "unregistered": "Senza account",
+      "restrictionsTab": "Limitazioni",
+      "addUnregistered": "Aggiungi persona"
+    },
+    "columns": {
+      "candidate": "Candidato",
+      "reason": "Motivo",
+      "effect": "Effetto",
+      "until": "Fino al",
+      "createdBy": "Limitato da",
+      "actions": "Azioni"
+    },
+    "effect": {
+      "Hide": "Nascosto",
+      "Label": "Etichetta"
+    },
+    "history": {
+      "open": "Cronologia",
+      "title": "Cronologia della limitazione",
+      "system": "Sistema",
+      "loading": "Caricamento della cronologia…",
+      "error": "Impossibile caricare la cronologia.",
+      "close": "Chiudi",
+      "empty": "Nessun evento."
+    },
+    "events": {
+      "Created": "Creazione",
+      "Revoked": "Rimozione",
+      "Expired": "Scadenza",
+      "MatchConfirmed": "Corrispondenza confermata",
+      "MatchDismissed": "Corrispondenza scartata"
+    },
+    "revoke": {
+      "action": "Rimuovi limitazione",
+      "title": "Rimuovi limitazione",
+      "description": "Il candidato torna a comparire in elenchi, pipeline e report. Resta registrato nella cronologia.",
+      "confirm": "Rimuovi limitazione",
+      "cancel": "Annulla",
+      "success": "Limitazione rimossa"
+    },
+    "matches": {
+      "empty": "Nessuna corrispondenza da esaminare.",
+      "matchesWith": "Corrisponde a una limitazione per {reason}",
+      "confirm": "Conferma",
+      "dismiss": "Scarta",
+      "confirmed": "Corrispondenza confermata",
+      "dismissed": "Corrispondenza scartata",
+      "loadError": "Impossibile caricare le corrispondenze."
+    },
+    "fields": {
+      "Email": "Email",
+      "NationalId": "Documento",
+      "Phone": "Telefono"
+    },
+    "strength": {
+      "Strong": "Forte",
+      "Weak": "Debole"
+    },
+    "modal": {
+      "title": "Limita candidato",
+      "titleUnregistered": "Limita una persona senza account",
+      "selectedCount": "{count, plural, one {# candidato selezionato} other {# candidati selezionati}}",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Scegli un motivo",
+      "note": "Nota (facoltativa)",
+      "endsOn": "Data di fine",
+      "email": "Email",
+      "nationalId": "Documento",
+      "phone": "Telefono",
+      "identifiersLegend": "Dati per riconoscerla se si registra",
+      "submit": "Limita",
+      "submitting": "Limitazione in corso…",
+      "cancel": "Annulla",
+      "hideHint": "Sarà nascosto da elenco, pipeline e report. Non riceverà le email del processo.",
+      "labelHint": "Resta visibile con un'etichetta fino alla data di fine.",
+      "reasonRequired": "Scegli un motivo.",
+      "endsOnRequired": "Indica fino a quando vale.",
+      "endsOnPast": "La data di fine non può essere passata.",
+      "identifierRequired": "Inserisci almeno un'email, un documento o un telefono.",
+      "reasonsError": "Impossibile caricare i motivi."
+    },
+    "errors": {
+      "restriction_reason_required": "Scegli un motivo.",
+      "restriction_reason_not_found": "Quel motivo non esiste più o è inattivo.",
+      "restriction_reason_name_required": "Inserisci un nome.",
+      "restriction_reason_name_duplicate": "Esiste già un motivo con quel nome.",
+      "restriction_end_date_required": "Indica fino a quando vale.",
+      "restriction_end_date_in_past": "La data di fine non può essere passata.",
+      "restriction_identifier_required": "Inserisci almeno un'email, un documento o un telefono.",
+      "restriction_candidate_not_found": "Candidato non trovato.",
+      "restriction_already_active": "Questo candidato ha già una limitazione attiva.",
+      "restriction_not_found": "Quella limitazione non esiste più.",
+      "restriction_not_active": "Questa limitazione non era più attiva.",
+      "restriction_match_not_found": "Quella corrispondenza non esiste più.",
+      "restriction_match_not_pending": "Quella corrispondenza è già stata esaminata.",
+      "generic": "Impossibile completare l'azione. Riprova."
+    },
+    "badges": {
+      "unavailableUntil": "Non disponibile fino al {date}",
+      "unavailable": "Non disponibile",
+      "withReason": "{label}. Motivo: {reason}",
+      "possibleMatch": "Possibile corrispondenza con un candidato limitato",
+      "possibleMatchShort": "Possibile corrispondenza"
+    },
+    "panel": {
+      "title": "Candidato limitato",
+      "hiddenDetail": "Non compare in elenchi, pipeline né report e non riceve le email del processo.",
+      "labelDetail": "Visibile al team con un'etichetta.",
+      "byline": "{reason} · Limitato da {author} il {date}",
+      "restrict": "Limita",
+      "unregisteredByline": "{reason} · Limitato il {date}"
+    },
+    "calendar": {
+      "notice": "Candidato limitato: annulla il colloquio se necessario"
+    },
+    "list": {
+      "restrictRow": "Limita {name}",
+      "selectRow": "Seleziona {name}",
+      "selectAll": "Seleziona tutti",
+      "restrictSelected": "Limita selezionati",
+      "clearSelection": "Annulla selezione",
+      "restrictedOne": "Candidato limitato",
+      "bulkSummary": "{ok, plural, one {# limitato} other {# limitati}}, {failed, plural, one {# con errore} other {# con errore}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# selezionato} other {# selezionati}}"
+    },
+    "admin": {
+      "title": "Motivi di limitazione",
+      "description": "I motivi che il team può scegliere quando limita un candidato. Ogni motivo decide se il candidato viene nascosto o solo etichettato.",
+      "new": "Nuovo motivo",
+      "name": "Nome",
+      "effect": "Effetto",
+      "effectHide": "Nasconde",
+      "effectLabel": "Etichetta",
+      "effectHideHint": "Esce da elenchi, pipeline e report.",
+      "effectLabelHint": "Resta visibile con un'etichetta.",
+      "requiresEndDate": "Richiede data di fine",
+      "status": "Stato",
+      "yes": "Sì",
+      "no": "No",
+      "active": "Attivo",
+      "inactive": "Inattivo",
+      "activate": "Attiva {name}",
+      "deactivate": "Disattiva {name}",
+      "save": "Salva",
+      "saving": "Salvataggio…",
+      "cancel": "Annulla",
+      "empty": "Ancora nessun motivo.",
+      "loadError": "Impossibile caricare i motivi.",
+      "created": "Motivo creato",
+      "updated": "Motivo aggiornato",
+      "actions": "Azioni",
+      "activateShort": "Attiva",
+      "deactivateShort": "Disattiva"
     }
   }
 }

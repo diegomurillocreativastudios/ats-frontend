@@ -171,8 +171,30 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
+async function openCreateModal() {
+  fireEvent.click(await screen.findByTestId("links-open-create"))
+  await screen.findByTestId("links-version-select")
+}
+
+async function openSelectOptions(testId: string) {
+  fireEvent.pointerDown(document.body)
+  await waitFor(() => {
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+
+  const root = screen.getByTestId(testId)
+  const input = within(root).getByRole("combobox")
+  fireEvent.focus(input)
+  await waitFor(() => {
+    const listboxId = input.getAttribute("aria-controls")
+    expect(listboxId).toBeTruthy()
+    expect(document.getElementById(listboxId!)).toBeTruthy()
+  })
+  return input
+}
+
 describe("PruebasLinksScreen UI", () => {
-  it("shows excluded closed vacancy and technical rows only", async () => {
+  it("shows excluded closed vacancy and technical plus psychometric versions", async () => {
     renderWithIntl(<PruebasLinksScreen />)
 
     await waitFor(() => {
@@ -181,31 +203,25 @@ describe("PruebasLinksScreen UI", () => {
       ).toBeInTheDocument()
     })
 
-    expect(screen.getByTestId("links-excluded-vacancies")).toHaveTextContent(
-      /Inventario de almacén \(cerrada\)/i,
-    )
+    await openCreateModal()
 
-    const vacancySelect = screen.getByTestId("links-vacancy-select")
+    await openSelectOptions("links-vacancy-select")
+    const closedOption = screen.getByRole("option", {
+      name: /Inventario de almacén \(cerrada\)/i,
+    })
+    expect(closedOption).toBeDisabled()
     expect(
-      within(vacancySelect).queryByRole("option", {
-        name: "Inventario de almacén",
-      }),
-    ).not.toBeInTheDocument()
-    expect(
-      within(vacancySelect).getByRole("option", { name: "Analista de datos" }),
+      screen.getByRole("option", { name: "Analista de datos" }),
     ).toBeInTheDocument()
+    expect(closedOption).toHaveAttribute("aria-disabled", "true")
 
-    const versionSelect = screen.getByTestId("links-version-select")
+    await openSelectOptions("links-version-select")
     expect(
-      within(versionSelect).getByRole("option", {
-        name: /Análisis de datos · v1/,
-      }),
+      screen.getByRole("option", { name: /Análisis de datos · v1/ }),
     ).toBeInTheDocument()
     expect(
-      within(versionSelect).queryByRole("option", {
-        name: /Perfil de dimensiones/,
-      }),
-    ).not.toBeInTheDocument()
+      screen.getByRole("option", { name: /Perfil de dimensiones/ }),
+    ).toBeInTheDocument()
 
     await waitFor(() => {
       expect(screen.getAllByTestId("link-row").length).toBeGreaterThan(0)
@@ -215,8 +231,7 @@ describe("PruebasLinksScreen UI", () => {
         .getAllByTestId("link-row")
         .map((row) => row.getAttribute("data-link-id")),
     )
-    expect(linkIds).toEqual(new Set(["link-active"]))
-    expect(linkIds.has("link-inactive")).toBe(false)
+    expect(linkIds).toEqual(new Set(["link-active", "link-inactive"]))
   })
 
   it("preselects version from query and shows duplicate_link", async () => {
@@ -227,15 +242,17 @@ describe("PruebasLinksScreen UI", () => {
 
     renderWithIntl(<PruebasLinksScreen />)
 
+    await openCreateModal()
+
     await waitFor(() => {
-      expect(screen.getByTestId("links-version-select")).toHaveValue(
+      expect(screen.getByTestId("links-version-select")).toHaveAttribute(
+        "data-value",
         "ver-tech-1",
       )
     })
 
-    fireEvent.change(screen.getByTestId("links-vacancy-select"), {
-      target: { value: "vac-open" },
-    })
+    await openSelectOptions("links-vacancy-select")
+    fireEvent.click(screen.getByRole("option", { name: "Analista de datos" }))
     fireEvent.click(screen.getByTestId("links-submit"))
 
     const createDialog = await screen.findByRole("dialog", {
@@ -271,11 +288,16 @@ describe("PruebasLinksScreen UI", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByRole("button", { name: "Desactivar" }).length,
+        screen.getAllByTestId("link-row").length,
       ).toBeGreaterThan(0)
     })
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Desactivar" })[0]!)
+    const activeRows = screen
+      .getAllByTestId("link-row")
+      .filter((row) => row.getAttribute("data-link-id") === "link-active")
+    fireEvent.click(
+      within(activeRows[0]!).getByRole("button", { name: "Desactivar" }),
+    )
     const deactivateDialog = await screen.findByRole("dialog", {
       name: "Desactivar vínculo",
     })
@@ -289,11 +311,22 @@ describe("PruebasLinksScreen UI", () => {
 
     await waitFor(() => {
       expect(
-        screen.getAllByRole("button", { name: "Reactivar" }).length,
-      ).toBeGreaterThan(0)
+        screen
+          .getAllByTestId("link-row")
+          .some(
+            (row) =>
+              row.getAttribute("data-link-id") === "link-active" &&
+              within(row).queryByRole("button", { name: "Reactivar" }),
+          ),
+      ).toBe(true)
     })
 
-    fireEvent.click(screen.getAllByRole("button", { name: "Reactivar" })[0]!)
+    const inactiveTechRows = screen
+      .getAllByTestId("link-row")
+      .filter((row) => row.getAttribute("data-link-id") === "link-active")
+    fireEvent.click(
+      within(inactiveTechRows[0]!).getByRole("button", { name: "Reactivar" }),
+    )
     const reactivateDialog = await screen.findByRole("dialog", {
       name: "Reactivar vínculo",
     })

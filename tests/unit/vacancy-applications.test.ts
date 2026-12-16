@@ -1,10 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from "vitest"
 import {
+  fetchFilteredApplicants,
   findApplicationIdForCandidate,
   mergeApplicationWithRichMatch,
   overlayVacancyApplicants,
 } from "@/lib/api/vacancy-applications"
 import { apiClient } from "@/lib/api"
+import { EMPTY_KANBAN_CRITERIA_FILTERS } from "@/lib/vacancies/kanban-criteria-filters"
 
 vi.mock("@/lib/api", () => ({
   apiClient: {
@@ -78,6 +80,39 @@ describe("overlayVacancyApplicants", () => {
     const original = { id: "vac-1", applicants: [{ candidateProfileId: "nested" }] }
     const merged = await overlayVacancyApplicants("vac-1", original)
     expect(merged).toBe(original)
+  })
+})
+
+describe("applications with kanban criteria", () => {
+  it("agrega los criterios activos al query y conserva criteriaMatch", async () => {
+    vi.mocked(apiClient.getWithHeaders).mockReset()
+    vi.mocked(apiClient.getWithHeaders).mockResolvedValueOnce({
+      data: [
+        {
+          applicationId: "a",
+          criteriaMatch: { matchedCount: 1, totalCount: 1, matchedCriteria: ["country"] },
+        },
+        { applicationId: "b", criteriaMatch: null },
+      ],
+      headers: new Headers({ "X-Total-Count": "2", "X-Page": "1", "X-Page-Size": "100" }),
+    })
+    const rows = await fetchFilteredApplicants("vac-1", { applicants: [] }, {
+      ...EMPTY_KANBAN_CRITERIA_FILTERS,
+      countryCode: "SV",
+    })
+    expect(apiClient.getWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/vacancies/vac-1/applications?countryCode=SV&page=1&pageSize=100"
+    )
+    expect(rows.map((r) => r.applicationId)).toEqual(["a", "b"])
+    expect(rows[0].criteriaMatch).toMatchObject({ matchedCount: 1 })
+  })
+
+  it("propaga el error del backend", async () => {
+    vi.mocked(apiClient.getWithHeaders).mockReset()
+    vi.mocked(apiClient.getWithHeaders).mockRejectedValueOnce(new Error("minScore"))
+    await expect(
+      fetchFilteredApplicants("vac-1", {}, { ...EMPTY_KANBAN_CRITERIA_FILTERS, minScorePercent: 5 })
+    ).rejects.toThrow("minScore")
   })
 })
 

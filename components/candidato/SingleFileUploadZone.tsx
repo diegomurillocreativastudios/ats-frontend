@@ -10,6 +10,7 @@ import {
 } from "react"
 import { useTranslations } from "next-intl"
 import { Upload, X, FileText } from "lucide-react"
+import { prepareMultipartPdfFile } from "@/lib/document-prevalidation"
 import {
   UPLOAD_MAX_BYTES_35_MB,
   validateUploadFile,
@@ -114,29 +115,32 @@ export default function SingleFileUploadZone({
       if (!incoming) return
       const list = Array.from(incoming)
       if (list.length === 0) return
-      const next = list[0]
-      const { valid, reason } = validateSingleFile(
-        next,
-        acceptedTypes,
-        acceptedExtensions,
-        maxSizeBytes
-      )
-      if (!valid) {
-        if (reason === "size") {
-          setError(
-            t("tooLarge", {
-              max: formatFileSize(maxSizeBytes),
-              size: formatFileSize(next.size),
-            })
-          )
+      const selected = list[0]
+      void (async () => {
+        const next = await prepareMultipartPdfFile(selected)
+        const { valid, reason } = validateSingleFile(
+          next,
+          acceptedTypes,
+          acceptedExtensions,
+          maxSizeBytes
+        )
+        if (!valid) {
+          if (reason === "size") {
+            setError(
+              t("tooLarge", {
+                max: formatFileSize(maxSizeBytes),
+                size: formatFileSize(next.size),
+              })
+            )
+            return
+          }
+          setError(resolvedTypeErrorMessage)
           return
         }
-        setError(resolvedTypeErrorMessage)
-        return
-      }
-      setError(null)
-      onFileChange(next)
-      bumpInputEpoch()
+        setError(null)
+        onFileChange(next)
+        bumpInputEpoch()
+      })()
     },
     [
       acceptedTypes,

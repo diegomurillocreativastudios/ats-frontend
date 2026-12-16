@@ -3,12 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
+import { ArrowLeft } from "lucide-react"
 
+import { SaveAsTemplateModal } from "@/components/pruebas/library/save-as-template-modal"
 import { AssessmentStatusBadge } from "@/components/pruebas/shared/assessment-status-badge"
 import { AssessmentTypeBadge } from "@/components/pruebas/shared/assessment-type-badge"
+import { DurationEstimateBanner } from "@/components/pruebas/shared/duration-estimate-banner"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
+import Snackbar from "@/components/ui/Snackbar"
+import { useCurrentUser } from "@/hooks/useCurrentUser"
+import { isAdminRole } from "@/lib/roles"
 import {
   getAssessmentApiErrorCode,
   getAssessmentTestDetail,
@@ -25,11 +31,17 @@ import {
   formatDurationMinutes,
   formatExplicitTimestamp,
 } from "@/lib/pruebas/formatters"
+import {
+  listAssessmentTestLinks,
+  type AssessmentLinkRow,
+} from "@/lib/api/recruiter-assessments-links"
 import { resolveLatestPublishedVersionId } from "@/lib/pruebas/links"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 
 interface PruebasEvaluationDetailProps {
   testId: string
+  /** Pantalla de RRHH de origen; si viene, se muestra "Volver" hacia ella. */
+  returnTo?: string | null
 }
 
 const outlineActionClass =
@@ -43,9 +55,16 @@ const disabledActionClass =
 
 export function PruebasEvaluationDetail({
   testId,
+  returnTo = null,
 }: PruebasEvaluationDetailProps) {
   const t = useTranslations("PruebasPortal.evaluations")
+  const tOverview = useTranslations("PruebasPortal.evaluationOverview")
+  const tLibrary = useTranslations("PruebasPortal.library")
   const locale = useLocale()
+  const { user } = useCurrentUser()
+  const isAdmin = isAdminRole(user?.role)
+  const [isSaveTemplateOpen, setIsSaveTemplateOpen] = useState(false)
+  const [savedTemplateToast, setSavedTemplateToast] = useState(false)
 
   const [test, setTest] = useState<AssessmentTestView | null>(null)
   const [versions, setVersions] = useState<AssessmentVersionView[]>([])
@@ -53,6 +72,10 @@ export function PruebasEvaluationDetail({
   const [skipSnapshot, setSkipSnapshot] = useState(true)
   const [isLoading, setIsLoading] = useState(true)
   const [errorCode, setErrorCode] = useState<string | null>(null)
+  const [links, setLinks] = useState<AssessmentLinkRow[]>([])
+  const [linksStatus, setLinksStatus] = useState<
+    "loading" | "ready" | "error"
+  >("loading")
 
   const load = useCallback(async () => {
     setIsLoading(true)
@@ -75,6 +98,23 @@ export function PruebasEvaluationDetail({
   useEffect(() => {
     void load()
   }, [load])
+
+  // Independiente del detalle: la evaluación se pinta sin esperar los vínculos
+  // y un fallo aquí no la tumba.
+  const loadLinks = useCallback(async () => {
+    setLinksStatus("loading")
+    try {
+      setLinks(await listAssessmentTestLinks(testId))
+      setLinksStatus("ready")
+    } catch {
+      setLinks([])
+      setLinksStatus("error")
+    }
+  }, [testId])
+
+  useEffect(() => {
+    void loadLinks()
+  }, [loadLinks])
 
   const currentVersion = useMemo(
     () => resolveCurrentVersion(versions, testId),
@@ -109,6 +149,13 @@ export function PruebasEvaluationDetail({
     if (questions.length > 0) return questions
     return []
   }, [questions])
+
+  // An already linked test keeps "link" as a secondary action, not the main CTA.
+  const activeLinks = useMemo(
+    () => (linksStatus === "ready" ? links.filter((link) => link.active) : []),
+    [links, linksStatus],
+  )
+  const hasActiveLink = activeLinks.length > 0
 
   const latestPublishedVersionId = useMemo(
     () => resolveLatestPublishedVersionId(testId, versions),
@@ -167,7 +214,14 @@ export function PruebasEvaluationDetail({
   }
 
   const canLink = test.lifecycleStatus === "published"
-  const canEditDraft = test.lifecycleStatus === "draft"
+  // Backend answers 409 when the test was never published: hide the button.
+  const canSaveAsTemplate =
+    !test.isTemplate && versions.some((version) => Boolean(version.publishedAt))
+  // A published test with an open draft (unpublished version) is editable too.
+  const canEditDraft =
+    test.lifecycleStatus === "draft" ||
+    (test.lifecycleStatus === "published" &&
+      versions.some((version) => !version.publishedAt))
   const versionsHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/versiones`
   const previewHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/vista-previa`
   const editHref = `${PRUEBAS_HOME_HREF}/evaluaciones/${test.id}/editar`
@@ -183,6 +237,15 @@ export function PruebasEvaluationDetail({
 
   return (
     <div className="flex flex-col gap-8 px-4 py-6 md:px-6 lg:px-8">
+      {returnTo ? (
+        <Link
+          href={returnTo}
+          className="inline-flex w-fit items-center gap-2 font-sans text-sm font-medium text-vo-purple hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          {tOverview("back")}
+        </Link>
+      ) : null}
       <header className="glass-card flex flex-col gap-6 rounded-2xl p-5 md:flex-row md:items-start md:justify-between md:p-7">
         <div className="min-w-0 flex-1">
           <p className="font-sans text-xs font-medium uppercase tracking-[0.16em] text-emerald-800">
@@ -208,9 +271,24 @@ export function PruebasEvaluationDetail({
               lifecycleStatus={test.lifecycleStatus}
               label={t(`status.${test.lifecycleStatus}`)}
             />
+            {hasActiveLink ? (
+              <span
+                className="inline-flex items-center rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 font-sans text-xs font-medium text-emerald-900"
+                data-testid="evaluation-linked-badge"
+              >
+                {activeLinks.length === 1
+                  ? t("detail.linkedTo", { vacancy: activeLinks[0]!.vacancyTitle })
+                  : t("detail.linkedToMany", { count: activeLinks.length })}
+              </span>
+            ) : null}
+            {test.origin === "Template" ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 font-sans text-xs font-medium text-foreground">
+                {tLibrary("originTemplate")}
+              </span>
+            ) : null}
           </div>
         </div>
-        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           <Link href={versionsHref} className={outlineActionClass}>
             {t("detail.openVersions")}
           </Link>
@@ -222,14 +300,28 @@ export function PruebasEvaluationDetail({
           >
             {t("actions.preview")}
           </Link>
+          {canSaveAsTemplate ? (
+            <button
+              type="button"
+              className={outlineActionClass}
+              onClick={() => setIsSaveTemplateOpen(true)}
+            >
+              {tLibrary("saveAs.button")}
+            </button>
+          ) : null}
           {canEditDraft ? (
             <Link href={editHref} className={filledActionClass}>
               {t("actions.edit")}
             </Link>
           ) : null}
           {canLink ? (
-            <Link href={linkHref} className={filledActionClass}>
-              {t("detail.linkVacancy")}
+            <Link
+              href={linkHref}
+              className={hasActiveLink ? outlineActionClass : filledActionClass}
+            >
+              {hasActiveLink
+                ? t("detail.linkAnotherVacancy")
+                : t("detail.linkVacancy")}
             </Link>
           ) : (
             <span className={disabledActionClass} title={t("detail.linkVacancyDisabled")}>
@@ -271,6 +363,9 @@ export function PruebasEvaluationDetail({
             </>
           ) : null}
         </dl>
+        {currentVersion?.durationEstimate ? (
+          <DurationEstimateBanner estimate={currentVersion.durationEstimate} />
+        ) : null}
         {currentVersion ? null : (
           <p className="font-sans text-sm text-muted-foreground">
             {t("detail.noVersion")}
@@ -290,7 +385,8 @@ export function PruebasEvaluationDetail({
             <span className="h-4 w-1 rounded-full bg-emerald-500" aria-hidden />
             {t("detail.instructions")}
           </h2>
-          <p className="mt-4 max-w-3xl font-serif text-lg font-semibold italic leading-8 text-emerald-900">
+          {/* pre-line keeps the "\n\n" between an IPIP intro and the official block. */}
+          <p className="mt-4 max-w-3xl whitespace-pre-line font-serif text-lg font-semibold italic leading-8 text-emerald-900">
             {currentVersion.instructions || "—"}
           </p>
         </section>
@@ -349,6 +445,7 @@ export function PruebasEvaluationDetail({
 
       <section
         aria-labelledby="pruebas-eval-links"
+        aria-busy={linksStatus === "loading"}
         className="rounded-2xl border border-dashed border-emerald-300 bg-card/70 p-4 md:p-6"
       >
         <h2
@@ -357,20 +454,127 @@ export function PruebasEvaluationDetail({
         >
           {t("detail.links")}
         </h2>
-        <h3 className="mt-3 font-display text-base font-semibold text-foreground">
-          {t("detail.noLinks")}
-        </h3>
-        <p className="mt-1 max-w-2xl font-sans text-sm leading-6 text-muted-foreground">
-          {canLink
-            ? t("detail.linksCtaDescription")
-            : t("detail.linkVacancyDisabled")}
+
+        {linksStatus === "loading" ? (
+          <>
+            <p className="sr-only" role="status">
+              {t("detail.linksLoading")}
+            </p>
+            <div className="mt-3">
+              <LoadingSkeleton rows={2} />
+            </div>
+          </>
+        ) : null}
+
+        {linksStatus === "error" ? (
+          <div role="alert" className="mt-3">
+            <h3 className="font-display text-base font-semibold text-foreground">
+              {t("detail.linksErrorTitle")}
+            </h3>
+            <p className="mt-1 max-w-2xl font-sans text-sm leading-6 text-muted-foreground">
+              {t("detail.linksErrorDescription")}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                void loadLinks()
+              }}
+              className={`${outlineActionClass} mt-4`}
+            >
+              {t("states.retry")}
+            </button>
+          </div>
+        ) : null}
+
+        {linksStatus === "ready" && links.length > 0 ? (
+          <ul className="mt-3 flex list-none flex-col gap-2 pl-0">
+            {links.map((link) => {
+              const linkedAt = formatExplicitTimestamp(link.linkedAt, locale)
+              return (
+                <li
+                  key={link.id}
+                  className={`flex flex-col gap-2 rounded-xl border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+                    link.active
+                      ? "bg-background"
+                      : "bg-muted/60 text-muted-foreground"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p
+                      className={`font-sans text-sm font-medium ${
+                        link.active ? "text-foreground" : "text-muted-foreground"
+                      }`}
+                    >
+                      {link.vacancyTitle}
+                    </p>
+                    <p className="mt-0.5 font-sans text-xs text-muted-foreground">
+                      {link.companyName}
+                      {" · "}
+                      {t("detail.versionLabel", { number: link.versionNumber })}
+                      {linkedAt
+                        ? ` · ${t("detail.linkedOn", { date: linkedAt.date })}`
+                        : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex w-fit items-center rounded-full border px-2.5 py-1 font-sans text-xs font-medium ${
+                      link.active
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                        : "border-border bg-background text-muted-foreground"
+                    }`}
+                  >
+                    {link.active
+                      ? t("detail.linkActive")
+                      : t("detail.linkInactive")}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        ) : null}
+
+        {linksStatus === "ready" && links.length === 0 ? (
+          <h3 className="mt-3 font-display text-base font-semibold text-foreground">
+            {t("detail.noLinks")}
+          </h3>
+        ) : null}
+
+        <p className="mt-3 max-w-2xl font-sans text-sm leading-6 text-muted-foreground">
+          {!canLink
+            ? t("detail.linkVacancyDisabled")
+            : hasActiveLink
+              ? t("detail.linkedCtaDescription")
+              : t("detail.linksCtaDescription")}
         </p>
         {canLink ? (
-          <Link href={linkHref} className={`${filledActionClass} mt-4`}>
-            {t("detail.linkVacancy")}
+          <Link
+            href={linkHref}
+            className={`${hasActiveLink ? outlineActionClass : filledActionClass} mt-4`}
+          >
+            {hasActiveLink
+              ? t("detail.linkAnotherVacancy")
+              : t("detail.linkVacancy")}
           </Link>
         ) : null}
       </section>
+      {canSaveAsTemplate ? (
+        <SaveAsTemplateModal
+          isOpen={isSaveTemplateOpen}
+          test={test}
+          isAdmin={isAdmin}
+          onClose={() => setIsSaveTemplateOpen(false)}
+          onSaved={() => {
+            setIsSaveTemplateOpen(false)
+            setSavedTemplateToast(true)
+          }}
+        />
+      ) : null}
+      <Snackbar
+        open={savedTemplateToast}
+        variant="success"
+        message={tLibrary("toasts.saved")}
+        onClose={() => setSavedTemplateToast(false)}
+      />
     </div>
   )
 }

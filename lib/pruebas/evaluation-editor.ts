@@ -29,6 +29,7 @@ export const TECHNICAL_QUESTION_KINDS: readonly QuestionKind[] = [
   "single_choice",
   "multiple_choice",
   "true_false",
+  "short_text",
   "open",
 ] as const
 
@@ -233,6 +234,7 @@ export function totalTechnicalPoints(
       case "multiple_choice":
       case "true_false":
       case "numeric":
+      case "short_text":
         return sum + question.points
       case "open":
         return sum + question.maxPoints

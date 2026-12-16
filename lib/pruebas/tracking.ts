@@ -1,5 +1,7 @@
 import { isExpiresAtValid } from "@/lib/pruebas/assignments"
 import { isApplicationFinal } from "@/lib/pruebas/eligibility"
+import type { IntegrityLevel } from "@/lib/pruebas/integrity"
+import type { InvitationDelivery } from "@/lib/pruebas/invitation-delivery"
 import type {
   AssignmentStatus,
   MockApplication,
@@ -12,6 +14,7 @@ import type {
   MockTrackingEvent,
   MockVacancy,
   TrackingAction,
+  TrackingEventKind,
   TrackingQualificationLabel,
 } from "@/lib/pruebas/types"
 
@@ -40,7 +43,108 @@ export interface TrackingListRow {
   isApplicationClosed: boolean
   applicationClosedReason: "inactive" | "final" | null
   actions: readonly TrackingAction[]
+  /** T2799: habilita "Permitir retomar". */
+  lastAttemptTimedOut: boolean
+  /** T2799: `null` si aún no hay intento enviado. */
+  integrityLevel: IntegrityLevel | null
   events: MockTrackingEvent[]
+  /** T2850: entrega de la invitación (badge). */
+  invitation: InvitationDelivery | null
+}
+
+/** Enriched tracking assignment from BFF (normalized). */
+export interface TrackingAssignmentSource {
+  id: string
+  applicationId: string
+  vacancyTitle: string
+  candidateName: string
+  candidateEmail: string
+  testVersionId: string
+  testTitle: string
+  versionNumber: number
+  status: AssignmentStatus
+  assignedAt: string
+  expiresAt: string | null
+  allowedAttempts: number
+  attemptsUsed: number
+  gradingStatus: TrackingQualificationLabel | null
+  applicationClosed: boolean
+  lastAttemptTimedOut?: boolean
+  integrityLevel?: IntegrityLevel | null
+  events: readonly { type: TrackingEventKind; at: string }[]
+  invitation?: InvitationDelivery | null
+}
+
+/**
+ * Maps a normalized tracking API row into the list/detail UI model.
+ * Synthesizes `assignment` so existing screen fields keep working.
+ */
+export function toTrackingListRow(
+  dto: TrackingAssignmentSource,
+): TrackingListRow {
+  const expiresAt = dto.expiresAt ?? ""
+  const assignment: MockAssignment = {
+    id: dto.id,
+    applicationId: dto.applicationId,
+    testVersionId: dto.testVersionId,
+    status: dto.status,
+    assignedAt: dto.assignedAt,
+    expiresAt,
+    allowedAttempts: dto.allowedAttempts,
+  }
+  const isApplicationClosed = dto.applicationClosed
+  const qualification =
+    dto.status === "completed" ? dto.gradingStatus : null
+  const events: MockTrackingEvent[] = dto.events.map((event, index) => ({
+    id: `${dto.id}:${event.type}:${event.at}:${index}`,
+    assignmentId: dto.id,
+    kind: event.type,
+    at: event.at,
+  }))
+  const actions = getTrackingActions({
+    status: dto.status,
+    isApplicationClosed,
+    attemptsUsed: dto.attemptsUsed,
+    allowedAttempts: dto.allowedAttempts,
+  })
+  const versionLabel = dto.testTitle
+    ? `${dto.testTitle} · v${dto.versionNumber || "?"}`
+    : dto.testVersionId
+
+  return {
+    assignment,
+    candidateName: dto.candidateName || dto.applicationId,
+    candidateEmail: dto.candidateEmail,
+    vacancyTitle: dto.vacancyTitle,
+    testTitle: dto.testTitle,
+    versionNumber: dto.versionNumber,
+    versionLabel,
+    status: dto.status,
+    qualification,
+    assignedAt: dto.assignedAt,
+    expiresAt,
+    allowedAttempts: dto.allowedAttempts,
+    attemptsUsed: dto.attemptsUsed,
+    isApplicationClosed,
+    applicationClosedReason: isApplicationClosed ? "final" : null,
+    actions,
+    lastAttemptTimedOut: dto.lastAttemptTimedOut === true,
+    integrityLevel: dto.integrityLevel ?? null,
+    events,
+    invitation: dto.invitation ?? null,
+  }
+}
+
+export function trackingAssignmentsToRows(
+  assignments: readonly TrackingAssignmentSource[],
+): TrackingListRow[] {
+  return assignments
+    .map(toTrackingListRow)
+    .sort((a, b) => {
+      const assignedCmp = b.assignedAt.localeCompare(a.assignedAt)
+      if (assignedCmp !== 0) return assignedCmp
+      return a.candidateName.localeCompare(b.candidateName)
+    })
 }
 
 export function resolveQualificationLabel(
@@ -228,7 +332,10 @@ export function buildTrackingRows(input: {
         isApplicationClosed: closed.closed,
         applicationClosedReason: closed.reason,
         actions,
+        lastAttemptTimedOut: false,
+        integrityLevel: null,
         events,
+        invitation: null,
       }
     })
     .sort((a, b) => {

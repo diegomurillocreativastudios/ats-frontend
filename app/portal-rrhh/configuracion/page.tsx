@@ -3,6 +3,7 @@ import { CalendarClock, UserRound, type LucideIcon } from "lucide-react"
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
 import { SettingsHubLink } from "@/components/rrhh/settings-hub-link"
 import { SettingsPageSection } from "@/components/rrhh/settings-page-section"
+import { toMetadataTitle } from "@/lib/seo/public-metadata"
 
 interface SettingsHubItem {
   href: string
@@ -31,7 +32,7 @@ function SettingsHubList({ items }: { items: SettingsHubItem[] }) {
 export async function generateMetadata() {
   const t = await getTranslations("Metadata.recruiterSettings")
   return {
-    title: t("title"),
+    title: toMetadataTitle(t("title")),
     description: t("description"),
   }
 }

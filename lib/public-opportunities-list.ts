@@ -17,6 +17,27 @@ export interface OpportunityResultsRange {
   total: number
 }
 
+const SPANISH_ACCENT_FOLD: Record<string, string> = {
+  á: "a",
+  é: "e",
+  í: "i",
+  ó: "o",
+  ú: "u",
+  ü: "u",
+  ñ: "n",
+}
+
+/**
+ * Pliegue corto alineado al backend: trim, lower, áéíóúüñ → aeiouun.
+ * No usa NFD (no pliega à â ã ni otros diacríticos).
+ */
+export function foldOpportunitySearchText(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[áéíóúüñ]/g, (char) => SPANISH_ACCENT_FOLD[char] ?? char)
+}
+
 /**
  * Normaliza el texto de búsqueda y comprueba título o empresa.
  */
@@ -24,11 +45,11 @@ export function vacancyMatchesSearch(
   vacancy: OpportunitySearchableVacancy,
   query: string
 ): boolean {
-  const normalizedQuery = query.trim().toLowerCase()
+  const normalizedQuery = foldOpportunitySearchText(query)
   if (!normalizedQuery) return true
 
-  const title = vacancy.title.trim().toLowerCase()
-  const company = vacancy.company.name?.trim().toLowerCase() ?? ""
+  const title = foldOpportunitySearchText(vacancy.title)
+  const company = foldOpportunitySearchText(vacancy.company.name ?? "")
 
   return title.includes(normalizedQuery) || company.includes(normalizedQuery)
 }

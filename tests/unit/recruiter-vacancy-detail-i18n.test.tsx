@@ -170,6 +170,29 @@ describe("RecruiterPortal.vacancies.detail namespace parity (Etapa 17)", () => {
     }
   })
 
+  it("expone createEvaluation y evaluationCreated en los 5 idiomas", () => {
+    for (const locale of locales) {
+      const vacancies = (
+        messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
+      ).vacancies as Record<string, unknown>
+      const detail = vacancies.detail as Record<string, unknown>
+      const actions = detail.actions as Record<string, string>
+      const toasts = detail.toasts as Record<string, string>
+      expect(
+        actions.createEvaluation,
+        `actions.createEvaluation ausente en ${locale}.json`,
+      ).toBeTruthy()
+      expect(
+        actions.createEvaluationAria,
+        `actions.createEvaluationAria ausente en ${locale}.json`,
+      ).toBeTruthy()
+      expect(
+        toasts.evaluationCreated,
+        `toasts.evaluationCreated ausente en ${locale}.json`,
+      ).toBeTruthy()
+    }
+  })
+
   it("expone Metadata.recruiterVacancyDetail en los 5 idiomas", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<string, unknown>

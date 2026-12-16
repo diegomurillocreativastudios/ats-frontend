@@ -95,6 +95,15 @@ export function QuestionCandidatePreview({
         </div>
       ) : null}
 
+      {question.kind === "short_text" ? (
+        <input
+          type="text"
+          disabled
+          className="h-11 w-full rounded-md border border-border bg-muted px-3 font-sans text-sm text-foreground"
+          aria-label={t("openLabel")}
+        />
+      ) : null}
+
       {question.kind === "open" ? (
         <div className="flex flex-col gap-1.5">
           <label className="font-sans text-sm font-medium text-foreground">

@@ -26,6 +26,7 @@ const OPORTUNIDADES = "Portal Oportunidades"
 const PRUEBAS_PATH_LABEL = {
   evaluaciones: "Evaluaciones",
   preguntas: "Banco de preguntas",
+  "catalogo-ipip": "Catálogo IPIP",
   vinculaciones: "Vinculaciones",
   asignaciones: "Asignaciones",
   seguimiento: "Seguimiento",
@@ -33,6 +34,7 @@ const PRUEBAS_PATH_LABEL = {
   resultados: "Resultados",
   reportes: "Reportes",
   "vista-previa": "Vista previa",
+  versiones: "Versiones",
 }
 
 /** Une partes con " | " (siempre incluye el prefijo ApplicanTree). */
@@ -57,6 +59,7 @@ const RRHH_PATH_LABEL = {
   entrevistas: "Entrevistas",
   vacantes: "Vacantes",
   candidatos: "Candidatos",
+  restringidos: "Restringidos",
   etapas: "Etapas",
   plantillas: "Plantillas",
   interviews: "Entrevistas",
@@ -90,6 +93,7 @@ const ADMIN_PATH_LABEL = {
   administracion: "Administración",
   "tipos-de-documento": "Tipos de documento",
   "recordatorios-presentacion": "Recordatorios de presentación",
+  "motivos-restriccion": "Motivos de restricción",
 }
 
 /** Listado de entrevistas de una vacante: `/portal-rrhh/entrevistas/<vacancyId>`. */
@@ -99,7 +103,7 @@ const ENTREVISTAS_BY_VACANCY_PATH = /^\/portal-rrhh\/entrevistas\/[^/]+$/
 const VACANCY_DETAIL_PATH = /^\/portal-rrhh\/vacantes\/[^/]+$/
 
 /** Detalle de candidato RRHH: `/portal-rrhh/candidatos/<candidateId>` (sin subrutas). */
-const CANDIDATO_DETAIL_PATH = /^\/portal-rrhh\/candidatos\/[^/]+$/
+const CANDIDATO_DETAIL_PATH = /^\/portal-rrhh\/candidatos\/(?!restringidos$)[^/]+$/
 const OPPORTUNITY_DETAIL_PATH = /^\/portal-oportunidades\/[^/]+$/
 
 export function isEntrevistasByVacancyPath(pathname) {
@@ -189,7 +193,7 @@ export function getOpportunityDetailStaticTitle() {
 
 /** Sufijo (puede incluir ` | `) que se antepone a `ApplicanTree | …` para rutas exactas. */
 const EXACT_PATH_SUFFIX = {
-  "/": joinDocumentTitle(PORTAL_CANDIDATO, "Inicio"),
+  "/": "Inicio",
   "/seleccion-portal": joinDocumentTitle(CUENTA, "Elegí un portal"),
   "/recuperar-contrasena": joinDocumentTitle(CUENTA, "Recuperar contraseña"),
   "/auth/iniciar-sesion": "Iniciar sesión",
@@ -216,7 +220,7 @@ function titlePortalRrhh(normalizedPath) {
   const rest = normalizedPath.slice(prefix.length)
   const segs = rest.split("/").filter(Boolean)
   if (segs.length === 0) {
-    return joinDocumentTitle(BASE_TITLE, PORTAL_RRHH, "Candidatos")
+    return joinDocumentTitle(BASE_TITLE, PORTAL_RRHH, "Inicio")
   }
 
   const labels = []

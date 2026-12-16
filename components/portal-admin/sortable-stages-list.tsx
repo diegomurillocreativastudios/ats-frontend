@@ -30,6 +30,7 @@ export interface SortableStageItem {
   onFinalToggle: (stage: SortableStageItem, value: boolean) => void
   onHiredToggle: (stage: SortableStageItem, value: boolean) => void
   onInterviewToggle: (stage: SortableStageItem, value: boolean) => void
+  onEvaluationToggle: (stage: SortableStageItem, value: boolean) => void
   defaultSwitchDisabled: boolean
   defaultSwitchUpdating: boolean
   finalSwitchDisabled: boolean
@@ -38,10 +39,13 @@ export interface SortableStageItem {
   hiredSwitchUpdating: boolean
   interviewSwitchDisabled: boolean
   interviewSwitchUpdating: boolean
+  evaluationSwitchDisabled: boolean
+  evaluationSwitchUpdating: boolean
   isDefault?: boolean
   final?: boolean
   isHiredStage?: boolean
   isInterviewStage?: boolean
+  isEvaluationStage?: boolean
   [key: string]: unknown
 }
 
@@ -70,6 +74,7 @@ interface SortableStagesListProps {
     Final: ComponentType<ToggleStageSwitchProps>
     Hired: ComponentType<ToggleStageSwitchProps>
     Interview: ComponentType<ToggleStageSwitchProps>
+    Evaluation: ComponentType<ToggleStageSwitchProps>
   }
 }
 
@@ -84,6 +89,7 @@ function SortableStageRow({
   FinalSwitch,
   HiredSwitch,
   InterviewSwitch,
+  EvaluationSwitch,
 }: {
   item: SortableStageItem
   disabled: boolean
@@ -92,6 +98,7 @@ function SortableStageRow({
   FinalSwitch: ComponentType<ToggleStageSwitchProps>
   HiredSwitch: ComponentType<ToggleStageSwitchProps>
   InterviewSwitch: ComponentType<ToggleStageSwitchProps>
+  EvaluationSwitch: ComponentType<ToggleStageSwitchProps>
 }): ReactNode {
   const {
     attributes,
@@ -188,6 +195,18 @@ function SortableStageRow({
             tStages={tStages}
           />
         </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="font-sans text-[11px] font-normal leading-none tracking-wide text-muted-foreground/70">
+            {tStages("fields.evaluationStage")}
+          </span>
+          <EvaluationSwitch
+            stage={item}
+            onToggle={item.onEvaluationToggle}
+            disabled={item.evaluationSwitchDisabled}
+            isUpdating={item.evaluationSwitchUpdating}
+            tStages={tStages}
+          />
+        </div>
         <button
           type="button"
           onClick={() => item.onEdit(item)}
@@ -260,6 +279,7 @@ export function SortableStagesList({
                 FinalSwitch={renderSwitches.Final}
                 HiredSwitch={renderSwitches.Hired}
                 InterviewSwitch={renderSwitches.Interview}
+                EvaluationSwitch={renderSwitches.Evaluation}
               />
             </li>
           ))}

@@ -1,15 +1,67 @@
 "use client"
 
-import { Check, Circle, Clock } from "lucide-react"
+import { Check, Circle, Clock, Minus, X } from "lucide-react"
 import { useTranslations } from "next-intl"
-import type { CandidatePortalApplicationRow } from "@/lib/candidate-dashboard"
+import type {
+  ApplicationStage,
+  CandidatePortalApplicationRow,
+} from "@/lib/candidate-dashboard"
 import {
-  translateApplicationStatus,
   translateStageName,
-  getApplicationStatusStyle,
+  getApplicationStatusDisplay,
 } from "@/lib/candidate-portal-translations"
 
-function StageStatusIcon({ status }: { status: string }) {
+type StageStatus = ApplicationStage["status"]
+
+const STAGE_STYLES: Record<
+  StageStatus,
+  { card: string; order: string; name: string; label: string }
+> = {
+  completed: {
+    card: "border-emerald-200 bg-emerald-50/50",
+    order: "text-emerald-600",
+    name: "text-emerald-900",
+    label: "text-emerald-600",
+  },
+  current: {
+    card: "border-emerald-300 bg-emerald-50 shadow-sm",
+    order: "text-emerald-600",
+    name: "text-emerald-900",
+    label: "text-emerald-600",
+  },
+  pending: {
+    card: "border-gray-200 bg-background",
+    order: "text-gray-500",
+    name: "text-gray-700",
+    label: "text-gray-500",
+  },
+  skipped: {
+    card: "border-dashed border-gray-200 bg-gray-50 opacity-60",
+    order: "text-gray-400",
+    name: "text-gray-400 line-through",
+    label: "text-gray-400",
+  },
+  rejected: {
+    card: "border-red-300 bg-red-50 shadow-sm",
+    order: "text-red-600",
+    name: "text-red-900",
+    label: "text-red-600",
+  },
+}
+
+const STAGE_LABEL_KEY = {
+  completed: "stageCompleted",
+  current: "stageCurrent",
+  pending: "stagePending",
+  skipped: "stageSkipped",
+  rejected: "stageRejected",
+} as const
+
+function resolveStatus(status: string): StageStatus {
+  return status in STAGE_STYLES ? (status as StageStatus) : "pending"
+}
+
+function StageStatusIcon({ status }: { status: StageStatus }) {
   if (status === "completed") {
     return (
       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100">
@@ -17,7 +69,7 @@ function StageStatusIcon({ status }: { status: string }) {
       </div>
     )
   }
-  
+
   if (status === "current") {
     return (
       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100">
@@ -25,7 +77,23 @@ function StageStatusIcon({ status }: { status: string }) {
       </div>
     )
   }
-  
+
+  if (status === "rejected") {
+    return (
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
+        <X className="h-5 w-5 text-red-600" aria-hidden />
+      </div>
+    )
+  }
+
+  if (status === "skipped") {
+    return (
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
+        <Minus className="h-5 w-5 text-gray-400" aria-hidden />
+      </div>
+    )
+  }
+
   return (
     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100">
       <Clock className="h-5 w-5 text-gray-400" aria-hidden />
@@ -37,64 +105,31 @@ function StageCard({
   stage,
   order,
 }: {
-  stage: { id: string; name: string; order: number; status: string }
+  stage: ApplicationStage
   order: number
 }) {
   const t = useTranslations("CandidatePortal.process")
-  const isCurrent = stage.status === "current"
-  const isCompleted = stage.status === "completed"
-  
+  const status = resolveStatus(stage.status)
+  const styles = STAGE_STYLES[status]
+
   return (
     <div
-      className={`flex min-w-[140px] flex-col gap-3 rounded-lg border p-4 transition-all md:min-w-[160px] ${
-        isCurrent
-          ? "border-emerald-300 bg-emerald-50 shadow-sm"
-          : isCompleted
-            ? "border-emerald-200 bg-emerald-50/50"
-            : "border-gray-200 bg-background"
-      }`}
+      className={`flex min-w-[140px] flex-col gap-3 rounded-lg border p-4 transition-all md:min-w-[160px] ${styles.card}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span
-          className={`font-sans text-xs font-semibold ${
-            isCurrent
-              ? "text-emerald-600"
-              : isCompleted
-                ? "text-emerald-600"
-                : "text-gray-500"
-          }`}
-        >
-          {t("stageLabel", { order })}
+        {/* La etapa de rechazo queda fuera de la numeración (p. ej. "Etapa 2 de 5"). */}
+        <span className={`font-sans text-xs font-semibold ${styles.order}`}>
+          {status === "rejected" ? "" : t("stageLabel", { order })}
         </span>
-        <StageStatusIcon status={stage.status} />
+        <StageStatusIcon status={status} />
       </div>
-      
+
       <div className="flex flex-col gap-1">
-        <p
-          className={`font-sans text-sm font-semibold leading-tight ${
-            isCurrent
-              ? "text-emerald-900"
-              : isCompleted
-                ? "text-emerald-900"
-                : "text-gray-700"
-          }`}
-        >
+        <p className={`font-sans text-sm font-semibold leading-tight ${styles.name}`}>
           {translateStageName(stage.name)}
         </p>
-        <p
-          className={`font-sans text-xs ${
-            isCurrent
-              ? "text-emerald-600"
-              : isCompleted
-                ? "text-emerald-600"
-                : "text-gray-500"
-          }`}
-        >
-          {stage.status === "completed"
-            ? t("stageCompleted")
-            : stage.status === "current"
-              ? t("stageCurrent")
-              : t("stagePending")}
+        <p className={`font-sans text-xs ${styles.label}`}>
+          {t(STAGE_LABEL_KEY[status])}
         </p>
       </div>
     </div>
@@ -127,6 +162,7 @@ export default function ProcessTrackingCard({
     )
   }
 
+  const statusDisplay = getApplicationStatusDisplay(application)
   const stages = application.stages ?? []
   const hasStages = stages.length > 0
   const progressPercentage = application.totalStages > 0
@@ -152,9 +188,9 @@ export default function ProcessTrackingCard({
             )}
           </div>
           <span
-            className={`inline-flex self-start rounded-full px-3 py-1 font-sans text-xs font-medium ${getApplicationStatusStyle(translateApplicationStatus(application.statusLabel))}`}
+            className={`inline-flex self-start rounded-full px-3 py-1 font-sans text-xs font-medium ${statusDisplay.className}`}
           >
-            {translateApplicationStatus(application.statusLabel)}
+            {statusDisplay.label}
           </span>
         </div>
 
@@ -201,7 +237,7 @@ export default function ProcessTrackingCard({
             {t("processStages")}
           </h3>
           <div className="no-scrollbar flex gap-3 overflow-x-auto pb-2">
-            {stages
+            {[...stages]
               .sort((a, b) => a.order - b.order)
               .map((stage) => (
                 <StageCard key={stage.id} stage={stage} order={stage.order} />

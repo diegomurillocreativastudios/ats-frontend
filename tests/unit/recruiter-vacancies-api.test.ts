@@ -113,4 +113,61 @@ describe("listRecruiterVacanciesPage", () => {
     expect(result.totalCount).toBe(14)
     expect(result.page).toBe(2)
   })
+
+  it("sends the six list filters before page and pageSize", async () => {
+    apiGetWithHeaders.mockResolvedValueOnce({
+      data: [],
+      headers: new Headers({
+        "X-Total-Count": "0",
+        "X-Page": "1",
+        "X-Page-Size": "10",
+      }),
+    })
+
+    await listRecruiterVacanciesPage({
+      page: 1,
+      pageSize: 10,
+      search: "  ux  ",
+      companyId: "co-1",
+      vacancyTypeId: "type-1",
+      vacancyModalityId: "mod-1",
+      countryCode: "SV",
+      vacancyDepartmentId: "dep-1",
+    })
+
+    expect(apiGetWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/vacancies?search=ux&companyId=co-1&vacancyTypeId=type-1&vacancyModalityId=mod-1&countryCode=SV&vacancyDepartmentId=dep-1&page=1&pageSize=10"
+    )
+  })
+
+  it("omits blank search and trims to 200 characters", async () => {
+    apiGetWithHeaders.mockResolvedValueOnce({
+      data: [],
+      headers: new Headers({
+        "X-Total-Count": "0",
+        "X-Page": "1",
+        "X-Page-Size": "10",
+      }),
+    })
+
+    await listRecruiterVacanciesPage({ page: 1, pageSize: 10, search: "   " })
+    expect(apiGetWithHeaders).toHaveBeenCalledWith(
+      "/api/recruiter/vacancies?page=1&pageSize=10"
+    )
+
+    apiGetWithHeaders.mockResolvedValueOnce({
+      data: [],
+      headers: new Headers({
+        "X-Total-Count": "0",
+        "X-Page": "1",
+        "X-Page-Size": "10",
+      }),
+    })
+
+    const long = `a${"b".repeat(250)}`
+    await listRecruiterVacanciesPage({ page: 1, pageSize: 10, search: long })
+    const called = String(apiGetWithHeaders.mock.calls.at(-1)?.[0] ?? "")
+    const params = new URL(called, "https://example.test").searchParams
+    expect(params.get("search")).toHaveLength(200)
+  })
 })

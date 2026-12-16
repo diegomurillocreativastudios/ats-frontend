@@ -49,6 +49,8 @@ describe("FE-SEC-024 cache control", () => {
     expect(shouldApplyPrivateNoStore("/portal-admin/administracion/usuarios")).toBe(
       true
     )
+    expect(shouldApplyPrivateNoStore("/evaluacion")).toBe(true)
+    expect(shouldApplyPrivateNoStore("/evaluacion/asg-123")).toBe(true)
     expect(shouldApplyPrivateNoStore("/mantenimiento")).toBe(true)
   })
 

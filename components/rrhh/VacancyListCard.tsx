@@ -13,6 +13,7 @@ import {
   Palette,
   Target,
 } from "lucide-react"
+import { ActivateVacancyButton } from "@/components/rrhh/ActivateVacancyButton"
 import RematchButton from "@/components/rrhh/RematchButton"
 import { VacancyPublicationBadge } from "@/components/rrhh/vacancy-publication-badge"
 import { VacancyLocationLabel } from "@/components/shared/VacancyLocationLabel"
@@ -226,13 +227,22 @@ export function VacancyListCard({ vacancy, onRefresh, onSnackbar }: VacancyListC
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {!isReadOnly ? (
+          {vacancy.isPendingActivation ? (
+            <ActivateVacancyButton
+              vacancyId={vacancy.id}
+              variant="list"
+              onActivated={onRefresh}
+              onSnackbar={onSnackbar}
+            />
+          ) : null}
+          {!isReadOnly || vacancy.isClosedForAi ? (
             <RematchButton
               vacancyId={vacancy.id}
               needsRematch={vacancy.needsRematch}
               variant="list"
               onSuccess={onRefresh}
               onSnackbar={onSnackbar}
+              closedReason={vacancy.isClosedForAi ? t("detail.aiClosed.disabledReason") : undefined}
             />
           ) : null}
           <Link

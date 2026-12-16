@@ -88,6 +88,8 @@
     "myProfile": "My profile",
     "documents": "Documents",
     "interviews": "Interviews",
+    "tests": "Tests",
+    "evaluations": "Assessments",
     "opportunitiesPortal": "Opportunities Portal",
     "candidates": "Applicants",
     "vacancies": "Vacancies",
@@ -111,7 +113,12 @@
     "tailorProfile": "Tailor my Profile",
     "softSkills": "Soft skills",
     "dataProtectionLaws": "Data protection laws",
-    "vacancyTypes": "Vacancy types"
+    "vacancyTypes": "Vacancy types",
+    "aiCostAudit": "AI costs",
+    "metricsAlerts": "Metrics and alerts",
+    "backgroundJobs": "Background jobs",
+    "restricted": "Restricted",
+    "restrictionReasons": "Restriction reasons"
   },
   "Topbar": {
     "portalCandidate": "Applicant Portal",
@@ -412,11 +419,11 @@
     "auth": {
       "login": {
         "title": "Sign in",
-        "description": "Access your Applican Tree account"
+        "description": "Access your ApplicanTree account"
       },
       "forgotPassword": {
         "title": "Forgot your password?",
-        "description": "Request instructions by email to reset your password in Applican Tree"
+        "description": "Request instructions by email to reset your password in ApplicanTree"
       },
       "resetPassword": {
         "title": "Reset password",
@@ -424,7 +431,7 @@
       },
       "register": {
         "title": "Registrarse",
-        "description": "Create tu cuenta en la plataforma Applican Tree"
+        "description": "Create your account on the ApplicanTree platform"
       }
     },
     "portalSelection": {
@@ -456,8 +463,12 @@
       "description": "Detailed applicant profile in the HR portal"
     },
     "adminPortal": {
+      "backgroundJobs": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs that can be retried from the admin portal"
+      },
       "title": "Admin Portal",
-      "description": "Applican Tree platform administration",
+      "description": "ApplicanTree platform administration",
       "companies": {
         "title": "Companies",
         "description": "Manage the platform's client companies"
@@ -514,10 +525,6 @@
         "title": "Interview calendar | Admin Portal",
         "description": "Overview of scheduled interviews"
       },
-      "configuration": {
-        "title": "Settings",
-        "description": "General settings of the administration portal"
-      },
       "softSkills": {
         "title": "Soft skills",
         "description": "Manage the global catalog of soft skills for interview feedback"
@@ -529,6 +536,14 @@
       "vacancyTypes": {
         "title": "Vacancy types",
         "description": "Manage vacancy types and presentation deadlines"
+      },
+      "aiCost": {
+        "title": "AI cost audit",
+        "description": "Estimated AI spend per module and per-unit detail"
+      },
+      "metricsAlerts": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic failure or latency alerts"
       }
     },
     "root": {
@@ -546,6 +561,14 @@
       "interviews": {
         "title": "ApplicanTree | Applicant Portal | Interviews",
         "description": "View your scheduled interviews and history in the applicant portal"
+      },
+      "evaluations": {
+        "title": "ApplicanTree | Applicant Portal | Assessments",
+        "description": "View and take the assessments assigned to your applications",
+        "detailTitle": "ApplicanTree | Applicant Portal | Assessment detail",
+        "detailDescription": "Protocol and instructions for the assigned assessment",
+        "takeTitle": "ApplicanTree | Take assessment",
+        "takeDescription": "Complete the assessment assigned in your selection process"
       },
       "profileTailoring": {
         "title": "ApplicanTree | Applicant Portal | Tailor profile",
@@ -610,10 +633,6 @@
     "pruebasPortal": {
       "title": "Assessments Portal",
       "description": "Technical assessments with demo data"
-    },
-    "pruebasCandidateDemo": {
-      "title": "Take assessment (demo)",
-      "description": "Candidate assessment-taking experience in demo mode."
     }
   },
   "Maintenance": {
@@ -659,7 +678,9 @@
       "tracking": "Tracking",
       "review": "Review",
       "results": "Results",
-      "reports": "Reports"
+      "reports": "Reports",
+      "ipipCatalog": "IPIP catalog",
+      "library": "Library"
     },
     "dashboard": {
       "title": "Assessments dashboard",
@@ -739,8 +760,30 @@
     },
     "evaluations": {
       "title": "Assessments",
-      "description": "Catalog of technical tests. Definition statuses: draft, published, and archived.",
+      "description": "Catalog of technical and psychometric tests. Definition statuses: draft, published, and archived.",
       "create": "New assessment",
+      "createWithAi": "New with AI",
+      "aiPicker": {
+        "title": "New AI assessment",
+        "description": "Choose the vacancy to preload role, area, and requirements in the wizard.",
+        "vacancyLabel": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "continue": "Continue to wizard",
+        "cancel": "Cancel",
+        "loadError": "We could not load vacancies.",
+        "emptyTitle": "No vacancies available",
+        "emptyDescription": "Create or publish a vacancy first to generate its AI assessment.",
+        "goToVacancies": "Go to vacancies",
+        "backToEvaluations": "Back to assessments",
+        "searchPlaceholder": "Search by role, company, area, or code…",
+        "companyFilter": "Filter by company",
+        "allCompanies": "All companies",
+        "resultsCount": "{count} vacancies",
+        "noMatches": "No vacancies match your search.",
+        "clearFilters": "Clear filters",
+        "closedBadge": "Closed",
+        "loadingVacancies": "Loading vacancies…"
+      },
       "search": "Search by title",
       "searchPlaceholder": "Assessment name",
       "filters": {
@@ -792,7 +835,8 @@
         "true_false": "True or false",
         "likert": "Likert",
         "numeric": "Numeric",
-        "open": "Open"
+        "open": "Open",
+        "short_text": "Short answer"
       },
       "duplicateTitle": "Copy of {title}",
       "confirmPublish": {
@@ -837,7 +881,16 @@
         "questions_required": "Add at least one question before publishing.",
         "questions_incompatible": "Some questions are incompatible with the category.",
         "publish_integrity": "Could not publish without altering existing versions.",
-        "scenario_error": "The action could not be completed."
+        "scenario_error": "The action could not be completed.",
+        "vacancy_closed": "The vacancy is closed and cannot be linked.",
+        "duplicate_link": "A link already exists for that version and vacancy.",
+        "forbidden": "You do not have permission for this vacancy's company.",
+        "ipip_locked": "The questions of an IPIP test cannot be changed.",
+        "ipip_required": "This action is only available for IPIP tests.",
+        "ipip_official_instructions_required": "Instructions must include the official block.",
+        "ipip_duration_below_minimum": "The duration is below the allowed minimum.",
+        "ai_unavailable": "We could not generate the suggestion. Please try again.",
+        "ai_invalid_response": "We could not generate the suggestion. Please try again."
       },
       "pagination": {
         "perPage": "Per page",
@@ -887,7 +940,15 @@
         "openVersions": "View versions",
         "questionCount": "{count} questions",
         "versionCaption": "Version",
-        "linksCtaDescription": "Links are managed from Links, associated with a vacancy."
+        "linksCtaDescription": "Links are managed from Links, associated with a vacancy.",
+        "linksLoading": "Loading links…",
+        "linksErrorTitle": "Could not load the links",
+        "linksErrorDescription": "The assessment is shown in full; only the linked vacancies list failed. Try again.",
+        "linkedOn": "Linked on {date}",
+        "linkedTo": "Linked to {vacancy}",
+        "linkedToMany": "Linked to {count} vacancies",
+        "linkAnotherVacancy": "Link to another vacancy",
+        "linkedCtaDescription": "This assessment is already linked. You can add it to another vacancy if needed."
       },
       "candidatePreview": {
         "notice": "Staff preview. This is how the candidate will see the test. No attempt is submitted.",
@@ -1012,7 +1073,9 @@
           "confirmTitle": "Publish evaluation",
           "confirmDescription": "Version {number} will be frozen. Editing later does not change this snapshot.",
           "confirm": "Publish",
-          "cancel": "Cancel"
+          "cancel": "Cancel",
+          "vacancySummaryTitle": "Ready to create and link",
+          "vacancyNotice": "The assessment will be created, published and linked to this vacancy in a single step. Assigning it to candidates is a separate step."
         },
         "clonePublished": {
           "title": "Create draft from published version",
@@ -1024,7 +1087,8 @@
           "back": "Back",
           "next": "Next",
           "save": "Save",
-          "saving": "Saving…"
+          "saving": "Saving…",
+          "createAndLink": "Create and link"
         },
         "toasts": {
           "saved": "Evaluation saved.",
@@ -1068,7 +1132,8 @@
         "true_false": "True or false",
         "likert": "Likert",
         "numeric": "Numeric",
-        "open": "Open"
+        "open": "Open",
+        "short_text": "Short answer"
       },
       "table": {
         "prompt": "Prompt",
@@ -1108,13 +1173,18 @@
         "rubric": "Rubric",
         "moveUp": "Move option {index} up",
         "moveDown": "Move option {index} down",
-        "removeOption": "Remove option {index}"
+        "removeOption": "Remove option {index}",
+        "acceptedAnswers": "Accepted answers",
+        "acceptedAnswer": "Accepted answer {index}",
+        "addAcceptedAnswer": "Add accepted answer",
+        "removeAcceptedAnswer": "Remove accepted answer {index}"
       },
       "hints": {
         "multipleChoiceScoring": "Scoring is all-or-nothing: points are awarded only if all correct options and no incorrect ones are selected.",
         "likertScale": "The Likert scale is fixed from 1 to 5. There is no correct answer or points.",
         "numericDemo": "Tolerance defines the accepted margin around the expected value.",
-        "openReview": "Open answers require manual review in the review queue."
+        "openReview": "Open answers require manual review in the review queue.",
+        "shortTextScoring": "Graded automatically: it is correct when it matches an accepted answer, ignoring case, accents and spaces."
       },
       "validation": {
         "promptRequired": "Enter a prompt.",
@@ -1127,7 +1197,8 @@
         "dimensionRequired": "Enter the item dimension.",
         "expectedRequired": "Enter the expected numeric answer.",
         "toleranceRange": "Tolerance must be zero or a positive number.",
-        "rubricRequired": "Enter the evaluation rubric."
+        "rubricRequired": "Enter the evaluation rubric.",
+        "acceptedAnswersRequired": "Add at least one accepted answer."
       },
       "preview": {
         "title": "Candidate preview",
@@ -1180,20 +1251,85 @@
         "missingTestDescription": "Open the bank from a selected assessment to create or edit questions."
       }
     },
+    "ipipCatalog": {
+      "title": "IPIP catalog",
+      "description": "Versioned psychometric instruments from the International Personality Item Pool. Read-only.",
+      "table": {
+        "code": "Code",
+        "name": "Name",
+        "latestVersion": "Latest published version",
+        "versionCount": "Versions",
+        "openInstrument": "View versions of {name}",
+        "versionLabel": "Version",
+        "status": "Status",
+        "itemCount": "Items",
+        "publishedAt": "Published",
+        "contentHash": "Hash",
+        "materialized": "Materialized",
+        "openVersion": "View details of {label}",
+        "scale": "Scale",
+        "itemCode": "Code",
+        "prompt": "Prompt",
+        "weight": "Weight",
+        "reverseScored": "Scoring",
+        "expectedItems": "Expected items"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Retired": "Retired"
+      },
+      "labels": {
+        "unpublished": "Unpublished",
+        "noDate": "No date",
+        "materializedYes": "Materialized",
+        "materializedNo": "Not materialized",
+        "instructions": "Instructions",
+        "scaleRange": "Likert scale {min}–{max}",
+        "scalesTitle": "Scales",
+        "itemsTitle": "Items",
+        "reversed": "Reversed",
+        "notReversed": "Direct",
+        "ungroupedScale": "Unassigned scale",
+        "backToInstruments": "Back to instruments",
+        "backToVersions": "Back to versions",
+        "instrumentMeta": "{code} · {count, plural, one {# version} other {# versions}}"
+      },
+      "states": {
+        "loading": "Loading the catalog…",
+        "emptyTitle": "No instruments",
+        "emptyDescription": "There are no instruments in the catalog yet. When the team publishes one, it will appear here.",
+        "emptyVersionsTitle": "No versions",
+        "emptyVersionsDescription": "This instrument has no versions yet.",
+        "errorTitle": "Could not load the catalog",
+        "errorDescription": "Something went wrong while fetching the data. Try again.",
+        "retry": "Retry",
+        "notFoundInstrumentTitle": "Instrument not found",
+        "notFoundInstrumentDescription": "There is no instrument with that id, or you do not have access.",
+        "notFoundVersionTitle": "Version not found",
+        "notFoundVersionDescription": "There is no version with that id, or you do not have access."
+      }
+    },
     "links": {
       "title": "Links",
       "description": "Associate a published version with an open vacancy. Linking does not assign candidates or send invitations.",
       "form": {
         "title": "New link",
+        "openCreate": "New link",
         "version": "Published version",
         "versionPlaceholder": "Select a version",
         "vacancy": "Vacancy",
         "vacancyPlaceholder": "Select a vacancy",
         "companySummary": "Company: {company}",
         "companyEmpty": "Select a vacancy to see the company.",
+        "preview": "{version} · {vacancy} · {company}",
         "excludedVacancies": "Unavailable vacancies: {list}.",
         "excludedVacancyItem": "{title} (closed)",
         "excludedListSeparator": "; ",
+        "closedSummary": "{count, plural, one {# closed vacancy} other {# closed vacancies}}",
+        "closedListLabel": "Closed vacancies",
+        "noOptions": "No matches",
+        "openOptions": "Open options",
         "submit": "Link"
       },
       "validation": {
@@ -1210,6 +1346,11 @@
         "status": "Status",
         "statusActive": "Active",
         "statusInactive": "Inactive",
+        "statusAll": "All",
+        "searchLabel": "Search",
+        "searchPlaceholder": "Assessment, vacancy, or company",
+        "statusFilterLabel": "Status",
+        "clearFilters": "Clear filters",
         "linkedAt": "Date",
         "actions": "Actions",
         "deactivate": "Deactivate",
@@ -1249,14 +1390,35 @@
         "errorDescription": "Could not load the catalog. Try again.",
         "retry": "Retry",
         "listEmptyTitle": "No links",
-        "listEmptyDescription": "No versions are linked to vacancies yet."
+        "listEmptyDescription": "No versions are linked to vacancies yet.",
+        "filterEmptyTitle": "No matches",
+        "filterEmptyDescription": "No links match the filters. Adjust or clear the filters."
       }
     },
     "assignments": {
       "title": "Assignments",
-      "description": "Assign a linked version to active applications for the vacancy. No email is sent in the demo.",
+      "description": "Pick a vacancy–assessment link and assign the test to candidates in the evaluation stage.",
       "backToRrhh": "Back",
       "backToRrhhAria": "Back to Human Resources",
+      "list": {
+        "title": "Vacancy–assessment links",
+        "test": "Assessment",
+        "version": "Version",
+        "versionValue": "v{number}",
+        "vacancy": "Vacancy",
+        "company": "Company",
+        "status": "Status",
+        "statusActive": "Active",
+        "statusInactive": "Inactive",
+        "linkedAt": "Linked",
+        "actions": "Actions",
+        "assign": "Assign"
+      },
+      "modal": {
+        "title": "New assignment",
+        "description": "{version} · {vacancy}",
+        "close": "Close"
+      },
       "form": {
         "title": "New assignment",
         "vacancy": "Vacancy",
@@ -1270,7 +1432,7 @@
         "excludedListSeparator": "; ",
         "noActiveLinks": "This vacancy has no versions with an active link. Link a published assessment first.",
         "expiresAt": "Expires on",
-        "expiresHint": "Demo default: {days} days from the simulated clock.",
+        "expiresHint": "Default: {days} days from today.",
         "attempts": "Allowed attempts",
         "submit": "Assign selected"
       },
@@ -1278,11 +1440,11 @@
         "vacancyRequired": "Select an open vacancy.",
         "versionRequired": "Select a version with an active link.",
         "selectionRequired": "Select at least one eligible candidate.",
-        "expiresInvalid": "The expiry date cannot be earlier than the demo today.",
+        "expiresInvalid": "The expiry date cannot be earlier than today.",
         "attemptsInvalid": "Attempts must be an integer greater than or equal to 1."
       },
       "candidates": {
-        "title": "Applications for this vacancy",
+        "title": "Candidates in the evaluation stage",
         "select": "Select",
         "selectAria": "Select {name}",
         "name": "Candidate",
@@ -1307,7 +1469,7 @@
       "preview": {
         "title": "Recipient preview",
         "summary": "{version} · {vacancy} · expires {expires} · {attempts, plural, one {# attempt} other {# attempts}}",
-        "noEmail": "No email will be sent. Only the demo assignment is created."
+        "noEmail": "No email will be sent when creating the assignment."
       },
       "confirm": {
         "title": "Confirm assignment",
@@ -1316,32 +1478,40 @@
         "cancel": "Cancel"
       },
       "toasts": {
-        "assigned": "{count, plural, one {# assignment created in demo mode.} other {# assignments created in demo mode.}}",
+        "assigned": "{count, plural, one {# assignment created.} other {# assignments created.}}",
         "rejected": "No assignments were created. {details}",
         "failureItem": "{name}: {reason}",
         "failureSeparator": "; "
       },
       "errors": {
-        "generic": "The demo action could not be completed.",
-        "scenario_error": "The simulated service returned an error.",
-        "link_missing": "There is no active link for that version and vacancy."
+        "generic": "The action could not be completed.",
+        "scenario_error": "Assignments could not be loaded.",
+        "link_missing": "There is no active link for that version and vacancy.",
+        "not_found": "The requested resource was not found.",
+        "assignment_batch_rejected": "No assignments were created. Review the selected candidates.",
+        "vacancy_closed": "The vacancy is closed and cannot be assigned.",
+        "version_not_published": "Only published versions can be assigned.",
+        "test_not_published": "Only published assessments can be assigned.",
+        "selection_required": "Select at least one eligible candidate.",
+        "expires_invalid": "The expiry date is invalid.",
+        "attempts_invalid": "Attempts must be an integer greater than or equal to 1."
       },
       "states": {
         "loading": "Loading assignments…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
+        "emptyTitle": "No data",
+        "emptyDescription": "There are no technical links available yet.",
         "errorTitle": "Could not load assignments",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "errorDescription": "The catalog could not be loaded. Try again.",
         "retry": "Retry",
-        "selectPromptTitle": "Choose vacancy and version",
-        "selectPromptDescription": "Select an open vacancy and a version with an active link to see eligible applications.",
-        "noApplicationsTitle": "No applications",
-        "noApplicationsDescription": "There are no applications for this vacancy in the demo."
+        "listEmptyTitle": "No technical links",
+        "listEmptyDescription": "Link a published technical assessment to a vacancy before assigning candidates.",
+        "noEvaluationCandidatesTitle": "No candidates in evaluation",
+        "noEvaluationCandidatesDescription": "There are no applications in the evaluation stage for this vacancy."
       }
     },
     "tracking": {
       "title": "Tracking",
-      "description": "Review assignment status and manage deadlines or retries in demo mode.",
+      "description": "Check assignment status and manage deadlines or retries.",
       "search": "Search",
       "searchPlaceholder": "Candidate, vacancy, or assessment",
       "filters": {
@@ -1378,42 +1548,95 @@
         "remind": "Remind",
         "cancel": "Cancel",
         "extend": "Extend deadline",
-        "retry": "Authorize retry"
+        "retry": "Authorize retry",
+        "resume": "Allow resume"
       },
       "detail": {
         "title": "Tracking for {name}",
         "titleFallback": "Assignment details",
+        "subtitle": "{vacancy} · {version}",
         "close": "Close",
         "vacancy": "Vacancy",
         "version": "Version",
         "assignedAt": "Assigned",
         "expiresAt": "Expires",
+        "submittedAt": "Submitted",
         "attempts": "Attempts",
         "attemptsValue": "{used} of {allowed}",
         "status": "Status",
-        "applicationInactive": "The application is no longer active. You can only cancel when the status allows it.",
-        "applicationFinal": "The application is in a final status. You can only cancel when the status allows it.",
+        "scoreHeading": "Score",
+        "scoreEmpty": "Not scored yet",
+        "tabsAria": "Tracking sections",
+        "tabs": {
+          "results": "Results",
+          "timeline": "Timeline"
+        },
+        "applicationInactive": "The application is no longer active. You can only cancel if the status allows it.",
+        "applicationFinal": "The application is in a final state. You can only cancel if the status allows it.",
         "extendDate": "New expiry date",
-        "extendHint": "The date must be after the demo clock.",
-        "simulateFailure": "Simulate operation failure",
-        "openCandidate": "Open candidate experience",
+        "extendHint": "The date must be later than today.",
         "openReview": "Open manual review",
         "openResult": "View result"
       },
+      "results": {
+        "hide": "Hide result",
+        "loading": "Loading results…",
+        "errorGeneric": "Could not load the results. Please try again.",
+        "retry": "Retry",
+        "title": "Assessment results",
+        "noAssignmentTitle": "No assessment assigned",
+        "versionLabel": "Version {version}",
+        "statusLabel": "Status",
+        "assignedAt": "Assigned: {date}",
+        "expiresAt": "Expires: {date}",
+        "submittedAt": "Submitted: {date}",
+        "pendingHint": "The candidate has not completed the assessment yet. Score and answers will appear here after submission.",
+        "scoreLabel": "Score {score} / {maxScore}",
+        "questionsAria": "Assessment answers",
+        "selectedAnswer": "Selected answer",
+        "correctAnswer": "Correct answer",
+        "emptyValue": "—",
+        "outcomes": {
+          "not_assigned": "Not assigned",
+          "not_started": "Not started",
+          "in_progress": "In progress",
+          "expired": "Expired",
+          "cancelled": "Cancelled",
+          "completed": "Completed"
+        },
+        "verdicts": {
+          "correct": "Correct",
+          "incorrect": "Incorrect",
+          "unanswered": "Unanswered",
+          "not_applicable": "No automatic verdict"
+        }
+      },
       "timeline": {
         "title": "Timeline",
-        "empty": "No actions have been recorded in the demo yet.",
+        "empty": "No events have been recorded for this assignment yet.",
         "kind": {
-          "reminded": "Simulated reminder",
+          "reminded": "Reminder sent",
           "cancelled": "Assignment cancelled",
           "extended": "Deadline extended",
           "retried": "Retry authorized",
-          "reviewed": "Manual review finished"
+          "reviewed": "Manual review completed",
+          "created": "Assignment created",
+          "expired": "Assignment expired",
+          "started": "Session started",
+          "submitted": "Answers submitted",
+          "attempt_authorized": "Attempt authorized",
+          "answer_reviewed": "Answer reviewed",
+          "scored": "Assessment scored",
+          "unknown": "Event recorded",
+          "timed_out": "Time ran out",
+          "resume_granted": "HR allowed a resume",
+          "resumed": "The candidate resumed",
+          "auto_submitted": "Submitted automatically"
         }
       },
       "confirm": {
         "cancelTitle": "Cancel assignment",
-        "cancelDescription": "You are about to cancel the assignment for {name}. The row is kept in the demo.",
+        "cancelDescription": "You are about to cancel the assignment for {name}. The row stays in the list.",
         "cancelConfirm": "Cancel assignment",
         "extendTitle": "Extend deadline",
         "extendDescription": "You are about to extend the deadline for {name} to {date}. If it was expired, it returns to pending.",
@@ -1421,19 +1644,18 @@
         "dismiss": "Back"
       },
       "toasts": {
-        "reminded": "Reminder recorded in demo mode. No email was sent.",
-        "cancelled": "Assignment cancelled in demo mode.",
-        "extended": "Deadline extended in demo mode.",
-        "retried": "Retry authorized in demo mode.",
-        "simulatedFailure": "The operation failed in a simulated way. No changes were applied."
+        "reminded": "Reminder sent.",
+        "cancelled": "Assignment cancelled.",
+        "extended": "Deadline extended.",
+        "retried": "Retry authorized."
       },
       "errors": {
-        "generic": "The demo action could not be completed.",
-        "not_found": "The assignment was not found.",
-        "scenario_error": "The simulated service returned an error.",
-        "action_not_allowed": "That action is not available in the current status.",
+        "generic": "The action could not be completed.",
+        "not_found": "Assignment not found.",
+        "action_not_allowed": "That action is not available in the current state.",
         "application_closed": "The application is closed for this action.",
-        "invalid_expires_at": "The expiry date is not valid in the demo."
+        "invalid_expires_at": "The expiry date is not valid.",
+        "forbidden": "You do not have permission to perform this action."
       },
       "pagination": {
         "perPage": "Per page",
@@ -1446,22 +1668,92 @@
       },
       "states": {
         "loading": "Loading tracking…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
+        "emptyTitle": "No assignments",
+        "emptyDescription": "When you assign technical assessments, they will appear here for tracking.",
         "errorTitle": "Could not load tracking",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "errorDescription": "Tracking could not be loaded. Try again.",
         "retry": "Retry",
         "filterEmptyTitle": "No matches",
         "filterEmptyDescription": "No assignments match the filters. Adjust or clear the filters."
+      },
+      "resume": {
+        "title": "Allow resume",
+        "loading": "Loading…",
+        "cancel": "Cancel",
+        "close": "Close",
+        "confirm": "Allow resume",
+        "retry": "Retry",
+        "pending": "They missed {pending} of {total} questions.",
+        "minutes": "Minutes to continue",
+        "minutesHelp": "Recommended: {suggested} min (proportional to the test's {duration} min)",
+        "sendEmail": "Send the link by email",
+        "reasons": {
+          "not_timed_out": "The attempt did not end because of time",
+          "no_pending_questions": "There are no questions left to answer",
+          "resume_limit_reached": "The allowed resume has already been used for this attempt",
+          "resume_pending": "A resume is already pending",
+          "application_closed": "The application or vacancy is closed",
+          "no_time_limit": "The test has no time limit",
+          "no_attempt": "The candidate has not started the test yet",
+          "unknown": "This attempt cannot be resumed"
+        },
+        "errors": {
+          "load": "Could not load the resume information.",
+          "generic": "Could not allow the resume. Try again."
+        },
+        "done": {
+          "emailed": "The link was requested to be emailed to the candidate. You can also copy it:",
+          "noEmail": "Resume granted. Copy the link and share it with the candidate:",
+          "linkLabel": "Link to resume",
+          "copy": "Copy",
+          "copied": "Copied",
+          "oldLink": "The previous link no longer works."
+        }
       }
     },
     "review": {
+      "ai": {
+        "heading": "AI grading",
+        "forRecruiters": "For recruiters only: the candidate never sees this.",
+        "queue": {
+          "queued": "Queued for AI",
+          "running": "Grading with AI…",
+          "completed": "Graded with AI",
+          "failed": "AI could not grade everything"
+        },
+        "status": {
+          "accepted": "Accepted by AI",
+          "needs_review": "Needs your review",
+          "not_graded": "Not graded by AI"
+        },
+        "suggests": "Suggests {points} of {max} points",
+        "suggestsNoMax": "Suggests {points} points",
+        "confidence": "Confidence {percent}%",
+        "reasons": {
+          "empty_answer": "The answer is empty.",
+          "low_confidence": "The AI is not sure about this score.",
+          "model_flagged": "The AI flagged this answer for review.",
+          "ai_unavailable": "The AI was not available.",
+          "ai_invalid_response": "The AI returned an invalid response.",
+          "missing_rubric": "The question has no rubric.",
+          "disabled": "AI grading is turned off."
+        },
+        "justification": "Justification",
+        "criteria": "Criteria",
+        "met": {
+          "met": "Met",
+          "partial": "Partly met",
+          "not_met": "Not met"
+        },
+        "countsNote": "This score already counts. If you enter points, it becomes your manual score.",
+        "manualNote": "Your manual score replaces the AI suggestion.",
+        "use": "Use suggestion ({points})"
+      },
       "title": "Manual review",
-      "description": "Score pending open answers using the demo rubric.",
+      "description": "Grade the open answers of submitted attempts.",
       "pendingCount": "{count, plural, one {# pending} other {# pending}}",
-      "filteredCount": "{count, plural, one {# visible} other {# visible}}",
       "search": "Search",
-      "searchPlaceholder": "Candidate or vacancy",
+      "searchPlaceholder": "Candidate, email or vacancy",
       "filters": {
         "title": "Filters",
         "toggle": "Filters",
@@ -1477,7 +1769,10 @@
         "openQuestions": "Open",
         "completedAt": "Submitted",
         "actions": "Actions",
-        "open": "Review"
+        "open": "Review",
+        "versionLabel": "{title} · v{version}",
+        "attempt": "Attempt {n}",
+        "lockedBy": "Under review by {name}"
       },
       "detail": {
         "title": "Review for {name}",
@@ -1491,15 +1786,23 @@
         "rubric": "Rubric",
         "maxPoints": "Maximum: {max} points",
         "points": "Points awarded",
-        "pointsHint": "Integer from 0 to {max}.",
+        "pointsHint": "Number between 0 and {max}.",
         "notes": "Notes (optional)",
         "save": "Save",
         "saving": "Saving…",
-        "finish": "Finish review"
+        "finish": "Finish review",
+        "progress": "{graded}/{open} graded",
+        "lastSaved": "Last saved by {name}, {at}",
+        "reviewed": "Reviewed",
+        "remaining": "{count, plural, one {# left to grade} other {# left to grade}}",
+        "reopen": "Reopen",
+        "reopening": "Reopening…",
+        "finalizedNotice": "This review is finalized. Reopen it to edit.",
+        "missing": "This answer still needs a grade.",
+        "notesHint": "Internal, never shown to the candidate. Max {max} characters."
       },
       "validation": {
-        "pointsRequired": "Enter the points awarded.",
-        "pointsInvalid": "Use an integer from 0 to {max}."
+        "pointsInvalid": "Use a number between 0 and {max}."
       },
       "confirm": {
         "finishTitle": "Finish review",
@@ -1508,30 +1811,25 @@
         "dismiss": "Back"
       },
       "toasts": {
-        "saved": "Review draft saved in demo mode.",
-        "finished": "Review finished in demo mode.",
-        "validationFailed": "Fix invalid points before continuing."
+        "saved": "Review draft saved.",
+        "finished": "Review finalized.",
+        "reopened": "Review reopened.",
+        "validationFailed": "Fix the invalid fields before continuing."
       },
       "errors": {
-        "generic": "The demo action could not be completed.",
-        "not_found": "The review was not found.",
-        "scenario_error": "The simulated service returned an error.",
-        "action_not_allowed": "That action is not available in the current status.",
-        "invalid_points": "The points entered are not valid."
+        "generic": "The action could not be completed.",
+        "not_found": "Review not found."
       },
       "states": {
         "loading": "Loading review queue…",
-        "emptyTitle": "No demo data",
-        "emptyDescription": "The simulated scenario is empty. Reset the demo data to continue.",
         "queueEmptyTitle": "Nothing pending review",
-        "queueEmptyDescription": "There are no results with pending open answers in the demo.",
+        "queueEmptyDescription": "No attempts with pending open answers.",
         "filterEmptyTitle": "No matches",
-        "filterEmptyDescription": "No rows match the filters. Adjust or clear them.",
-        "errorTitle": "Could not load review",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "filterEmptyDescription": "No attempt matches the filters. Adjust or clear them.",
+        "errorTitle": "The review could not be loaded",
         "retry": "Retry",
         "notFoundTitle": "Review unavailable",
-        "notFoundDescription": "This assignment is not in the review queue or was already scored."
+        "notFoundDescription": "This attempt does not exist or you do not have access."
       }
     },
     "results": {
@@ -1640,7 +1938,7 @@
         "errorTitle": "Could not load results",
         "errorDescription": "The simulated service returned an error. Try again.",
         "retry": "Retry",
-        "notFoundTitle": "Result unavailable",
+        "notFoundTitle": "Result not found",
         "notFoundDescription": "This assignment does not exist or is not completed in the demo."
       }
     },
@@ -1749,7 +2047,6 @@
         "durationValue": "{minutes} minutes",
         "expires": "Assignment expires",
         "instructions": "Instructions",
-        "privacy": "Demo mode: your answers are stored only in this simulated local session. They are not sent to a server and are not used to decide hiring.",
         "start": "Start",
         "resume": "Continue"
       },
@@ -1759,9 +2056,7 @@
         "prev": "Previous",
         "next": "Next",
         "submit": "Submit assessment",
-        "required": "Answer this question before continuing.",
-        "saveFailed": "Answers could not be saved in the demo. Try again.",
-        "submitFailed": "The assessment could not be submitted in the demo."
+        "required": "Answer this question before continuing."
       },
       "question": {
         "optionsAria": "Answer options",
@@ -1770,57 +2065,1232 @@
         "trueLabel": "True",
         "falseLabel": "False",
         "numericLabel": "Your numeric answer",
-        "openLabel": "Your answer"
+        "openLabel": "Your answer",
+        "shortTextCounter": "{count} / {max}"
       },
-      "confirm": {
-        "title": "Submit assessment",
-        "description": "You are about to submit your answers in demo mode. You will not see scores or solutions when done.",
-        "submit": "Submit",
-        "cancel": "Keep answering"
-      },
-      "done": {
-        "title": "Assessment submitted",
-        "description": "Your answers were recorded in the demo. The candidate does not see the result."
-      },
-      "blocked": {
-        "invalid": {
-          "title": "Invalid link",
-          "description": "We could not find a demo assignment for this link."
+      "actions": {
+        "back": "Back"
+      }
+    },
+    "resultsComparison": {
+      "technicalSummary": {
+        "title": "AI summary for HR",
+        "aiLabel": "AI-generated, please review",
+        "empty": "Generate a summary of this result to support the interview.",
+        "generate": "Generate AI summary",
+        "generating": "Generating summary… it may take a few seconds",
+        "regenerate": "Regenerate",
+        "regenerateConfirm": "A new summary will be generated and will replace the current one. Continue?",
+        "confirm": "Continue",
+        "cancel": "Cancel",
+        "retry": "Retry",
+        "finishReview": "Finish the review to generate the summary",
+        "overview": "Summary",
+        "explore": "Skills to verify in the interview",
+        "strengths": "Strengths",
+        "questions": "Technical questions for the interview",
+        "footer": "Summary generated by AI from the result. Review it before making any decision. It does not change the score or the candidate's status.",
+        "generatedAt": "Generated on {date}",
+        "errors": {
+          "not_found": "The assessment was not found or you do not have access.",
+          "conflict": "The result is not final yet. Finish the review to generate the summary.",
+          "ai_failed": "The AI could not write the summary. Try again.",
+          "generic": "The summary could not be generated. Try again."
         },
-        "applicationClosed": {
-          "title": "Application closed",
-          "description": "This application is no longer active. You cannot take this assessment."
-        },
-        "cancelled": {
-          "title": "Assignment cancelled",
-          "description": "This assignment was cancelled in the demo."
-        },
-        "expired": {
-          "title": "Assignment expired",
-          "description": "The deadline for this assignment has passed."
-        },
-        "timeUp": {
-          "title": "Time is up",
-          "description": "This session ran out of time. You cannot submit more answers."
-        },
-        "attemptsExhausted": {
-          "title": "No attempts left",
-          "description": "You have used all allowed attempts for this assignment."
+        "integrity": {
+          "title": "Integrity",
+          "disclaimer": "The signals are informational and do not prove by themselves how the test was answered.",
+          "timelineButton": "View detailed timeline",
+          "flagged": "Flagged",
+          "table": {
+            "caption": "Integrity signals by question",
+            "question": "Question",
+            "questionNumber": "Question {order}",
+            "points": "Points",
+            "away": "Time away",
+            "copies": "Copied",
+            "pastes": "Pasted",
+            "pastedShare": "% pasted",
+            "awayValue": "{count, plural, one {# time} other {# times}} · {duration}",
+            "pastesValue": "{count, plural, one {# time} other {# times}} ({chars} chars)"
+          }
         }
       },
-      "demo": {
-        "simulateSaveFailure": "Simulate save failure",
-        "simulateTimeUp": "Simulate time up"
+      "title": "Results",
+      "description": "Compare candidate results on a technical or psychometric assessment.",
+      "filters": {
+        "title": "Filters",
+        "toggle": "Filters",
+        "regionLabel": "Comparison filters",
+        "test": "Assessment",
+        "testPlaceholder": "Select an assessment",
+        "noTests": "No assessments available.",
+        "vacancy": "Vacancy",
+        "vacancyPlaceholder": "Select a vacancy",
+        "version": "Version",
+        "versionPlaceholder": "Select a version",
+        "versionValue": "Version {version}",
+        "versionInactive": "Version {version} (inactive link)"
+      },
+      "candidates": {
+        "title": "Candidates",
+        "mode": {
+          "manual": "Pick candidates",
+          "all": "All",
+          "top": "Select a range"
+        },
+        "orderBy": "Sort by",
+        "order": {
+          "score_desc": "Highest score",
+          "score_asc": "Lowest score",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A",
+          "date_desc": "Date (most recent)"
+        },
+        "topLabel": "Show candidates 1 to…",
+        "topInvalid": "Enter a whole number of 1 or more.",
+        "search": "Search candidate",
+        "searchPlaceholder": "Candidate name",
+        "selectedCount": "{count, plural, one {# candidate selected} other {# candidates selected}}",
+        "clearSelection": "Clear selection",
+        "optionsTruncated": "There are more candidates than can be listed. Use search to find them.",
+        "listLabel": "Candidates who submitted the assessment",
+        "loading": "Loading candidates…",
+        "noOptions": "No candidate has submitted this assessment.",
+        "rangeHint": "Shows candidates 1 to {count} in the chosen order. With “Highest score” these are the top {count}.",
+        "multi": {
+          "label": "Candidates",
+          "placeholder": "Select one or more candidates",
+          "searchPlaceholder": "Search by name…",
+          "selectVisible": "Select visible",
+          "more": "+{count} more",
+          "remove": "Remove {name}"
+        }
+      },
+      "summary": {
+        "line": "{count, plural, one {# candidate} other {# candidates}} · Average: {average} · Best: {best} · Pending review: {pending}"
+      },
+      "chart": {
+        "title": "Best attempt per candidate",
+        "ariaLabel": "{count, plural, one {# Bar chart with the best score of # candidate} other {# Bar chart with the best score of # candidates}}",
+        "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+        "provisionalLegend": "There are ungraded open answers; the score may go up.",
+        "tooltipScore": "Score: {raw} / {max} ({percent}%)",
+        "tooltipDate": "Submitted: {date}",
+        "tooltipVersion": "Version {version}"
+      },
+      "table": {
+        "title": "Details",
+        "columns": {
+          "candidateName": "Candidate",
+          "bestScorePercent": "Best %",
+          "rawScore": "Score",
+          "attempts": "Attempts",
+          "versionNumber": "Version",
+          "bestSubmittedAt": "Date",
+          "status": "Status"
+        },
+        "percentValue": "{percent}%",
+        "scoreValue": "{raw} / {max}",
+        "versionValue": "v{version}",
+        "status": {
+          "scored": "Graded",
+          "pending_review": "Pending review"
+        }
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Page size",
+        "regionAria": "Details pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{count, plural, one {# candidate} other {# candidates}}"
+      },
+      "notices": {
+        "truncated": "Showing {shown} of {total} candidates. Refine the filters to see the rest.",
+        "otherVersion": "{count, plural, one {# candidate took} other {# candidates took}} another version of this assessment."
+      },
+      "states": {
+        "selectTest": "Select an assessment to get started.",
+        "selectVacancy": "Select a vacancy and a version to see the results.",
+        "selectCandidates": "Pick at least one candidate to compare.",
+        "invalidTop": "Enter how many candidates to show (1 or more).",
+        "noLinks": "This assessment is not linked to any vacancy.",
+        "noItems": "No candidate has submitted this assessment.",
+        "loading": "Loading results…"
+      },
+      "errors": {
+        "title": "Results could not be loaded",
+        "generic": "Something went wrong. Please try again.",
+        "retry": "Retry"
+      },
+      "detail": {
+        "title": "Result for {name}",
+        "attempt": "Attempt {number}",
+        "consentAccepted": "Consent accepted on {date} ({version})",
+        "consentMissing": "No consent recorded",
+        "scoring": {
+          "scored": "Graded",
+          "pending_review": "Pending review",
+          "other": "In progress"
+        },
+        "score": "Score: {raw} / {max}",
+        "noSessions": "This candidate has no submitted attempts.",
+        "noOpenAnswers": "This attempt has no open answers.",
+        "noAnswerText": "No answer",
+        "reviewed": "Graded",
+        "notReviewed": "Not graded",
+        "awardedPoints": "Points awarded: {points} / {max}",
+        "aiAwardedPoints": "AI points: {points} / {max}",
+        "goToReview": "Go to Review to grade"
+      },
+      "interpretation": {
+        "traitsTitle": "Personality traits",
+        "levels": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        },
+        "percentTooltip": "Where their answers fall between the lowest option (0%) and the highest (100%). It is not a comparison with other candidates.",
+        "viewFacets": "View facets ({count})",
+        "validity": {
+          "reliable": "Reliable answers",
+          "cautionTitle": "Interpret with caution",
+          "cautionNote": "This notice is informational and does not disqualify the candidate.",
+          "incompleteTitle": "Incomplete test: levels were not calculated"
+        },
+        "flags": {
+          "same_answers": "Answered {value}% of the questions with the same option.",
+          "long_string": "Picked the same option on {value} questions in a row.",
+          "too_fast": "Answered very quickly: {value} s per question (expected minimum: {threshold} s).",
+          "inconsistent": "Gave contradictory answers in {value}% of the scales reviewed.",
+          "incomplete": "Answered {value} of {threshold} questions.",
+          "unknown": "Unusual answer pattern."
+        },
+        "summary": {
+          "title": "HR summary (AI)",
+          "empty": "Generate a summary that relates this result to the vacancy.",
+          "generate": "Generate AI summary",
+          "generating": "Generating summary… this may take a few seconds",
+          "overview": "Summary",
+          "strengths": "Strengths for the role",
+          "explore": "Points to explore in the interview",
+          "questions": "Suggested interview questions",
+          "validityNote": "Note on validity",
+          "footer": "Summary generated by AI from the calculated results. Review it before making any decision.",
+          "generatedAt": "Generated on {date}",
+          "regenerate": "Regenerate",
+          "regenerateConfirm": "A new summary will be generated and will replace the current one. Continue?",
+          "confirm": "Continue",
+          "cancel": "Cancel",
+          "retry": "Try again",
+          "errors": {
+            "not_found": "The assessment was not found.",
+            "conflict": "A summary cannot be generated for this assessment.",
+            "ai_failed": "The AI could not generate the summary. Try again in a moment.",
+            "generic": "The summary could not be generated. Try again."
+          },
+          "generatingAnalyzing": "Analyzing the traits…",
+          "generatingWriting": "Writing the summary…",
+          "generatingSlow": "This is taking longer than usual. It is still running, please keep this window open.",
+          "integrityNote": "Test integrity"
+        },
+        "legacyNote": "This result has no interpretation: it was scored before it became available."
+      },
+      "psychometric": {
+        "searchLabel": "Search candidate",
+        "searchPlaceholder": "Candidate name",
+        "orderBy": "Sort by",
+        "order": {
+          "date_desc": "Last submission (newest)",
+          "name_asc": "Name A-Z",
+          "name_desc": "Name Z-A"
+        },
+        "count": "{count, plural, one {# candidate} other {# candidates}}",
+        "truncated": "Showing {shown} of {total} candidates. Refine the search to see the rest.",
+        "empty": "No candidate has submitted this assessment.",
+        "columns": {
+          "candidate": "Candidate",
+          "attempts": "Attempts",
+          "lastSubmitted": "Last submission",
+          "status": "Status",
+          "validity": "Validity",
+          "aiSummary": "AI summary"
+        },
+        "status": {
+          "scored": "Scored",
+          "pending_review": "In review"
+        },
+        "validity": {
+          "reliable": "Reliable",
+          "caution": "With caution",
+          "incomplete": "Incomplete"
+        },
+        "aiSummary": {
+          "generated": "Generated"
+        },
+        "errors": {
+          "invalidOrder": "Invalid sort order.",
+          "notFound": "The assessment was not found for this vacancy."
+        }
+      }
+    },
+    "wizard": {
+      "title": "New AI assessment",
+      "steps": {
+        "navLabel": "Wizard steps",
+        "progress": "Step {step} of {total}: {label}",
+        "context": "Context",
+        "configuration": "Settings",
+        "summary": "Summary",
+        "review": "Review",
+        "application": "Send"
+      },
+      "source": {
+        "title": "From the vacancy",
+        "hint": "This data comes from the vacancy. You can change it in the assessment without editing the vacancy.",
+        "role": "Role",
+        "area": "Area",
+        "requirements": "Requirements",
+        "language": "Language",
+        "empty": "Not set",
+        "toggle": "Show vacancy data"
+      },
+      "context": {
+        "heading": "Which role is the assessment for?",
+        "lead": "Check what we took from the vacancy and fill in anything missing.",
+        "name": "Assessment name",
+        "nameHint": "This is how it appears in the assessments list.",
+        "roleTitle": "Role",
+        "area": "Area",
+        "seniority": "Seniority",
+        "seniorityPlaceholder": "Choose a level",
+        "language": "Question language",
+        "requirements": "Requirements to cover",
+        "technicalSheet": "Technical sheet (optional)"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid-level",
+        "Senior": "Senior"
+      },
+      "languages": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "configuration": {
+        "heading": "What should the assessment measure?",
+        "lead": "Choose the competencies and how much each one weighs. Everything else has recommended values.",
+        "competencies": "Competencies and weight",
+        "competencyName": "Competency {index}",
+        "weightOf": "Weight of {name}",
+        "fromRequirements": "from the requirements",
+        "removeCompetency": "Remove {name}",
+        "addCompetency": "Add competency",
+        "totalOk": "Total 100 %",
+        "totalBad": "Total {total} %. Must add up to 100 %.",
+        "customizeDifficulty": "Customize difficulty for {name}",
+        "inheritsGlobalDifficulty": "Inherits global ({difficulty})",
+        "difficultyMixLabel": "Difficulty for {name}",
+        "difficultyMixBad": "Total {total} %. Must add up to 100 %.",
+        "useGlobalDifficulty": "Use global",
+        "difficultyLevelOf": "{level} percentage for {name}",
+        "questionTypes": "Question types",
+        "questionCount": "Number of questions",
+        "difficulty": "Difficulty",
+        "theoryPercent": "Theory and practice",
+        "theoryValue": "{theory} % theory · {practice} % practice",
+        "durationMinutes": "Duration (minutes)",
+        "moreOptions": "More options",
+        "moreOptionsHint": "Attempts, validity, passing score, order and instructions for the candidate",
+        "maxAttempts": "Allowed attempts",
+        "validityDays": "Validity (days)",
+        "passingScorePercent": "Passing score (%)",
+        "shuffleQuestions": "Show questions in random order",
+        "instructions": "Instructions for the candidate (optional)",
+        "instructionsHint": "Shown to the candidate before starting.",
+        "generationNotes": "Guidance for writing the questions (optional)",
+        "generationNotesHint": "Which topics or angles to prioritize. Only used to generate the questions; the candidate never sees it.",
+        "minimumQuestions": "Use at least {count}: one per competency."
+      },
+      "questionTypes": {
+        "SingleChoice": "Single choice",
+        "MultipleChoice": "Multiple choice",
+        "TrueFalse": "True / false",
+        "ShortText": "Short answer",
+        "OpenText": "Open answer"
+      },
+      "difficulty": {
+        "Easy": "Basic",
+        "Medium": "Medium",
+        "Hard": "Advanced"
+      },
+      "summary": {
+        "heading": "Check before generating",
+        "lead": "AI will create the questions with these settings. You can review and edit them afterwards.",
+        "edit": "Edit",
+        "generate": "Generate assessment",
+        "generating": "Generating the assessment… this can take a minute.",
+        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "chosenSection": "What you chose",
+        "suggestionsSection": "System suggestions",
+        "suggestionsSourceSystem": "System",
+        "editConfiguration": "Edit configuration",
+        "competenciesTitle": "Competencies & distribution",
+        "noCompetenciesChosen": "No competencies selected yet.",
+        "colCompetency": "Competency",
+        "colWeight": "Weight",
+        "colQuestions": "Questions",
+        "colSplit": "Theory / Practice",
+        "colDifficulty": "Difficulty",
+        "difficultyOwn": "Custom",
+        "difficultyGlobal": "Global",
+        "shuffleLabel": "Shuffle order",
+        "yes": "Yes",
+        "no": "No",
+        "hasGenerationNotes": "Includes private notes for AI.",
+        "loadError": "We could not load the pre-generation summary."
+      },
+      "review": {
+        "heading": "Review and publish",
+        "lead": "Review each generated question. You can edit it manually or regenerate only the one that needs work.",
+        "editQuestions": "Review and edit questions",
+        "editManually": "Edit manually",
+        "regenerateAi": "Regenerate with AI",
+        "regenerating": "Regenerating…",
+        "previewLoading": "Loading question preview…",
+        "previewError": "We could not load the question preview.",
+        "previewEmpty": "This assessment has no questions yet.",
+        "generating": "Generating the assessment with AI…",
+        "generatingHint": "This can take a few seconds. You can stay on this screen; publishing will be enabled when it finishes.",
+        "questionCount": "{count} questions",
+        "points": "{points} pts",
+        "acceptedAnswers": "Accepted answers:",
+        "rubric": "Rubric:",
+        "saveAsTemplate": "Also save as a template",
+        "templateTitle": "Template name",
+        "publish": "Approve and publish",
+        "partialTitle": "{generated} of {requested} questions were generated.",
+        "partialBody": "{missing, plural, one {One didn't pass the quality checks and wasn't saved.} other {# didn't pass the quality checks and weren't saved.}} You can add them in “Review and edit questions”."
+      },
+      "application": {
+        "heading": "Send to candidates",
+        "lead": "The assessment is published and linked to the vacancy.",
+        "sendNow": "Send to candidates now",
+        "backToTests": "Back to Assessments"
       },
       "actions": {
         "back": "Back",
-        "exit": "Exit to tracking"
+        "next": "Next",
+        "nextTo": "Next: {label}"
+      },
+      "save": {
+        "saving": "Saving…",
+        "saved": "Saved",
+        "offline": "Offline. Retrying…"
+      },
+      "errors": {
+        "generation_unavailable": "AI generation is not available yet. Your draft is saved; try again later.",
+        "generation_failed": "The assessment could not be generated. Your draft is saved; try again.",
+        "generation_daily_limit_reached": "You reached the daily AI generation limit. Your draft is saved; try again tomorrow.",
+        "wizard_not_confirmed": "Generate the assessment first.",
+        "not_found": "This draft does not exist or is no longer available.",
+        "publish": "The assessment could not be published.",
+        "fixInEditor": "Fix in the editor",
+        "load": "We could not load the wizard.",
+        "retry": "Retry",
+        "wizard_summary_stale": "The draft configuration changed since the summary was loaded. We refreshed the summary; review it and generate again."
+      },
+      "fieldErrors": {
+        "name": "Enter a name up to 120 characters.",
+        "roleTitle": "Enter the role title (maximum 200 characters).",
+        "area": "Area must be at most 100 characters.",
+        "seniority": "Choose a seniority level (Junior, Mid or Senior).",
+        "language": "Choose a valid language.",
+        "competencies": "Add at least one competency with a name and weights adding up to 100%.",
+        "allowedQuestionTypes": "Select at least one allowed question type.",
+        "questionCount": "Choose between 1 and 100 questions.",
+        "difficulty": "Choose a valid difficulty.",
+        "theoryPercent": "Theory percentage must be between 0 and 100.",
+        "durationMinutes": "Duration must be between 1 and the configured maximum (120 minutes by default).",
+        "maxAttempts": "Attempts must be between 1 and 5.",
+        "validityDays": "Validity must be between 1 and 365 days.",
+        "passingScorePercent": "Passing score must be between 0 and 100%.",
+        "instructions": "Instructions must be at most 2000 characters.",
+        "generationNotes": "Guidance can't be longer than 1000 characters.",
+        "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%.",
+        "autoAssignStageId": "The stage selected for automatic sending is not valid. Choose another one."
+      }
+    },
+    "durationEstimate": {
+      "estimatedLabel": "Estimated duration:",
+      "minutesValue": "~{minutes} min",
+      "configuredAndMax": "Configured limit: {configured} min · max {max} min",
+      "maxOnly": "Maximum allowed: {max} min",
+      "warnings": {
+        "exceeds_configured_duration": "Estimated time (~{estimated} min) exceeds the configured duration ({configured} min). You can still continue, adjust questions, or increase the limit.",
+        "exceeds_max_duration": "Estimated time (~{estimated} min) exceeds the maximum allowed ({max} min)."
+      }
+    },
+    "rrhhIndex": {
+      "breadcrumb": "Tests",
+      "title": "Tests and evaluations by vacancy",
+      "lead": "Choose a vacancy to manage its tests or open the candidate evaluation dashboard.",
+      "searchLabel": "Search vacancy by title",
+      "searchPlaceholder": "Filter vacancies by title…",
+      "openTests": "View tests",
+      "openEvaluation": "Candidate evaluation",
+      "emptyTitle": "No vacancies available",
+      "emptyDescription": "Once vacancies are visible to your team, they will appear here.",
+      "noMatches": "No vacancies match your search.",
+      "loadError": "We could not load the vacancies.",
+      "retry": "Retry"
+    },
+    "evaluationDashboard": {
+      "breadcrumb": "Evaluation",
+      "pageTitle": "Candidate evaluation",
+      "pageLead": "Consolidated view of axes, ranking, tests, and highlights for this application.",
+      "backToTests": "Back to Tests",
+      "changeCandidate": "Change candidate",
+      "generatedAt": "Calculated on {date}",
+      "selector": {
+        "title": "Select an application",
+        "description": "Choose a candidate from this vacancy to view their evaluation dashboard.",
+        "searchLabel": "Search by name",
+        "searchPlaceholder": "Filter candidates by name…",
+        "withdrawnBadge": "Withdrawn",
+        "openAction": "View evaluation",
+        "emptyTitle": "No applications in this vacancy",
+        "emptyDescription": "Once candidates apply, you will be able to review their evaluation here.",
+        "noMatches": "No candidates match your search.",
+        "loadError": "We could not load the applications for this vacancy."
       },
       "states": {
-        "loading": "Loading candidate experience…",
-        "errorTitle": "Could not load the demo",
-        "errorDescription": "The simulated service returned an error. Try again.",
+        "loading": "Loading candidate evaluation…",
+        "notFoundTitle": "Application not found",
+        "notFoundDescription": "The application does not exist, the vacancy was deleted, or you do not have access to it.",
+        "loadErrorTitle": "Could not load evaluation",
+        "loadErrorDescription": "An error occurred while fetching the evaluation dashboard.",
         "retry": "Retry"
+      },
+      "overall": {
+        "label": "Combined score",
+        "noData": "No data"
+      },
+      "axes": {
+        "heading": "Evaluation axes",
+        "radarAria": "Four-axis radar chart: {summary}",
+        "noData": "No data",
+        "provisional": "Provisional",
+        "weight": "Weight {weight}",
+        "labels": {
+          "cv": "CV",
+          "technical": "Technical",
+          "psychometric": "Psychometric",
+          "interview": "Interview"
+        }
+      },
+      "ranking": {
+        "heading": "Vacancy ranking",
+        "initialLabel": "Initial ranking (CV)",
+        "finalLabel": "Final ranking (combined)",
+        "positionOf": "#{position} of {total}",
+        "noScore": "No score",
+        "outOfRanking": "Out of ranking",
+        "changeImproved": "Up {count} positions",
+        "changeDeclined": "Down {count} positions",
+        "changeUnchanged": "No position change",
+        "initialApproximationNote": "The initial ranking is an approximation based on the preserved CV score."
+      },
+      "tests": {
+        "heading": "Assigned tests",
+        "empty": "No tests are assigned to this application.",
+        "provisional": "Provisional",
+        "pendingManualReview": "Pending manual review",
+        "passed": "Passed",
+        "failed": "Failed",
+        "notApplicable": "—",
+        "categories": {
+          "Technical": "Technical",
+          "Psychometric": "Psychometric"
+        },
+        "statuses": {
+          "Pending": "Pending",
+          "InProgress": "In progress",
+          "Completed": "Completed",
+          "Expired": "Expired",
+          "Cancelled": "Cancelled"
+        }
+      },
+      "psychometricTraits": {
+        "heading": "Psychometric traits",
+        "empty": "There is no completed psychometric result for this application.",
+        "levels": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "report": {
+        "heading": "Summary report",
+        "strongestAxis": "Strongest axis",
+        "weakestAxis": "Weakest axis",
+        "missingAxes": "Axes without data",
+        "countsHeading": "Test counts",
+        "testsTotal": "Assigned",
+        "testsCompleted": "Completed",
+        "testsPassed": "Passed",
+        "testsFailed": "Failed",
+        "testsPendingReview": "Pending / provisional",
+        "highlightsHeading": "Highlights",
+        "aiSummariesHeading": "Saved AI summaries",
+        "highlights": {
+          "no_axis_data": "No evaluation axis has data yet.",
+          "missing_axes": "Missing data in: {axes}.",
+          "ranking_improved": "Moved up {count} positions compared to the initial ranking.",
+          "ranking_declined": "Moved down {count} positions compared to the initial ranking.",
+          "ranking_unchanged": "Maintains the same position as the initial ranking.",
+          "tests_pending_review": "Some tests are pending manual review or have a provisional result.",
+          "tests_failed": "At least one test did not reach the passing score.",
+          "no_tests": "No tests are assigned to this application."
+        }
+      }
+    },
+    "evaluationOverview": {
+      "breadcrumb": "Tests",
+      "title": "Candidate evaluation",
+      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
+      "generatedAt": "Calculated on {date}",
+      "refresh": "Refresh",
+      "exportPdf": "Export PDF",
+      "exportingPdf": "Generating PDF…",
+      "exportPdfError": "Could not generate the PDF. Please try again.",
+      "exportCandidatePdf": "Export candidate PDF",
+      "noData": "No data",
+      "emDash": "—",
+      "unnamedVacancy": "Unnamed",
+      "progress": "{loaded} of {total}",
+      "partialError": "Some data could not be loaded.",
+      "partialRetry": "Retry failed",
+      "loadErrorTitle": "We could not load the dashboard",
+      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
+      "retry": "Retry",
+      "emptyTitle": "No candidates to show",
+      "emptyDescription": "When applications have evaluation data, they will appear here.",
+      "emptyFilteredTitle": "No candidates match the filters",
+      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
+      "openVacancyTests": "View vacancy tests",
+      "back": "Back",
+      "kpis": {
+        "candidates": "Candidates",
+        "applications": "Applications",
+        "uniqueCandidates": "Unique candidates",
+        "averageOverall": "Avg. combined score",
+        "avgCv": "Average CV",
+        "avgCombined": "Average combined",
+        "avgSample": "n={count}",
+        "completed": "Tests completed",
+        "passed": "Tests passed",
+        "pendingReview": "Pending review",
+        "rose": "Rose in ranking"
+      },
+      "filters": {
+        "region": "Dashboard filters",
+        "toggle": "Filters",
+        "vacancies": "Vacancies",
+        "vacanciesAll": "All",
+        "vacanciesPlaceholder": "Select vacancies",
+        "vacanciesSelected": "{count} vacancies selected",
+        "vacanciesSearch": "Search vacancy…",
+        "vacanciesSearchAria": "Search vacancies",
+        "vacanciesListAria": "Vacancy list",
+        "vacanciesNoResults": "No results",
+        "vacanciesLoading": "Loading…",
+        "vacanciesSelectVisible": "Select visible",
+        "vacanciesClear": "Clear selection",
+        "vacanciesMore": "+{count} more",
+        "vacanciesRemove": "Remove {label}",
+        "searchLabel": "Search candidate by name",
+        "searchPlaceholder": "Search candidate by name",
+        "score": "Score",
+        "scoreRange": "{min} — {max}",
+        "minScore": "Minimum score",
+        "maxScore": "Maximum score",
+        "testStatus": "Test status",
+        "testStatusNone": "No tests",
+        "testStatusPending": "Pending",
+        "testStatusPassed": "Passed",
+        "testStatusFailed": "Not passed",
+        "axes": "Axes",
+        "axesWithData": "Axes with data",
+        "rankChange": "Ranking change",
+        "rankUp": "Up",
+        "rankDown": "Down",
+        "rankSame": "Same",
+        "provisionalOnly": "Provisional only",
+        "matchCount": "{count} candidates match the active filters",
+        "clear": "Clear filters",
+        "vacancyOption": "{title} ({count})",
+        "axesMissing": "Axes without data"
+      },
+      "radar": {
+        "heading": "Evaluation axes",
+        "averageVacancy": "Vacancy average",
+        "average": "Average",
+        "candidate": "Candidate",
+        "empty": "Fewer than 3 axes have data. The radar is shown from 3 axes; a missing axis is not drawn as 0.",
+        "omitted": "No data: {axes}"
+      },
+      "ranking": {
+        "heading": "Candidate ranking",
+        "initial": "Initial",
+        "final": "Final",
+        "name": "Candidate",
+        "axes": "Axes",
+        "overall": "Combined",
+        "position": "Position",
+        "status": "Status",
+        "missingAxes": "Axes without data",
+        "rankInVacancy": "#{position} of {total} · {vacancy}",
+        "viewAll": "View all",
+        "viewLess": "View less",
+        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
+        "noScoreTitle": "No score",
+        "outOfRankingTitle": "Out of ranking",
+        "duplicate": "Possible duplicate",
+        "duplicateOf": "Possible duplicate of {id}",
+        "partial": "Partial",
+        "partialTooltip": "Calculated with {used} of {total} axes",
+        "statusCvOnly": "CV only",
+        "statusPartial": "Partial",
+        "statusComplete": "Complete",
+        "statusNoScore": "No score",
+        "statusAria": "Status: {status}",
+        "unrankedHeading": "Unranked",
+        "vacancyRankCount": "{count} in the ranking",
+        "axisEmpty": "no data",
+        "deltaUpAria": "Moved up {count} positions",
+        "deltaDownAria": "Moved down {count} positions",
+        "deltaSameAria": "Same position",
+        "testVacancy": "Test vacancy",
+        "continued": "(cont.)",
+        "emptyRankedVacancies": "Vacancies with no ranked candidates ({count}): {names}",
+        "rowAria": "{name}, position {rank}",
+        "axisShort": {
+          "cv": "CV",
+          "tecnica": "Tech",
+          "psicometrica": "Psy",
+          "entrevista": "Int"
+        },
+        "reasons": {
+          "no_cv": "No CV",
+          "cv_unprocessed": "CV not processed",
+          "no_data": "No data",
+          "cv_sin_procesar": "CV not processed",
+          "sin_puntaje": "No score"
+        }
+      },
+      "charts": {
+        "histogram": "Score distribution",
+        "status": "Test status",
+        "statusCompleted": "Completed",
+        "statusPending": "Pending",
+        "statusExpired": "Expired",
+        "statusCancelled": "Cancelled",
+        "matrix": "Average by axis and vacancy",
+        "heatmap": "Psychometric traits",
+        "correlation": "Soft-skill correlation",
+        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationN": "n={n}",
+        "guide": "How to read it",
+        "guideStrong": "≥ 0.70 — strong correlation",
+        "guideModerate": "0.40–0.69 — moderate",
+        "guideWeak": "0.20–0.39 — weak",
+        "guideMuted": "< 0.20 — little relationship",
+        "guideSample": "If n < 30, the value is indicative only.",
+        "guideStrongest": "The strongest pair right now is {a} ↔ {b} (r={r}).",
+        "correlationEmptyTitle": "Not enough data",
+        "correlationEmptyDescription": "At least {min} candidates with data are required.",
+        "viewAllVacancies": "View all ({count})",
+        "viewFewerVacancies": "View less",
+        "histogramSourceCombined": "Based on the combined score · n={count}",
+        "histogramSourceCv": "Based on CV · n={count}",
+        "histogramEmpty": "There are no numeric scores to distribute.",
+        "statusRatio": "{completed}/{assigned} completed",
+        "statusApprovedCount": "{count} passed",
+        "statusPendingCount": "{count} pending",
+        "matrixTooltip": "{axis}: {value} · n={count}",
+        "matrixEmptyTooltip": "{axis}: no data",
+        "matrixSample": "n={count}"
+      },
+      "findings": {
+        "heading": "Findings",
+        "ranking_improved": "{count} candidates rose in ranking",
+        "ranking_declined": "{count} candidates fell in ranking",
+        "ranking_unchanged": "{count} candidates kept their position",
+        "tests_failed": "{count} candidates with failed tests",
+        "tests_pending_review": "{count} candidates pending review",
+        "missing_axes": "{count} candidates with missing axes",
+        "no_axis_data": "{count} candidates with no axis data",
+        "no_tests": "{count} candidates with no tests",
+        "withTests": "{count} applications with additional evaluations (test or interview)",
+        "withAdditionalEvaluations": "{count} applications with additional evaluations (test or interview)",
+        "testsCompleted": "{count} tests completed",
+        "withoutTests": "{count} applications without tests",
+        "unranked": "{count} applications outside the ranking",
+        "rankUp": "{count} moved up",
+        "rankDown": "{count} moved down",
+        "rankSame": "{count} kept their position"
+      },
+      "summaries": {
+        "heading": "Saved AI summaries"
+      },
+      "detail": {
+        "heading": "Detail",
+        "close": "Close detail",
+        "selectPlaceholder": "Select a candidate from the table",
+        "overall": "Combined score",
+        "position": "Position",
+        "rankOf": "{position} of {total}",
+        "axes": "Axes",
+        "tests": "Assigned tests",
+        "traits": "Traits",
+        "aiSummary": "AI summary",
+        "strengths": "Strengths",
+        "provisional": "Provisional",
+        "loading": "Loading detail…",
+        "loadError": "The candidate detail could not be loaded."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Items per page",
+        "regionAria": "Ranking pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{from}–{to} of {total}"
+      },
+      "vacancyNotFound": "One or more selected vacancies are no longer available. That filter was cleared.",
+      "sampleCount": "{count} with data"
+    },
+    "vacancyTab": {
+      "title": "Vacancy assessments",
+      "lead": "Every assessment for this vacancy, however it was created.",
+      "candidateEvaluation": "Candidate evaluation",
+      "newAi": "New AI assessment",
+      "createManual": "Create manually",
+      "addIpip": "Add psychometric (IPIP)",
+      "testsHeading": "Assessments",
+      "draftsHeading": "Unfinished drafts",
+      "emptyTitle": "This vacancy has no assessments yet",
+      "emptyDescription": "Create a technical assessment with AI, build one by hand, or add a psychometric test.",
+      "readOnly": "The vacancy is closed: assessments are read-only.",
+      "draftStep": "Step {step} of {total}",
+      "continue": "Continue",
+      "discard": "Discard",
+      "discardTitle": "Discard this draft?",
+      "discardDescription": "What you entered in the wizard will be lost. This cannot be undone.",
+      "discardConfirm": "Yes, discard",
+      "cancel": "Cancel",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "view": "View",
+      "origin": {
+        "AiGenerated": "AI generated",
+        "Template": "From template",
+        "Catalog": "IPIP catalog",
+        "Manual": "Manual"
+      },
+      "type": {
+        "Technical": "Technical",
+        "Psychometric": "Psychometric"
+      },
+      "status": {
+        "Draft": "Draft",
+        "Published": "Published",
+        "Archived": "Archived"
+      },
+      "loadError": "We could not load the vacancy assessments.",
+      "retry": "Retry",
+      "ipip": {
+        "title": "Add psychometric test",
+        "description": "Choose an official IPIP test. It is linked to the vacancy as a separate test; you can add several different ones.",
+        "empty": "There are no IPIP tests available in the catalog.",
+        "link": "Link to vacancy",
+        "cancel": "Cancel",
+        "linked": "Psychometric test linked to the vacancy.",
+        "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
+        "alreadyLinked": "That test is already linked to this vacancy.",
+        "error": "The test could not be linked.",
+        "linkedBadge": "Already linked"
+      },
+      "manualCreated": "Assessment created and linked to the vacancy.",
+      "manualDraft": "Assessment created.",
+      "detail": "Vacancy"
+    },
+    "library": {
+      "title": "Assessment library",
+      "description": "Saved test templates. Use one to create an editable copy without changing the original.",
+      "filters": {
+        "toggle": "Filters",
+        "title": "Filter templates",
+        "regionLabel": "Library filters",
+        "search": "Search",
+        "searchPlaceholder": "Title or description",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "type": "Type",
+        "language": "Language",
+        "scope": "Scope",
+        "all": "All",
+        "clear": "Clear filters"
+      },
+      "scope": {
+        "all": "All",
+        "company": "My company",
+        "catalog": "Catalog"
+      },
+      "seniority": {
+        "Junior": "Junior",
+        "Mid": "Mid",
+        "Senior": "Senior"
+      },
+      "kind": {
+        "technical": "Technical",
+        "psychometric": "Psychometric"
+      },
+      "language": {
+        "es": "Spanish",
+        "en": "English"
+      },
+      "table": {
+        "title": "Title",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "type": "Type",
+        "updatedAt": "Updated",
+        "actions": "Actions",
+        "catalogBadge": "Catalog"
+      },
+      "actions": {
+        "view": "View",
+        "use": "Use",
+        "edit": "Edit details",
+        "delete": "Delete",
+        "useTemplate": "Use template",
+        "back": "Back to library",
+        "openActions": "Actions for {title}"
+      },
+      "states": {
+        "loading": "Loading templates…",
+        "emptyTitle": "No templates yet",
+        "emptyDescription": "Publish a test and save it as a template from its detail page.",
+        "filterEmptyTitle": "No matches",
+        "filterEmptyDescription": "No template matches the filters. Adjust or clear them.",
+        "errorTitle": "The library could not be loaded",
+        "errorDescription": "Try again.",
+        "retry": "Retry",
+        "notFoundTitle": "Template not found",
+        "notFoundDescription": "The template does not exist or you do not have access."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Results per page",
+        "regionAria": "Template pagination",
+        "summary": "Page {page} of {totalPages}",
+        "prev": "Previous",
+        "next": "Next",
+        "count": "{count} templates"
+      },
+      "preview": {
+        "readOnly": "Template questions are read-only. To change the content, use the template, edit the copy and save it as a new template.",
+        "questions": "Questions",
+        "questionCount": "{count} questions",
+        "noQuestions": "This template has no questions.",
+        "correct": "Correct",
+        "points": "{points} pts",
+        "dimension": "Dimension: {dimension}"
+      },
+      "use": {
+        "title": "Use template",
+        "description": "An editable draft copy is created. The original template does not change.",
+        "company": "Company",
+        "companyPlaceholder": "Select a company",
+        "vacancy": "Vacancy (optional)",
+        "vacancyNone": "No vacancy",
+        "titleLabel": "Title (optional)",
+        "titleHint": "If left empty, the template title is used.",
+        "submit": "Create copy",
+        "cancel": "Cancel",
+        "vacancyNeedsCompany": "Choose a company first to see its vacancies.",
+        "vacancyEmpty": "This company has no vacancies available.",
+        "loadError": "Companies or vacancies could not be loaded. Check your connection and try again.",
+        "vacanciesLoading": "Loading vacancies…",
+        "vacancyNoResults": "No results",
+        "openOptions": "Open vacancy options",
+        "clearVacancy": "Remove vacancy"
+      },
+      "edit": {
+        "title": "Edit template details",
+        "fieldTitle": "Title",
+        "fieldDescription": "Description",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "none": "Not specified",
+        "submit": "Save changes",
+        "cancel": "Cancel"
+      },
+      "saveAs": {
+        "button": "Save as template",
+        "title": "Save as template",
+        "description": "Saves the latest published version to the library for reuse.",
+        "fieldTitle": "Title",
+        "company": "Company",
+        "area": "Area",
+        "roleTitle": "Role",
+        "seniority": "Level",
+        "language": "Language",
+        "catalog": "Save to the catalog",
+        "submit": "Save template",
+        "cancel": "Cancel"
+      },
+      "confirmDelete": {
+        "title": "Delete template",
+        "description": "The template will no longer be available. Copies already created are not affected.",
+        "confirm": "Delete",
+        "cancel": "Cancel"
+      },
+      "toasts": {
+        "used": "Copy created from the template.",
+        "updated": "Template updated.",
+        "deleted": "Template deleted.",
+        "saved": "Template saved to the library.",
+        "publishedAndSaved": "Assessment published and saved to the library."
+      },
+      "errors": {
+        "forbidden": "You do not have permission.",
+        "not_found": "The template does not exist.",
+        "conflict": "The operation conflicts with the current state.",
+        "owner_required": "Select the owner company.",
+        "template_source_not_published": "Publish the test before saving it as a template.",
+        "assessment_is_template": "This action is not available for templates.",
+        "ipip_locked": "Official IPIP tests cannot be edited or deleted.",
+        "ipip_already_linked": "That IPIP test is already linked to the selected vacancy."
+      },
+      "originTemplate": "From template",
+      "publishAlso": "Also save to the library",
+      "publishAlsoHint": "Creates a template from the version being published. You can fill in area, role and level later with Edit details."
+    },
+    "ipipCopy": {
+      "title": "Edit IPIP test",
+      "description": "Customize the texts of your copy. Questions and official instructions do not change.",
+      "badges": {
+        "officialSource": "Official IPIP source",
+        "notEditable": "Not editable",
+        "questionsLocked": "Locked questions"
+      },
+      "sections": {
+        "info": "Details",
+        "instructions": "Instructions",
+        "config": "Settings",
+        "questions": "Questions"
+      },
+      "fields": {
+        "title": "Name",
+        "description": "Description",
+        "intro": "Introduction",
+        "introHint": "Candidates read it before the official instructions. Optional.",
+        "official": "Official instructions (not editable)",
+        "officialMissing": "No official instructions.",
+        "duration": "Duration (minutes)",
+        "durationHint": "At least {min} minutes based on the number of questions.",
+        "noTimeLimit": "No time limit",
+        "maxAttempts": "Maximum attempts"
+      },
+      "questions": {
+        "lead": "They come from the official instrument: they cannot be edited, moved or regenerated.",
+        "count": "{count, plural, =0 {No questions.} one {# question.} other {# questions.}}",
+        "empty": "The questions could not be loaded."
+      },
+      "ai": {
+        "suggesting": "Generating suggestion…",
+        "lead": "You can ask AI for the description or the introduction separately, based on the vacancy. Nothing is saved until you accept.",
+        "suggestionFor": "AI suggestion · {field}",
+        "accept": "Accept",
+        "discard": "Discard",
+        "accepted": "Suggestion saved.",
+        "retry": "Retry",
+        "errors": {
+          "unavailable": "We could not generate the suggestion. Please try again.",
+          "vacancy_required": "Link the test to a vacancy to get suggestions.",
+          "locked": "Catalog templates do not accept suggestions. Use the template to create your copy.",
+          "not_ipip": "Suggestions are only available for IPIP tests.",
+          "not_found": "The test or vacancy no longer exists.",
+          "unknown": "The suggestion could not be generated."
+        },
+        "suggestDescription": "Suggest description with AI",
+        "suggestIntro": "Suggest introduction with AI",
+        "regenerate": "Regenerate",
+        "regenerating": "Generating…",
+        "regenerateOptions": {
+          "longer": "Longer",
+          "shorter": "Shorter",
+          "rephrase": "Rephrase",
+          "fresh": "New version"
+        }
+      },
+      "draft": {
+        "publishedNotice": "This test is published. Open a draft to edit its texts; the published version does not change.",
+        "open": "Open draft"
+      },
+      "errors": {
+        "titleRequired": "Enter a name.",
+        "titleTooLong": "The name allows up to {max} characters.",
+        "descriptionTooLong": "The description allows up to {max} characters.",
+        "durationBelowMinimum": "The minimum duration is {min} minutes.",
+        "durationTooLong": "The maximum duration is {max} minutes.",
+        "attemptsInvalid": "Attempts must be between {min} and {max}.",
+        "officialRequired": "Instructions must include the official block. Reload the page and try again.",
+        "publishLinkFailed": "Changes were saved, but the test could not be published and linked. Try again.",
+        "alreadyLinked": "This test is already linked to the vacancy.",
+        "vacancyNotOpen": "The test was published, but the vacancy is not active and open, so it could not be linked. Open it or pick another and link it from Links."
+      },
+      "actions": {
+        "cancel": "Cancel",
+        "save": "Save changes",
+        "saving": "Saving…",
+        "saveAndPublish": "Save and publish"
+      },
+      "discard": {
+        "title": "Discard changes?",
+        "description": "Unsaved changes will be lost.",
+        "confirm": "Discard",
+        "cancel": "Keep editing"
+      }
+    },
+    "integrity": {
+      "timeline": {
+        "button": "View details",
+        "title": "Integrity timeline",
+        "intro": "What happened on each question and when. It is informational and does not affect the score.",
+        "attempt": "Attempt {number}",
+        "loading": "Loading timeline…",
+        "error": "The timeline could not be loaded.",
+        "notFound": "The attempt was not found or you do not have access.",
+        "technicalOnly": "The timeline is only available for technical tests.",
+        "retry": "Retry",
+        "general": "General",
+        "noSignals": "No signals",
+        "question": "Question {order}",
+        "pastedShare": "{percent}% of their final answer matches what they pasted",
+        "events": {
+          "away": "Left the test for {seconds} s",
+          "awayNoReturn": "Left the test and did not come back",
+          "viewed": "Spent {seconds} s on the question",
+          "copy_question": "Copied {chars, plural, one {# character} other {# characters}} from the question",
+          "copy_answer": "Copied {chars, plural, one {# character} other {# characters}} from their answer",
+          "copy_other": "Copied {chars, plural, one {# character} other {# characters}} from elsewhere",
+          "cut_question": "Cut {chars, plural, one {# character} other {# characters}} from the question",
+          "cut_answer": "Cut {chars, plural, one {# character} other {# characters}} from their answer",
+          "cut_other": "Cut {chars, plural, one {# character} other {# characters}} from elsewhere",
+          "paste_answer": "Pasted {chars, plural, one {# character} other {# characters}} into their answer",
+          "paste_other": "Pasted {chars, plural, one {# character} other {# characters}} outside the answer",
+          "parallel_tab": "Opened the test in another tab",
+          "device_changed": "Continued from another device",
+          "webcam_snapshot": "Photo",
+          "camera_lost": "The camera turned off",
+          "camera_restored": "The camera came back after {seconds} s"
+        }
+      },
+      "heading": "Integrity risk",
+      "hint": "For information only: it does not affect the score",
+      "none": "No relevant signals",
+      "footer": "These signals are informational and do not affect the score. A device change or a long absence may be due to a power or internet outage.",
+      "level": {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk"
+      },
+      "severity": {
+        "info": "informational",
+        "medium": "medium",
+        "high": "high"
+      },
+      "reasons": {
+        "tab_hidden": "Left the tab {count, plural, one {# time} other {# times}}",
+        "tab_hidden_time": "Left the tab {count, plural, one {# time} other {# times}} ({duration} in total)",
+        "paste": "Pasted content {count, plural, one {# time} other {# times}}",
+        "copy": "Copied content {count, plural, one {# time} other {# times}}",
+        "cut": "Cut content {count, plural, one {# time} other {# times}}",
+        "device_changed": "Changed device during the test",
+        "parallel_tab": "Opened the test in another tab",
+        "resumed_by_recruiter": "The attempt was resumed with HR permission",
+        "seen_before_cut": "Viewed {count, plural, one {# question} other {# questions}} before the time cut-off",
+        "auto_submitted_at_deadline": "Submitted automatically when time ran out"
+      }
+    },
+    "webcam": {
+      "title": "Camera",
+      "note": "We only count how many people appear in each photo. Confirming that it is the same person is up to the selection team.",
+      "summaryPhotos": "{count, plural, one {# photo} other {# photos}}",
+      "summaryNoFace": "{count} with no person",
+      "summaryMultiple": "{count} with more than one person",
+      "summaryConsent": "Consent accepted on {date} ({version})",
+      "filterLabel": "Photo filter",
+      "filterAll": "All",
+      "filterAlerts": "Alerts only",
+      "noAlerts": "There are no photos with alerts.",
+      "loading": "Loading camera photos…",
+      "error": "Could not load the camera photos.",
+      "notFound": "The attempt was not found or you do not have access.",
+      "retry": "Try again",
+      "unavailable": "Photo not available",
+      "unanalyzed": "Not analyzed",
+      "faces": {
+        "one": "1 person",
+        "none": "No person",
+        "many": "{count} people"
+      },
+      "question": "Question {order}",
+      "photo": "Photo",
+      "open": "Open photo from {time}",
+      "viewer": {
+        "title": "Camera photo",
+        "position": "Photo {current} of {total}",
+        "previous": "Previous",
+        "next": "Next",
+        "close": "Close"
+      }
+    },
+    "invitationDelivery": {
+      "status": {
+        "sent": "Sent",
+        "opened": "Opened",
+        "link_copied": "Link copied",
+        "failed": "Could not send",
+        "skipped": "Skipped"
+      },
+      "reasons": {
+        "provider_error": "The email service rejected the message",
+        "template_missing": "The email template is missing",
+        "config_missing": "The public assessment link is not configured",
+        "email_missing": "The candidate has no email address",
+        "notifications_disabled": "Automatic emails are turned off",
+        "unknown": "The email could not be sent"
+      },
+      "tooltip": {
+        "sent": "Sent",
+        "linkIssued": "Link issued",
+        "opened": "Opened",
+        "reason": "Reason",
+        "reminders": "{count, plural, one {# reminder sent} other {# reminders sent}}",
+        "openedHint": "Some email filters open links automatically; treat this as a hint."
       }
     }
   },
@@ -1849,14 +3319,25 @@
       "title": "Upcoming activities",
       "emptyTitle": "You have no upcoming activities",
       "emptyDescription": "When you have interviews, evaluations or scheduled appointments, they'll appear here.",
-      "interviewLinkAria": "View interviews"
+      "interviewLinkAria": "View interviews",
+      "evaluationLinkAria": "Take evaluation"
     },
     "applications": {
       "title": "My applications",
       "emptyTitle": "You have no active applications",
       "emptyDescription": "When you apply to a vacancy, you'll be able to track your process progress here.",
       "stageProgress": "Stage {current} of {total}",
-      "progressAria": "Progress: {percentage}%"
+      "progressAria": "Progress: {percentage}%",
+      "withdraw": {
+        "button": "Withdraw application",
+        "dialogTitle": "Withdraw your application?",
+        "dialogBody": "You are about to withdraw your application to “{jobTitle}”. The company will stop considering you for this role and this cannot be undone.",
+        "cancel": "Cancel",
+        "confirm": "Yes, withdraw",
+        "confirming": "Withdrawing…",
+        "success": "Your application was withdrawn.",
+        "genericError": "We couldn't withdraw your application. Please try again later."
+      }
     },
     "process": {
       "title": "My process tracking",
@@ -1871,7 +3352,9 @@
       "stageLabel": "Stage {order}",
       "stageCompleted": "Completed",
       "stageCurrent": "In progress",
-      "stagePending": "Pending"
+      "stagePending": "Pending",
+      "stageRejected": "Rejected",
+      "stageSkipped": "Not reached"
     },
     "interviews": {
       "breadcrumb": "Interviews",
@@ -1899,6 +3382,94 @@
       "durationMinutes": "{minutes} min",
       "durationHours": "{hours} h",
       "durationHoursMinutes": "{hours} h {minutes} min"
+    },
+    "evaluations": {
+      "breadcrumb": "Assessments",
+      "detailBreadcrumb": "Assessment detail",
+      "takeBreadcrumb": "Take assessment",
+      "doneBreadcrumb": "Assessment submitted",
+      "headerTitle": "Your assessments",
+      "headerDescription": "Tests assigned to your applications: review the protocol and start when you are ready.",
+      "detailHeaderDescription": "Instructions, deadlines, and attempts for this assessment.",
+      "detailTitleFallback": "Assessment",
+      "loading": "Loading your assessments…",
+      "loadError": "We could not load your assessments. Please try again in a few seconds.",
+      "retry": "Retry",
+      "empty": "You do not have any assessments yet. When HR assigns a test, you will see it here grouped by vacancy.",
+      "notFound": "We could not find this assessment. The link may be invalid.",
+      "vacancyGroupAria": "Assessments for {title}",
+      "vacancyGroupDescription": "Assessments linked to this vacancy.",
+      "backToList": "Back to assessments",
+      "backToDetail": "Back to detail",
+      "privacy": "Your answers are saved securely while you complete the assessment. You will not see scores or solutions when you finish.",
+      "questionCount": "{count} questions",
+      "card": {
+        "version": "Version {version}",
+        "expires": "Due: {date}"
+      },
+      "status": {
+        "pending": "Pending",
+        "in_progress": "In progress",
+        "completed": "Completed",
+        "expired": "Expired",
+        "cancelled": "Cancelled"
+      },
+      "cta": {
+        "start": "Start",
+        "continue": "Continue",
+        "viewDetail": "View detail"
+      },
+      "fields": {
+        "vacancy": "Vacancy",
+        "duration": "Duration",
+        "durationValue": "{minutes} minutes",
+        "expires": "Deadline",
+        "attempts": "Attempts",
+        "attemptsValue": "{used} of {allowed}",
+        "questions": "Questions",
+        "description": "Description",
+        "instructions": "Instructions"
+      },
+      "gate": {
+        "pending": "You can start this assessment when you are ready.",
+        "in_progress": "You have a session in progress. Continue to finish it.",
+        "completed": "You already submitted this assessment. You cannot take it again.",
+        "expired": "The deadline for this assessment has passed.",
+        "cancelled": "This assessment was cancelled.",
+        "notFound": "We could not find this assessment.",
+        "attempts_exhausted": "You have used all allowed attempts.",
+        "time_up": "Time is up for this session.",
+        "application_closed": "Your application is no longer active. You cannot continue this assessment.",
+        "session_closed": "This session no longer accepts answers.",
+        "retry_not_authorized": "You need HR's authorization for another attempt. Contact them to request it.",
+        "validation": "We couldn't open this assessment. Reload the page or try again later."
+      },
+      "gateTitle": {
+        "not_found": "Assessment not found",
+        "expired": "Assessment expired",
+        "cancelled": "Assessment cancelled",
+        "completed": "Assessment already submitted",
+        "attempts_exhausted": "Attempts exhausted",
+        "time_up": "Time up",
+        "application_closed": "Application closed",
+        "session_closed": "Session closed",
+        "retry_not_authorized": "Authorization needed",
+        "validation": "Couldn't open"
+      },
+      "taking": {
+        "saveFailed": "Could not save your answers. Please try again.",
+        "submitFailed": "Could not submit the assessment. Please try again."
+      },
+      "confirm": {
+        "title": "Submit assessment",
+        "description": "You are about to submit your answers. You will not see scores or solutions when you finish.",
+        "submit": "Submit",
+        "cancel": "Keep answering"
+      },
+      "done": {
+        "title": "Assessment submitted",
+        "description": "Your answers were recorded. The selection team will review them; no result is shown here."
+      }
     },
     "documents": {
       "breadcrumb": "Documents",
@@ -2685,6 +4256,17 @@
     "french": "French"
   },
   "RecruiterPortal": {
+    "export": {
+      "button": "Export",
+      "exporting": "Exporting…",
+      "tooltip": "Export to Excel (.xlsx) with the applied filters",
+      "aria": "Export to Excel",
+      "vacancyNotFound": "Vacancy not found",
+      "errors": {
+        "invalidFilters": "Check the filters and try again.",
+        "generic": "Could not export. Please try again."
+      }
+    },
     "reports": {
       "breadcrumb": "Reports",
       "page": {
@@ -2895,6 +4477,10 @@
         "prev": "Previous",
         "next": "Next",
         "count": "{count, plural, one {# applicant} other {# applicants}}"
+      },
+      "hiredBadge": {
+        "label": "Hired",
+        "tooltip": "Candidate already hired. If this is a mistake or they are no longer hired, you can remove this status in Candidate profile → Edit profile."
       }
     },
     "candidateDetail": {
@@ -2905,7 +4491,9 @@
         "backToCandidates": "Back to applicants",
         "backToCandidatesAria": "Back to applicants",
         "interviews": "Interviews",
-        "interviewsAria": "View this applicant's interviews"
+        "interviewsAria": "View this applicant's interviews",
+        "history": "History",
+        "historyAria": "View this candidate's application history"
       },
       "nav": {
         "aria": "Go to profile section",
@@ -3134,6 +4722,10 @@
           "requiredFields": "First names, last names, headline, summary and salary expectation are required.",
           "jobMinSalaryRequired": "Enter the salary expectation (monthly amount in USD).",
           "resumeRequired": "The profile must include resume text. Upload a CV or contact support."
+        },
+        "hired": {
+          "label": "Hired",
+          "hint": "Informational flag. Clear it if the candidate is no longer hired or it was a mistake; it does not block any action."
         }
       },
       "options": {
@@ -3368,7 +4960,8 @@
         "loadFailed": "Vacancies could not be loaded."
       },
       "toasts": {
-        "created": "Vacancy created successfully."
+        "created": "Vacancy created successfully.",
+        "createdAsDraft": "Vacancy created as a draft. Activate it to publish it."
       },
       "pagination": {
         "perPage": "Per page",
@@ -3446,8 +5039,8 @@
             "removeAria": "Remove requirement {index}"
           },
           "isPublished": {
-            "label": "Publish on the opportunities portal",
-            "helper": "If you turn this off, the vacancy is saved as Archived: candidates will not see it and you can publish it later."
+            "label": "Publish on the portal when activated",
+            "helper": "The vacancy is created as a draft. On: it will appear on the opportunities portal once you activate it. Off: it stays archived even after activation, and you can publish it later."
           },
           "vacancyType": {
             "label": "Vacancy type",
@@ -3487,7 +5080,8 @@
           "lawsRequired": "Select at least one data protection law.",
           "vacancyTypeRequired": "Select a vacancy type",
           "presentationDueAtRequired": "Presentation deadline is required",
-          "presentationDueAtInvalid": "Enter a valid date"
+          "presentationDueAtInvalid": "Enter a valid date",
+          "allowedCountriesRequired": "Select at least one allowed country or mark the vacancy as open to the whole world."
         },
         "errors": {
           "createFailed": "The vacancy could not be created. Please try again.",
@@ -3554,15 +5148,21 @@
           "interviewsAria": "View interviews for this vacancy",
           "assignTest": "Assign assessment",
           "assignTestAria": "Go to assessment assignments (demo)",
+          "createEvaluation": "Create assessment",
+          "createEvaluationAria": "Create a technical assessment for this vacancy",
           "results": "Results",
           "resultsAria": "View results and metrics for this vacancy",
           "copy": "Copy",
           "copyAria": "Copy this vacancy",
           "copyLink": "Copy link",
           "copyLinkAria": "Copy public link for this vacancy",
+          "publishLinkedIn": "Publish on LinkedIn",
+          "publishLinkedInAria": "Publish this vacancy on LinkedIn",
           "addRequirement": "Add",
           "addRequirementAria": "Add requirement",
-          "companyChangeHint": "Changing the client does not modify the vacancy status or existing applications."
+          "companyChangeHint": "Changing the client does not modify the vacancy status or existing applications.",
+          "tests": "Assessments",
+          "testsAria": "View and create the assessments for this vacancy"
         },
         "loadingStates": {
           "loading": "Loading vacancy..."
@@ -3586,8 +5186,43 @@
           "copyFailed": "Could not copy the vacancy.",
           "linkCopied": "Public link copied.",
           "linkCopyFailed": "Could not copy the public link.",
+          "linkedInPublished": "Vacancy published on your LinkedIn profile.",
+          "linkedInAuthorizing": "Redirecting to LinkedIn to authorize publishing…",
+          "linkedInErrors": {
+            "user_cancelled": "You cancelled the LinkedIn authorization.",
+            "invalid_state": "The authorization request expired or is invalid. Please try again.",
+            "token_exchange_failed": "Could not complete LinkedIn authorization. Please try again.",
+            "vacancy_not_found": "The vacancy does not exist or is no longer available.",
+            "vacancy_not_publishable": "The vacancy must be active, published, and open to share on LinkedIn.",
+            "already_published": "This vacancy was recently published on your LinkedIn. Click again to publish another post.",
+            "publish_in_progress": "A publish for this vacancy is already in progress. Please wait a moment.",
+            "permission_not_approved": "LinkedIn has not approved the publishing permission for your account yet.",
+            "rate_limited": "LinkedIn publishing rate limit reached. Please try again later.",
+            "linkedin_failed": "LinkedIn returned an error while publishing the vacancy. Please try again.",
+            "not_configured": "LinkedIn publishing is not configured on the server.",
+            "unknown": "Could not publish the vacancy on LinkedIn. Please try again."
+          },
           "published": "Vacancy published on the opportunities portal.",
-          "archived": "Vacancy archived: it no longer appears on the opportunities portal."
+          "archived": "Vacancy archived: it no longer appears on the opportunities portal.",
+          "evaluationCreated": "Assessment created.",
+          "evaluationLinked": "Assessment created and linked to the vacancy."
+        },
+        "linkedInPreview": {
+          "title": "LinkedIn post preview",
+          "description": "Review how the post will look before sharing it to your profile.",
+          "loading": "Loading post preview…",
+          "previewErrorTitle": "Could not load preview",
+          "retry": "Retry",
+          "notPublishableTitle": "This vacancy cannot be published on LinkedIn",
+          "unpublishableFallback": "This vacancy does not meet the requirements to be published on LinkedIn.",
+          "postCardAria": "LinkedIn post preview",
+          "postHeaderLabel": "LinkedIn post",
+          "readOnlyHint": "Read-only preview",
+          "characterCount": "{count} / {max} characters",
+          "cancel": "Cancel",
+          "confirmPublish": "Confirm and publish on LinkedIn",
+          "confirmRepublish": "Publish again on LinkedIn",
+          "publishing": "Publishing…"
         },
         "readOnlyBanner": {
           "vacancy": {
@@ -3602,6 +5237,10 @@
             "title": "Process finished — read only",
             "body": "This vacancy has completed its recruitment process. You can view all information and results, but you cannot make changes."
           }
+        },
+        "aiClosed": {
+          "notice": "This vacancy is closed. The history of AI evaluations already generated is shown; no new ones will be calculated.",
+          "disabledReason": "Unavailable: the vacancy is closed and AI no longer runs."
         },
         "finishedSummary": {
           "title": "Process evaluation",
@@ -3634,7 +5273,12 @@
           "archived": "Archived",
           "helperPublished": "Visible on the opportunities portal: candidates can see it and apply.",
           "helperArchived": "Hidden from the opportunities portal. The recruitment process stays active.",
-          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived."
+          "readOnlyHint": "A finished or read-only vacancy cannot be published or archived.",
+          "publishOnActivation": "Will publish on activation",
+          "helperPublishOnActivation": "It's a draft: it will appear on the opportunities portal once you activate it."
+        },
+        "activation": {
+          "draftHint": "It won't be visible to the public until you activate it."
         }
       },
       "results": {
@@ -3877,6 +5521,8 @@
           "score": "Score",
           "analysis": "View profile analysis",
           "analysisAria": "View profile analysis for {name}",
+          "evaluationDashboard": "Evaluation dashboard",
+          "evaluationDashboardAria": "View evaluation dashboard for {name}",
           "sourcePersonalAria": "Personal application (self-apply)",
           "sourceRecruiterAria": "Candidate uploaded by recruiter",
           "columnAria": "Column {stage}",
@@ -3895,7 +5541,10 @@
           "hiredColumnAria": "Hiring column {stage}",
           "confirmStageMoveTitle": "Confirm stage change",
           "confirmStageMoveMessage": "Move {name} from “{fromStage}” to “{toStage}”?",
-          "confirmStageMoveConfirm": "Confirm move"
+          "confirmStageMoveConfirm": "Confirm move",
+          "withdrawnBadge": "Withdrawn by the candidate",
+          "withdrawnBadgeWithDate": "Withdrawn by the candidate on {date}",
+          "withdrawnCount": "{count, plural, one {+# withdrawn} other {+# withdrawn}}"
         },
         "interviewFeedback": {
           "button": "Interview feedback",
@@ -3937,6 +5586,42 @@
           "historyAnonymous": "Previous entry",
           "historyScore": "{previous}% → {next}% ({signedDelta})",
           "conflictInterviewNotDone": "Mark the interview as done before continuing."
+        },
+        "evaluationFollowUp": {
+          "button": "Assessment results",
+          "buttonAria": "View assessment results for {name}",
+          "modalTitle": "Assessment results",
+          "modalDescription": "Test status for {name}",
+          "loading": "Loading results…",
+          "errorGeneric": "Could not load the results. Try again.",
+          "retry": "Retry",
+          "close": "Close",
+          "statusLabel": "Status",
+          "noAssignmentTitle": "No test assigned",
+          "versionLabel": "Version {version}",
+          "assignedAt": "Assigned: {date}",
+          "expiresAt": "Expires: {date}",
+          "submittedAt": "Submitted: {date}",
+          "pendingHint": "The candidate has not completed the test yet. You will see the score and answers here once they submit it.",
+          "scoreLabel": "Score {score} / {maxScore}",
+          "questionsAria": "Assessment answers",
+          "selectedAnswer": "Selected answer",
+          "correctAnswer": "Correct answer",
+          "emptyValue": "—",
+          "outcomes": {
+            "not_assigned": "Not assigned",
+            "not_started": "Not started",
+            "in_progress": "In progress",
+            "expired": "Expired",
+            "cancelled": "Cancelled",
+            "completed": "Completed"
+          },
+          "verdicts": {
+            "correct": "Correct",
+            "incorrect": "Incorrect",
+            "unanswered": "Unanswered",
+            "not_applicable": "No automatic verdict"
+          }
         },
         "aria": {
           "matchedCandidates": "Matched applicants",
@@ -3992,7 +5677,8 @@
           "goToStagesAria": "Go to the Stages section to manage application statuses",
           "openProfileAria": "Open the applicant profile in a new tab",
           "interviewNotDone": "Mark the interview as done before continuing.",
-          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage."
+          "interviewFeedbackRequired": "Submit the interview feedback before advancing to the next stage.",
+          "applicationWithdrawn": "The candidate withdrew this application."
         },
         "scoreTooltips": {
           "semanticSimilarity": "Measures how closely the CV content aligns with the vacancy description using semantic text comparison.",
@@ -4002,6 +5688,63 @@
         "emptyApplicants": "There are no applicants on this vacancy yet.",
         "kanbanBoardAria": "Kanban board container",
         "kanbanStagesAria": "Applicant stages",
+        "criteriaFilters": {
+          "regionLabel": "Board filters",
+          "country": "Country",
+          "anyCountry": "Any country",
+          "noResults": "No results",
+          "openOptions": "Open options",
+          "minScore": "Minimum score (%)",
+          "minYears": "Minimum years of experience",
+          "languagesLabel": "Languages",
+          "languagesPlaceholder": "Any language",
+          "languagesSelected": "{count, plural, one {# language} other {# languages}}",
+          "searchPlaceholder": "Search language",
+          "searchAria": "Search language",
+          "loading": "Loading…",
+          "selectVisible": "Select visible",
+          "clearSelection": "Clear selection",
+          "moreSelected": "+{count} more",
+          "removeOption": "Remove {label}",
+          "education": "Minimum education level",
+          "anyEducation": "Any level",
+          "salaryNear": "Salary similar to the vacancy's",
+          "vacancyWithoutSalary": "The vacancy has no salary defined",
+          "activeSummary": "{count, plural, one {# active criterion} other {# active criteria}}. Cards are sorted by matched criteria; none are hidden.",
+          "hint": "Turn on criteria to sort cards by match.",
+          "clear": "Clear filters",
+          "loadFailed": "The filters could not be applied.",
+          "matchedTitle": "Meets",
+          "missingTitle": "Does not meet",
+          "badgeAria": "Meets {matched} of {total} criteria",
+          "criteria": {
+            "country": "Country",
+            "salary": "Salary",
+            "score": "Score",
+            "experience": "Experience",
+            "languages": "Languages",
+            "education": "Education"
+          },
+          "languages": {
+            "ingles": "English",
+            "espanol": "Spanish",
+            "frances": "French",
+            "portugues": "Portuguese",
+            "aleman": "German",
+            "italiano": "Italian",
+            "japones": "Japanese",
+            "coreano": "Korean",
+            "ruso": "Russian",
+            "arabe": "Arabic"
+          },
+          "educationLevels": {
+            "HighSchool": "High school",
+            "Technical": "Technical",
+            "University": "University",
+            "Postgraduate": "Postgraduate / Master's",
+            "Doctorate": "Doctorate"
+          }
+        },
         "fallbackKanbanStages": [
           "Sourced",
           "Applied",
@@ -4026,6 +5769,21 @@
         "processError": "Processing error",
         "toastSuccess": "Matching re-adjusted successfully.",
         "toastError": "Error re-adjusting matching"
+      },
+      "activate": {
+        "label": "Activate",
+        "loading": "Activating…",
+        "aria": "Activate vacancy",
+        "toastSuccess": "Vacancy activated.",
+        "toastError": "Could not activate the vacancy."
+      },
+      "allowedCountries": {
+        "openToAll": "Open to the whole world",
+        "label": "Countries that can apply",
+        "placeholder": "Add country…",
+        "selectedLabel": "Allowed countries",
+        "remove": "Remove {country}",
+        "helper": "Only candidates from these countries can apply. The vacancy location is informational only."
       }
     },
     "interviews": {
@@ -4652,9 +6410,350 @@
       "percentComplete": "{percent} percent",
       "assistedByAi": "AI-assisted",
       "tailoringStepsAria": "Profile tailoring steps"
+    },
+    "assessmentStageSend": {
+      "title": "Assessments for {name}",
+      "description": "This stage allows sending tests. Choose which to send now; you can also do it later.",
+      "notNow": "Not now",
+      "autoAssigned": "Sent automatically",
+      "newExpiry": "New expiry date",
+      "copyLink": "Copy link",
+      "copied": "Link copied",
+      "expiresAt": "Expires: {date}",
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out, closed",
+        "completed": "Already completed"
+      },
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendLink": "Resend link",
+        "resendWithExpiry": "Resend with new date"
+      },
+      "warnings": {
+        "pending": "The previous link will stop working.",
+        "inProgress": "Keeps the answers so far; the timer does not restart."
+      },
+      "errors": {
+        "generic": "The test could not be sent. Please try again.",
+        "copyFailed": "The link could not be copied.",
+        "expires_at_required": "Choose a new expiry date.",
+        "invalid_expires_at": "The date is invalid: it must be in the future and within the allowed maximum.",
+        "already_completed": "The candidate already completed this test.",
+        "timed_out": "The test time ran out and it was closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This test link is inactive.",
+        "test_not_published": "The test is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "application_closed": "This application's process is closed.",
+        "duplicate_assignment": "The candidate already has this test assigned.",
+        "action_not_allowed": "This action is not allowed in the test's current state.",
+        "not_found": "The application was not found.",
+        "link_missing": "The linked test no longer exists on this vacancy.",
+        "forbidden": "You don't have permission to send tests.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
+      },
+      "regenerateLink": "Copy new link",
+      "regenerateWarning": "Generates a new link; the previous one will stop working.",
+      "bulk": {
+        "open": "Send to whole stage",
+        "title": "Send “{test}” to the assessment stage",
+        "loading": "Loading candidates…",
+        "loadFailed": "Candidates could not be loaded.",
+        "empty": "There are no candidates in the assessment stage.",
+        "summary": "{eligible} eligible · {skipped} skipped",
+        "expiry": "Expiry date (optional; defaults to 14 days)",
+        "send": "Send to {count} candidates",
+        "close": "Close",
+        "result": "Sent: {sent}. Skipped: {skipped}.",
+        "notEligible": "Skipped: {reason}"
+      },
+      "reasons": {
+        "duplicate_assignment": "already had it",
+        "application_final": "process closed",
+        "vacancy_closed": "vacancy closed",
+        "link_inactive": "link inactive",
+        "test_not_published": "test not published",
+        "action_not_allowed": "action not allowed"
+      },
+      "open": {
+        "button": "Assessments",
+        "aria": "Assessments for {name}: send or resend",
+        "noTests": "This vacancy has no linked, published tests.",
+        "loadFailed": "The assessments could not be loaded. Please try again."
+      },
+      "notices": {
+        "sent": "Test sent to {name}.",
+        "resent": "Test resent to {name}. The previous link no longer works."
+      },
+      "viewResults": "View results",
+      "viewResultsAria": "View results for {test}",
+      "timedOut": "Timed out",
+      "allowResume": "Allow resume",
+      "resumePending": "Resume granted, waiting for the candidate",
+      "allowResumeAria": "Allow resume for {test}",
+      "autoSubmitted": "Submitted automatically when time ran out",
+      "language": {
+        "label": "Email language",
+        "hint": "The email and its reminders will be sent in this language.",
+        "options": {
+          "es": "Español",
+          "en": "English"
+        }
+      },
+      "forThisStage": "Sent at this stage"
+    },
+    "candidateApplicationHistory": {
+      "title": "Application history",
+      "description": "Vacancies this candidate has applied to, most recent first.",
+      "breadcrumb": "History",
+      "count": "{count, plural, one {# application} other {# applications}}",
+      "empty": "This candidate has not applied to any vacancy",
+      "error": "The application history could not be loaded",
+      "notFound": "Candidate not found or you do not have access",
+      "retry": "Retry",
+      "vacancy": "Vacancy",
+      "company": "Company",
+      "stage": "Stage",
+      "status": "Status",
+      "match": "Match",
+      "source": "Source",
+      "appliedAt": "Date",
+      "matchValue": "{value} %",
+      "updatedAt": "Updated: {date}",
+      "hiredOn": "Hired on {date}",
+      "wasHiredOn": "Was hired on {date}",
+      "badge": {
+        "hired": "Hired",
+        "withdrawn": "Withdrawn",
+        "discarded": "Discarded",
+        "currentVacancy": "Current vacancy"
+      },
+      "sourceRecruiter": "Recruiter",
+      "sourcePersonal": "Applied on their own",
+      "sourceLinkedIn": "LinkedIn",
+      "sourceReferral": "Referral",
+      "sourceJobBoard": "Job board",
+      "sourceOther": "Other",
+      "profile": "Profile"
+    },
+    "candidateAssessments": {
+      "title": "Assessments",
+      "description": "Assessments from the vacancies this candidate applied to. You can send, cancel or grant another attempt.",
+      "loading": "Loading assessments…",
+      "loadError": "The candidate's assessments could not be loaded.",
+      "retry": "Retry",
+      "empty": "This candidate has no assessments. Assessments are sent from a vacancy with linked assessments.",
+      "appliedAt": "Applied on {date}",
+      "types": {
+        "technical": "Technical",
+        "psychometric": "Psychometric",
+        "unknown": "Assessment"
+      },
+      "states": {
+        "not_sent": "Not sent",
+        "pending": "Sent, not started",
+        "in_progress": "In progress",
+        "expired": "Expired",
+        "timed_out": "Time ran out",
+        "completed": "Completed"
+      },
+      "attempts": "Attempts: {used} / {allowed}",
+      "expiresAt": "Due date: {date}",
+      "cancelledAt": "Cancelled on {date}",
+      "actions": {
+        "send": "Send",
+        "resend": "Resend",
+        "resendWithExpiry": "Resend with new date",
+        "cancel": "Cancel assessment",
+        "retry": "Grant another attempt",
+        "authorizeRetry": "Allow next attempt",
+        "copyLink": "Copy link",
+        "viewResult": "View result"
+      },
+      "actionsAria": "Actions for {test}",
+      "confirm": {
+        "back": "Back",
+        "send": {
+          "title": "Send “{test}”",
+          "body": "The candidate will receive the assessment by email.",
+          "confirm": "Send assessment"
+        },
+        "resend": {
+          "title": "Resend “{test}”",
+          "body": "The previous link will stop working.",
+          "confirm": "Resend assessment"
+        },
+        "resendWithExpiry": {
+          "title": "Resend “{test}”",
+          "body": "The assessment expired. Choose a new due date in your local time.",
+          "dateLabel": "New due date",
+          "confirm": "Resend with this date"
+        },
+        "cancel": {
+          "title": "Cancel “{test}”",
+          "body": "The candidate's link will stop working and they will not be able to continue.",
+          "confirm": "Yes, cancel assessment"
+        },
+        "retry": {
+          "title": "Grant another attempt on “{test}”",
+          "body": "The candidate will get one more attempt and a new due date.",
+          "confirm": "Yes, grant attempt"
+        },
+        "copyLink": {
+          "title": "Copy link for “{test}”",
+          "body": "A new link is generated and the previous one will be revoked.",
+          "confirm": "Generate and copy"
+        }
+      },
+      "notices": {
+        "sent": "Assessment sent.",
+        "resent": "Assessment resent. The previous link no longer works.",
+        "cancelled": "Assessment cancelled.",
+        "retried": "The candidate was granted another attempt.",
+        "authorized": "The candidate can now start the next attempt.",
+        "copied": "Link copied to the clipboard."
+      },
+      "manualCopyLabel": "Assessment link",
+      "manualCopyHint": "It could not be copied automatically. Select the link and copy it.",
+      "reasons": {
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "application_closed": "This application's process is closed.",
+        "vacancy_closed": "The vacancy is closed.",
+        "already_completed": "The candidate already completed this assessment.",
+        "timed_out": "The assessment ran out of time.",
+        "action_not_allowed": "It cannot be sent in its current state.",
+        "duplicate_assignment": "The candidate already has this assessment.",
+        "link_inactive": "This assessment's link is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "unknown": "It cannot be sent right now."
+      },
+      "errors": {
+        "generic": "The action could not be completed. Try again.",
+        "authorizeRetryFailed": "The next attempt could not be allowed. Reload and try again.",
+        "takeUrlMissing": "The link could not be generated: the public assessments URL is not configured.",
+        "action_not_allowed": "This action is not allowed in the assessment's current state.",
+        "invalid_expires_at": "The date is not valid: it must be in the future and within the allowed maximum.",
+        "expires_at_required": "Choose a new due date.",
+        "application_closed": "This application's process is closed.",
+        "stage_not_evaluation": "The application is not in the assessment stage.",
+        "link_inactive": "This assessment's link to the vacancy is inactive.",
+        "test_not_published": "The assessment is not published.",
+        "vacancy_closed": "The vacancy is closed.",
+        "assignment_batch_rejected": "The assessment could not be assigned. Check the vacancy and try again.",
+        "invalid_language": "Choose Español or English as the email language."
+      }
+    },
+    "autoAssignStage": {
+      "label": "Send automatically when the candidate enters",
+      "stageLabel": "Automatic sending stage",
+      "defaultOption": "Default (before the interview)",
+      "defaultOptionNamed": "Default ({stage})",
+      "unknownStage": "Configured stage",
+      "noInterviewStageHint": "The vacancy has no interview stage; nothing will be sent automatically.",
+      "errors": {
+        "failed": "We could not save automatic sending. Please try again.",
+        "stageInvalid": "The selected stage is not valid for automatic sending. Choose another one.",
+        "linkMissing": "The test is no longer linked to this vacancy.",
+        "forbidden": "You do not have permission to change automatic sending."
+      }
     }
   },
   "AdminPortal": {
+    "backgroundJobs": {
+      "page": {
+        "title": "Background jobs",
+        "description": "Failed Hangfire jobs waiting for review. You can retry them one at a time."
+      },
+      "count": {
+        "summary": "{count, plural, one {# failed job} other {# failed jobs}}",
+        "historySummary": "{count, plural, one {# recorded retry} other {# recorded retries}}"
+      },
+      "tabs": {
+        "aria": "Background jobs sections",
+        "failed": "Failed",
+        "history": "Retry history"
+      },
+      "actions": {
+        "refresh": "Refresh",
+        "retry": "Retry",
+        "retryJob": "Retry job {jobId}",
+        "showMore": "Show more",
+        "showLess": "Show less"
+      },
+      "table": {
+        "aria": "Failed background jobs",
+        "id": "ID",
+        "job": "Job",
+        "failedAt": "Failed at",
+        "exceptionType": "Error type",
+        "reason": "Reason",
+        "action": "Action"
+      },
+      "loading": "Loading background jobs…",
+      "empty": {
+        "title": "No failed background jobs",
+        "description": "When a job fails it will appear here so you can retry it."
+      },
+      "disabled": {
+        "title": "Background jobs are disabled in this environment",
+        "description": "This view will be available when background jobs are enabled."
+      },
+      "errors": {
+        "loadFailed": "The list of failed jobs could not be loaded.",
+        "loadAria": "Error loading background jobs",
+        "retryConflict": "This job was already retried or no longer exists. The list has been refreshed."
+      },
+      "toasts": {
+        "retried": "Job {jobId} queued for retry.",
+        "retryError": "The job could not be retried. Please try again."
+      },
+      "pagination": {
+        "perPage": "Per page",
+        "pageSizeAria": "Jobs per page",
+        "regionAria": "Failed jobs pagination",
+        "summary": "Page {page} of {total}",
+        "prev": "Previous",
+        "next": "Next"
+      },
+      "history": {
+        "loading": "Loading retry history…",
+        "fallbackActor": "Administrator",
+        "resolvedAt": "Resolved: {date}",
+        "empty": {
+          "title": "No retries recorded yet",
+          "description": "When you retry a failed job, its audit record will appear here."
+        },
+        "errors": {
+          "loadFailed": "The retry history could not be loaded.",
+          "loadAria": "Error loading retry history"
+        },
+        "table": {
+          "aria": "Background jobs retry history",
+          "id": "ID",
+          "job": "Job",
+          "originalError": "Original error",
+          "retriedBy": "Retried by",
+          "retriedAt": "Retried at",
+          "currentStatus": "Current status"
+        },
+        "status": {
+          "succeeded": "Resolved",
+          "inProgress": "In progress",
+          "failed": "Failed again",
+          "unknown": "Not in queue"
+        },
+        "pagination": {
+          "pageSizeAria": "Retries per page",
+          "regionAria": "Retry history pagination"
+        }
+      }
+    },
     "companies": {
       "page": {
         "title": "Companies",
@@ -4914,7 +7013,8 @@
         "defaultStage": "Default stage",
         "finalStage": "Final stage",
         "hiredStage": "Hiring stage",
-        "interviewStage": "Interview stage"
+        "interviewStage": "Interview stage",
+        "evaluationStage": "Evaluation stage"
       },
       "switches": {
         "defaultActive": "{name}: default stage active",
@@ -4924,7 +7024,9 @@
         "hiredActive": "{name}: hiring stage active",
         "markHired": "Mark {name} as hiring stage",
         "interviewActive": "{name}: interview stage active",
-        "markInterview": "Mark {name} as interview stage"
+        "markInterview": "Mark {name} as interview stage",
+        "evaluationActive": "{name}: evaluation stage active",
+        "markEvaluation": "Mark {name} as evaluation stage"
       },
       "loadingStates": {
         "savingOrder": "Saving order...",
@@ -4943,10 +7045,17 @@
         "updateFailed": "Could not update the stage. Please try again.",
         "hiredUpdateFailed": "Could not update the hiring stage. Please try again.",
         "interviewUpdateFailed": "Could not update the interview stage. Please try again.",
+        "evaluationUpdateFailed": "Could not update the evaluation stage. Please try again.",
         "interviewCannotCombineFinal": "An interview stage cannot also be a final stage.",
         "interviewCannotCombineHired": "An interview stage cannot also be a hiring stage.",
+        "interviewCannotCombineEvaluation": "An interview stage cannot also be an evaluation stage.",
+        "evaluationCannotCombineInterview": "An evaluation stage cannot also be an interview stage.",
+        "evaluationCannotCombineFinal": "An evaluation stage cannot also be a final stage.",
+        "evaluationCannotCombineHired": "An evaluation stage cannot also be a hiring stage.",
         "finalCannotCombineInterview": "An interview stage cannot be marked as final.",
+        "finalCannotCombineEvaluation": "An evaluation stage cannot be marked as final.",
         "hiredCannotCombineInterview": "An interview stage cannot be marked as a hiring stage.",
+        "hiredCannotCombineEvaluation": "An evaluation stage cannot be marked as a hiring stage.",
         "forbidden": "You do not have permission to change this stage.",
         "notFound": "The stage no longer exists. Reloading list...",
         "deleteFailed": "Could not delete the stage. Please try again.",
@@ -4962,6 +7071,8 @@
         "hiredUnmarked": "Stage unmarked as hiring stage.",
         "interviewMarked": "Stage marked as interview stage.",
         "interviewUnmarked": "Stage unmarked as interview stage.",
+        "evaluationMarked": "Stage marked as evaluation stage.",
+        "evaluationUnmarked": "Stage unmarked as evaluation stage.",
         "deleted": "Stage deleted successfully.",
         "orderSaved": "Order saved successfully."
       },
@@ -5588,11 +7699,6 @@
         }
       }
     },
-    "configuration": {
-      "regionAria": "Admin portal settings",
-      "title": "Settings",
-      "description": "This view is ready to centralize the admin portal settings."
-    },
     "presentationReminders": {
       "page": {
         "title": "Presentation reminders",
@@ -5670,6 +7776,142 @@
     "shell": {
       "userFallback": "Usuario",
       "roleFallback": "Administrador"
+    },
+    "metricsAlerts": {
+      "page": {
+        "title": "Metrics and alerts",
+        "description": "Daily AI call usage and automatic alerts when failures or latency exceed thresholds.",
+        "refresh": "Refresh"
+      },
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "summary": {
+        "ariaLabel": "Period totals",
+        "totalCalls": "Total calls",
+        "failedCalls": "Failed calls",
+        "failureRate": "Failure rate",
+        "averageDuration": "Average duration",
+        "maxDuration": "Max duration",
+        "period": "Period"
+      },
+      "charts": {
+        "callsTitle": "Calls per day",
+        "callsTotal": "Total",
+        "callsFailed": "Failed",
+        "latencyTitle": "Average duration per day",
+        "latencyAverage": "Average duration",
+        "emptyTitle": "No calls in this period",
+        "emptyDescription": "There are no AI call records for the selected range."
+      },
+      "alerts": {
+        "title": "Automatic alerts",
+        "ariaList": "Automatic alerts list",
+        "emptyTitle": "No recent alerts",
+        "emptyDescription": "There are no open or resolved alerts in the last 7 days.",
+        "columns": {
+          "alert": "Alert",
+          "status": "Status",
+          "observed": "Observed",
+          "threshold": "Threshold",
+          "openedAt": "Opened",
+          "resolvedAt": "Resolved"
+        },
+        "status": {
+          "open": "Open",
+          "resolved": "Resolved"
+        },
+        "codes": {
+          "ai_failure_rate": "AI calls are failing above the threshold.",
+          "ai_latency": "AI calls are slower than the threshold."
+        }
+      },
+      "errors": {
+        "invalidRange": "Start date must be on or before end date.",
+        "forbidden": "You do not have administrator permissions to view this section.",
+        "usage": "We could not load usage metrics.",
+        "alerts": "We could not load automatic alerts.",
+        "retry": "Retry"
+      }
+    },
+    "aiCost": {
+      "page": {
+        "title": "AI cost audit",
+        "description": "Estimated AI spend by module. Open a module to see each unit that generated spend."
+      },
+      "estimateNote": "Estimated cost based on the configured rate; not the provider's actual invoice.",
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "company": "Company",
+        "allCompanies": "All companies",
+        "apply": "Apply",
+        "clear": "Clear"
+      },
+      "errors": {
+        "overview": "Could not load the cost overview.",
+        "detail": "Could not load the module detail.",
+        "monthly": "Could not load monthly usage.",
+        "invalidRange": "\"From\" cannot be later than \"To\".",
+        "retry": "Retry",
+        "forbidden": "Only administrators can view this information."
+      },
+      "summary": {
+        "totalCost": "Total estimated cost",
+        "totalCalls": "Total calls",
+        "totalTokens": "Total tokens",
+        "period": "Period"
+      },
+      "modules": {
+        "title": "Spend by module",
+        "empty": "There is no AI spend in the selected period.",
+        "calls": "{count} calls",
+        "failed": "{count} failed",
+        "details": "Details",
+        "hide": "Hide",
+        "ariaList": "AI modules"
+      },
+      "detail": {
+        "title": "{module} detail",
+        "colTitle": "Title",
+        "colCompany": "Company",
+        "colActor": "Generated by",
+        "colDate": "Date",
+        "colTokens": "Tokens",
+        "colCost": "Cost",
+        "system": "System",
+        "platform": "Platform",
+        "moduleTotal": "Module total",
+        "empty": "No detail for this module.",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {page} of {pages}",
+        "units": "{count} units"
+      },
+      "monthly": {
+        "title": "Usage by company and month",
+        "colMonth": "Month",
+        "colCompany": "Company",
+        "colCalls": "Calls",
+        "colTokens": "Tokens",
+        "colCost": "Cost",
+        "platform": "Platform",
+        "empty": "There is no monthly usage in the selected period."
+      },
+      "report": {
+        "generate": "Generate report",
+        "generating": "Generating…",
+        "checking": "Checking template…",
+        "missingTemplate": "The report template (ai-cost-audit) is not configured. An admin must create it and link it from the report bindings screen.",
+        "success": "Report generated and saved to history.",
+        "historyWarning": "Report downloaded, but it could not be saved to history.",
+        "error": "Could not generate the report.",
+        "templateInvalid": "The linked template is not valid.",
+        "forbidden": "Only administrators can generate this report."
+      }
     }
   },
   "CvOutputLanguage": {
@@ -5791,6 +8033,7 @@
         "emailRequired": "Enter your email.",
         "emailInvalid": "Enter a valid email.",
         "phoneRequired": "Enter your phone number.",
+        "phoneInvalid": "Enter a valid phone number for the selected country.",
         "documentTypeRequired": "Select a document type.",
         "documentNumberRequired": "Enter your document number.",
         "cvRequired": "Attach your CV in PDF.",
@@ -5925,7 +8168,11 @@
       "alreadyApplied": {
         "title": "You're already in process",
         "body": "You already applied to this vacancy. You can track status from your candidate portal.",
-        "cta": "Go to candidate portal"
+        "cta": "Go to candidate portal",
+        "withdrawnTitle": "Application withdrawn",
+        "withdrawnBody": "You withdrew your application to this vacancy.",
+        "closedTitle": "Process finished",
+        "closedBody": "The selection process for your application has finished."
       },
       "loggedIn": {
         "sectionLabel": "Apply with your profile",
@@ -5957,6 +8204,11 @@
       "title": "This job opening is no longer available",
       "body": "The position may have already been filled. Take a look at other opportunities that could be a good fit for you.",
       "cta": "See available jobs"
+    },
+    "allowedCountries": {
+      "worldwide": "Available worldwide",
+      "availableIn": "Available in: {countries}",
+      "availableInMore": "Available in: {countries} +{count}"
     }
   },
   "PrivacyPolicy": {
@@ -6130,6 +8382,558 @@
         "title": "Contact",
         "p1": "If you have questions about these Terms of Service, contact us at:"
       }
+    }
+  },
+  "PublicAssessmentTake": {
+    "metaTitle": "Assessment | ApplicanTree",
+    "loading": "Loading the assessment…",
+    "welcome": {
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "duration": "Time: {minutes} min",
+      "expires": "Available until {date}",
+      "instructions": "Instructions",
+      "timerNotice": "The timer starts when you begin and does not stop if you close the page.",
+      "start": "Start the assessment",
+      "resume": "Continue the assessment"
+    },
+    "taking": {
+      "progress": "Question {current} of {total}",
+      "previous": "Previous",
+      "next": "Next",
+      "finish": "Finish",
+      "required": "Answer this question to continue.",
+      "timeLeftAria": "Time left: {time}"
+    },
+    "confirm": {
+      "title": "Submit your answers?",
+      "description": "After you submit you can't change your answers.",
+      "review": "Review answers",
+      "submit": "Submit answers"
+    },
+    "done": {
+      "title": "Done! We received your answers",
+      "description": "Thanks for completing the assessment. The hiring team will contact you about next steps."
+    },
+    "errors": {
+      "generic": "Could not save. Check your connection and try again."
+    },
+    "gate": {
+      "link_invalid": {
+        "title": "This link is not valid",
+        "description": "The link may be incomplete, or you may have received a newer one. Use the link from the latest email."
+      },
+      "assessment_expired": {
+        "title": "The assessment expired",
+        "description": "The deadline has passed. If you need more time, contact the hiring team."
+      },
+      "assessment_completed": {
+        "title": "You already completed this assessment",
+        "description": "Your answers were already submitted. There is nothing else to do."
+      },
+      "assessment_cancelled": {
+        "title": "The assessment was cancelled",
+        "description": "This assessment is no longer available. If you have questions, contact the hiring team."
+      },
+      "time_up": {
+        "title": "Time is up",
+        "description": "The assessment time ended and what you answered was saved."
+      },
+      "no_attempts_left": {
+        "title": "No attempts left",
+        "description": "You have used all the allowed attempts for this assessment."
+      },
+      "rate_limited": {
+        "title": "Too many attempts",
+        "description": "Wait a few minutes and open the link again."
+      },
+      "process_closed": {
+        "title": "The process is closed",
+        "description": "The vacancy or your application is no longer active, so the assessment is unavailable."
+      },
+      "unavailable": {
+        "title": "The assessment is unavailable",
+        "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
+      }
+    }
+  },
+  "PsychometricProfile": {
+    "title": "Expected psychometric profile",
+    "lead": "Define which personality traits this vacancy is looking for, to compare each candidate against that profile.",
+    "loadError": "We couldn't load the vacancy's psychometric profile.",
+    "retry": "Retry",
+    "readOnly": "The vacancy is closed or inactive: the profile is shown read-only.",
+    "emptyReadOnly": "This vacancy has no psychometric profile defined.",
+    "aiWorking": "The AI is working; this can take a few seconds.",
+    "expectedLevel": "Expected: {level}",
+    "levels": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "range": "{from} to {to}"
+    },
+    "request": {
+      "label": "What psychometric profile are you looking for in this vacancy?",
+      "hint": "Personality traits only: responsible, kind, works well in a team…",
+      "suggest": "Suggest profile with AI"
+    },
+    "draft": {
+      "heading": "Profile preview (version {version})",
+      "aiLegend": "AI-generated suggestion; review it before confirming.",
+      "manualLegend": "Profile edited by hand; review it before confirming.",
+      "confirm": "Confirm profile",
+      "regenerate": "Regenerate",
+      "requestChanges": "Request changes",
+      "edit": "Edit manually",
+      "cancel": "Cancel",
+      "feedbackLabel": "What do you want to change?",
+      "feedbackHint": "For example: add tolerance to pressure, remove kindness.",
+      "feedbackSend": "Send changes",
+      "feedbackCancel": "Close"
+    },
+    "current": {
+      "heading": "Confirmed profile (version {version})",
+      "aiLegend": "Generated with AI and confirmed by HR."
+    },
+    "outOfScope": {
+      "heading": "This is not measured with personality tests"
+    },
+    "manual": {
+      "title": "Edit profile manually",
+      "description": "Adjust the description and traits. Changes stay in a draft until you confirm it.",
+      "descriptionLabel": "Profile description",
+      "traitName": "Trait",
+      "traitLevels": "Expected level",
+      "traitDescription": "Trait description (optional)",
+      "traitRationale": "Why it is wanted (optional)",
+      "removeTrait": "Remove trait",
+      "addTrait": "Add trait",
+      "maxTraits": "Maximum {max} traits.",
+      "save": "Save draft",
+      "cancel": "Cancel"
+    },
+    "recommendation": {
+      "heading": "Recommended tests",
+      "aiLegend": "AI-generated suggestion; review it before accepting.",
+      "request": "Recommend tests",
+      "regenerate": "Regenerate recommendation",
+      "totalMinutes": "Total duration: {minutes} min",
+      "exceedsMax": "The total duration exceeds the recommended maximum ({max} min).",
+      "state": {
+        "available": "Available",
+        "linked": "Already linked",
+        "sent": "Already sent"
+      },
+      "testMeta": "{items} questions · {minutes} min",
+      "measuredAs": "measured as {scale}: {level}",
+      "lockedHint": "This test is already linked: you can only change automatic sending.",
+      "form": {
+        "intro": "Introduction for the candidate (optional)",
+        "introHint": "Shown before the official instructions, which do not change.",
+        "minutes": "Minutes",
+        "minutesHint": "Minimum {min} min.",
+        "minutesInvalid": "Must be at least {min} min.",
+        "attempts": "Attempts",
+        "attemptsInvalid": "Must be a whole number of 1 or more.",
+        "autoAssignLabel": "Sending"
+      },
+      "uncoveredHeading": "Traits that no test measures",
+      "fields": {
+        "durationMinutes": "Minutes",
+        "maxAttempts": "Attempts",
+        "instructions": "Introduction",
+        "title": "Title",
+        "items": "Tests",
+        "generic": "Field"
+      },
+      "useTests": "Use tests",
+      "useTestsHint": "The tests are linked to the vacancy. Nothing is sent to candidates at this step.",
+      "ai": {
+        "write": "Write with AI",
+        "writing": "Writing…",
+        "regenerate": "Write another version",
+        "suggestion": "AI suggestion",
+        "use": "Use this text",
+        "discard": "Discard",
+        "errors": {
+          "unavailable": "We couldn't write the text. Please try again.",
+          "locked": "This catalog template doesn't support AI writing yet. Accept the test and edit it afterwards.",
+          "not_found": "The test or the vacancy no longer exists.",
+          "unknown": "The text could not be written."
+        },
+        "adjustLabel": "Adjust the text",
+        "adjust": {
+          "longer": "Longer",
+          "shorter": "Shorter",
+          "rephrase": "Rephrase"
+        }
+      }
+    },
+    "accepted": {
+      "heading": "Profile tests",
+      "uncoveredWarning": "The comparison will not include: {traits}.",
+      "meta": "{items} questions · {minutes} min · {attempts} attempt(s)",
+      "status": {
+        "ready": "Ready to send",
+        "sent": "Already sent",
+        "stopped": "No longer sent",
+        "inactive": "Deactivated"
+      },
+      "measuredAs": "measured as {scale}: {level}",
+      "remove": "Remove",
+      "stopSending": "Stop sending to new candidates",
+      "sentHint": "Already sent to candidates: it can't be removed, only stopped for new candidates.",
+      "removeTitle": "Remove this test from the profile?",
+      "removeDescription": "It hasn't been sent to any candidate yet. You can add it again from the recommendation.",
+      "removeConfirm": "Yes, remove",
+      "stopTitle": "Stop sending this test?",
+      "stopDescription": "It will not be sent to new candidates. Results and history are kept.",
+      "stopConfirm": "Yes, stop sending",
+      "cancel": "Cancel"
+    },
+    "reviewSuggested": {
+      "question": "The profile changed. Do you want to analyze the recommended tests again?",
+      "yes": "Analyze again",
+      "no": "Not now"
+    },
+    "errors": {
+      "notFound": "The vacancy doesn't exist or you don't have access.",
+      "vacancyClosed": "The vacancy is closed or inactive; read-only.",
+      "notPsychometric": "This field is only for personality traits (for example: responsible, kind, works well in a team). Technical skills or experience are validated elsewhere.",
+      "staleProfile": "Someone else changed the profile. We're showing the current version.",
+      "noDraft": "There is no draft to confirm.",
+      "noConfirmedProfile": "Confirm the profile before requesting or using tests.",
+      "noCatalogTests": "There are no personality tests in the catalog.",
+      "noRecommendation": "Request the test recommendation first.",
+      "testNotRecommended": "The test is not in the current recommendation.",
+      "testAlreadySent": "The test was already sent to candidates. You can stop sending it to new candidates.",
+      "aiUnavailable": "The AI could not respond. Try again.",
+      "durationBelowMinimum": "The minutes are below the test minimum.",
+      "validation": "Check the highlighted fields.",
+      "generic": "We couldn't complete the action. Try again.",
+      "stageInvalid": "The stage selected for automatic sending is not valid.",
+      "linkMissing": "The test is no longer linked to the vacancy."
+    },
+    "fieldErrors": {
+      "required": "This field is required.",
+      "tooLong": "The text is too long.",
+      "tooMany": "There are too many items (maximum {max}).",
+      "invalidKey": "The identifier is not valid.",
+      "duplicatedKey": "There are repeated traits.",
+      "invalidLevels": "Choose one level, or two neighboring levels.",
+      "testNotRecommended": "The test is not in the current recommendation.",
+      "durationBelowMinimum": "The minutes are below the minimum.",
+      "invalid": "Invalid value."
+    },
+    "fit": {
+      "heading": "Comparison with the expected profile",
+      "legend": "Comparison with the expected profile; it does not discard or rank candidates.",
+      "version": "Vacancy profile, version {version}",
+      "column": "Expected profile",
+      "summary": "{met} of {total} meet what was expected",
+      "status": {
+        "inside": "Within what is expected",
+        "exceeds": "Above what was expected",
+        "outside": "Below what was expected",
+        "borderline": "At the limit",
+        "not_measured": "This test does not measure this trait"
+      },
+      "expected": "Expected: {level}",
+      "scaleDetail": "{scale}: {level} ({percent}% of the scale; expected: {expected})",
+      "chips": {
+        "outside": "{count} below",
+        "borderline": "{count} at the limit",
+        "notMeasured": "{count} not measured"
+      },
+      "outdatedSummary": "This summary was generated with a previous profile; you can regenerate it."
+    }
+  },
+  "AssessmentTake": {
+    "progress": {
+      "question": "Question {current} of {total}",
+      "section": "{title} · Question {current} of {total}",
+      "answered": "Answered {answered} of {total}"
+    },
+    "sections": {
+      "heading": "Sections",
+      "item": "{title} · {count, plural, one {# question} other {# questions}}"
+    },
+    "noQuestions": "This assessment has no questions available. Let the person who sent it know.",
+    "confirm": {
+      "unanswered": "{count} of {total} questions are still unanswered.",
+      "allAnswered": "You answered every question."
+    },
+    "unansweredRequired": "Answer every question to submit this assessment.",
+    "multipleClearNotSaved": "Your last saved answer is kept.",
+    "timer": {
+      "remaining": "{minutes, plural, one {# minute left} other {# minutes left}}"
+    },
+    "likert": {
+      "scaleAria": "Answer scale"
+    },
+    "autosave": {
+      "saving": "Saving…",
+      "saved": "Saved",
+      "offline": "Offline",
+      "offlinePending": "Offline. We'll save your answers when you're back online.",
+      "error": "Couldn't save",
+      "retry": "Retry",
+      "submitBlocked": "Some answers aren't saved yet. Check your connection and try again.",
+      "answerRejected": "We couldn't save this answer. Please answer it again."
+    },
+    "integrityNotice": "Your activity during the test is recorded (leaving the page, copying and pasting).",
+    "consent": {
+      "step": "Before you start",
+      "title": "Consent to take the test",
+      "purposeTitle": "What this test is for",
+      "purpose": "This test is part of your selection process. Its results help the recruiting team assess your application.",
+      "controlsTitle": "What is monitored during the test",
+      "controlsIntro": "While you take it, these controls apply:",
+      "controls": {
+        "webcam": "Camera: periodic photos are taken to check that it is you taking the test.",
+        "tab": "Tab: leaving this page is recorded.",
+        "clipboard": "Copy and paste: copying or pasting content is recorded.",
+        "questionTime": "Time per question: how long you take to answer each one is measured.",
+        "autosave": "Autosave: your answers are saved automatically as you go.",
+        "timeLimit": "Time limit: you have {minutes} minutes and the clock does not stop once you start."
+      },
+      "usageTitle": "Use of the result and privacy",
+      "usage": "The result and the test records are only seen by the company's recruiting team and are kept for the duration of the selection process.",
+      "privacy": "You can exercise your rights of access, rectification, cancellation and objection according to our <link>privacy notice</link>.",
+      "psychometricTitle": "About the questions",
+      "psychometric": "There are no right or wrong answers; the result is indicative.",
+      "checkbox": "I have read and accept the conditions of this test.",
+      "version": "Text version: {version}",
+      "acceptStart": "Accept and start",
+      "acceptContinue": "Accept and continue",
+      "continue": "Continue",
+      "required": "You must accept the conditions to take the test.",
+      "changed": "The conditions have changed. Read them and accept them again to continue."
+    },
+    "resume": {
+      "notice": "Your test was interrupted because time ran out. You can continue with the questions you missed; the ones you already answered can't be changed.",
+      "button": "Continue"
+    },
+    "locked": "Answered before the interruption",
+    "webcam": {
+      "title": "Use of your camera during the test",
+      "resumeTitle": "Turn on your camera to continue the test",
+      "resumeNotice": "Your test is still open and the time keeps running.",
+      "intro": "To confirm that you take the test on your own, your camera will take periodic photos during the assessment.",
+      "noFaceRecognition": "We only check that there is one person in front of the camera. Facial recognition is not used and your face is not compared with other images.",
+      "visibility": "Only the {company} selection team can see the photos, and only for this vacancy.",
+      "companyFallback": "the company",
+      "storage": "They are stored privately as part of your selection process record.",
+      "arco": "You can exercise your ARCO rights according to the <link>privacy notice</link>.",
+      "needCamera": "You need a working camera to take this test.",
+      "consent": "I have read and accept the use of my camera during this test.",
+      "consentVersion": "Notice version: {version}",
+      "start": "Turn on camera and start",
+      "resumeStart": "Turn on camera and continue",
+      "startWithoutCamera": "Start without camera",
+      "waitingPermission": "Waiting for camera permission…",
+      "preparing": "Preparing your camera…",
+      "retry": "Try again",
+      "consentChanged": "The camera notice has changed. Read it and accept it again.",
+      "previewLabel": "Preview of your camera",
+      "active": "Camera on",
+      "errors": {
+        "denied": "You did not allow camera access. Click the camera icon in the address bar, choose \"Allow\" and press Try again.",
+        "notFound": "We could not find a camera on this device. Connect a camera and press Try again.",
+        "inUse": "Another application is using the camera. Close it and press Try again.",
+        "unsupported": "Your browser does not allow camera use on this page. Open the test in a recent version of Chrome, Edge, Firefox or Safari.",
+        "unknown": "We could not turn on your camera. Press Try again.",
+        "optional": "We could not turn on your camera. You can start the test without it.",
+        "firstSnapshot": "We could not send the first photo. Check your connection and press Try again.",
+        "covered": "Your camera seems to be covered or has no light. Uncover it or light the room and press Try again.",
+        "previewDark": "Your camera looks black: it seems to be covered or has no light. Uncover it or light the room to be able to start."
+      },
+      "lost": {
+        "title": "Turn your camera back on to continue",
+        "description": "The camera turned off. The test time keeps running.",
+        "button": "Turn camera back on"
+      },
+      "covered": {
+        "title": "Your camera seems to be covered",
+        "description": "Uncover it or light the room to continue. The test time keeps running.",
+        "button": "Check camera"
+      }
+    }
+  },
+  "CandidateRestrictions": {
+    "tabs": {
+      "all": "All",
+      "restricted": "Restricted",
+      "matches": "Possible matches"
+    },
+    "view": {
+      "title": "Restricted applicants",
+      "description": "People who should not move forward in hiring, because of conduct or because they are unavailable.",
+      "statusLabel": "Status",
+      "statusActive": "Active",
+      "statusExpired": "Expired",
+      "statusRevoked": "Removed",
+      "reasonFilter": "Filter by reason",
+      "allReasons": "All reasons",
+      "add": "Add",
+      "empty": "No restricted applicants.",
+      "emptyHint": "Restrict from the profile, the list or the pipeline, or add someone who has no account yet.",
+      "loadError": "The list could not be loaded.",
+      "retry": "Retry",
+      "noEndDate": "No end date",
+      "unregistered": "No account",
+      "restrictionsTab": "Restrictions",
+      "addUnregistered": "Add person"
+    },
+    "columns": {
+      "candidate": "Applicant",
+      "reason": "Reason",
+      "effect": "Effect",
+      "until": "Until",
+      "createdBy": "Restricted by",
+      "actions": "Actions"
+    },
+    "effect": {
+      "Hide": "Hidden",
+      "Label": "Label"
+    },
+    "history": {
+      "open": "History",
+      "title": "Restriction history",
+      "system": "System",
+      "loading": "Loading history…",
+      "error": "The history could not be loaded.",
+      "close": "Close",
+      "empty": "No events."
+    },
+    "events": {
+      "Created": "Created",
+      "Revoked": "Removed",
+      "Expired": "Expired",
+      "MatchConfirmed": "Match confirmed",
+      "MatchDismissed": "Match dismissed"
+    },
+    "revoke": {
+      "action": "Remove restriction",
+      "title": "Remove restriction",
+      "description": "The applicant shows up again in lists, pipeline and reports. This is recorded in the history.",
+      "confirm": "Remove restriction",
+      "cancel": "Cancel",
+      "success": "Restriction removed"
+    },
+    "matches": {
+      "empty": "No matches to review.",
+      "matchesWith": "Matches a restriction for {reason}",
+      "confirm": "Confirm",
+      "dismiss": "Dismiss",
+      "confirmed": "Match confirmed",
+      "dismissed": "Match dismissed",
+      "loadError": "The matches could not be loaded."
+    },
+    "fields": {
+      "Email": "Email",
+      "NationalId": "ID document",
+      "Phone": "Phone"
+    },
+    "strength": {
+      "Strong": "Strong",
+      "Weak": "Weak"
+    },
+    "modal": {
+      "title": "Restrict applicant",
+      "titleUnregistered": "Restrict someone without an account",
+      "selectedCount": "{count, plural, one {# applicant selected} other {# applicants selected}}",
+      "reason": "Reason",
+      "reasonPlaceholder": "Choose a reason",
+      "note": "Note (optional)",
+      "endsOn": "End date",
+      "email": "Email",
+      "nationalId": "ID document",
+      "phone": "Phone",
+      "identifiersLegend": "Details to recognize them if they sign up",
+      "submit": "Restrict",
+      "submitting": "Restricting…",
+      "cancel": "Cancel",
+      "hideHint": "They will be hidden from the list, the pipeline and reports, and get no process emails.",
+      "labelHint": "They stay visible with a label until the end date.",
+      "reasonRequired": "Choose a reason.",
+      "endsOnRequired": "Say until when it applies.",
+      "endsOnPast": "The end date cannot be in the past.",
+      "identifierRequired": "Enter at least an email, ID document or phone.",
+      "reasonsError": "The reasons could not be loaded."
+    },
+    "errors": {
+      "restriction_reason_required": "Choose a reason.",
+      "restriction_reason_not_found": "That reason no longer exists or is inactive.",
+      "restriction_reason_name_required": "Enter a name.",
+      "restriction_reason_name_duplicate": "A reason with that name already exists.",
+      "restriction_end_date_required": "Say until when it applies.",
+      "restriction_end_date_in_past": "The end date cannot be in the past.",
+      "restriction_identifier_required": "Enter at least an email, ID document or phone.",
+      "restriction_candidate_not_found": "We could not find that applicant.",
+      "restriction_already_active": "This applicant already has an active restriction.",
+      "restriction_not_found": "That restriction no longer exists.",
+      "restriction_not_active": "This restriction was no longer active.",
+      "restriction_match_not_found": "That match no longer exists.",
+      "restriction_match_not_pending": "That match was already reviewed.",
+      "generic": "The action could not be completed. Try again."
+    },
+    "badges": {
+      "unavailableUntil": "Unavailable until {date}",
+      "unavailable": "Unavailable",
+      "withReason": "{label}. Reason: {reason}",
+      "possibleMatch": "Possible match with a restricted applicant",
+      "possibleMatchShort": "Possible match"
+    },
+    "panel": {
+      "title": "Restricted applicant",
+      "hiddenDetail": "Not shown in lists, pipeline or reports, and gets no process emails.",
+      "labelDetail": "Visible to the team with a label.",
+      "byline": "{reason} · Restricted by {author} on {date}",
+      "restrict": "Restrict",
+      "unregisteredByline": "{reason} · Restricted on {date}"
+    },
+    "calendar": {
+      "notice": "Restricted applicant: cancel the interview if needed"
+    },
+    "list": {
+      "restrictRow": "Restrict {name}",
+      "selectRow": "Select {name}",
+      "selectAll": "Select all",
+      "restrictSelected": "Restrict selected",
+      "clearSelection": "Clear selection",
+      "restrictedOne": "Applicant restricted",
+      "bulkSummary": "{ok, plural, one {# restricted} other {# restricted}}, {failed, plural, one {# failed} other {# failed}}",
+      "failureLine": "{name}: {message}",
+      "selectedCount": "{count, plural, one {# selected} other {# selected}}"
+    },
+    "admin": {
+      "title": "Restriction reasons",
+      "description": "The reasons the team can choose when restricting an applicant. Each reason decides whether the applicant is hidden or only labeled.",
+      "new": "New reason",
+      "name": "Name",
+      "effect": "Effect",
+      "effectHide": "Hides",
+      "effectLabel": "Label",
+      "effectHideHint": "Removed from lists, pipeline and reports.",
+      "effectLabelHint": "Stays visible with a label.",
+      "requiresEndDate": "Requires end date",
+      "status": "Status",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "activate": "Activate {name}",
+      "deactivate": "Deactivate {name}",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "empty": "No reasons yet.",
+      "loadError": "The reasons could not be loaded.",
+      "created": "Reason created",
+      "updated": "Reason updated",
+      "actions": "Actions",
+      "activateShort": "Activate",
+      "deactivateShort": "Deactivate"
     }
   }
 }

@@ -45,6 +45,7 @@ export function unwrapListArray(data: unknown): unknown[] {
       record.statuses ??
       record.data ??
       record.results ??
+      record.assignments ??
       record.Items ??
       record.Candidates ??
       record.Vacancies ??
@@ -52,7 +53,8 @@ export function unwrapListArray(data: unknown): unknown[] {
       record.Applications ??
       record.Applicants ??
       record.Stages ??
-      record.Statuses
+      record.Statuses ??
+      record.Assignments
     if (Array.isArray(nested)) return nested
   }
   return []

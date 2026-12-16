@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CandidatePortalShell } from "@/components/candidato/candidate-portal-shell";
 import StatCard from "@/components/candidato/StatCard";
@@ -15,7 +15,7 @@ import type { CandidatePortalApplicationRow } from "@/lib/candidate-dashboard";
 
 export default function CandidatePortalHome() {
   const t = useTranslations("CandidatePortal.home");
-  const { data, loading, error } = useCandidateDashboard();
+  const { data, loading, error, refetch } = useCandidateDashboard();
   const { user, loading: userLoading } = useCurrentUser();
 
   const greetingName = getCandidateGreetingFirstName(
@@ -28,18 +28,13 @@ export default function CandidatePortalHome() {
   const activities = data?.activities ?? [];
   const applications = data?.applications ?? [];
 
-  const [selectedApplication, setSelectedApplication] = useState<
-    CandidatePortalApplicationRow | null
-  >(null);
-
-  useEffect(() => {
-    if (applications.length > 0 && !selectedApplication) {
-      setSelectedApplication(applications[0]);
-    }
-  }, [applications, selectedApplication]);
+  // Se guarda el id (no la fila) para que un refetch muestre siempre la versión fresca.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedApplication =
+    applications.find((a) => a.id === selectedId) ?? applications[0] ?? null;
 
   const handleSelectApplication = (application: CandidatePortalApplicationRow) => {
-    setSelectedApplication(application);
+    setSelectedId(application.id);
   };
 
   return (
@@ -83,6 +78,7 @@ export default function CandidatePortalHome() {
             applications={applications}
             loading={loading && !data}
             onSelectApplication={handleSelectApplication}
+            onWithdrawn={refetch}
           />
         </section>
       </div>

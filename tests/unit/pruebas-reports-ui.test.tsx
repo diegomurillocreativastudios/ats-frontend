@@ -14,10 +14,22 @@ const searchParamsState = {
   value: new URLSearchParams(),
 }
 
+const getAssessmentLinksCatalog = vi.fn()
+const listAssessmentTests = vi.fn()
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   useSearchParams: () => searchParamsState.value,
   usePathname: () => "/portal-pruebas/reportes",
+}))
+
+vi.mock("@/lib/api/recruiter-assessments-links", () => ({
+  getAssessmentLinksCatalog: (...args: unknown[]) =>
+    getAssessmentLinksCatalog(...args),
+}))
+
+vi.mock("@/lib/api/recruiter-assessments-tests", () => ({
+  listAssessmentTests: (...args: unknown[]) => listAssessmentTests(...args),
 }))
 
 function renderWithIntl(ui: ReactNode) {
@@ -32,6 +44,42 @@ beforeEach(() => {
   resetMockStore()
   setMockScenario("populated")
   searchParamsState.value = new URLSearchParams()
+  getAssessmentLinksCatalog.mockReset()
+  listAssessmentTests.mockReset()
+  getAssessmentLinksCatalog.mockResolvedValue({
+    versions: [
+      {
+        id: "ver-razonamiento-v1",
+        testId: "test-razonamiento",
+        testTitle: "Razonamiento lógico",
+        versionNumber: 1,
+      },
+    ],
+    vacancies: [],
+    links: [
+      {
+        id: "link-analista-razonamiento",
+        testVersionId: "ver-razonamiento-v1",
+        testId: "test-razonamiento",
+        testTitle: "Razonamiento lógico",
+        versionNumber: 1,
+        vacancyId: "vac-analista-datos",
+        vacancyTitle: "Analista de datos",
+        companyId: "co-applican-demo",
+        companyName: "Applican Demo",
+        active: true,
+        linkedAt: "2026-09-20T10:00:00.000Z",
+      },
+    ],
+  })
+  listAssessmentTests.mockResolvedValue([
+    {
+      id: "test-razonamiento",
+      title: "Razonamiento lógico",
+      kind: "technical",
+      lifecycleStatus: "published",
+    },
+  ])
 })
 
 afterEach(() => {

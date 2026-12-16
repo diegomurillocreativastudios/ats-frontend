@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 
-import { PruebasResultsListScreen } from "@/components/pruebas/results/pruebas-results-list-screen"
+import { PruebasResultsComparisonScreen } from "@/components/pruebas/results/pruebas-results-comparison-screen"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
 
 export default function PortalPruebasResultadosPage() {
@@ -12,7 +12,7 @@ export default function PortalPruebasResultadosPage() {
         </div>
       }
     >
-      <PruebasResultsListScreen />
+      <PruebasResultsComparisonScreen />
     </Suspense>
   )
 }

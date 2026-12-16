@@ -1,16 +1,22 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter, Manrope, Fraunces } from "next/font/google"
 import { connection } from "next/server"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getMessages, getTranslations } from "next-intl/server"
 import { APP_NAME } from "@/lib/app-brand"
 import {
+  APP_THEME_COLOR,
   DEFAULT_SOCIAL_IMAGE,
   readGoogleSiteVerification,
   resolveMetadataBase,
+  toOpenGraphLocale,
 } from "@/lib/seo/site-origin"
 import "./globals.css"
 import PageTitle from "@/components/PageTitle"
+
+export const viewport: Viewport = {
+  themeColor: APP_THEME_COLOR,
+}
 
 const inter = Inter({
   subsets: ["latin"],
@@ -37,15 +43,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = t("description")
   const metadataBase = resolveMetadataBase()
   const google = readGoogleSiteVerification()
+  const locale = await getLocale()
+  const openGraphLocale = toOpenGraphLocale(locale)
 
   return {
     ...(metadataBase ? { metadataBase } : {}),
+    applicationName: APP_NAME,
     title: { default: APP_NAME, template: `${APP_NAME} | %s` },
     description,
     openGraph: {
       type: "website",
       siteName: APP_NAME,
-      locale: "es",
+      locale: openGraphLocale,
       title: APP_NAME,
       description,
       images: [
@@ -58,14 +67,10 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: APP_NAME,
       description,
       images: [DEFAULT_SOCIAL_IMAGE.url],
-    },
-    icons: {
-      icon: [{ url: DEFAULT_SOCIAL_IMAGE.url, type: "image/png" }],
-      apple: [{ url: DEFAULT_SOCIAL_IMAGE.url }],
     },
     ...(google ? { verification: { google } } : {}),
   }

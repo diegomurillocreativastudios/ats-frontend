@@ -11,6 +11,9 @@ export type AssignmentStatus =
 
 export type ReviewStatus = "pending" | "reviewed"
 
+import type { AssessmentGlobalResult } from "@/lib/api/recruiter-application-assessments"
+import type { AssessmentDurationEstimate } from "@/lib/pruebas/duration-estimate"
+
 export type AssessmentKind = "technical" | "psychometric"
 
 export type ApplicationFinalStatus =
@@ -30,17 +33,30 @@ export type QuestionKind =
   | "likert"
   | "numeric"
   | "open"
+  | "short_text"
 
 export type SessionStatus = "in_progress" | "submitted" | "expired"
 
 export type TrackingAction = "remind" | "cancel" | "extend" | "retry"
 
 export type TrackingEventKind =
-  | "reminded"
+  | "created"
   | "cancelled"
+  | "expired"
+  | "reminded"
   | "extended"
   | "retried"
+  | "started"
+  | "submitted"
+  | "attempt_authorized"
+  | "answer_reviewed"
+  | "scored"
   | "reviewed"
+  | "timed_out"
+  | "resume_granted"
+  | "resumed"
+  | "auto_submitted"
+  | "unknown"
 
 /** Visible only when assignment.status === "completed". */
 export type TrackingQualificationLabel =
@@ -81,11 +97,18 @@ export interface MockCandidateProfile {
   email: string
 }
 
+export interface MockPipelineStage {
+  id: string
+  name: string
+  isEvaluationStage: boolean
+}
+
 export interface MockApplication {
   id: string
   candidateProfileId: string
   vacancyId: string
-  stage: string
+  /** Catalog stage id; display name comes from MockPipelineStage. */
+  stageId: string
   status: ApplicationStatus
   isActive: boolean
 }
@@ -99,6 +122,26 @@ export interface MockAssessmentTest {
   lifecycleStatus: AssessmentLifecycleStatus
   draftVersion: number
   createdAt: string
+  /** Biblioteca: true when the record is a saved template. */
+  isTemplate?: boolean
+  /** Manual / AiGenerated / Template / Catalog. */
+  origin?: string
+  area?: string
+  roleTitle?: string
+  seniority?: string
+  language?: string
+  /** `null` = catalog template (set only when the API sent the key). */
+  ownerCompanyId?: string | null
+  updatedAt?: string
+  /** IPIP catalog template (T2857): set only on the 8 official forms. */
+  catalogFormCode?: string | null
+  /** Company copy of an IPIP form: questions are read-only. */
+  isContentLocked?: boolean
+  sourceIpipInstrumentVersionId?: string | null
+  /** Official IPIP instructions; the editable intro goes before it. */
+  ipipOfficialInstructions?: string
+  /** Backend minimum for IPIP copies (10 s per item + 2 min). */
+  minimumDurationMinutes?: number
 }
 
 export interface MockAssessmentVersion {
@@ -110,6 +153,9 @@ export interface MockAssessmentVersion {
   maxAttempts: number
   publishedAt?: string
   questionIds: string[]
+  /** API sent `durationMinutes: null`: the version has no time limit. */
+  hasNoTimeLimit?: boolean
+  durationEstimate?: AssessmentDurationEstimate | null
 }
 
 export interface MockQuestionOption {
@@ -163,6 +209,13 @@ export interface MockOpenQuestion extends MockQuestionBase {
   maxPoints: number
 }
 
+/** Respuesta corta calificada automáticamente contra las respuestas aceptadas (ATS-PR-003 CA-15). */
+export interface MockShortTextQuestion extends MockQuestionBase {
+  kind: "short_text"
+  acceptedAnswers: string[]
+  points: number
+}
+
 export type MockQuestion =
   | MockSingleChoiceQuestion
   | MockMultipleChoiceQuestion
@@ -170,6 +223,7 @@ export type MockQuestion =
   | MockLikertQuestion
   | MockNumericQuestion
   | MockOpenQuestion
+  | MockShortTextQuestion
 
 export interface MockAssessmentLink {
   id: string
@@ -213,6 +267,7 @@ export interface MockResult {
   categoryScores?: Record<string, number>
   dimensionScores?: Record<string, number>
   reviewStatus: ReviewStatus
+  globalResult?: AssessmentGlobalResult
 }
 
 export interface MockReview {
@@ -236,6 +291,7 @@ export interface MockPruebasStore {
   companies: MockCompany[]
   vacancies: MockVacancy[]
   candidates: MockCandidateProfile[]
+  stages: MockPipelineStage[]
   applications: MockApplication[]
   tests: MockAssessmentTest[]
   versions: MockAssessmentVersion[]

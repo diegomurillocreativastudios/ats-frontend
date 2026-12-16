@@ -13,12 +13,14 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Check, ChevronDown, ChevronUp, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react"
 
+import { IpipCopyEditor } from "@/components/pruebas/evaluations/ipip-copy-editor"
 import { QuestionFormFields } from "@/components/pruebas/questions/question-form-fields"
 import { QuestionCandidatePreview } from "@/components/pruebas/questions/question-candidate-preview"
 import { ConfirmDialog } from "@/components/pruebas/shared/confirm-dialog"
 import { EmptyState } from "@/components/pruebas/shared/empty-state"
 import { ErrorState } from "@/components/pruebas/shared/error-state"
 import { LoadingSkeleton } from "@/components/pruebas/shared/loading-skeleton"
+import { StepIndicator } from "@/components/pruebas/shared/step-indicator"
 import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -29,10 +31,12 @@ import {
   getAssessmentTestDetail,
   getAssessmentVersionSnapshot,
   openAssessmentTestDraft,
+  regenerateAssessmentQuestion,
   resolveAssessmentErrorMessage,
   updateAssessmentQuestion,
   updateAssessmentTest,
   type AssessmentQuestionView,
+  type AssessmentTestDetailView,
   type AssessmentTestView,
   type AssessmentVersionView,
   type CreateAssessmentTestInput,
@@ -42,7 +46,12 @@ import {
   type RecruiterCompanyOption,
 } from "@/lib/api/recruiter-companies"
 import { listReusableQuestions } from "@/lib/api/recruiter-assessments-questions"
+import {
+  createAndLinkVacancyAssessment,
+  resolveVacancyAssessmentErrorMessage,
+} from "@/lib/api/recruiter-vacancy-assessments"
 import { PORTAL_ASSESSMENT_KIND } from "@/lib/pruebas/assessment-kind"
+import { SHOW_VACANCY_ASSESSMENT_WIZARD } from "@/lib/pruebas/wizard-feature"
 import {
   ATTEMPTS_MAX,
   ATTEMPTS_MIN,
@@ -69,6 +78,7 @@ import {
   type StepFieldErrors,
 } from "@/lib/pruebas/evaluation-editor"
 import { resolveCurrentVersion } from "@/lib/pruebas/evaluations"
+import { isIpipLockedCopy } from "@/lib/pruebas/ipip"
 import { PRUEBAS_HOME_HREF } from "@/lib/pruebas/portal-nav"
 import {
   blankQuestion,
@@ -110,7 +120,7 @@ function catalogQuestionMeta(
       pointsLabel(question.points),
     ].join(" · ")
   }
-  if (question.kind === "true_false") return pointsLabel(question.points)
+  if (question.kind === "true_false" || question.kind === "short_text") return pointsLabel(question.points)
   if (question.kind === "open") return pointsLabel(question.maxPoints)
   return null
 }
@@ -132,12 +142,23 @@ type QuestionDialogState = {
 
 export interface EvaluationPersistNotice {
   published: boolean
+  /** Id del vínculo creado (`link.id`), solo en el atajo desde una vacante. */
+  linkId?: string
+  /** Id de versión publicada que necesita el flujo de asignación. */
+  testVersionId?: string
 }
 
 interface PruebasEvaluationEditorProps {
   mode: "create" | "edit"
   testId?: string
   presentation?: "page" | "modal"
+  /**
+   * Atajo desde una vacante: al guardar, crea + publica + vincula en una sola
+   * llamada atómica en vez de dejar un borrador sin vincular.
+   */
+  vacancyId?: string
+  /** Copia IPIP recién creada desde la biblioteca: al guardar se publica y se vincula a esta vacante. */
+  linkVacancyId?: string
   onRequestClose?: () => void
   onPersisted?: (notice: EvaluationPersistNotice) => void
 }
@@ -193,11 +214,15 @@ export function PruebasEvaluationEditor({
   mode,
   testId: initialTestId,
   presentation = "page",
+  vacancyId,
+  linkVacancyId,
   onRequestClose,
   onPersisted,
 }: PruebasEvaluationEditorProps) {
   const t = useTranslations("PruebasPortal.evaluations.editor")
   const tEval = useTranslations("PruebasPortal.evaluations")
+  const tWizard = useTranslations("PruebasPortal.wizard")
+  const [regeneratingQuestionId, setRegeneratingQuestionId] = useState<string | null>(null)
   const tBank = useTranslations("PruebasPortal.questionsBank")
   const router = useRouter()
 
@@ -207,6 +232,10 @@ export function PruebasEvaluationEditor({
     mode === "edit" ? (initialTestId ?? null) : null,
   )
   const [test, setTest] = useState<AssessmentTestView | null>(null)
+  /** IPIP copy (isContentLocked): handed to its own editor, questions stay fixed. */
+  const [ipipDetail, setIpipDetail] = useState<AssessmentTestDetailView | null>(
+    null,
+  )
   const [questions, setQuestions] = useState<AssessmentQuestionView[]>([])
   const [form, setForm] = useState<EvaluationEditorForm>(emptyEditorForm())
   const [savedSnapshot, setSavedSnapshot] = useState<EvaluationEditorForm>(
@@ -387,6 +416,11 @@ export function PruebasEvaluationEditor({
           setIsBooting(false)
           return
         }
+        if (isIpipLockedCopy(detail.test)) {
+          setIpipDetail(detail)
+          setIsBooting(false)
+          return
+        }
         if (
           detail.test.lifecycleStatus === "published" &&
           !detail.openDraft
@@ -448,10 +482,25 @@ export function PruebasEvaluationEditor({
     })
   }, [form, questions, savedQuestions, savedSnapshot])
 
+  const createAndLinkVacancyId = useMemo(() => {
+    if (mode !== "create" || testId) return null
+    const trimmed = vacancyId?.trim() ?? ""
+    return trimmed === "" ? null : trimmed
+  }, [mode, testId, vacancyId])
+
   const companySelection = useMemo((): CompanySelection | undefined => {
     if (mode !== "create" || testId || companyOptions.length <= 1) return undefined
+    // El atajo desde una vacante hereda la empresa de la vacante y el endpoint
+    // ignora `ownerCompanyId`: no se pide elegir empresa.
+    if (createAndLinkVacancyId) return undefined
     return { requireCompany: true, ownerCompanyId }
-  }, [companyOptions.length, mode, ownerCompanyId, testId])
+  }, [
+    companyOptions.length,
+    createAndLinkVacancyId,
+    mode,
+    ownerCompanyId,
+    testId,
+  ])
 
   const patchForm = useCallback((patch: Partial<EvaluationEditorForm>) => {
     setForm((current) => ({ ...current, ...patch }))
@@ -551,6 +600,41 @@ export function PruebasEvaluationEditor({
     testId,
   ])
 
+  const persistCreateAndLink = useCallback(
+    async (targetVacancyId: string): Promise<EvaluationPersistNotice | null> => {
+      setIsSaving(true)
+      try {
+        const orderedQuestions = form.questionIds
+          .map((questionId) =>
+            questions.find((question) => question.id === questionId),
+          )
+          .filter((question): question is AssessmentQuestionView =>
+            Boolean(question),
+          )
+        const result = await createAndLinkVacancyAssessment(targetVacancyId, {
+          title: form.title.trim(),
+          description: form.description.trim(),
+          instructions: form.instructions.trim(),
+          durationMinutes: form.durationMinutes,
+          maxAttempts: form.maxAttempts,
+          questions: orderedQuestions,
+          linkQuestionIds: linkQuestionIdsRef.current,
+        })
+        return {
+          published: true,
+          linkId: result.link.id,
+          testVersionId: result.link.testVersionId,
+        }
+      } catch (error) {
+        showToast("error", resolveVacancyAssessmentErrorMessage(error, tEval))
+        return null
+      } finally {
+        setIsSaving(false)
+      }
+    },
+    [form, questions, showToast, tEval],
+  )
+
   const handleNext = useCallback(() => {
     const errors = validateStep(step, form, questions, companySelection)
     if (Object.keys(errors).length > 0) {
@@ -579,6 +663,13 @@ export function PruebasEvaluationEditor({
       return
     }
 
+    if (createAndLinkVacancyId) {
+      const notice = await persistCreateAndLink(createAndLinkVacancyId)
+      if (!notice) return
+      onPersisted?.(notice)
+      return
+    }
+
     const id = await persistDraft()
     if (!id) return
     if (presentation === "modal") {
@@ -588,8 +679,10 @@ export function PruebasEvaluationEditor({
     }
   }, [
     companySelection,
+    createAndLinkVacancyId,
     form,
     onPersisted,
+    persistCreateAndLink,
     persistDraft,
     presentation,
     questions,
@@ -795,6 +888,27 @@ export function PruebasEvaluationEditor({
     [form.questionIds, patchForm],
   )
 
+  const handleRegenerateQuestion = useCallback(
+    async (questionId: string) => {
+      if (!testId) return
+      setRegeneratingQuestionId(questionId)
+      try {
+        const updated = await regenerateAssessmentQuestion(testId, questionId)
+        setQuestions(updated.currentQuestions)
+      } catch (error) {
+        const code = getAssessmentApiErrorCode(error)
+        const message =
+          code === "generation_unavailable"
+            ? tWizard("errors.generation_unavailable")
+            : tWizard("errors.generation_failed")
+        showToast("error", message)
+      } finally {
+        setRegeneratingQuestionId(null)
+      }
+    },
+    [showToast, tWizard, testId],
+  )
+
   const requestClose = useCallback(() => {
     if (isSaving) return
     if (isDirty) {
@@ -841,6 +955,10 @@ export function PruebasEvaluationEditor({
         <LoadingSkeleton rows={4} />
       </div>
     )
+  }
+
+  if (ipipDetail) {
+    return <IpipCopyEditor initialDetail={ipipDetail} linkVacancyId={linkVacancyId} />
   }
 
   if (bootError === "not_found" || (mode === "edit" && !initialTestId)) {
@@ -993,7 +1111,10 @@ export function PruebasEvaluationEditor({
             form={form}
             t={t}
             companies={
-              mode === "create" && !testId && companyOptions.length > 1
+              mode === "create" &&
+              !testId &&
+              !createAndLinkVacancyId &&
+              companyOptions.length > 1
                 ? companyOptions
                 : []
             }
@@ -1029,6 +1150,18 @@ export function PruebasEvaluationEditor({
               const question = questions.find((item) => item.id === id)
               if (question) setPreviewQuestion(question)
             }}
+            canRegenerate={
+              mode === "edit" &&
+              Boolean(testId) &&
+              form.kind === "technical" &&
+              SHOW_VACANCY_ASSESSMENT_WIZARD
+            }
+            regeneratingQuestionId={regeneratingQuestionId}
+            regenerateLabel={tWizard("review.regenerateAi")}
+            regeneratingLabel={tWizard("review.regenerating")}
+            onRegenerate={(id) => {
+              void handleRegenerateQuestion(id)
+            }}
           />
         ) : null}
         {step === "preview" ? (
@@ -1039,7 +1172,11 @@ export function PruebasEvaluationEditor({
           />
         ) : null}
         {step === "publish" ? (
-          <PublishStep form={form} t={t} />
+          <PublishStep
+            form={form}
+            t={t}
+            linkToVacancy={Boolean(createAndLinkVacancyId)}
+          />
         ) : null}
       </div>
     </>
@@ -1078,7 +1215,11 @@ export function PruebasEvaluationEditor({
                   void handleSave()
                 }}
               >
-                {isSaving ? t("actions.saving") : t("actions.save")}
+                {isSaving
+                  ? t("actions.saving")
+                  : createAndLinkVacancyId
+                    ? t("actions.createAndLink")
+                    : t("actions.save")}
               </Button>
             ) : null}
           </div>
@@ -1394,50 +1535,11 @@ function ModalStepTrack({
           label,
         })}
       </p>
-      <nav aria-label={t("steps.navLabel")} className="hidden md:flex">
-        <ol className="flex w-full items-center">
-          {EDITOR_STEPS.map((id, index) => {
-            const isCurrent = id === step
-            const isPast = index < stepIndex
-            const isLast = index === EDITOR_STEPS.length - 1
-            return (
-              <li
-                key={id}
-                className={`flex min-w-0 items-center ${isLast ? "" : "flex-1"}`}
-              >
-                <span
-                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-xs font-semibold ${
-                    isCurrent
-                      ? "bg-vo-purple text-white"
-                      : isPast
-                        ? "bg-emerald-100 text-emerald-900"
-                        : "border border-border bg-background text-muted-foreground"
-                  }`}
-                  aria-current={isCurrent ? "step" : undefined}
-                >
-                  {isPast ? <Check className="size-4" aria-hidden /> : index + 1}
-                  <span className="sr-only">{t(`steps.${id}`)}</span>
-                </span>
-                <span
-                  className={`ml-2 hidden truncate font-sans text-xs font-medium lg:inline ${
-                    isCurrent ? "text-foreground" : "text-muted-foreground"
-                  }`}
-                >
-                  {t(`steps.${id}`)}
-                </span>
-                {isLast ? null : (
-                  <span
-                    aria-hidden
-                    className={`mx-3 h-px min-w-4 flex-1 ${
-                      isPast ? "bg-vo-purple" : "bg-border"
-                    }`}
-                  />
-                )}
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+      <StepIndicator
+        navLabel={t("steps.navLabel")}
+        steps={EDITOR_STEPS.map((id) => ({ id, label: t(`steps.${id}`) }))}
+        currentIndex={stepIndex}
+      />
       <div>
         <h3 className="font-sans text-base font-semibold text-foreground">
           {label}
@@ -1575,6 +1677,11 @@ function QuestionsStep({
   canEdit,
   onEdit,
   onPreview,
+  canRegenerate,
+  regeneratingQuestionId,
+  regenerateLabel,
+  regeneratingLabel,
+  onRegenerate,
 }: {
   form: EvaluationEditorForm
   attachedQuestions: MockQuestion[]
@@ -1588,6 +1695,11 @@ function QuestionsStep({
   canEdit: (id: string) => boolean
   onEdit: (id: string) => void
   onPreview: (id: string) => void
+  canRegenerate: boolean
+  regeneratingQuestionId: string | null
+  regenerateLabel: string
+  regeneratingLabel: string
+  onRegenerate: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-6">
@@ -1649,7 +1761,18 @@ function QuestionsStep({
                         : ""}
                     </p>
                   </div>
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap items-center gap-1">
+                    {canRegenerate && question ? (
+                      <Button
+                        variant="outline"
+                        className="h-9 whitespace-nowrap px-3 text-xs"
+                        loading={regeneratingQuestionId === id}
+                        disabled={disabled || regeneratingQuestionId !== null}
+                        onClick={() => onRegenerate(id)}
+                      >
+                        {regeneratingQuestionId === id ? regeneratingLabel : regenerateLabel}
+                      </Button>
+                    ) : null}
                     <IconAction
                       label={t("questions.edit")}
                       disabled={disabled || !question || !canEdit(id)}
@@ -1843,18 +1966,24 @@ function PreviewStep({
 function PublishStep({
   form,
   t,
+  linkToVacancy = false,
 }: {
   form: EvaluationEditorForm
   t: ReturnType<typeof useTranslations>
+  linkToVacancy?: boolean
 }) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="font-display text-base font-semibold text-foreground">
-        {t("publish.summaryTitle")}
+        {linkToVacancy
+          ? t("publish.vacancySummaryTitle")
+          : t("publish.summaryTitle")}
       </h2>
       <p className="font-sans text-sm text-foreground">{form.title}</p>
       <p className="rounded-md border border-border bg-muted/40 px-3 py-3 font-sans text-sm text-muted-foreground">
-        {t("publish.versionNotice")}
+        {linkToVacancy
+          ? t("publish.vacancyNotice")
+          : t("publish.versionNotice")}
       </p>
     </div>
   )

@@ -25,6 +25,13 @@ import { unwrapListArray } from "@/lib/api/query-paging";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { buildRecruiterStagePutPayload } from "@/lib/recruiterStagePayload";
 import {
+  applyEvaluationStageToggleLocal,
+  canEnableEvaluationStage,
+  isEvaluationPipelineStage,
+  readIsEvaluationStageFromApi,
+} from "@/lib/recruiter/evaluation-stage";
+import {
+  applyHiredStageToggleLocal,
   applyInterviewStageToggleLocal,
   canEnableFinalOrHiredStage,
   canEnableInterviewStage,
@@ -62,6 +69,7 @@ const mapStageFromApi = (item, index = 0) => {
     final: Boolean(item.final ?? item.Final),
     isHiredStage: Boolean(item.isHiredStage ?? item.is_hired_stage),
     isInterviewStage: readIsInterviewStageFromApi(item),
+    isEvaluationStage: readIsEvaluationStageFromApi(item),
     triggersNotification: Boolean(item.triggersNotification),
     notificationTemplateId: item.notificationTemplateId ?? null,
   };
@@ -309,6 +317,62 @@ const InterviewStageSwitch = ({ stage, onToggle, disabled, isUpdating, tStages }
   );
 };
 
+const EvaluationStageSwitch = ({ stage, onToggle, disabled, isUpdating, tStages }) => {
+  const isOn = Boolean(stage.isEvaluationStage);
+  const handleClick = () => {
+    if (disabled || isUpdating) return;
+    onToggle(stage, !isOn);
+  };
+  const handleKeyDown = (e) => {
+    if (disabled || isUpdating) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    onToggle(stage, !isOn);
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isOn}
+        aria-label={
+          isOn
+            ? tStages("switches.evaluationActive", { name: stage.name })
+            : tStages("switches.markEvaluation", { name: stage.name })
+        }
+        disabled={disabled || isUpdating}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        className={`relative inline-flex h-5 w-10 shrink-0 items-center rounded-full transition-[background-color,box-shadow,border-color,opacity] duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple/35 focus-visible:ring-offset-2 disabled:cursor-not-allowed ${
+          isUpdating ? "opacity-60" : "opacity-100"
+        } ${
+          isOn
+            ? "bg-vo-purple shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)]"
+            : "border border-slate-300/80 bg-slate-100 shadow-[inset_0_1px_1px_rgba(15,23,42,0.06)]"
+        }`}
+      >
+        <span
+          className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-background transition-[transform,box-shadow] duration-200 ease-out ${
+            isOn
+              ? "translate-x-5 shadow-[0_1px_3px_rgba(15,23,42,0.18)]"
+              : "translate-x-0.5 shadow-[0_1px_2px_rgba(15,23,42,0.12)] ring-1 ring-slate-300/40"
+          }`}
+          aria-hidden
+        />
+      </button>
+      {isUpdating && (
+        <div className="absolute -right-6 top-1/2 -translate-y-1/2">
+          <div
+            className="h-3 w-3 animate-spin rounded-full border-2 border-vo-purple border-t-transparent"
+            aria-hidden
+          />
+        </div>
+      )}
+    </div>
+  );
+};
+
 export default function EtapasPage() {
   const tStages = useTranslations("AdminPortal.stages");
   const tCommon = useTranslations("Common");
@@ -326,10 +390,12 @@ export default function EtapasPage() {
   const [finalStageSwitchLoading, setFinalStageSwitchLoading] = useState(false);
   const [hiredStageSwitchLoading, setHiredStageSwitchLoading] = useState(false);
   const [interviewStageSwitchLoading, setInterviewStageSwitchLoading] = useState(false);
+  const [evaluationStageSwitchLoading, setEvaluationStageSwitchLoading] = useState(false);
   const [updatingDefaultStageId, setUpdatingDefaultStageId] = useState(null);
   const [updatingFinalStageId, setUpdatingFinalStageId] = useState(null);
   const [updatingHiredStageId, setUpdatingHiredStageId] = useState(null);
   const [updatingInterviewStageId, setUpdatingInterviewStageId] = useState(null);
+  const [updatingEvaluationStageId, setUpdatingEvaluationStageId] = useState(null);
   const [snackbar, setSnackbar] = useState({
     open: false,
     variant: "success",
@@ -474,10 +540,13 @@ export default function EtapasPage() {
   const handleFinalStageToggle = async (targetStage, newValue) => {
     if (finalStageSwitchLoading) return;
     if (newValue && !canEnableFinalOrHiredStage(targetStage)) {
+      const message = isEvaluationPipelineStage(targetStage)
+        ? tStages("errors.finalCannotCombineEvaluation")
+        : tStages("errors.finalCannotCombineInterview");
       setSnackbar({
         open: true,
         variant: "error",
-        message: tStages("errors.finalCannotCombineInterview"),
+        message,
       });
       return;
     }
@@ -535,40 +604,57 @@ export default function EtapasPage() {
   const handleHiredStageToggle = async (targetStage, newValue) => {
     if (hiredStageSwitchLoading) return;
     if (newValue && !canEnableFinalOrHiredStage(targetStage)) {
+      const message = isEvaluationPipelineStage(targetStage)
+        ? tStages("errors.hiredCannotCombineEvaluation")
+        : tStages("errors.hiredCannotCombineInterview");
       setSnackbar({
         open: true,
         variant: "error",
-        message: tStages("errors.hiredCannotCombineInterview"),
+        message,
       });
       return;
     }
     const stageId = String(targetStage.id);
-    
-    // Actualización optimista: actualizar el estado local inmediatamente
+    const previouslyHiredIds = newValue
+      ? stages
+          .filter(
+            (s) =>
+              Boolean(s.isHiredStage) && String(s.id) !== stageId
+          )
+          .map((s) => String(s.id))
+      : [];
+
     setStages((prevStages) =>
-      prevStages.map((s) =>
-        String(s.id) === stageId ? { ...s, isHiredStage: newValue } : s
-      )
+      applyHiredStageToggleLocal(prevStages, stageId, newValue)
     );
-    
+
     setUpdatingHiredStageId(stageId);
     setHiredStageSwitchLoading(true);
 
     try {
-      // Usar el endpoint PATCH específico para isHiredStage
+      if (newValue) {
+        for (const previousId of previouslyHiredIds) {
+          await apiClient.patch(`${stagesUrl(previousId)}/hired-stage`, {
+            isHiredStage: false,
+          });
+        }
+      }
+
       const updatedStage = await apiClient.patch(
         `${stagesUrl(stageId)}/hired-stage`,
         { isHiredStage: newValue }
       );
 
-      // Actualizar con la respuesta del backend
       setStages((prevStages) =>
-        prevStages.map((s) =>
-          String(s.id) === stageId ? mapStageFromApi(updatedStage) : s
+        applyHiredStageToggleLocal(
+          prevStages.map((s) =>
+            String(s.id) === stageId ? mapStageFromApi(updatedStage) : s
+          ),
+          stageId,
+          newValue
         )
       );
 
-      // Pequeño delay para una transición más suave
       await new Promise((resolve) => setTimeout(resolve, 300));
 
       setSnackbar({
@@ -579,25 +665,18 @@ export default function EtapasPage() {
           : tStages("toasts.hiredUnmarked"),
       });
     } catch (err) {
-      // Revertir el cambio optimista en caso de error
-      setStages((prevStages) =>
-        prevStages.map((s) =>
-          String(s.id) === stageId ? { ...s, isHiredStage: !newValue } : s
-        )
-      );
-      
-      // Manejar errores específicos
+      await fetchStages();
+
       let errorMessage = tStages("errors.hiredUpdateFailed");
-      
+
       if (err?.status === 403 || err?.response?.status === 403) {
         errorMessage = tStages("errors.forbidden");
       } else if (err?.status === 404 || err?.response?.status === 404) {
         errorMessage = tStages("errors.notFound");
-        setTimeout(() => fetchStages(), 1000);
       } else if (getApiErrorMessage(err)) {
         errorMessage = getApiErrorMessage(err);
       }
-      
+
       setSnackbar({
         open: true,
         variant: "error",
@@ -612,9 +691,12 @@ export default function EtapasPage() {
   const handleInterviewStageToggle = async (targetStage, newValue) => {
     if (interviewStageSwitchLoading) return;
     if (newValue && !canEnableInterviewStage(targetStage)) {
-      const message = targetStage.isHiredStage
-        ? tStages("errors.interviewCannotCombineHired")
-        : tStages("errors.interviewCannotCombineFinal");
+      let message = tStages("errors.interviewCannotCombineFinal");
+      if (isEvaluationPipelineStage(targetStage)) {
+        message = tStages("errors.interviewCannotCombineEvaluation");
+      } else if (targetStage.isHiredStage) {
+        message = tStages("errors.interviewCannotCombineHired");
+      }
       setSnackbar({
         open: true,
         variant: "error",
@@ -695,6 +777,98 @@ export default function EtapasPage() {
     } finally {
       setUpdatingInterviewStageId(null);
       setInterviewStageSwitchLoading(false);
+    }
+  };
+
+  const handleEvaluationStageToggle = async (targetStage, newValue) => {
+    if (evaluationStageSwitchLoading) return;
+    if (newValue && !canEnableEvaluationStage(targetStage)) {
+      let message = tStages("errors.evaluationCannotCombineFinal");
+      if (isInterviewPipelineStage(targetStage)) {
+        message = tStages("errors.evaluationCannotCombineInterview");
+      } else if (targetStage.isHiredStage) {
+        message = tStages("errors.evaluationCannotCombineHired");
+      }
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message,
+      });
+      return;
+    }
+
+    const stageId = String(targetStage.id);
+    const previousEvaluationId = stages.find((s) =>
+      isEvaluationPipelineStage(s)
+    )?.id;
+
+    setStages((prevStages) =>
+      applyEvaluationStageToggleLocal(prevStages, stageId, newValue)
+    );
+
+    setUpdatingEvaluationStageId(stageId);
+    setEvaluationStageSwitchLoading(true);
+
+    try {
+      const updatedStage = await apiClient.patch(
+        `${stagesUrl(stageId)}/evaluation-stage`,
+        { isEvaluationStage: newValue }
+      );
+
+      setStages((prevStages) =>
+        applyEvaluationStageToggleLocal(
+          prevStages.map((s) =>
+            String(s.id) === stageId ? mapStageFromApi(updatedStage) : s
+          ),
+          stageId,
+          newValue
+        )
+      );
+
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      setSnackbar({
+        open: true,
+        variant: "success",
+        message: newValue
+          ? tStages("toasts.evaluationMarked")
+          : tStages("toasts.evaluationUnmarked"),
+      });
+    } catch (err) {
+      setStages((prevStages) =>
+        prevStages.map((s) => {
+          if (String(s.id) === stageId) {
+            return { ...s, isEvaluationStage: !newValue };
+          }
+          if (
+            newValue &&
+            previousEvaluationId &&
+            String(s.id) === String(previousEvaluationId)
+          ) {
+            return { ...s, isEvaluationStage: true };
+          }
+          return s;
+        })
+      );
+
+      let errorMessage = tStages("errors.evaluationUpdateFailed");
+      if (err?.status === 403 || err?.response?.status === 403) {
+        errorMessage = tStages("errors.forbidden");
+      } else if (err?.status === 404 || err?.response?.status === 404) {
+        errorMessage = tStages("errors.notFound");
+        setTimeout(() => fetchStages(), 1000);
+      } else if (getApiErrorMessage(err)) {
+        errorMessage = getApiErrorMessage(err);
+      }
+
+      setSnackbar({
+        open: true,
+        variant: "error",
+        message: errorMessage,
+      });
+    } finally {
+      setUpdatingEvaluationStageId(null);
+      setEvaluationStageSwitchLoading(false);
     }
   };
 
@@ -826,19 +1000,31 @@ export default function EtapasPage() {
     onFinalToggle: handleFinalStageToggle,
     onHiredToggle: handleHiredStageToggle,
     onInterviewToggle: handleInterviewStageToggle,
+    onEvaluationToggle: handleEvaluationStageToggle,
     defaultSwitchDisabled: reorderLoading || deleteLoading,
     defaultSwitchUpdating: updatingDefaultStageId === String(stage.id),
     finalSwitchDisabled:
-      reorderLoading || deleteLoading || isInterviewPipelineStage(stage),
+      reorderLoading ||
+      deleteLoading ||
+      isInterviewPipelineStage(stage) ||
+      isEvaluationPipelineStage(stage),
     finalSwitchUpdating: updatingFinalStageId === String(stage.id),
     hiredSwitchDisabled:
-      reorderLoading || deleteLoading || isInterviewPipelineStage(stage),
+      reorderLoading ||
+      deleteLoading ||
+      isInterviewPipelineStage(stage) ||
+      isEvaluationPipelineStage(stage),
     hiredSwitchUpdating: updatingHiredStageId === String(stage.id),
     interviewSwitchDisabled:
       reorderLoading ||
       deleteLoading ||
       (!isInterviewPipelineStage(stage) && !canEnableInterviewStage(stage)),
     interviewSwitchUpdating: updatingInterviewStageId === String(stage.id),
+    evaluationSwitchDisabled:
+      reorderLoading ||
+      deleteLoading ||
+      (!isEvaluationPipelineStage(stage) && !canEnableEvaluationStage(stage)),
+    evaluationSwitchUpdating: updatingEvaluationStageId === String(stage.id),
   }));
 
   return (
@@ -912,6 +1098,7 @@ export default function EtapasPage() {
                         Final: FinalStageSwitch,
                         Hired: HiredStageSwitch,
                         Interview: InterviewStageSwitch,
+                        Evaluation: EvaluationStageSwitch,
                       }}
                     />
                     </div>

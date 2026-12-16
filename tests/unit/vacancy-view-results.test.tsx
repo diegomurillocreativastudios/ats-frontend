@@ -46,6 +46,7 @@ function listItem(
     stateCode: null,
     isActive: true,
     isPublished: true,
+    isPendingActivation: false,
     logoSrc: null,
     ...overrides,
   }

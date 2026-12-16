@@ -73,12 +73,27 @@ describe("RRHHSidebar", () => {
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "/portal-rrhh",
       "/portal-rrhh/candidatos",
+      "/portal-rrhh/candidatos/restringidos",
       "/portal-rrhh/vacantes",
       "/portal-rrhh/entrevistas",
+      "/portal-rrhh/pruebas",
       "/portal-rrhh/reportes",
       "/portal-rrhh/configuracion",
     ])
     expect(links[links.length - 1]).toHaveTextContent("Configuración")
+  })
+
+  it("marca Pruebas como página actual en /portal-rrhh/pruebas", () => {
+    usePathnameMock.mockReturnValue("/portal-rrhh/pruebas")
+    renderSidebar()
+
+    expect(screen.getByRole("link", { name: "Pruebas" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    )
+    expect(screen.getByRole("link", { name: "Inicio" })).not.toHaveAttribute(
+      "aria-current",
+    )
   })
 
   it("muestra el nombre capitalizado, el rol localizado y permite cerrar sesión", () => {

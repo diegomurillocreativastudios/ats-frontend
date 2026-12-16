@@ -21,8 +21,27 @@ describe("normalizeCandidateApplicationByVacancy", () => {
       hasApplied: true,
       applicationId: "app-1",
       statusLabel: "Active",
+      statusKey: null,
       currentStageId: "stage-1",
       currentStageName: "Screening",
     })
+  })
+
+  it("maps statusKey (camelCase o PascalCase) e ignora valores desconocidos", () => {
+    expect(
+      normalizeCandidateApplicationByVacancy({
+        hasApplied: true,
+        statusLabel: "Concluido",
+        statusKey: "Withdrawn",
+      }).statusKey
+    ).toBe("Withdrawn")
+    expect(
+      normalizeCandidateApplicationByVacancy({ HasApplied: true, StatusKey: "Closed" })
+        .statusKey
+    ).toBe("Closed")
+    expect(
+      normalizeCandidateApplicationByVacancy({ hasApplied: true, statusKey: "Raro" })
+        .statusKey
+    ).toBeNull()
   })
 })

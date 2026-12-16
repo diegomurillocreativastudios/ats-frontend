@@ -38,5 +38,17 @@ describe("isPublicPath", () => {
   it("allows crawler files without auth", () => {
     expect(isPublicPath("/robots.txt")).toBe(true)
     expect(isPublicPath("/sitemap.xml")).toBe(true)
+    expect(isPublicPath("/manifest.webmanifest")).toBe(true)
+    expect(isPublicPath("/icon.svg")).toBe(true)
+    expect(isPublicPath("/apple-icon.png")).toBe(true)
+    expect(isPublicPath("/apple-touch-icon.png")).toBe(true)
+  })
+  it("allows the anonymous assessment take link without auth", () => {
+    expect(isPublicPath("/assessments/take/abc123")).toBe(true)
+  })
+
+  it("keeps the authenticated candidate assessment routes protected", () => {
+    expect(isPublicPath("/evaluacion/some-id")).toBe(false)
+    expect(isPublicPath("/portal-candidato/evaluaciones/some-id")).toBe(false)
   })
 })

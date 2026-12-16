@@ -353,17 +353,19 @@ export default function AgregarCandidatoModal({
       const items: DocumentBatchItem[] = [
         {
           id: "self-cv",
-          file: cvFile,
+          file: cvResult.file,
           role: "cv",
           reviewStatus: cvResult.valid ? "valid" : "invalid",
           reason: cvResult.reason,
+          contentSha256: cvResult.contentSha256,
         },
         {
           id: "self-identity",
-          file: identityFile,
+          file: identityResult.file,
           role: "identity",
           reviewStatus: identityResult.valid ? "valid" : "invalid",
           reason: identityResult.reason,
+          contentSha256: identityResult.contentSha256,
         },
       ];
       return items;
@@ -700,7 +702,7 @@ export default function AgregarCandidatoModal({
         item.id === id
           ? {
               ...item,
-              file,
+              file: result.file,
               reviewStatus: result.valid ? "valid" : "invalid",
               reason: result.reason,
               processStatus: undefined,
@@ -1175,7 +1177,7 @@ export default function AgregarCandidatoModal({
               aria-live="polite"
               aria-label={t("processingPanelAria")}
             >
-              <AiDisclosureBadge className="w-full justify-center py-1.5" />
+              <AiDisclosureBadge />
               <AiDisclosurePillProgress
                 key={aiProcessingBar.cycleKey}
                 percent={null}

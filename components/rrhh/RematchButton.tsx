@@ -16,6 +16,7 @@ export default function RematchButton({
   onSnackbar,
   variant = "default",
   disabled = false,
+  closedReason = undefined,
 }) {
   const t = useTranslations("RecruiterPortal.vacancies.rematch");
   const [loading, setLoading] = useState(false);
@@ -32,7 +33,7 @@ export default function RematchButton({
   const handleRematch = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (disabled) return;
+    if (disabled || closedReason) return;
 
     setLoading(true);
     setStatus("loading");
@@ -55,6 +56,8 @@ export default function RematchButton({
       console.error("Rematch failed:", err);
       setIsDismissedAfterSuccess(false);
       const msg = err?.message || t("toastError");
+      // 409: the vacancy was closed elsewhere; refresh so the UI shows it as closed.
+      if (err?.status === 409 && onSuccess) onSuccess();
       if (onSnackbar) {
         setStatus("idle");
         onSnackbar(msg, "error");
@@ -94,10 +97,10 @@ export default function RematchButton({
     );
   }
 
-  const baseClasses = "inline-flex items-center justify-center gap-2 rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed";
+  const baseClasses = "inline-flex items-center justify-center gap-2 rounded-md transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:cursor-not-allowed";
   
   // Highlighting style if needsRematch is true
-  const activeStyle = needsRematch
+  const activeStyle = needsRematch && !closedReason
     ? "bg-amber-100 text-amber-700 border border-amber-200 hover:bg-amber-200 focus:ring-amber-500"
     : "bg-background text-foreground border border-border hover:bg-muted focus:ring-vo-purple";
 
@@ -109,9 +112,11 @@ export default function RematchButton({
       type="button"
       onClick={handleRematch}
       disabled={loading || disabled}
+      aria-disabled={closedReason ? true : undefined}
+      aria-description={closedReason}
       className={isListVariant ? listClasses : detailClasses}
       aria-label={t("ariaLabel")}
-      title={needsRematch ? t("titleNeedsRematch") : t("titleDefault")}
+      title={closedReason ?? (needsRematch ? t("titleNeedsRematch") : t("titleDefault"))}
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

@@ -1,5 +1,10 @@
 "use client"
 
+import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton"
+import {
+  buildReportExportParams,
+  getReportExportEndpoint,
+} from "@/lib/export/report-export-config"
 import {
   useCallback,
   useEffect,
@@ -592,6 +597,11 @@ export function ReportDataViewClient({
       : "—"
 
   const emptyMessage = resolveReportEmptyMessage(catalogItem.reportKey)
+  const exportEndpoint = getReportExportEndpoint(catalogItem.reportKey)
+  const exportParams = useMemo(
+    () => buildReportExportParams(catalogItem.reportKey, appliedFilters),
+    [appliedFilters, catalogItem.reportKey]
+  )
   const hasFilters = catalogFilters.length > 0
   const hasRows = (response?.rows?.length ?? 0) > 0
   const hasActiveFilters = hasActiveReportFilterValues(appliedFilters)
@@ -618,6 +628,13 @@ export function ReportDataViewClient({
                 <span className="inline-flex items-center rounded-full border border-border bg-muted/40 px-2.5 py-0.5 font-sans text-xs font-medium text-muted-foreground">
                   {t("rows")} {totalCountLabel}
                 </span>
+                {exportEndpoint ? (
+                  <ExportXlsxButton
+                    endpoint={exportEndpoint}
+                    params={exportParams}
+                    disabled={loading}
+                  />
+                ) : null}
                 {usesSchemaPipeline && (linkedTemplateId || template) ? (
                   <button
                     type="button"

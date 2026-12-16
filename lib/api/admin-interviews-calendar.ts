@@ -1,5 +1,9 @@
 import { apiClient } from "@/lib/api"
 import {
+  readCandidateRestrictionSummary,
+  type CandidateRestrictionSummary,
+} from "@/lib/api/candidate-restrictions"
+import {
   getInterviewHttpErrorMessage,
   normalizeInterview,
   type InterviewStatus,
@@ -10,6 +14,8 @@ export interface AdminCalendarCandidate {
   profileId: string
   name: string
   email: string | null
+  /** CA-26 / CA-44: restricción activa del candidato, si la tiene. */
+  restriction?: CandidateRestrictionSummary | null
 }
 
 export interface AdminCalendarVacancy {
@@ -211,6 +217,9 @@ export function normalizeAdminCalendarEvent(raw: unknown): AdminCalendarEvent | 
     email:
       candidateFromNested.email ??
       pickString(r, ["candidateEmail", "candidate_email"]),
+    restriction: readCandidateRestrictionSummary(
+      (asRecord(candidateRaw) ?? {}).restriction ?? (asRecord(candidateRaw) ?? {}).Restriction
+    ),
   }
 
   const vacancyRaw = r.vacancy ?? r.Vacancy
@@ -376,6 +385,10 @@ export interface RecruiterVacancyOption {
   id: string
   title: string
   companyId: string | null
+  companyName?: string | null
+  departmentName?: string | null
+  publicCode?: string | null
+  status?: string | null
 }
 
 export async function fetchRecruiterVacancyOptions(): Promise<RecruiterVacancyOption[]> {
@@ -387,7 +400,11 @@ export async function fetchRecruiterVacancyOptions(): Promise<RecruiterVacancyOp
     const id = pickString(o, ["id", "uuid"]) ?? String(i)
     const title = pickString(o, ["title", "name", "jobTitle"]) ?? "—"
     const companyId = pickString(o, ["companyId", "company_id"]) ?? null
-    out.push({ id, title, companyId })
+    const companyName = pickString(o, ["companyName", "company_name", "clientName"]) ?? null
+    const departmentName = pickString(o, ["departmentName", "department_name", "department", "area"]) ?? null
+    const publicCode = pickString(o, ["publicCode", "public_code", "code"]) ?? null
+    const status = pickString(o, ["status", "vacancyStatus", "lifecycleStatus"]) ?? null
+    out.push({ id, title, companyId, companyName, departmentName, publicCode, status })
   })
   return out
 }

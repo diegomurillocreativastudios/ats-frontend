@@ -23,6 +23,8 @@ export interface HeroHeaderSection {
   title: string
   description?: string
   meta?: ReportMetaItem[]
+  /** Ruta del contexto con la URL del logo (opcional; p. ej. "logoUrl"). */
+  logoBinding?: string
 }
 
 export interface ReportMetaItem {
@@ -67,6 +69,27 @@ export interface TableColumn {
   binding: string
   align?: "left" | "center" | "right"
   width?: string
+}
+
+/**
+ * Un bloque por elemento de `groupsBinding` (p. ej. módulo con su total) y,
+ * debajo, una tabla con `rowsBinding` resuelto relativo al grupo.
+ */
+export interface GroupedTableSection {
+  type: "groupedTable"
+  title: string
+  groupsBinding: string
+  /** Plantilla con `{{...}}` resuelta contra el grupo (p. ej. "{{label}}"). */
+  groupTitle: string
+  /** Texto a la derecha del título del grupo (p. ej. "{{estimatedCost}}"). */
+  groupTotal?: string
+  /** Línea opcional bajo el título (p. ej. "{{totalCalls}} llamadas"). */
+  groupSubtitle?: string
+  /** Texto opcional bajo la tabla (p. ej. "{{truncatedNote}}"). */
+  groupFooter?: string
+  rowsBinding: string
+  columns: TableColumn[]
+  emptyText?: string
 }
 
 export interface VacancyCardsSection {
@@ -120,6 +143,7 @@ export type ReportSection =
   | KpiGridSection
   | FindingsSection
   | TableSection
+  | GroupedTableSection
   | VacancyCardsSection
   | PageBreakSection
   | SectionTitleSection

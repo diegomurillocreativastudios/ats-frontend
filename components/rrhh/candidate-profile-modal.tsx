@@ -41,6 +41,8 @@ import {
   type ObservationRow,
 } from "@/lib/vacancies/present-requirement-observations"
 import { readRecruiterGuide } from "@/lib/vacancies/recruiter-guide"
+import { HiredCandidateBadge } from "@/components/rrhh/hired-candidate-badge"
+import { readCandidateHired } from "@/lib/rrhh/candidate-hired"
 import { RecruiterGuideSection } from "@/components/rrhh/recruiter-guide-section"
 import { getApplicantPrimaryScore01 } from "@/lib/rrhh/vacancy-pipeline-stats"
 import {
@@ -523,7 +525,10 @@ export function CandidateProfileModal({
               {initials}
             </div>
             <div className="flex flex-col gap-0.5">
-              <h2 className="font-sans text-lg font-semibold text-slate-900">{displayName}</h2>
+              <h2 className="flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-lg font-semibold text-slate-900">
+                {displayName}
+                <HiredCandidateBadge hired={readCandidateHired(match)} />
+              </h2>
               <div className="flex flex-wrap gap-x-4 gap-y-1 font-sans text-sm text-slate-600">
                 {email != null && (
                   <span className="flex min-w-0 max-w-full items-center gap-1.5">

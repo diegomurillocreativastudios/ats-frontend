@@ -35,17 +35,16 @@ describe("isPortalPruebasEnabled", () => {
 })
 
 describe("isPortalPruebasPath", () => {
-  it("reconoce /portal-pruebas y /pruebas con subrutas", () => {
+  it("reconoce /portal-pruebas con subrutas", () => {
     expect(isPortalPruebasPath("/portal-pruebas")).toBe(true)
     expect(isPortalPruebasPath("/portal-pruebas/evaluaciones")).toBe(true)
-    expect(isPortalPruebasPath("/pruebas")).toBe(true)
-    expect(isPortalPruebasPath("/pruebas/demo")).toBe(true)
   })
 
   it("no confunde otras rutas", () => {
     expect(isPortalPruebasPath("/portal-rrhh")).toBe(false)
     expect(isPortalPruebasPath("/portal-pruebass")).toBe(false)
-    expect(isPortalPruebasPath("/pruebass")).toBe(false)
+    expect(isPortalPruebasPath("/pruebas")).toBe(false)
+    expect(isPortalPruebasPath("/pruebas/demo")).toBe(false)
     expect(isPortalPruebasPath("/seleccion-portal")).toBe(false)
   })
 })
