@@ -39,6 +39,8 @@ export interface CandidatePortalActivity {
   detailLine: string
   statusLabel: string
   statusTone: string
+  /** ISO 8601 UTC; present on interview activities when the API exposes it. */
+  scheduledAtUtc?: string | null
 }
 
 export interface CandidatePortalDashboard {

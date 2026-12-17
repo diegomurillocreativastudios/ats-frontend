@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import { ClipboardList, Calendar, CalendarX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CandidatePortalActivity } from "@/lib/candidate-dashboard";
+import { formatInterviewLocalDateTime } from "@/lib/interview-datetime";
 
 const INTERVIEWS_HREF = "/portal-candidato/entrevistas";
 
@@ -27,14 +29,28 @@ function activityStatusClass(tone: string) {
   return "bg-amber-50 text-amber-700 border border-amber-200";
 }
 
+function activityDetailLine(
+  act: CandidatePortalActivity,
+  isClient: boolean
+): string {
+  if (act.kind === "interview" && act.scheduledAtUtc?.trim()) {
+    return isClient
+      ? formatInterviewLocalDateTime(act.scheduledAtUtc)
+      : "—";
+  }
+  return act.detailLine;
+}
+
 function ActivityRowContent({
   act,
   Icon,
   styles,
+  isClient,
 }: {
   act: CandidatePortalActivity;
   Icon: typeof Calendar;
   styles: { iconBg: string; iconColor: string };
+  isClient: boolean;
 }) {
   return (
     <>
@@ -48,7 +64,7 @@ function ActivityRowContent({
           {act.title}
         </p>
         <p className="mt-1 font-sans text-xs text-muted-foreground">
-          {act.detailLine}
+          {activityDetailLine(act, isClient)}
         </p>
       </div>
       <span
@@ -68,6 +84,11 @@ export default function NextActivitiesCard({
   loading?: boolean;
 }) {
   const t = useTranslations("CandidatePortal.activities");
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   return (
     <div className="rounded-lg border border-border bg-card p-6">
       <div className="mb-6 flex items-center justify-between">
@@ -111,7 +132,12 @@ export default function NextActivitiesCard({
             const Icon = getActivityIcon(act.kind);
             const styles = getActivityIconStyles(act.kind);
             const content = (
-              <ActivityRowContent act={act} Icon={Icon} styles={styles} />
+              <ActivityRowContent
+                act={act}
+                Icon={Icon}
+                styles={styles}
+                isClient={isClient}
+              />
             );
 
             if (act.kind === "interview") {

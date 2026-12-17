@@ -8,6 +8,7 @@ import MyPostulationsCard from "@/components/candidato/MyPostulationsCard"
 import ProcessTrackingCard from "@/components/candidato/ProcessTrackingCard"
 import CandidatePortalHome from "@/components/candidato/candidate-portal-home"
 import CandidateInterviewsContent from "@/components/candidato/CandidateInterviewsContent"
+import { formatInterviewLocalDateTime } from "@/lib/interview-datetime"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
@@ -100,6 +101,10 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
   })
 
   it("enlaza actividades de tipo interview a /portal-candidato/entrevistas", () => {
+    const scheduledAtUtc = "2026-10-14T15:00:00.000Z"
+    const localDetail = formatInterviewLocalDateTime(scheduledAtUtc)
+    const legacyDetailLine = "Programada: 14 oct 2026 15:00 (UTC)"
+
     renderWithIntl(
       <NextActivitiesCard
         activities={[
@@ -107,9 +112,10 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
             id: "act-1",
             kind: "interview",
             title: "Entrevista — Desarrollador .NET",
-            detailLine: "Programada: 14 oct 2026 15:00 (UTC)",
+            detailLine: legacyDetailLine,
             statusLabel: "Programada",
             statusTone: "confirmed",
+            scheduledAtUtc,
           },
           {
             id: "act-2",
@@ -128,8 +134,37 @@ describe("NextActivitiesCard i18n (Etapa 5B)", () => {
     const interviewLink = screen.getByRole("link", { name: "Ver entrevistas" })
     expect(interviewLink).toHaveAttribute("href", "/portal-candidato/entrevistas")
     expect(interviewLink).toHaveTextContent("Entrevista — Desarrollador .NET")
+    expect(interviewLink).toHaveTextContent(localDetail)
+    expect(interviewLink).toHaveTextContent("Programada")
+    expect(interviewLink).not.toHaveTextContent("15:00 (UTC)")
+    expect(interviewLink).not.toHaveTextContent(legacyDetailLine)
 
     expect(screen.getByText("Evaluación técnica").closest("a")).toBeNull()
+    expect(screen.getAllByText("Pendiente")).toHaveLength(2)
+  })
+
+  it("muestra detailLine cuando la entrevista no trae scheduledAtUtc", () => {
+    const legacyDetailLine = "Programada: 14 oct 2026 15:00 (UTC)"
+
+    renderWithIntl(
+      <NextActivitiesCard
+        activities={[
+          {
+            id: "act-legacy",
+            kind: "interview",
+            title: "Entrevista — Legacy API",
+            detailLine: legacyDetailLine,
+            statusLabel: "Programada",
+            statusTone: "confirmed",
+          },
+        ]}
+        loading={false}
+      />,
+      "es",
+    )
+
+    const interviewLink = screen.getByRole("link", { name: "Ver entrevistas" })
+    expect(interviewLink).toHaveTextContent(legacyDetailLine)
   })
 })
 
