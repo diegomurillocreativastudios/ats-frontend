@@ -2342,10 +2342,11 @@
         "navLabel": "Wizard steps",
         "progress": "Step {step} of {total}: {label}",
         "context": "Context",
-        "configuration": "Settings",
+        "configuration": "Competencies",
         "summary": "Summary",
         "review": "Review",
-        "application": "Send"
+        "application": "Send",
+        "difficulty": "Difficulty"
       },
       "source": {
         "title": "From the vacancy",
@@ -2381,20 +2382,14 @@
       },
       "configuration": {
         "heading": "What should the assessment measure?",
-        "lead": "Choose the competencies and how much each one weighs. Everything else has recommended values.",
+        "lead": "Pick the competencies and how much each one weighs. Moving one weight adjusts the others so they add up to 100 %.",
         "competencies": "Competencies and weight",
         "competencyName": "Competency {index}",
         "weightOf": "Weight of {name}",
         "fromRequirements": "from the requirements",
         "removeCompetency": "Remove {name}",
         "addCompetency": "Add competency",
-        "totalOk": "Total 100 %",
-        "totalBad": "Total {total} %. Must add up to 100 %.",
-        "customizeDifficulty": "Customize difficulty for {name}",
-        "inheritsGlobalDifficulty": "Inherits global ({difficulty})",
         "difficultyMixLabel": "Difficulty for {name}",
-        "difficultyMixBad": "Total {total} %. Must add up to 100 %.",
-        "useGlobalDifficulty": "Use global",
         "difficultyLevelOf": "{level} percentage for {name}",
         "questionTypes": "Question types",
         "questionCount": "Number of questions",
@@ -2412,7 +2407,15 @@
         "instructionsHint": "Shown to the candidate before starting.",
         "generationNotes": "Guidance for writing the questions (optional)",
         "generationNotesHint": "Which topics or angles to prioritize. Only used to generate the questions; the candidate never sees it.",
-        "minimumQuestions": "Use at least {count}: one per competency."
+        "minimumQuestions": "Use at least {count}: one per competency.",
+        "competenciesHint": "More weight = more questions on that competency and more value in the final score.",
+        "splitEvenly": "Split evenly",
+        "difficultyShort": "Difficulty:",
+        "difficultyGlobal": "Same as overall ({difficulty})",
+        "difficultyCustom": "Mix",
+        "difficultyCustomHint": "Share of this competency's questions at each level.",
+        "weightValue": "{weight} %, about {questions} questions",
+        "questionsApprox": "{count, plural, one {≈ # question} other {≈ # questions}}"
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2521,6 +2524,19 @@
         "generationNotes": "Guidance can't be longer than 1000 characters.",
         "competencyDifficultyMix": "Each difficulty mix must use percentages between 0 and 100 adding up to 100%.",
         "autoAssignStageId": "The stage selected for automatic sending is not valid. Choose another one."
+      },
+      "difficultyStep": {
+        "heading": "How hard should it be?",
+        "lead": "Pick one level for the whole assessment. If a competency needs a different level, change only that one.",
+        "global": "Overall difficulty",
+        "globalHint": "Applies to every competency left on “Same as overall”.",
+        "levelHint": {
+          "Easy": "Concepts and basic use",
+          "Medium": "Common practical cases",
+          "Hard": "Complex problems and judgment"
+        },
+        "perCompetency": "Per-competency adjustment (optional)",
+        "perCompetencyHint": "With “Mix” you split the questions across levels with the sliders; they always add up to 100 %."
       }
     },
     "durationEstimate": {

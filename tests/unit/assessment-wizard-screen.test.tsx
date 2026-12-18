@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react"
+import { act, within, fireEvent, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { AssessmentWizardScreen } from "@/components/pruebas/wizard/assessment-wizard-screen"
@@ -205,15 +205,19 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
     expect(screen.queryByText("Seniority must be Junior, Mid or Senior.")).not.toBeInTheDocument()
   })
 
-  it("CAF5_WeightTotalIsShownLiveAndFlaggedWhenNot100", async () => {
+  it("CAF5_WeightsUseSlidersAndAlwaysAddUpTo100", async () => {
     mocked.getWizardDraft.mockResolvedValue(draft({ currentStep: 2 }))
     renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
 
-    expect(await screen.findByText(/suman 100 %/i)).toBeInTheDocument()
+    const sliders = (await screen.findAllByLabelText(/peso de/i)) as HTMLInputElement[]
+    expect(sliders.every((slider) => slider.type === "range")).toBe(true)
     expect(screen.getAllByText(/de los requisitos/i).length).toBe(3)
-    const weights = screen.getAllByLabelText(/peso de/i) as HTMLInputElement[]
-    fireEvent.change(weights[0], { target: { value: "10" } })
-    expect(await screen.findByText(/suman \d+ %.*deben sumar 100/i)).toBeInTheDocument()
+
+    fireEvent.change(sliders[0], { target: { value: "60" } })
+    const after = (screen.getAllByLabelText(/peso de/i) as HTMLInputElement[]).map((slider) => Number(slider.value))
+    expect(after[0]).toBe(60)
+    expect(after.reduce((sum, value) => sum + value, 0)).toBe(100)
+    expect(screen.getAllByText(/≈ \d+ preguntas?/i).length).toBe(after.length)
   })
 
   it("CAF6_ChangesAreSavedToServerAfter800ms", async () => {
@@ -532,8 +536,10 @@ describe("AssessmentWizardScreen (ATS-PR-004 FE)", () => {
     )
     renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
 
-    fireEvent.click(await screen.findByRole("button", { name: /siguiente/i }))
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente: dificultad/i }))
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente: resumen/i }))
 
+    // El error pertenece a "Competencias": el asistente vuelve allí para mostrarlo.
     const notes = await screen.findByLabelText(/indicaciones para generar las preguntas/i)
     await waitFor(() => expect(notes).toHaveAttribute("aria-invalid", "true"))
     expect(screen.getByText(/las indicaciones no pueden superar 1000 caracteres/i)).toBeInTheDocument()
@@ -588,29 +594,39 @@ describe("AssessmentWizardScreen (ATS-PR-004 FE)", () => {
     expect(screen.queryByText(/se generaron \d+ de/i)).not.toBeInTheDocument()
   })
 
-  it("PR006_CustomizesCompetencyDifficultyMix_AndBlocksInvalidSum", async () => {
+  it("PR006_CustomizesCompetencyDifficultyMixWithAutoBalancedSliders", async () => {
     mocked.getWizardDraft.mockResolvedValue(stepTwo())
     renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
 
-    const customizeBtn = await screen.findByRole("button", { name: /personalizar dificultad de sql/i })
-    fireEvent.click(customizeBtn)
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente: dificultad/i }))
+    const sqlDifficulty = await screen.findByRole("radiogroup", { name: /dificultad de sql/i })
+    expect(within(sqlDifficulty).getByRole("radio", { name: /como la general/i })).toHaveAttribute("aria-checked", "true")
+    fireEvent.click(within(sqlDifficulty).getByRole("radio", { name: /mezcla/i }))
 
-    const easyInput = screen.getByLabelText(/porcentaje básica de sql/i)
-    const mediumInput = screen.getByLabelText(/porcentaje media de sql/i)
-    const hardInput = screen.getByLabelText(/porcentaje avanzada de sql/i)
-    expect(mediumInput).toHaveValue(100)
+    const levels = () =>
+      [/porcentaje básica de sql/i, /porcentaje media de sql/i, /porcentaje avanzada de sql/i].map(
+        (label) => screen.getByLabelText(label) as HTMLInputElement,
+      )
+    expect(levels().every((slider) => slider.type === "range")).toBe(true)
 
-    fireEvent.change(mediumInput, { target: { value: "30" } })
-    expect(screen.getByText(/suma 30 %\. debe sumar 100 %\./i)).toBeInTheDocument()
+    fireEvent.change(levels()[1], { target: { value: "80" } })
+    const values = levels().map((slider) => Number(slider.value))
+    expect(values[1]).toBe(80)
+    expect(values.reduce((sum, value) => sum + value, 0)).toBe(100)
 
-    fireEvent.click(screen.getByRole("button", { name: /siguiente/i }))
+    fireEvent.click(within(sqlDifficulty).getByRole("radio", { name: /como la general/i }))
+    expect(screen.queryByLabelText(/porcentaje media de sql/i)).not.toBeInTheDocument()
+  })
+
+  it("PR006_BlocksAStoredDifficultyMixThatDoesNotAddUpTo100", async () => {
+    const [first, ...rest] = twoCompetencies
+    mocked.getWizardDraft.mockResolvedValue(
+      stepTwo({ competencies: [{ ...first, difficultyMix: { easyPercent: 0, mediumPercent: 30, hardPercent: 0 } }, ...rest] }),
+    )
+    renderWithIntl(<AssessmentWizardScreen vacancyId="v-1" draftId="d-1" />)
+
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente: dificultad/i }))
+    fireEvent.click(await screen.findByRole("button", { name: /siguiente: resumen/i }))
     expect(mocked.completeWizardStep).not.toHaveBeenCalled()
-
-    fireEvent.change(easyInput, { target: { value: "0" } })
-    fireEvent.change(hardInput, { target: { value: "70" } })
-    await waitFor(() => expect(screen.queryByText(/suma 30 %/i)).not.toBeInTheDocument())
-
-    fireEvent.click(screen.getByRole("button", { name: /usar global/i }))
-    expect(screen.getByRole("button", { name: /personalizar dificultad de sql/i })).toBeInTheDocument()
   })
 })

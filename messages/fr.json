@@ -2345,7 +2345,8 @@
         "configuration": "Settings",
         "summary": "Summary",
         "review": "Review",
-        "application": "Send"
+        "application": "Send",
+        "difficulty": "Difficulté"
       },
       "source": {
         "title": "From the vacancy",
@@ -2388,13 +2389,7 @@
         "fromRequirements": "from the requirements",
         "removeCompetency": "Remove {name}",
         "addCompetency": "Add competency",
-        "totalOk": "Total 100 %",
-        "totalBad": "Total {total} %. Must add up to 100 %.",
-        "customizeDifficulty": "Personnaliser la difficulté pour {name}",
-        "inheritsGlobalDifficulty": "Hérite du global ({difficulty})",
         "difficultyMixLabel": "Difficulté pour {name}",
-        "difficultyMixBad": "Total {total} %. Doit faire 100 %.",
-        "useGlobalDifficulty": "Utiliser global",
         "difficultyLevelOf": "Pourcentage {level} pour {name}",
         "questionTypes": "Question types",
         "questionCount": "Number of questions",
@@ -2412,7 +2407,15 @@
         "instructionsHint": "Shown to the candidate before starting.",
         "generationNotes": "Indications pour rédiger les questions (facultatif)",
         "generationNotesHint": "Les thèmes ou angles à privilégier. Utilisées uniquement pour générer les questions ; le candidat ne les voit pas.",
-        "minimumQuestions": "Mettez au moins {count} : une par compétence."
+        "minimumQuestions": "Mettez au moins {count} : une par compétence.",
+        "competenciesHint": "Plus de poids = plus de questions sur cette compétence et plus de valeur dans la note finale.",
+        "splitEvenly": "Répartir à parts égales",
+        "difficultyShort": "Difficulté :",
+        "difficultyGlobal": "Comme la générale ({difficulty})",
+        "difficultyCustom": "Mix",
+        "difficultyCustomHint": "Quelle part des questions de cette compétence sera de chaque niveau.",
+        "weightValue": "{weight} %, environ {questions} questions",
+        "questionsApprox": "{count, plural, one {≈ # question} other {≈ # questions}}"
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2521,6 +2524,19 @@
         "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères.",
         "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %.",
         "autoAssignStageId": "L'étape choisie pour l'envoi automatique n'est pas valide. Choisissez-en une autre."
+      },
+      "difficultyStep": {
+        "heading": "Quel niveau de difficulté ?",
+        "lead": "Choisissez un niveau pour toute l'évaluation. Si une compétence a besoin d'un autre niveau, changez seulement celle-là.",
+        "global": "Difficulté générale",
+        "globalHint": "S'applique à toutes les compétences laissées sur « Comme la générale ».",
+        "levelHint": {
+          "Easy": "Notions et usage de base",
+          "Medium": "Cas pratiques courants",
+          "Hard": "Problèmes complexes et jugement"
+        },
+        "perCompetency": "Ajustement par compétence (facultatif)",
+        "perCompetencyHint": "Avec « Mix », vous répartissez les questions entre les niveaux avec les curseurs ; le total fait toujours 100 %."
       }
     },
     "durationEstimate": {

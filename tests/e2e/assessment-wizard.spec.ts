@@ -45,7 +45,7 @@ test.describe("Wizard de evaluaciones con IA desde la vacante (ATS-PR-003)", () 
     await loginAsDemoUser(page)
   })
 
-  test("camino feliz: vacante -> Pruebas -> wizard 5 pasos -> publicada", async ({ page }) => {
+  test("camino feliz: vacante -> Pruebas -> wizard -> publicada", async ({ page }) => {
     await page.goto("/portal-rrhh/vacantes")
     const openVacancyCard = page
       .locator("article, li, [data-testid]")
@@ -228,24 +228,33 @@ test.describe("Wizard de evaluaciones con IA desde la vacante (ATS-PR-003)", () 
     if ((await senioritySelect.inputValue()) === "") {
       await senioritySelect.selectOption("Mid")
     }
-    await page.getByRole("button", { name: /siguiente/i }).click()
+    await page.getByRole("button", { name: /^(siguiente|next):/i }).click()
 
-    // Paso 2: Configuración — sin competencias válidas el backend rechaza steps/2/complete
-    // y el UI se queda aquí (vacantes demo a menudo no traen requisitos → sin sugerencias).
+    // Paso 2: Competencias. El peso es un deslizador que siempre suma 100 %.
+    // Con una sola competencia queda en 100 % y el control se deshabilita.
+    // Sin competencias válidas el backend rechaza steps/2/complete.
     await expect(page.getByRole("heading", { name: /qué debe medir|what should the assessment/i })).toBeVisible()
 
     const competencyRows = page.locator("#wizard-competencies li")
-    const weightsOk = page.getByText(/suman 100\s*%|total 100\s*%/i)
-    if ((await competencyRows.count()) === 0 || !(await weightsOk.isVisible().catch(() => false))) {
-      while ((await competencyRows.count()) > 0) {
-        await competencyRows.first().getByRole("button", { name: /quitar|remove/i }).click()
-      }
-      await page.getByRole("button", { name: /agregar competencia|add competency/i }).click()
-      // Role + anchored name: getByLabel(/competencia 1/) also matches weight + remove.
-      await page.getByRole("textbox", { name: /^(competencia|competency) 1$/i }).fill("SQL")
-      await page.getByRole("spinbutton", { name: /^(peso de|weight of) sql$/i }).fill("100")
+    while ((await competencyRows.count()) > 0) {
+      await competencyRows.first().getByRole("button", { name: /quitar|remove/i }).click()
     }
-    await expect(weightsOk).toBeVisible()
+    await page.getByRole("button", { name: /agregar competencia|add competency/i }).click()
+    // Role + anchored name: getByLabel(/competencia 1/) also matches weight + remove.
+    await page.getByRole("textbox", { name: /^(competencia|competency) 1$/i }).fill("SQL")
+    await expect(page.getByRole("slider", { name: /^(peso de|weight of) sql$/i })).toHaveValue("100")
+
+    // Competencias y dificultad comparten el paso 2 del backend: el POST ocurre al salir de dificultad.
+    await page.getByRole("button", { name: /^(siguiente|next):/i }).click()
+    await expect(
+      page.getByRole("heading", { name: /qué tan difícil debe ser|how hard should it be/i }),
+    ).toBeVisible()
+    const medium = page
+      .getByRole("radiogroup", { name: /dificultad general|overall difficulty/i })
+      .getByRole("radio", { name: /^media|^medium/i })
+    if ((await medium.getAttribute("aria-checked")) !== "true") {
+      await medium.click()
+    }
 
     const completeStep2 = page.waitForResponse(
       (response) =>
@@ -253,7 +262,7 @@ test.describe("Wizard de evaluaciones con IA desde la vacante (ATS-PR-003)", () 
         response.request().method() === "POST",
       { timeout: 20_000 },
     )
-    await page.getByRole("button", { name: /siguiente/i }).click()
+    await page.getByRole("button", { name: /^(siguiente|next):/i }).click()
     const step2Response = await completeStep2
     expect(
       step2Response.ok(),

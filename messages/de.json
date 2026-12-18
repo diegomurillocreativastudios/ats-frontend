@@ -2345,7 +2345,8 @@
         "configuration": "Settings",
         "summary": "Summary",
         "review": "Review",
-        "application": "Send"
+        "application": "Send",
+        "difficulty": "Schwierigkeit"
       },
       "source": {
         "title": "From the vacancy",
@@ -2388,13 +2389,7 @@
         "fromRequirements": "from the requirements",
         "removeCompetency": "Remove {name}",
         "addCompetency": "Add competency",
-        "totalOk": "Total 100 %",
-        "totalBad": "Total {total} %. Must add up to 100 %.",
-        "customizeDifficulty": "Schwierigkeit für {name} anpassen",
-        "inheritsGlobalDifficulty": "Erbt global ({difficulty})",
         "difficultyMixLabel": "Schwierigkeit für {name}",
-        "difficultyMixBad": "Summe {total} %. Muss 100 % ergeben.",
-        "useGlobalDifficulty": "Global verwenden",
         "difficultyLevelOf": "{level} Anteil für {name}",
         "questionTypes": "Question types",
         "questionCount": "Number of questions",
@@ -2412,7 +2407,15 @@
         "instructionsHint": "Shown to the candidate before starting.",
         "generationNotes": "Vorgaben für die Fragen (optional)",
         "generationNotesHint": "Welche Themen oder Schwerpunkte Vorrang haben. Nur für die Erstellung der Fragen; Kandidaten sehen sie nicht.",
-        "minimumQuestions": "Mindestens {count}: eine pro Kompetenz."
+        "minimumQuestions": "Mindestens {count}: eine pro Kompetenz.",
+        "competenciesHint": "Mehr Gewicht = mehr Fragen zu dieser Kompetenz und mehr Einfluss auf die Endnote.",
+        "splitEvenly": "Gleichmäßig verteilen",
+        "difficultyShort": "Schwierigkeit:",
+        "difficultyGlobal": "Wie die allgemeine ({difficulty})",
+        "difficultyCustom": "Mix",
+        "difficultyCustomHint": "Welcher Anteil der Fragen dieser Kompetenz auf jede Stufe entfällt.",
+        "weightValue": "{weight} %, etwa {questions} Fragen",
+        "questionsApprox": "{count, plural, one {≈ # Frage} other {≈ # Fragen}}"
       },
       "questionTypes": {
         "SingleChoice": "Single choice",
@@ -2521,6 +2524,19 @@
         "generationNotes": "Die Vorgaben dürfen höchstens 1000 Zeichen lang sein.",
         "competencyDifficultyMix": "Jeder Schwierigkeitsmix muss Prozentsätze zwischen 0 und 100 enthalten, die 100 % ergeben.",
         "autoAssignStageId": "Die für den automatischen Versand gewählte Phase ist nicht gültig. Wähle eine andere."
+      },
+      "difficultyStep": {
+        "heading": "Wie schwer soll sie sein?",
+        "lead": "Wähle eine Stufe für die ganze Bewertung. Wenn eine Kompetenz eine andere Stufe braucht, ändere nur diese.",
+        "global": "Allgemeine Schwierigkeit",
+        "globalHint": "Gilt für alle Kompetenzen, die du auf «Wie die allgemeine» lässt.",
+        "levelHint": {
+          "Easy": "Grundlagen und einfache Anwendung",
+          "Medium": "Übliche Praxisbeispiele",
+          "Hard": "Komplexe Aufgaben und Urteilsvermögen"
+        },
+        "perCompetency": "Anpassung je Kompetenz (optional)",
+        "perCompetencyHint": "Mit «Mix» verteilst du die Fragen über die Stufen mit den Schiebereglern; sie ergeben immer 100 %."
       }
     },
     "durationEstimate": {

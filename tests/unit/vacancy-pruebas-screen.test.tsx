@@ -104,7 +104,7 @@ describe("VacancyPruebasScreen (ATS-PR-003 FE)", () => {
     expect(screen.getByText(/catálogo ipip/i)).toBeInTheDocument()
 
     const draftRow = screen.getByText("Ingeniero de Datos — Noviembre 2026").closest("li")!
-    expect(within(draftRow).getByText(/paso 2 de 5/i)).toBeInTheDocument()
+    expect(within(draftRow).getByText(/paso 2 de 6/i)).toBeInTheDocument()
     expect(within(draftRow).getByRole("link", { name: /continuar/i })).toHaveAttribute(
       "href",
       "/portal-rrhh/vacantes/v-1/pruebas/nueva?draft=d-1",
@@ -142,7 +142,7 @@ describe("VacancyPruebasScreen (ATS-PR-003 FE)", () => {
     renderWithIntl(<VacancyPruebasScreen vacancyId="v-1" aiEnabled />)
 
     const confirmedRow = (await screen.findByText("Borrador confirmado")).closest("li")!
-    expect(within(confirmedRow).getByText(/paso 4 de 5/i)).toBeInTheDocument()
+    expect(within(confirmedRow).getByText(/paso 5 de 6/i)).toBeInTheDocument()
     expect(within(confirmedRow).getByRole("link", { name: /continuar/i })).toBeInTheDocument()
     expect(within(confirmedRow).queryByRole("button", { name: /descartar/i })).not.toBeInTheDocument()
 
