@@ -50,7 +50,7 @@ vi.mock("@/components/ui/Snackbar", () => ({ default: () => null }))
 
 import CandidatosPage from "@/app/portal-rrhh/candidatos/page"
 
-const messagesByLocale: Record<"es" | "en", Record<string, unknown>> = {
+const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
   de: deMessages,
@@ -58,10 +58,10 @@ const messagesByLocale: Record<"es" | "en", Record<string, unknown>> = {
   it: itMessages,
 }
 
-function renderWithIntl(locale: "es" | "en") {
+function renderWithIntl(locale: Locale) {
   return render(
     <NextIntlClientProvider
-      locale={locale as Locale}
+      locale={locale}
       messages={messagesByLocale[locale]}
     >
       <CandidatosPage />
