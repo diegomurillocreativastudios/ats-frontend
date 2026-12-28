@@ -22,8 +22,8 @@ describe("FE-SEC-023 legacy artifacts", () => {
     expect(proxySource).not.toMatch(/\|tar\)/)
   })
 
-  it("returns 404 for /chromium-pack.tar", () => {
-    const response = proxy(
+  it("returns 404 for /chromium-pack.tar", async () => {
+    const response = await proxy(
       new NextRequest("https://dev-applicantree-ats.vercel.app/chromium-pack.tar")
     )
     expect(response.status).toBe(404)

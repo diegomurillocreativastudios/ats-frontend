@@ -1,11 +1,8 @@
 import { describe, it, expect } from "vitest"
 
 import { locales, defaultLocale, type Locale } from "@/i18n/routing"
+import { messagesByLocale } from "@/tests/helpers/messages-by-locale"
 import esMessages from "@/messages/es.json"
-import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
-import deMessages from "@/messages/de.json"
-import frMessages from "@/messages/fr.json"
 
 /**
  * Paridad estructural de los diccionarios de i18n (Etapa 3).
@@ -30,14 +27,6 @@ function flattenKeys(messages: JsonObject, prefix = ""): string[] {
   })
 }
 
-const messagesByLocale: Record<Locale, JsonObject> = {
-  es: esMessages,
-  en: enMessages,
-  it: itMessages,
-  de: deMessages,
-  fr: frMessages,
-}
-
 const baseKeys = flattenKeys(esMessages).sort()
 const otherLocales = locales.filter((locale) => locale !== defaultLocale)
 
@@ -50,7 +39,7 @@ describe("messages structure parity (Etapa 3)", () => {
   it.each(otherLocales)(
     "el diccionario '%s' tiene exactamente las mismas keys que es.json",
     (locale) => {
-      const localeKeys = flattenKeys(messagesByLocale[locale]).sort()
+      const localeKeys = flattenKeys(messagesByLocale[locale] as JsonObject).sort()
 
       const missingKeys = baseKeys.filter((key) => !localeKeys.includes(key))
       const extraKeys = localeKeys.filter((key) => !baseKeys.includes(key))
@@ -60,7 +49,7 @@ describe("messages structure parity (Etapa 3)", () => {
     },
   )
 
-  it("define los namespaces transversales esperados en los 5 idiomas", () => {
+  it("define los namespaces transversales esperados en es y en", () => {
     const expectedNamespaces = [
       "Common",
       "Actions",
@@ -70,7 +59,7 @@ describe("messages structure parity (Etapa 3)", () => {
       "LanguageSwitcher",
     ]
     for (const locale of locales) {
-      const namespaces = Object.keys(messagesByLocale[locale])
+      const namespaces = Object.keys(messagesByLocale[locale] as JsonObject)
       for (const namespace of expectedNamespaces) {
         expect(namespaces, `${namespace} ausente en ${locale}.json`).toContain(
           namespace,

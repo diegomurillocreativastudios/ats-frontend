@@ -6,9 +6,9 @@ import { renderWithIntl } from "../helpers/render-with-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 9 — cierre seguro de Vacantes RRHH.
@@ -20,7 +20,7 @@ import frMessages from "@/messages/fr.json"
  *   los textos traducidos). Se valida en `es` y `en`.
  * - La metadata estática de `/portal-rrhh/vacantes` se resuelve desde
  *   `next-intl` (`Metadata.recruiterVacancies`) vía `generateMetadata`.
- * - Paridad de keys de los namespaces nuevos en los 5 idiomas.
+ * - Paridad de keys de los namespaces nuevos en es y en.
  *
  * NO se prueba data dinámica/IA, catálogos remotos (países/estados que vienen de
  * API/BD) ni texto libre del backend: solo UI estática controlada por frontend.
@@ -46,9 +46,9 @@ import { VacancyLocationFields } from "@/components/rrhh/VacancyLocationFields"
 const allMessages: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 const noop = () => {}
@@ -115,9 +115,9 @@ vi.mock("next-intl/server", async () => {
   const dicts: Record<string, unknown> = {
     es: (await import("@/messages/es.json")).default,
     en: (await import("@/messages/en.json")).default,
-    it: (await import("@/messages/it.json")).default,
     de: (await import("@/messages/de.json")).default,
     fr: (await import("@/messages/fr.json")).default,
+    it: (await import("@/messages/it.json")).default,
   }
 
   const resolve = (obj: unknown, path: string): unknown =>
@@ -210,7 +210,7 @@ describe("Paridad de namespaces nuevos (Etapa 9)", () => {
     return metadata.recruiterVacancies as Record<string, unknown>
   }
 
-  it("define RecruiterPortal.vacancies.location en los 5 idiomas", () => {
+  it("define RecruiterPortal.vacancies.location en es y en", () => {
     for (const locale of locales) {
       expect(
         getLocationNamespace(locale),
@@ -219,7 +219,7 @@ describe("Paridad de namespaces nuevos (Etapa 9)", () => {
     }
   })
 
-  it("mantiene paridad de keys de location en los 5 idiomas", () => {
+  it("mantiene paridad de keys de location en es y en", () => {
     const baseKeys = collectKeys(getLocationNamespace("es")).sort()
     for (const locale of locales) {
       const localeKeys = collectKeys(getLocationNamespace(locale)).sort()
@@ -230,7 +230,7 @@ describe("Paridad de namespaces nuevos (Etapa 9)", () => {
     }
   })
 
-  it("define Metadata.recruiterVacancies en los 5 idiomas", () => {
+  it("define Metadata.recruiterVacancies en es y en", () => {
     for (const locale of locales) {
       expect(
         Object.keys(getRecruiterVacanciesMetadata(locale)).sort(),

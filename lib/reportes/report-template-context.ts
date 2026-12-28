@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { ReportsRecruiterSummary } from "@/lib/api/recruiter-reports"
 import {
   buildExecutiveInsights,
@@ -70,9 +71,7 @@ export function buildReportTemplateContext(
     meta: {
       generatedAt,
       logoUrl,
-      title: options.locale?.toLowerCase().startsWith("en")
-        ? "Executive report summary"
-        : "Resumen ejecutivo de reportes",
+      title: pickLocaleCopy(options.locale, { es: "Resumen ejecutivo de reportes", en: "Executive report summary", de: "Zusammenfassung des Geschäftsberichts", fr: "Résumé du rapport exécutif", it: "Sintesi del rapporto esecutivo" }),
     },
     report: {
       ...summaryFlat,

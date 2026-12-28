@@ -16,9 +16,9 @@ import {
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 15 — Perfil candidato compartido: edición segura y provider en Portal Candidato.
@@ -27,9 +27,9 @@ import frMessages from "@/messages/fr.json"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 const profileFixture = {
@@ -317,7 +317,7 @@ describe("useCandidateProfileEditor messages (Etapa 15)", () => {
 describe("RecruiterPortal.candidateDetail edit namespace parity (Etapa 15)", () => {
   const expectedSubsections = ["form", "options", "socialLink"]
 
-  it("expone form/options/socialLink en los 5 idiomas", () => {
+  it("expone form/options/socialLink en es y en", () => {
     for (const locale of locales) {
       const detail = (
         (messagesByLocale[locale].RecruiterPortal as Record<string, unknown>)
@@ -332,7 +332,7 @@ describe("RecruiterPortal.candidateDetail edit namespace parity (Etapa 15)", () 
     }
   })
 
-  it("incluye validaciones de edición compartida en los 5 idiomas", () => {
+  it("incluye validaciones de edición compartida en es y en", () => {
     for (const locale of locales) {
       const validation = (
         (

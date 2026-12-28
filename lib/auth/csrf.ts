@@ -5,6 +5,7 @@ import {
   CSRF_COOKIE_MAX_AGE,
   CSRF_HEADER,
 } from "@/lib/auth/csrf-constants"
+import { bffRouteMessage } from "@/lib/bff-route-messages"
 import { CSP_REPORT_PATH } from "@/lib/security/security-headers"
 
 export { CSRF_COOKIE_MAX_AGE, CSRF_HEADER }
@@ -108,7 +109,10 @@ export type CsrfCheckResult =
  * Validates Origin/Referer, Fetch Metadata, and CSRF double-submit token
  * for cookie-authenticated mutations under /api/*.
  */
-export function assertMutationCsrf(request: NextRequest): CsrfCheckResult {
+export function assertMutationCsrf(
+  request: NextRequest,
+  locale?: string | null
+): CsrfCheckResult {
   if (!isMutationMethod(request.method)) {
     return { ok: true }
   }
@@ -128,7 +132,7 @@ export function assertMutationCsrf(request: NextRequest): CsrfCheckResult {
     return {
       ok: false,
       status: 403,
-      message: "Solicitud cruzada no permitida",
+      message: bffRouteMessage("csrfCrossSite", locale),
     }
   }
 
@@ -141,14 +145,14 @@ export function assertMutationCsrf(request: NextRequest): CsrfCheckResult {
       return {
         ok: false,
         status: 403,
-        message: "Origen no permitido",
+        message: bffRouteMessage("csrfOrigin", locale),
       }
     }
   } else if (requestOrigin && !allowed.has(requestOrigin)) {
     return {
       ok: false,
       status: 403,
-      message: "Origen no permitido",
+      message: bffRouteMessage("csrfOrigin", locale),
     }
   }
 
@@ -159,7 +163,7 @@ export function assertMutationCsrf(request: NextRequest): CsrfCheckResult {
     return {
       ok: false,
       status: 403,
-      message: "Token CSRF inválido o ausente",
+      message: bffRouteMessage("csrfToken", locale),
     }
   }
 

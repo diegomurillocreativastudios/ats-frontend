@@ -7,14 +7,14 @@ function requestFor(path: string): NextRequest {
 }
 
 describe("proxy SSO success", () => {
-  it("does not redirect the canonical success path", () => {
-    const res = proxy(requestFor("/auth/sso/success"))
+  it("does not redirect the canonical success path", async () => {
+    const res = await proxy(requestFor("/auth/sso/success"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 
-  it("rewrites a trailing slash instead of 308 redirect", () => {
-    const res = proxy(requestFor("/auth/sso/success/"))
+  it("rewrites a trailing slash instead of 308 redirect", async () => {
+    const res = await proxy(requestFor("/auth/sso/success/"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
 

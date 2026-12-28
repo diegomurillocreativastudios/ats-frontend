@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import { createElement, Fragment, type ReactNode } from "react"
 
 import type {
@@ -121,7 +122,7 @@ export function resolveHighlightCode(
 }
 
 function evaluationPercentFormatter(locale?: string | null) {
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es-SV"
+  const tag = dateLocaleTag(locale, "es-SV")
   return new Intl.NumberFormat(tag, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,

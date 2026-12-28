@@ -1,34 +1,34 @@
-import { dateLocaleTag, isEnglishLocale } from "@/lib/platform-locale-format"
+import { dateLocaleTag, pickLocaleCopy, type LocaleCopy } from "@/lib/platform-locale-format"
 
-const VACANCY_STATUS_LABELS: Record<string, { es: string; en: string }> = {
-  open: { es: "Abierta", en: "Open" },
-  closed: { es: "Cerrada", en: "Closed" },
-  draft: { es: "Borrador", en: "Draft" },
-  paused: { es: "Pausada", en: "Paused" },
+const VACANCY_STATUS_LABELS: Record<string, LocaleCopy> = {
+  open: { es: "Abierta", en: "Open", de: "Offen", fr: "Ouverte", it: "Aperta" },
+  closed: { es: "Cerrada", en: "Closed", de: "Geschlossen", fr: "Fermé", it: "Chiuso" },
+  draft: { es: "Borrador", en: "Draft", de: "Entwurf", fr: "Brouillon", it: "Bozza" },
+  paused: { es: "Pausada", en: "Paused", de: "Angehalten", fr: "En pause", it: "In pausa" },
 }
 
-const SOURCE_LABELS: Record<string, { es: string; en: string }> = {
-  recruiter: { es: "Reclutador", en: "Recruiter" },
-  personal: { es: "Personal", en: "Personal" },
-  linkedin: { es: "LinkedIn", en: "LinkedIn" },
-  referral: { es: "Referido", en: "Referral" },
-  referido: { es: "Referido", en: "Referral" },
-  jobboard: { es: "Bolsa de empleo", en: "Job board" },
-  website: { es: "Página web", en: "Website" },
-  web: { es: "Página web", en: "Website" },
-  internal: { es: "Base interna", en: "Internal" },
-  interna: { es: "Base interna", en: "Internal" },
-  social: { es: "Redes sociales", en: "Social media" },
-  agency: { es: "Agencia externa", en: "External agency" },
-  manual: { es: "Carga manual", en: "Manual upload" },
-  other: { es: "Otra", en: "Other" },
+const SOURCE_LABELS: Record<string, LocaleCopy> = {
+  recruiter: { es: "Reclutador", en: "Recruiter", de: "Personalvermittler", fr: "Recruteur", it: "Reclutatore" },
+  personal: { es: "Personal", en: "Personal", de: "Persönlich", fr: "Personnel", it: "Personale" },
+  linkedin: { es: "LinkedIn", en: "LinkedIn", de: "LinkedIn", fr: "LinkedIn", it: "LinkedIn" },
+  referral: { es: "Referido", en: "Referral", de: "Empfehlung", fr: "Recommandation", it: "Segnalazione" },
+  referido: { es: "Referido", en: "Referral", de: "Empfehlung", fr: "Recommandation", it: "Segnalazione" },
+  jobboard: { es: "Bolsa de empleo", en: "Job board", de: "Jobbörse", fr: "Site d'emploi", it: "Portale di lavoro" },
+  website: { es: "Página web", en: "Website", de: "Webseite", fr: "Site web", it: "Sito web" },
+  web: { es: "Página web", en: "Website", de: "Webseite", fr: "Site web", it: "Sito web" },
+  internal: { es: "Base interna", en: "Internal", de: "Intern", fr: "Interne", it: "Interno" },
+  interna: { es: "Base interna", en: "Internal", de: "Intern", fr: "Interne", it: "Interno" },
+  social: { es: "Redes sociales", en: "Social media", de: "Soziale Medien", fr: "Réseaux sociaux", it: "Social media" },
+  agency: { es: "Agencia externa", en: "External agency", de: "Externe Agentur", fr: "Agence externe", it: "Agenzia esterna" },
+  manual: { es: "Carga manual", en: "Manual upload", de: "Manueller Upload", fr: "Téléchargement manuel", it: "Caricamento manuale" },
+  other: { es: "Otra", en: "Other", de: "Andere", fr: "Autre", it: "Altro" },
 }
 
 function pickLabel(
-  labels: { es: string; en: string },
+  labels: LocaleCopy,
   locale?: string | null,
 ): string {
-  return isEnglishLocale(locale) ? labels.en : labels.es
+  return pickLocaleCopy(locale, labels)
 }
 
 export function formatReportDate(

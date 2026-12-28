@@ -208,13 +208,23 @@ export function getVacancyModalityId(
 export function getVacancyDepartmentLabel(
   vacancy: Record<string, unknown> | null | undefined
 ): string {
-  return getVacancyDepartmentSummary(vacancy)?.displayName ?? "No especificado"
+  if (!vacancy) return ""
+
+  const nested = getNestedSummary(vacancy, [
+    "vacancyDepartment",
+    "vacancy_department",
+    "department",
+    "departmentSummary",
+  ])
+  if (nested?.displayName) return nested.displayName
+
+  return getFirstString(vacancy, ["department", "department_name"]) ?? ""
 }
 
 export function getVacancyModalityLabel(
   vacancy: Record<string, unknown> | null | undefined
 ): string {
-  return getVacancyModalitySummary(vacancy)?.displayName ?? "No especificado"
+  return getVacancyModalitySummary(vacancy)?.displayName ?? ""
 }
 
 export function getVacancyTypeSummary(

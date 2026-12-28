@@ -22,7 +22,7 @@ const TEMPLATES_PATH = "/api/recruiter/assessments/templates"
 export const TEMPLATE_SENIORITIES = ["Junior", "Mid", "Senior"] as const
 export type TemplateSeniority = (typeof TEMPLATE_SENIORITIES)[number]
 
-export const TEMPLATE_LANGUAGES = ["es", "en"] as const
+export const TEMPLATE_LANGUAGES = ["es", "en", "de", "fr", "it"] as const
 export type TemplateLanguage = (typeof TEMPLATE_LANGUAGES)[number]
 
 export type TemplateOwnerScope = "all" | "company" | "catalog"

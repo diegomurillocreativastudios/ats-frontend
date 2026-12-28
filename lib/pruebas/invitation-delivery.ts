@@ -26,7 +26,7 @@ export interface InvitationDelivery {
 export type InvitationBadgeKind = "sent" | "opened" | "link_copied" | "failed" | "skipped"
 
 /** Idiomas del correo de invitación (CA-2). */
-export const INVITATION_LANGUAGES = ["es", "en"] as const
+export const INVITATION_LANGUAGES = ["es", "en", "de", "fr", "it"] as const
 export type InvitationLanguage = (typeof INVITATION_LANGUAGES)[number]
 export const DEFAULT_INVITATION_LANGUAGE: InvitationLanguage = "es"
 

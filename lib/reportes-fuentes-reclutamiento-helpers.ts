@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { LucideIcon } from "lucide-react"
 import {
   Briefcase,
@@ -113,14 +114,13 @@ export function getConversionTone(
   hiresCount?: number | null,
   locale?: string | null,
 ): ConversionToneMeta {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const h = safeNum(hiresCount)
   const p = conversionPercent == null || Number.isNaN(Number(conversionPercent)) ? 0 : Number(conversionPercent)
 
   if (h <= 0) {
     return {
       tone: "none",
-      badgeLabel: english ? "No hires" : "Sin contrataciones",
+      badgeLabel: pickLocaleCopy(locale, { es: "Sin contrataciones", en: "No hires", de: "Keine Neueinstellungen", fr: "Aucune embauche", it: "Nessuna assunzione" }),
       badgeClassName: "border-border bg-muted/60 text-muted-foreground",
     }
   }
@@ -128,7 +128,7 @@ export function getConversionTone(
   if (p <= 0) {
     return {
       tone: "low",
-      badgeLabel: english ? "Low conversion" : "Conversión baja",
+      badgeLabel: pickLocaleCopy(locale, { es: "Conversión baja", en: "Low conversion", de: "Geringe Konvertierung", fr: "Faible conversion", it: "Conversione bassa" }),
       badgeClassName:
         "border-amber-300/80 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100",
     }
@@ -136,7 +136,7 @@ export function getConversionTone(
   if (p <= 30) {
     return {
       tone: "low",
-      badgeLabel: english ? "Low conversion" : "Conversión baja",
+      badgeLabel: pickLocaleCopy(locale, { es: "Conversión baja", en: "Low conversion", de: "Geringe Konvertierung", fr: "Faible conversion", it: "Conversione bassa" }),
       badgeClassName:
         "border-amber-300/80 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100",
     }
@@ -144,13 +144,13 @@ export function getConversionTone(
   if (p <= 60) {
     return {
       tone: "medium",
-      badgeLabel: english ? "Medium conversion" : "Conversión media",
+      badgeLabel: pickLocaleCopy(locale, { es: "Conversión media", en: "Medium conversion", de: "Mittlere Konvertierung", fr: "Conversion moyenne", it: "Conversione media" }),
       badgeClassName: "border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100",
     }
   }
   return {
     tone: "high",
-    badgeLabel: english ? "High conversion" : "Conversión alta",
+    badgeLabel: pickLocaleCopy(locale, { es: "Conversión alta", en: "High conversion", de: "Hohe Konvertierung", fr: "Conversion élevée", it: "Alta conversione" }),
     badgeClassName: "border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100",
   }
 }
@@ -187,7 +187,7 @@ export function formatPercent(value: number | null | undefined, fractionDigits =
 
 export function formatNumber(value: number | null | undefined, locale?: string | null): string {
   if (value == null || Number.isNaN(Number(value))) return "—"
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(Number(value))
 }
 
@@ -212,12 +212,11 @@ export function getPipelineStages(
   row: RecruitmentSourceRow,
   locale?: string | null,
 ): PipelineStageModel[] {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   return [
-    { key: "pre", label: english ? "Preselected" : "Preseleccionados", value: safeNum(row.preselectedCount) },
-    { key: "int", label: english ? "Interviewed" : "Entrevistados", value: safeNum(row.interviewedCount) },
-    { key: "fin", label: english ? "Finalists" : "Finalistas", value: safeNum(row.finalistsCount) },
-    { key: "hir", label: english ? "Hired" : "Contratados", value: safeNum(row.hiresCount) },
+    { key: "pre", label: pickLocaleCopy(locale, { es: "Preseleccionados", en: "Preselected", de: "Vorgewählt", fr: "Présélectionné", it: "Preselezionato" }), value: safeNum(row.preselectedCount) },
+    { key: "int", label: pickLocaleCopy(locale, { es: "Entrevistados", en: "Interviewed", de: "Interviewt", fr: "Interviewé", it: "Intervistato" }), value: safeNum(row.interviewedCount) },
+    { key: "fin", label: pickLocaleCopy(locale, { es: "Finalistas", en: "Finalists", de: "Finalisten", fr: "Finalistes", it: "Finalisti" }), value: safeNum(row.finalistsCount) },
+    { key: "hir", label: pickLocaleCopy(locale, { es: "Contratados", en: "Hired", de: "Eingestellt", fr: "Embauchés", it: "Assunti" }), value: safeNum(row.hiresCount) },
   ]
 }
 
@@ -243,14 +242,11 @@ export function getFeaturedSources(
 }
 
 export function featuredSourceMessage(row: RecruitmentSourceRow, locale?: string | null): string {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const c = safeNum(row.candidatesCount)
   const h = safeNum(row.hiresCount)
-  if (c <= 0) return english ? "No activity in this period." : "Sin actividad en el periodo."
-  if (h > 0) return english ? "Channel with positive results." : "Canal con resultados positivos."
-  return english
-    ? "Channel with activity, pending conversion."
-    : "Canal con actividad, pendiente de conversión."
+  if (c <= 0) return pickLocaleCopy(locale, { es: "Sin actividad en el periodo.", en: "No activity in this period.", de: "Keine Aktivität in diesem Zeitraum.", fr: "Aucune activité sur cette période.", it: "Nessuna attività in questo periodo." })
+  if (h > 0) return pickLocaleCopy(locale, { es: "Canal con resultados positivos.", en: "Channel with positive results.", de: "Kanal mit positiven Ergebnissen.", fr: "Chaîne avec des résultats positifs.", it: "Canale con risultati positivi." })
+  return pickLocaleCopy(locale, { es: "Canal con actividad, pendiente de conversión.", en: "Channel with activity, pending conversion.", de: "Kanal mit Aktivität, Konvertierung ausstehend.", fr: "Chaîne avec activité, en attente de conversion.", it: "Canale con attività, conversione in attesa." })
 }
 
 export function allConversionsZero(rows: readonly RecruitmentSourceRow[]): boolean {

@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import PDFDocument from "pdfkit"
 import type { VacancyProgressByClientRow } from "@/lib/api/recruiter-reports"
 import type { ReportSchema } from "@/lib/reportes/schema/report-schema-types"
@@ -162,7 +163,7 @@ function formatSpanishDate(value: string | null | undefined, locale?: string | n
   if (value == null || String(value).trim() === "") return EM_DASH
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 
@@ -261,7 +262,7 @@ function aggregateByClient(
     map.set(label, cur)
   }
   return [...map.values()].sort((a, b) =>
-    a.clientLabel.localeCompare(b.clientLabel, locale?.toLowerCase().startsWith("en") ? "en" : "es")
+    a.clientLabel.localeCompare(b.clientLabel, collatorLocaleTag(locale))
   )
 }
 
@@ -549,8 +550,7 @@ function drawInsightsSection(
   rows: VacancyProgressByClientRow[],
   locale?: string | null,
 ): void {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
-  drawSectionTitle(doc, english ? "2. Key findings" : "2. Hallazgos principales")
+  drawSectionTitle(doc, pickLocaleCopy(locale, { es: "2. Hallazgos principales", en: "2. Key findings", de: "2. Wichtigste Erkenntnisse", fr: "2. Principales conclusions", it: "2. Risultati principali" }))
 
   const { left, width } = contentMetrics(doc)
   const insights = buildExecutiveInsights(rows, locale)
@@ -579,7 +579,7 @@ function drawInsightsSection(
   }
 
   if (insights.length === 0) {
-    doc.text(english ? "No standout findings for the current filters." : "No hay hallazgos destacados para los filtros actuales.", left + boxPadding, bulletY, {
+    doc.text(pickLocaleCopy(locale, { es: "No hay hallazgos destacados para los filtros actuales.", en: "No standout findings for the current filters.", de: "Keine herausragenden Ergebnisse für die aktuellen Filter.", fr: "Aucune conclusion remarquable pour les filtres actuels.", it: "Nessun risultato eccezionale per i filtri attuali." }), left + boxPadding, bulletY, {
       width: width - boxPadding * 2,
     })
   }
@@ -590,9 +590,9 @@ function drawInsightsSection(
   const topAiScore = pickInsight(rows, "best-match", locale)
   const topCandidates = pickInsight(rows, "most-candidates", locale)
   const topCards = [
-    { title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance", ...topProgress },
-    { title: english ? "Best AI match" : "Mejor emparejamiento IA", ...topAiScore },
-    { title: english ? "Most candidates" : "Más candidatos", ...topCandidates },
+    { title: pickLocaleCopy(locale, { es: "Vacante con mayor avance", en: "Vacancy with the highest progress", de: "Stellenausschreibung mit höchstem Fortschritt", fr: "Poste vacant avec la progression la plus élevée", it: "Posto vacante con il progresso più alto" }), ...topProgress },
+    { title: pickLocaleCopy(locale, { es: "Mejor emparejamiento IA", en: "Best AI match", de: "Bestes KI-Match", fr: "Meilleur match d'IA", it: "Miglior partita IA" }), ...topAiScore },
+    { title: pickLocaleCopy(locale, { es: "Más candidatos", en: "Most candidates", de: "Die meisten Kandidaten", fr: "La plupart des candidats", it: "La maggior parte dei candidati" }), ...topCandidates },
   ]
 
   const gap = 8

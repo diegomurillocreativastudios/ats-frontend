@@ -184,6 +184,29 @@ describe("public vacancy apply helpers", () => {
     ).toBe("Unsupported CV file format. Allowed format: PDF.")
   })
 
+  it("returns English fallbacks when locale is en", () => {
+    expect(getPublicApplyErrorMessage(403, {}, undefined, "en")).toMatch(
+      /must match/i
+    )
+    expect(getPublicApplyErrorMessage(400, {}, undefined, "en")).toMatch(
+      /Unsupported file format/i
+    )
+    expect(getPublicApplyErrorMessage(500, {}, undefined, "en")).toMatch(
+      /unexpected error/i
+    )
+  })
+
+  it("shows the backend English message as-is on 400", () => {
+    expect(
+      getPublicApplyErrorMessage(
+        400,
+        { message: "Country is required." },
+        undefined,
+        "en"
+      )
+    ).toBe("Country is required.")
+  })
+
   it("parses ASP.NET-style errors dictionary", () => {
     const parsed = parsePublicApplyFieldErrors({
       errors: { email: ["Correo inválido"], firstName: "Requerido" },
@@ -283,8 +306,8 @@ describe("public vacancy apply helpers", () => {
       email: "a@b.co",
       cvFile: file,
       authConsent,
-    }, "DE")
+    }, "EN")
     expect(JSON.parse(String(fd.get("authConsent") ?? "{}"))).toEqual(authConsent)
-    expect(fd.get("outputLanguage")).toBe("DE")
+    expect(fd.get("outputLanguage")).toBe("EN")
   })
 })

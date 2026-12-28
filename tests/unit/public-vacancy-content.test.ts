@@ -104,6 +104,10 @@ describe("hasVacancyFieldValue", () => {
   it("oculta vacíos y el fallback de no especificado", () => {
     expect(hasVacancyFieldValue("Presencial")).toBe(true)
     expect(hasVacancyFieldValue("No especificado")).toBe(false)
+    expect(hasVacancyFieldValue("Not specified")).toBe(false)
+    expect(hasVacancyFieldValue("Nicht angegeben")).toBe(false)
+    expect(hasVacancyFieldValue("Non spécifié")).toBe(false)
+    expect(hasVacancyFieldValue("Non specificato")).toBe(false)
     expect(hasVacancyFieldValue("  ")).toBe(false)
   })
 })

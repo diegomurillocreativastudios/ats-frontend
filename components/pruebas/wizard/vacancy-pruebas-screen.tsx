@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname, useSearchParams } from "next/navigation"
 import { useRecruiterStages } from "@/hooks/use-recruiter-stages"
 import { useCallback, useEffect, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 
 import { PruebasEvaluationEditor } from "@/components/pruebas/evaluations/pruebas-evaluation-editor"
@@ -54,6 +54,8 @@ const IPIP_TEMPLATES_PAGE_SIZE = 50
 
 export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }: VacancyPruebasScreenProps) {
   const t = useTranslations("PruebasPortal.vacancyTab")
+  const locale = useLocale()
+  const canAddIpip = locale === "es"
   const [tab, setTab] = useState<VacancyAssessmentTab | null>(null)
   const { stages } = useRecruiterStages(!readOnly)
   const [loadError, setLoadError] = useState(false)
@@ -109,9 +111,11 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
       <Button variant="outline" className="whitespace-nowrap px-4 py-2.5" onClick={() => setManualOpen(true)}>
         {t("createManual")}
       </Button>
-      <Button variant="outline" className="whitespace-nowrap px-4 py-2.5" onClick={() => setIpipOpen(true)}>
-        {t("addIpip")}
-      </Button>
+      {canAddIpip ? (
+        <Button variant="outline" className="whitespace-nowrap px-4 py-2.5" onClick={() => setIpipOpen(true)}>
+          {t("addIpip")}
+        </Button>
+      ) : null}
     </div>
   )
 
@@ -285,17 +289,19 @@ export function VacancyPruebasScreen({ vacancyId, aiEnabled, readOnly = false }:
         />
       ) : null}
 
-      <IpipLinkModal
-        isOpen={ipipOpen}
-        vacancyId={vacancyId}
-        linkedTitles={linkedPsychometricTitles}
-        onClose={() => setIpipOpen(false)}
-        onLinked={() => {
-          setIpipOpen(false)
-          setSnackbar({ open: true, message: t("ipip.linked") })
-          void load()
-        }}
-      />
+      {canAddIpip ? (
+        <IpipLinkModal
+          isOpen={ipipOpen}
+          vacancyId={vacancyId}
+          linkedTitles={linkedPsychometricTitles}
+          onClose={() => setIpipOpen(false)}
+          onLinked={() => {
+            setIpipOpen(false)
+            setSnackbar({ open: true, message: t("ipip.linked") })
+            void load()
+          }}
+        />
+      ) : null}
 
       <Snackbar
         open={snackbar.open}

@@ -27,16 +27,17 @@ function renderPage() {
 
 describe("Admin platform locale page", () => {
   beforeEach(() => {
+    sessionStorage.clear()
     getPlatformLocale.mockReset()
     updatePlatformLocale.mockReset()
     getPlatformLocale.mockResolvedValue({
       locale: "es",
-      enabledLocales: ["es", "en"],
+      enabledLocales: ["es", "en", "de", "fr", "it"],
       isConfigured: false,
     })
     updatePlatformLocale.mockResolvedValue({
       locale: "en",
-      enabledLocales: ["es", "en"],
+      enabledLocales: ["es", "en", "de", "fr", "it"],
       untranslatedTexts: [],
     })
   })
@@ -47,8 +48,9 @@ describe("Admin platform locale page", () => {
     expect(await screen.findByRole("heading", { name: "Idioma del ambiente" })).toBeInTheDocument()
     expect(screen.getByLabelText("Idioma")).toBeInTheDocument()
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "Deutsch" })).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText("Idioma"), { target: { value: "en" } })
+    fireEvent.change(screen.getByLabelText("Idioma"), { target: { value: "de" } })
     fireEvent.click(screen.getByRole("button", { name: "Guardar" }))
 
     const dialog = await screen.findByRole("dialog")
@@ -61,14 +63,14 @@ describe("Admin platform locale page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }))
 
     await waitFor(() => {
-      expect(updatePlatformLocale).toHaveBeenCalledWith({ locale: "en" })
+      expect(updatePlatformLocale).toHaveBeenCalledWith({ locale: "de" })
     })
   })
 
   it("configurado queda en solo lectura, sin selector ni botón Guardar", async () => {
     getPlatformLocale.mockResolvedValue({
       locale: "en",
-      enabledLocales: ["es", "en"],
+      enabledLocales: ["es", "en", "de", "fr", "it"],
       isConfigured: true,
     })
     renderPage()
@@ -82,7 +84,7 @@ describe("Admin platform locale page", () => {
   it("tras guardar muestra los textos que no se tradujeron", async () => {
     updatePlatformLocale.mockResolvedValue({
       locale: "en",
-      enabledLocales: ["es", "en"],
+      enabledLocales: ["es", "en", "de", "fr", "it"],
       untranslatedTexts: [
         { catalog: "stages", key: "applied", currentText: "Postulados custom" },
       ],
@@ -99,18 +101,46 @@ describe("Admin platform locale page", () => {
     expect(item).toHaveTextContent(/stages/i)
   })
 
+  it("tras recargar conserva los textos no traducidos de la misma pestaña", async () => {
+    updatePlatformLocale.mockResolvedValue({
+      locale: "en",
+      enabledLocales: ["es", "en", "de", "fr", "it"],
+      untranslatedTexts: [
+        { catalog: "stages", key: "applied", currentText: "Postulados custom" },
+      ],
+    })
+    const first = renderPage()
+
+    expect(await screen.findByLabelText("Idioma")).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText("Idioma"), { target: { value: "en" } })
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }))
+    fireEvent.click(await screen.findByRole("button", { name: "Confirmar" }))
+    expect(await screen.findByRole("listitem")).toHaveTextContent("Postulados custom")
+
+    first.unmount()
+    getPlatformLocale.mockResolvedValue({
+      locale: "en",
+      enabledLocales: ["es", "en", "de", "fr", "it"],
+      isConfigured: true,
+    })
+    renderPage()
+
+    expect(await screen.findByText(/Idioma actual/i)).toBeInTheDocument()
+    expect(screen.getByRole("listitem")).toHaveTextContent("Postulados custom")
+  })
+
   it("si llega un 409 muestra un mensaje claro y recarga el estado", async () => {
     const conflict = Object.assign(new Error("conflict"), { status: 409 })
     updatePlatformLocale.mockRejectedValue(conflict)
     getPlatformLocale
       .mockResolvedValueOnce({
         locale: "es",
-        enabledLocales: ["es", "en"],
+        enabledLocales: ["es", "en", "de", "fr", "it"],
         isConfigured: false,
       })
       .mockResolvedValueOnce({
         locale: "en",
-        enabledLocales: ["es", "en"],
+        enabledLocales: ["es", "en", "de", "fr", "it"],
         isConfigured: true,
       })
 

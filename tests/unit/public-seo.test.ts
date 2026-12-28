@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { locales, type Locale } from "@/i18n/routing"
-import deMessages from "@/messages/de.json"
 import enMessages from "@/messages/en.json"
-import esMessages from "@/messages/es.json"
+import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
 import itMessages from "@/messages/it.json"
+import esMessages from "@/messages/es.json"
 import {
   buildJobPostingJsonLd,
   buildPublicPageMetadata,
@@ -38,9 +38,9 @@ import {
 const messages: Record<Locale, { Metadata: Record<string, unknown> }> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 const VACANCY_ID = "1d2f9cbe-9079-4794-8569-eff14f0f8943"

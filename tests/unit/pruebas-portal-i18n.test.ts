@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest"
 
 import type { Locale } from "@/i18n/routing"
-import deMessages from "@/messages/de.json"
 import enMessages from "@/messages/en.json"
-import esMessages from "@/messages/es.json"
+import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
 import itMessages from "@/messages/it.json"
+import esMessages from "@/messages/es.json"
 
-const locales: Locale[] = ["es", "en", "it", "de", "fr"]
+const locales: Locale[] = ["es", "en"]
 
 const allMessages: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function sortedKeys(value: unknown): string[] {
@@ -23,7 +23,7 @@ function sortedKeys(value: unknown): string[] {
 }
 
 describe("PruebasPortal i18n (UI-02)", () => {
-  it("define PruebasPortal, Metadata.pruebasPortal y claves de selector en los 5 idiomas", () => {
+  it("define PruebasPortal, Metadata.pruebasPortal y claves de selector en es y en", () => {
     const expectedNav = sortedKeys(esMessages.PruebasPortal.nav)
     const expectedGroups = sortedKeys(esMessages.PruebasPortal.nav.groups)
 

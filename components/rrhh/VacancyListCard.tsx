@@ -153,7 +153,11 @@ export function VacancyListCard({ vacancy, onRefresh, onSnackbar }: VacancyListC
             <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden>
               ·
             </span>
-            <VacancyMetaItem icon={Briefcase} value={vacancy.modality} muted={isReadOnly} />
+            <VacancyMetaItem
+              icon={Briefcase}
+              value={vacancy.modality.trim() || t("catalogFallbacks.unspecified")}
+              muted={isReadOnly}
+            />
             <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden>
               ·
             </span>
@@ -168,7 +172,11 @@ export function VacancyListCard({ vacancy, onRefresh, onSnackbar }: VacancyListC
             <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden>
               ·
             </span>
-            <VacancyMetaItem icon={LayoutGrid} value={vacancy.department} muted={isReadOnly} />
+            <VacancyMetaItem
+              icon={LayoutGrid}
+              value={vacancy.department.trim() || t("catalogFallbacks.unspecified")}
+              muted={isReadOnly}
+            />
             {vacancy.presentationDueAtLabel ? (
               <>
                 <span className="hidden text-muted-foreground/60 sm:inline" aria-hidden>

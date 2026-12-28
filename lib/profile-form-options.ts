@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 /**
  * Opciones para selects del formulario de perfil candidato (es-ES).
  */
@@ -137,7 +138,7 @@ function sortOptionsByRegionThenName(
   items: Array<{ sortKey: string; label: string }>,
   locale?: string | null,
 ): void {
-  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  const collator = collatorLocaleTag(locale)
   items.sort((a, b) => {
     const rg = getCountryRegionOrder(a.sortKey) - getCountryRegionOrder(b.sortKey)
     if (rg !== 0) return rg
@@ -146,7 +147,7 @@ function sortOptionsByRegionThenName(
 }
 
 function countryDisplayLocale(locale?: string | null): string {
-  return locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  return collatorLocaleTag(locale)
 }
 
 /** Nombres preferidos en UI (ISO 3166-1 alpha-2 → etiqueta). */

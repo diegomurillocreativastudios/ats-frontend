@@ -14,6 +14,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { GET } from "@/app/api/candidate/[id]/documents/[documentId]/route"
 
 describe("GET /api/candidate/[id]/documents/[documentId]", () => {

@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { VacancyProgressByClientRow } from "@/lib/api/recruiter-reports"
 import { formatPercent, formatReportDateOnly } from "@/lib/reportes-display"
 import {
@@ -40,12 +41,8 @@ export function getDaysOpen(
   return vacancyDaysOpenForDisplay(row, now)
 }
 
-function englishLocale(locale?: string | null): boolean {
-  return Boolean(locale?.toLowerCase().startsWith("en"))
-}
-
 function untitledFallback(locale?: string | null): string {
-  return englishLocale(locale) ? "Untitled" : "Sin título"
+  return pickLocaleCopy(locale, { es: "Sin título", en: "Untitled", de: "Ohne Titel", fr: "Sans titre", it: "Senza titolo" })
 }
 
 export function getAiCoverage(
@@ -64,7 +61,7 @@ export function getAiCoverage(
   if (total <= 0) {
     return {
       ratio: null,
-      percentDisplay: englishLocale(locale) ? "No candidates" : "Sin candidatos",
+      percentDisplay: pickLocaleCopy(locale, { es: "Sin candidatos", en: "No candidates", de: "Keine Kandidaten", fr: "Aucun candidat", it: "Nessun candidato" }),
       analyzed,
       total,
     }
@@ -112,13 +109,12 @@ export function vacancyHealthLabel(
   level: VacancyHealthLevel,
   locale?: string | null,
 ): string {
-  const english = englishLocale(locale)
   const map: Record<VacancyHealthLevel, string> = {
-    critica: english ? "Critical" : "Crítica",
-    atencion: english ? "Attention" : "Atención",
-    saludable: english ? "Healthy" : "Saludable",
-    nueva: english ? "New" : "Nueva",
-    neutral: english ? "No signal" : "Sin señal",
+    critica: pickLocaleCopy(locale, { es: "Crítica", en: "Critical", de: "Kritisch", fr: "Critique", it: "Critico" }),
+    atencion: pickLocaleCopy(locale, { es: "Atención", en: "Attention", de: "Aufmerksamkeit", fr: "Attention", it: "Attenzione" }),
+    saludable: pickLocaleCopy(locale, { es: "Saludable", en: "Healthy", de: "Gesund", fr: "En bonne santé", it: "Salutare" }),
+    nueva: pickLocaleCopy(locale, { es: "Nueva", en: "New", de: "Neu", fr: "Nouveau", it: "Nuovo" }),
+    neutral: pickLocaleCopy(locale, { es: "Sin señal", en: "No signal", de: "Kein Signal", fr: "Aucun signal", it: "Nessun segnale" }),
   }
   return map[level]
 }
@@ -291,7 +287,7 @@ export function aggregateAiCoverageTotals(
     return {
       analyzed,
       total,
-      percentDisplay: englishLocale(locale) ? "No candidates" : "Sin candidatos",
+      percentDisplay: pickLocaleCopy(locale, { es: "Sin candidatos", en: "No candidates", de: "Keine Kandidaten", fr: "Aucun candidat", it: "Nessun candidato" }),
     }
   }
   return {
@@ -313,34 +309,33 @@ export function buildExecutiveInsights(
   rows: readonly VacancyProgressByClientRow[],
   locale?: string | null,
 ): ExecutiveInsight[] {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   if (rows.length === 0) {
     return [
       {
         id: "max-progress",
-        title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance",
-        description: english ? "No data on this page." : "Sin datos en esta página.",
+        title: pickLocaleCopy(locale, { es: "Vacante con mayor avance", en: "Vacancy with the highest progress", de: "Stellenausschreibung mit höchstem Fortschritt", fr: "Poste vacant avec la progression la plus élevée", it: "Posto vacante con il progresso più alto" }),
+        description: pickLocaleCopy(locale, { es: "Sin datos en esta página.", en: "No data on this page.", de: "Keine Daten auf dieser Seite.", fr: "Aucune donnée sur cette page.", it: "Nessun dato in questa pagina." }),
         metric: "—",
         isEmpty: true,
       },
       {
         id: "best-match",
-        title: english ? "Vacancy with the best AI match" : "Vacante con mejor emparejamiento IA",
-        description: english ? "No data on this page." : "Sin datos en esta página.",
+        title: pickLocaleCopy(locale, { es: "Vacante con mejor emparejamiento IA", en: "Vacancy with the best AI match", de: "Stellenangebot mit dem besten KI-Match", fr: "Poste vacant avec la meilleure correspondance IA", it: "Posto vacante con la migliore corrispondenza dell'IA" }),
+        description: pickLocaleCopy(locale, { es: "Sin datos en esta página.", en: "No data on this page.", de: "Keine Daten auf dieser Seite.", fr: "Aucune donnée sur cette page.", it: "Nessun dato in questa pagina." }),
         metric: "—",
         isEmpty: true,
       },
       {
         id: "most-candidates",
-        title: english ? "Vacancy with the most candidates" : "Vacante con más candidatos",
-        description: english ? "No data on this page." : "Sin datos en esta página.",
+        title: pickLocaleCopy(locale, { es: "Vacante con más candidatos", en: "Vacancy with the most candidates", de: "Stellenangebot mit den meisten Kandidaten", fr: "Poste vacant avec le plus de candidats", it: "Posto vacante con il maggior numero di candidati" }),
+        description: pickLocaleCopy(locale, { es: "Sin datos en esta página.", en: "No data on this page.", de: "Keine Daten auf dieser Seite.", fr: "Aucune donnée sur cette page.", it: "Nessun dato in questa pagina." }),
         metric: "—",
         isEmpty: true,
       },
       {
         id: "zero-candidates",
-        title: english ? "Vacancies without candidates" : "Vacantes sin candidatos",
-        description: english ? "No rows to analyze." : "Sin filas para analizar.",
+        title: pickLocaleCopy(locale, { es: "Vacantes sin candidatos", en: "Vacancies without candidates", de: "Stellenangebote ohne Kandidaten", fr: "Postes vacants sans candidats", it: "Posti vacanti senza candidati" }),
+        description: pickLocaleCopy(locale, { es: "Sin filas para analizar.", en: "No rows to analyze.", de: "Keine Zeilen zum Analysieren.", fr: "Aucune ligne à analyser.", it: "Nessuna riga da analizzare." }),
         metric: "—",
         isEmpty: true,
       },
@@ -377,29 +372,25 @@ export function buildExecutiveInsights(
   return [
     {
       id: "max-progress",
-      title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance",
+      title: pickLocaleCopy(locale, { es: "Vacante con mayor avance", en: "Vacancy with the highest progress", de: "Stellenausschreibung mit höchstem Fortschritt", fr: "Poste vacant avec la progression la plus élevée", it: "Posto vacante con il progresso più alto" }),
       description: bestProgress
         ? `${vacancyClientLabel(bestProgress.r)} · ${bestProgress.r.vacancyTitle ?? "—"}`
-        : english
-          ? "No vacancy reports a progress percentage."
-          : "Ninguna vacante tiene % de avance informado.",
+        : pickLocaleCopy(locale, { es: "Ninguna vacante tiene % de avance informado.", en: "No vacancy reports a progress percentage.", de: "Für keine freie Stelle wird ein Fortschrittsprozentsatz gemeldet.", fr: "Aucun poste vacant ne fait état d'un pourcentage d'avancement.", it: "Nessun posto vacante riporta una percentuale di progresso." }),
       metric: bestProgress ? formatPercent(bestProgress.p) : "—",
       isEmpty: !bestProgress,
     },
     {
       id: "best-match",
-      title: english ? "Vacancy with the best AI match" : "Vacante con mejor emparejamiento IA",
+      title: pickLocaleCopy(locale, { es: "Vacante con mejor emparejamiento IA", en: "Vacancy with the best AI match", de: "Stellenangebot mit dem besten KI-Match", fr: "Poste vacant avec la meilleure correspondance IA", it: "Posto vacante con la migliore corrispondenza dell'IA" }),
       description: bestMatch
         ? `${vacancyClientLabel(bestMatch.r)} · ${bestMatch.r.vacancyTitle ?? "—"}`
-        : english
-          ? "No vacancy has an average AI match."
-          : "Ninguna vacante tiene emparejamiento IA promedio.",
+        : pickLocaleCopy(locale, { es: "Ninguna vacante tiene emparejamiento IA promedio.", en: "No vacancy has an average AI match.", de: "Für keine freie Stelle gibt es eine durchschnittliche KI-Übereinstimmung.", fr: "Aucun poste vacant n'a une correspondance moyenne avec l'IA.", it: "Nessun posto vacante ha una corrispondenza AI media." }),
       metric: bestMatch ? `${Math.round(bestMatch.m)}%` : "—",
       isEmpty: !bestMatch,
     },
     {
       id: "most-candidates",
-      title: english ? "Vacancy with the most candidates" : "Vacante con más candidatos",
+      title: pickLocaleCopy(locale, { es: "Vacante con más candidatos", en: "Vacancy with the most candidates", de: "Stellenangebot mit den meisten Kandidaten", fr: "Poste vacant avec le plus de candidats", it: "Posto vacante con il maggior numero di candidati" }),
       description: mostCand
         ? `${vacancyClientLabel(mostCand.r)} · ${mostCand.r.vacancyTitle ?? "—"}`
         : "—",
@@ -408,15 +399,11 @@ export function buildExecutiveInsights(
     },
     {
       id: "zero-candidates",
-      title: english ? "Vacancies without candidates" : "Vacantes sin candidatos",
+      title: pickLocaleCopy(locale, { es: "Vacantes sin candidatos", en: "Vacancies without candidates", de: "Stellenangebote ohne Kandidaten", fr: "Postes vacants sans candidats", it: "Posti vacanti senza candidati" }),
       description:
         zeroCount > 0
-          ? english
-            ? "Review prioritization or sourcing channels."
-            : "Revisá priorización o canales de captación."
-          : english
-            ? "Every vacancy on this page has at least one candidate."
-            : "Todas las vacantes de esta página tienen al menos un candidato.",
+          ? pickLocaleCopy(locale, { es: "Revisá priorización o canales de captación.", en: "Review prioritization or sourcing channels.", de: "Überprüfen Sie die Priorisierung oder Beschaffungskanäle.", fr: "Examinez la priorisation ou les canaux de sourcing.", it: "Esaminare la definizione delle priorità o i canali di approvvigionamento." })
+          : pickLocaleCopy(locale, { es: "Todas las vacantes de esta página tienen al menos un candidato.", en: "Every vacancy on this page has at least one candidate.", de: "Für jede offene Stelle auf dieser Seite gibt es mindestens einen Kandidaten.", fr: "Chaque poste vacant sur cette page compte au moins un candidat.", it: "Ogni posto vacante in questa pagina ha almeno un candidato." }),
       metric: `${zeroCount}`,
       isEmpty: zeroCount === 0,
     },
@@ -436,7 +423,7 @@ export function sortRowsForTrafficLight(
   now = new Date(),
   locale?: string | null,
 ): Array<{ row: VacancyProgressByClientRow; health: VacancyHealthLevel }> {
-  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  const collator = collatorLocaleTag(locale)
   return [...rows]
     .map((row) => ({ row, health: getVacancyHealth(row, now) }))
     .sort((a, b) => {

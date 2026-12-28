@@ -1,5 +1,5 @@
 import { formatAiCost, formatAiTokens } from "@/lib/ai-cost/ai-cost-format"
-import { dateLocaleTag, isEnglishLocale } from "@/lib/platform-locale-format"
+import { dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format" 
 
 export const AI_COST_AUDIT_REPORT_KEY = "ai-cost-audit"
 
@@ -52,7 +52,6 @@ export function buildAiCostAuditTemplateContext(
   const summary = rec(pick(raw, "summary"))
   const currency = text(pick(summary, "currency"), "USD")
   const locale = options.locale
-  const english = isEnglishLocale(locale)
   const money = (v: unknown) => formatAiCost(num(v), currency, locale)
   const int = (v: unknown) => formatAiTokens(num(v), locale)
 
@@ -78,16 +77,20 @@ export function buildAiCostAuditTemplateContext(
       itemsShown: int(itemsShown),
       itemsTruncated: truncated,
       truncatedNote: truncated && hidden > 0
-        ? english
-          ? `and ${int(hidden)} more`
-          : `y ${int(hidden)} más`
+        ? pickLocaleCopy(locale, {
+            es: `y ${int(hidden)} más`,
+            en: `and ${int(hidden)} more`,
+            de: `und ${int(hidden)} weitere`,
+            fr: `et ${int(hidden)} de plus`,
+            it: `e altri ${int(hidden)}`,
+          })
         : "",
       items: items.map((itemRaw) => {
         const item = rec(itemRaw)
         return {
           title: text(pick(item, "title")),
           companyName: text(pick(item, "companyName")),
-          actorName: text(pick(item, "actorName"), english ? "System" : "Sistema"),
+          actorName: text(pick(item, "actorName"), pickLocaleCopy(locale, { es: "Sistema", en: "System", de: "System", fr: "Système", it: "Sistema" })),
           firstUsedAt: formatDay(pick(item, "firstUsedAtUtc"), locale),
           totalCalls: int(pick(item, "totalCalls")),
           totalTokens: int(pick(item, "totalTokens")),
@@ -116,9 +119,7 @@ export function buildAiCostAuditTemplateContext(
     periodStart: periodFrom,
     periodEnd: periodTo,
     periodLabel: `${periodFrom} ${EM_DASH} ${periodTo}`,
-    estimateNote: english
-      ? "Estimated cost from the configured rate; it is not the provider invoice."
-      : "Costo estimado a partir de la tarifa configurada; no es la factura del proveedor.",
+    estimateNote: pickLocaleCopy(locale, { es: "Costo estimado a partir de la tarifa configurada; no es la factura del proveedor.", en: "Estimated cost from the configured rate; it is not the provider invoice.", de: "Geschätzte Kosten aus dem konfigurierten Tarif; Es handelt sich nicht um die Rechnung des Anbieters.", fr: "Coût estimé à partir du tarif configuré ; ce n'est pas la facture du fournisseur.", it: "Costo stimato dalla tariffa configurata; non è la fattura del fornitore." }),
     generatedAt: options.generatedAt,
     logoUrl: options.logoUrl ?? "",
     moduleGroups,

@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
+
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
 
 import { GET } from "@/app/api/location-catalog/states/[iso2]/route"
 

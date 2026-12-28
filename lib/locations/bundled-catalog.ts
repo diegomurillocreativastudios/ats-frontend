@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import bundledCountries from "@countrystatecity/countries-browser/data/countries.json"
 import { resolveCountryDisplayLabel } from "@/lib/profile-form-options"
 
@@ -36,7 +37,7 @@ export function getBundledCountryOptions(locale?: string | null): BundledCountry
 
   const seen = new Set<string>()
   const rows: BundledCountryOption[] = []
-  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  const collator = collatorLocaleTag(locale)
 
   for (const raw of bundledCountries as BundledCountryRecord[]) {
     const iso2 =

@@ -6,6 +6,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import { logServerError } from "@/lib/security/safe-server-log"
 import {
   applyPrivateNoStore,
@@ -46,25 +47,29 @@ async function fetchBackendJson(
 
 async function handleAdaptedCvPdf(request: Request, context: CvRouteContext) {
   void request
+  const locale = await resolveBffLocale()
   const { versionId } = await context.params
   const id = String(versionId ?? "").trim()
   if (!id) {
-    return jsonWithPrivateNoStore({ message: "Parámetros inválidos" }, { status: 400 })
+    return jsonWithPrivateNoStore(
+      { message: bffRouteMessage("invalidParams", locale) },
+      { status: 400 }
+    )
   }
 
   const cookieStore = await cookies()
   const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore(
+      { message: bffRouteMessage("unauthorized", locale) },
+      { status: 401 }
+    )
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      {
-        message:
-          "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-      },
+      { message: bffRouteMessage("serviceNotConfigured", locale) },
       { status: 500 }
     )
   }
@@ -73,14 +78,15 @@ async function handleAdaptedCvPdf(request: Request, context: CvRouteContext) {
   const versionResult = await fetchBackendJson(baseUrl, versionPath, accessToken)
   if (!versionResult.ok) {
     const message =
-      getApiErrorMessage(versionResult.raw) || "No se pudo obtener la versión del perfil"
+      getApiErrorMessage(versionResult.raw) ||
+      bffRouteMessage("profileVersionFailed", locale)
     return jsonWithPrivateNoStore({ message }, { status: versionResult.status })
   }
 
   const detail = normalizeProfileVersionDetail(versionResult.raw)
   if (!detail) {
     return jsonWithPrivateNoStore(
-      { message: "La versión del perfil no es válida" },
+      { message: bffRouteMessage("profileVersionInvalid", locale) },
       { status: 422 }
     )
   }
@@ -108,8 +114,9 @@ async function handleAdaptedCvPdf(request: Request, context: CvRouteContext) {
   )
 }
 
-function cvErrorResponse(e: unknown) {
+async function cvErrorResponse(e: unknown) {
   logServerError("candidate-adapted-cv-pdf", e)
+  const locale = await resolveBffLocale()
   const errWithStatus = e as Error & { status?: number }
   const status =
     typeof errWithStatus.status === "number" &&
@@ -120,7 +127,7 @@ function cvErrorResponse(e: unknown) {
   const message =
     status !== 500 && errWithStatus.message
       ? errWithStatus.message
-      : "Error al generar el CV adaptado"
+      : bffRouteMessage("adaptedCvFailed", locale)
   return jsonWithPrivateNoStore({ message }, { status })
 }
 
@@ -128,6 +135,6 @@ export async function GET(request: Request, context: CvRouteContext) {
   try {
     return await handleAdaptedCvPdf(request, context)
   } catch (e: unknown) {
-    return cvErrorResponse(e)
+    return await cvErrorResponse(e)
   }
 }

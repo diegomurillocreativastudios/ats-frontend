@@ -10,9 +10,9 @@ describe("toCvOutputLanguage", () => {
   it("maps every supported UI locale to the backend code", () => {
     expect(toCvOutputLanguage("es")).toBe("ES")
     expect(toCvOutputLanguage("en")).toBe("EN")
-    expect(toCvOutputLanguage("it")).toBe("IT")
-    expect(toCvOutputLanguage("fr")).toBe("FR")
     expect(toCvOutputLanguage("de")).toBe("DE")
+    expect(toCvOutputLanguage("fr")).toBe("FR")
+    expect(toCvOutputLanguage("it")).toBe("IT")
   })
 
   it("normalizes casing and whitespace", () => {

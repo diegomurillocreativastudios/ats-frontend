@@ -12,6 +12,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { POST as refreshPost } from "@/app/api/auth/refresh/route"
 import { AUTH_COOKIES } from "@/lib/auth"
 

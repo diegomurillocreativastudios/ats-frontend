@@ -6,6 +6,7 @@ import {
 } from "@/lib/auth/csrf"
 import { fetchBackendSessionUser } from "@/lib/fetch-backend-session-user"
 import { isInternalPath } from "@/lib/auth/internal-path"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   applyPrivateNoStore,
   jsonWithPrivateNoStore,
@@ -103,7 +104,7 @@ export async function createAuthSessionResponse(
   const parsed = parseBackendAuthPayload(data)
   if (!parsed) {
     return jsonWithPrivateNoStore(
-      { message: "La respuesta del servidor no incluye token" },
+      { message: bffRouteMessage("missingToken", await resolveBffLocale()) },
       { status: 502 }
     )
   }

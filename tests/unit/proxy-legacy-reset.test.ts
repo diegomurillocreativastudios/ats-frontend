@@ -7,8 +7,8 @@ function requestFor(path: string): NextRequest {
 }
 
 describe("proxy legacy reset path", () => {
-  it("redirige /restablecer-contrasena a /auth y conserva el token", () => {
-    const res = proxy(requestFor("/restablecer-contrasena?token=abc"))
+  it("redirige /restablecer-contrasena a /auth y conserva el token", async () => {
+    const res = await proxy(requestFor("/restablecer-contrasena?token=abc"))
     expect(res.status).toBeGreaterThanOrEqual(300)
     expect(res.status).toBeLessThan(400)
     const location = res.headers.get("location")
@@ -20,8 +20,8 @@ describe("proxy legacy reset path", () => {
 })
 
 describe("proxy legacy forgot path", () => {
-  it("redirige /auth/forgot-password a /auth/olvidaste-tu-contrasena", () => {
-    const res = proxy(requestFor("/auth/forgot-password"))
+  it("redirige /auth/forgot-password a /auth/olvidaste-tu-contrasena", async () => {
+    const res = await proxy(requestFor("/auth/forgot-password"))
     expect(res.status).toBeGreaterThanOrEqual(300)
     expect(res.status).toBeLessThan(400)
     const location = res.headers.get("location")

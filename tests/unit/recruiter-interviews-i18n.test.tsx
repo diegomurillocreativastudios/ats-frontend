@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { getInterviewStatusLabel } from "@/lib/interviews/interview-status-labels"
 
 /**
@@ -16,7 +16,7 @@ import { getInterviewStatusLabel } from "@/lib/interviews/interview-status-label
  * Verifica que la UI estática migrada (hub de entrevistas, listado por vacante,
  * estados de carga/vacío/error y el mapper controlado de estados) resuelve sus
  * textos desde `next-intl` (namespace `RecruiterPortal.interviews`) en `es` y
- * `en`, manteniendo paridad en los 5 idiomas. NO se prueba data dinámica/IA ni
+ * `en`, manteniendo paridad en es y en. NO se prueba data dinámica/IA ni
  * texto libre del backend: solo UI estática controlada por frontend.
  */
 
@@ -83,9 +83,9 @@ import type { UseRecruiterVacancySummaryResult } from "@/hooks/use-recruiter-vac
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -229,7 +229,7 @@ describe("getInterviewStatusLabel mapper (Etapa 11)", () => {
 })
 
 describe("RecruiterPortal.interviews namespace parity (Etapa 11)", () => {
-  it("expone el subnamespace interviews en los 5 idiomas", () => {
+  it("expone el subnamespace interviews en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].RecruiterPortal as Record<
         string,
@@ -242,7 +242,7 @@ describe("RecruiterPortal.interviews namespace parity (Etapa 11)", () => {
     }
   })
 
-  it("mantiene las claves de detalle del modal en los 5 idiomas", () => {
+  it("mantiene las claves de detalle del modal en es y en", () => {
     const keys = [
       "candidateFallback",
       "durationMinutes",
@@ -271,7 +271,7 @@ describe("RecruiterPortal.interviews namespace parity (Etapa 11)", () => {
     }
   })
 
-  it("mantiene las subsecciones esperadas de interviews en los 5 idiomas", () => {
+  it("mantiene las subsecciones esperadas de interviews en es y en", () => {
     const expected = [
       "breadcrumb",
       "hub",

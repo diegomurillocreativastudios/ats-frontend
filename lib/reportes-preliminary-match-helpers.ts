@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { PreliminaryMatchScoreRow } from "@/lib/api/recruiter-reports"
 import { preliminaryMatchScoreValue } from "@/lib/reportes-metrics"
 
@@ -91,7 +92,7 @@ export function getMatchLevelTone(
   }
   return {
     badgeClass: "border border-zinc-200 bg-zinc-50 text-zinc-700",
-    label: locale?.toLowerCase().startsWith("en") ? "No level" : "Sin nivel",
+    label: pickLocaleCopy(locale, { es: "Sin nivel", en: "No level", de: "Kein Niveau", fr: "Aucun niveau", it: "Nessun livello" }),
   }
 }
 
@@ -148,7 +149,7 @@ export function formatDateTime(
   if (iso == null || String(iso).trim() === "") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   const dateLine = new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
   }).format(d)
@@ -211,7 +212,7 @@ export function groupByVacancyAverage(
   rows: readonly PreliminaryMatchScoreRow[],
   locale?: string | null,
 ): VacancyAverageRow[] {
-  const fallback = locale?.toLowerCase().startsWith("en") ? "Untitled" : "Sin título"
+  const fallback = pickLocaleCopy(locale, { es: "Sin título", en: "Untitled", de: "Ohne Titel", fr: "Sans titre", it: "Senza titolo" })
   const map = new Map<string, { sum: number; count: number }>()
   for (const r of rows) {
     const title = (r.vacancyTitle ?? fallback).trim() || fallback

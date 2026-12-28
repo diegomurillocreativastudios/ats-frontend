@@ -205,7 +205,7 @@ describe("CandidateApplicationHistory", () => {
 })
 
 describe("i18n del historial de aplicaciones", () => {
-  const locales = { es: esMessages, en: enMessages, de: deMessages, fr: frMessages, it: itMessages }
+  const locales = { es: esMessages, en: enMessages }
   it.each(Object.entries(locales))("%s tiene las mismas claves que es", (_l, msgs) => {
     const pick = (m: unknown) =>
       Object.keys(

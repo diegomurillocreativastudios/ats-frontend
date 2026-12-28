@@ -11,16 +11,16 @@ import CandidateInterviewsContent from "@/components/candidato/CandidateIntervie
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 5B — i18n del Portal Candidato básico.
  *
  * Verifica que los componentes estáticos migrados del portal candidato resuelven
  * su UI desde `next-intl` (namespace `CandidatePortal`) en `es` y `en`, y que el
- * namespace existe con paridad en los 5 idiomas. NO se prueba data dinámica/IA:
+ * namespace existe con paridad en es y en. NO se prueba data dinámica/IA:
  * solo texto estático de UI controlado por frontend.
  */
 
@@ -55,9 +55,9 @@ vi.mock("next/navigation", () => ({
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -204,7 +204,7 @@ describe("CandidateInterviewsContent i18n (Etapa 5B)", () => {
 })
 
 describe("Namespace CandidatePortal (Etapa 5B)", () => {
-  it("define el namespace CandidatePortal en los 5 idiomas", () => {
+  it("define el namespace CandidatePortal en es y en", () => {
     for (const locale of locales) {
       expect(
         Object.keys(messagesByLocale[locale]),
@@ -213,7 +213,7 @@ describe("Namespace CandidatePortal (Etapa 5B)", () => {
     }
   })
 
-  it("expone las secciones esperadas del namespace en los 5 idiomas", () => {
+  it("expone las secciones esperadas del namespace en es y en", () => {
     const expectedSections = [
       "home",
       "stats",

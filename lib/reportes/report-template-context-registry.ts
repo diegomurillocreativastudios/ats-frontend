@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { ReportRuntimeRow } from "@/lib/api/recruiter-report-runtime"
 import type {
   CandidateStatusByStageRow,
@@ -250,12 +251,11 @@ function buildTechnicalEvaluationsContext(
     }
   })
 
-  const english = Boolean(input.locale?.toLowerCase().startsWith("en"))
   const distribution = [
-    { label: english ? "Approved" : "Aprobadas", value: formatExecutiveInt(kpis.approved) },
-    { label: english ? "In review" : "En revisión", value: formatExecutiveInt(kpis.review) },
-    { label: english ? "Failed" : "Reprobadas", value: formatExecutiveInt(kpis.failed) },
-    { label: english ? "Pending" : "Pendientes", value: formatExecutiveInt(kpis.pending) },
+    { label: pickLocaleCopy(input.locale, { es: "Aprobadas", en: "Approved", de: "Genehmigt", fr: "Approuvé", it: "Approvato" }), value: formatExecutiveInt(kpis.approved) },
+    { label: pickLocaleCopy(input.locale, { es: "En revisión", en: "In review", de: "Im Rückblick", fr: "En revue", it: "In revisione" }), value: formatExecutiveInt(kpis.review) },
+    { label: pickLocaleCopy(input.locale, { es: "Reprobadas", en: "Failed", de: "Fehlgeschlagen", fr: "Échoué", it: "Fallito" }), value: formatExecutiveInt(kpis.failed) },
+    { label: pickLocaleCopy(input.locale, { es: "Pendientes", en: "Pending", de: "Ausstehend", fr: "En attente", it: "In attesa di" }), value: formatExecutiveInt(kpis.pending) },
   ]
 
   return {
@@ -298,13 +298,12 @@ function buildRecruitmentSourcesContext(
     ),
   }))
 
-  const englishFunnel = Boolean(input.locale?.toLowerCase().startsWith("en"))
   const funnel = [
-    { label: englishFunnel ? "Candidates" : "Candidatos", value: getSourceTotalCandidates(rows) },
-    { label: englishFunnel ? "Preselected" : "Preseleccionados", value: getSourceTotalPreselected(rows) },
-    { label: englishFunnel ? "Interviewed" : "Entrevistados", value: getSourceTotalInterviewed(rows) },
-    { label: englishFunnel ? "Finalists" : "Finalistas", value: getSourceTotalFinalists(rows) },
-    { label: englishFunnel ? "Hired" : "Contratados", value: getSourceTotalHires(rows) },
+    { label: pickLocaleCopy(input.locale, { es: "Candidatos", en: "Candidates", de: "Kandidaten", fr: "Candidats", it: "Candidati" }), value: getSourceTotalCandidates(rows) },
+    { label: pickLocaleCopy(input.locale, { es: "Preseleccionados", en: "Preselected", de: "Vorgewählt", fr: "Présélectionné", it: "Preselezionato" }), value: getSourceTotalPreselected(rows) },
+    { label: pickLocaleCopy(input.locale, { es: "Entrevistados", en: "Interviewed", de: "Interviewt", fr: "Interviewé", it: "Intervistato" }), value: getSourceTotalInterviewed(rows) },
+    { label: pickLocaleCopy(input.locale, { es: "Finalistas", en: "Finalists", de: "Finalisten", fr: "Finalistes", it: "Finalisti" }), value: getSourceTotalFinalists(rows) },
+    { label: pickLocaleCopy(input.locale, { es: "Contratados", en: "Hired", de: "Eingestellt", fr: "Embauchés", it: "Assunti" }), value: getSourceTotalHires(rows) },
   ].map((s) => ({
     label: s.label,
     value: formatExecutiveInt(s.value),

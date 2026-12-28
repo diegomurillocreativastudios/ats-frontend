@@ -3,19 +3,7 @@ import { NextIntlClientProvider } from "next-intl"
 import type { ReactElement, ReactNode } from "react"
 
 import type { Locale } from "@/i18n/routing"
-import deMessages from "@/messages/de.json"
-import enMessages from "@/messages/en.json"
-import esMessages from "@/messages/es.json"
-import frMessages from "@/messages/fr.json"
-import itMessages from "@/messages/it.json"
-
-const messagesByLocale = {
-  es: esMessages,
-  en: enMessages,
-  it: itMessages,
-  de: deMessages,
-  fr: frMessages,
-} as const
+import { messagesByLocale } from "@/tests/helpers/messages-by-locale"
 
 interface IntlWrapperProps {
   locale: Locale

@@ -315,7 +315,8 @@ export function PublicVacancyApplicationForm({
   const t = useTranslations("PublicOpportunities.applicationForm")
   const tReview = useTranslations("DocumentPrevalidation.review")
   const tCvLanguage = useTranslations("CvOutputLanguage")
-  const outputLanguage = toCvOutputLanguage(useLocale())
+  const locale = useLocale()
+  const outputLanguage = toCvOutputLanguage(locale)
   const [values, setValues] = useState<PublicVacancyApplicationFormState>(() =>
     mergeInitialFormState(initialValues)
   )
@@ -753,7 +754,7 @@ export function PublicVacancyApplicationForm({
             : null
         )
         setRateLimitSecondsLeft(seconds)
-        const apiMessage = getPublicApplyErrorMessage(status, body)
+        const apiMessage = getPublicApplyErrorMessage(status, body, undefined, locale)
         setServerError(
           apiMessage ||
             t("validation.rateLimited", { seconds: String(seconds) })
@@ -769,7 +770,7 @@ export function PublicVacancyApplicationForm({
             size: formatCvSizeMegabytes(sizeBytes ?? 0),
           }),
         }))
-        setServerError(getPublicApplyErrorMessage(status, body, sizeBytes))
+        setServerError(getPublicApplyErrorMessage(status, body, sizeBytes, locale))
         return
       }
 
@@ -778,7 +779,7 @@ export function PublicVacancyApplicationForm({
           ...prev,
           cvFile: t("validation.fileInvalid"),
         }))
-        setServerError(getPublicApplyErrorMessage(status, body))
+        setServerError(getPublicApplyErrorMessage(status, body, undefined, locale))
         return
       }
 
@@ -791,11 +792,11 @@ export function PublicVacancyApplicationForm({
           setServerError(t("validation.reviewFields"))
           return
         }
-        setServerError(getPublicApplyErrorMessage(status, body))
+        setServerError(getPublicApplyErrorMessage(status, body, undefined, locale))
         return
       }
 
-      setServerError(getPublicApplyErrorMessage(status, body))
+      setServerError(getPublicApplyErrorMessage(status, body, undefined, locale))
     }
   }, [
     cvFile,
@@ -803,6 +804,7 @@ export function PublicVacancyApplicationForm({
     vacancyId,
     t,
     tCvLanguage,
+    locale,
     outputLanguage,
     acceptedConsent,
     useSavedProfileCv,

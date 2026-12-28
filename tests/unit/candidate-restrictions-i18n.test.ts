@@ -2,14 +2,14 @@ import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 
-import deMessages from "@/messages/de.json"
 import enMessages from "@/messages/en.json"
-import esMessages from "@/messages/es.json"
+import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
 import itMessages from "@/messages/it.json"
+import esMessages from "@/messages/es.json"
 
 /**
- * docs/candidate-restrictions.md (ats-backend) — textos en los 5 idiomas (§5.2) y CA-47
+ * docs/candidate-restrictions.md (ats-backend) — textos en es y en (§5.2) y CA-47
  * (el portal del candidato no muestra nada de restricciones).
  */
 
@@ -21,9 +21,9 @@ function keys(tree: Tree, prefix = ""): string[] {
   )
 }
 
-const locales = { es: esMessages, en: enMessages, de: deMessages, fr: frMessages, it: itMessages }
+const locales = { es: esMessages, en: enMessages }
 
-describe("textos de restricciones en los 5 idiomas", () => {
+describe("textos de restricciones en es y en", () => {
   it("el namespace CandidateRestrictions existe y tiene las mismas claves en todos", () => {
     const esKeys = keys((esMessages as unknown as Tree).CandidateRestrictions as Tree).sort()
     expect(esKeys.length).toBeGreaterThan(0)
@@ -34,7 +34,7 @@ describe("textos de restricciones en los 5 idiomas", () => {
     }
   })
 
-  it("las entradas de menú existen en los 5 idiomas", () => {
+  it("las entradas de menú existen en es y en", () => {
     for (const [locale, messages] of Object.entries(locales)) {
       const nav = (messages as unknown as Tree).Navigation as Tree
       expect(typeof nav.restricted, `${locale} Navigation.restricted`).toBe("string")

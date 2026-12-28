@@ -11,17 +11,17 @@
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "delete": "Delete",
-    "unspecified": "No especificar",
-    "downloadPdf": "Descargar PDF",
-    "generatingPdf": "Generando PDF...",
+    "unspecified": "Unspecified",
+    "downloadPdf": "Download PDF",
+    "generatingPdf": "Generating PDF...",
     "userFallback": "User",
-    "adminRoleFallback": "Administrador",
+    "adminRoleFallback": "Administrator",
     "selectPlaceholder": "Select...",
     "retry": "Retry",
     "search": "Search",
     "clear": "Clear",
     "edit": "Edit",
-    "create": "Crear",
+    "create": "Create",
     "close": "Close",
     "back": "Back",
     "continue": "Continue"
@@ -431,7 +431,7 @@
         "description": "Set a new password using the recovery link you received by email"
       },
       "register": {
-        "title": "Registrarse",
+        "title": "Register",
         "description": "Create your account on the ApplicanTree platform"
       }
     },
@@ -585,7 +585,7 @@
       }
     },
     "recruiterPortal": {
-      "title": "ApplicanTree | Portal RRHH",
+      "title": "ApplicanTree | HR Portal",
       "description": "HR Portal — Recruitment dashboard and applicant management"
     },
     "recruiterCandidates": {
@@ -2383,7 +2383,10 @@
       },
       "languages": {
         "es": "Spanish",
-        "en": "English"
+        "en": "English",
+        "de": "German",
+        "fr": "French",
+        "it": "Italian"
       },
       "configuration": {
         "heading": "What should the assessment measure?",
@@ -2984,7 +2987,10 @@
       },
       "language": {
         "es": "Spanish",
-        "en": "English"
+        "en": "English",
+        "de": "German",
+        "fr": "French",
+        "it": "Italian"
       },
       "table": {
         "title": "Title",
@@ -3401,7 +3407,7 @@
       "descriptionLabel": "Description",
       "instructionsLabel": "Instructions",
       "durationMinutes": "{minutes} min",
-      "durationHours": "{hours} h",
+      "durationHours": "{hours}h",
       "durationHoursMinutes": "{hours} h {minutes} min"
     },
     "evaluations": {
@@ -3998,13 +4004,13 @@
       "title": "Tailor my profile",
       "description": "Enter a job posting, process your profile with AI, and compare the result with your current profile before saving.",
       "historyLink": "View version history",
-      "aiBadge": "Asistido por IA",
+      "aiBadge": "AI Assisted",
       "processForVacancy": "Process my profile for this job",
       "processLoading": "Processing…",
       "vacancyInput": {
         "title": "Target job",
         "description": "Choose one source: file, pasted text, or a job published on the platform.",
-        "tabsAria": "Fuente de la vacante",
+        "tabsAria": "Vacancy source",
         "tabs": {
           "file": "File",
           "text": "Text",
@@ -4208,11 +4214,11 @@
       "vacancyPicker": {
         "searchLabel": "Search jobs",
         "searchPlaceholder": "Title, company or keyword…",
-        "searchAria": "Buscar vacantes publicadas",
+        "searchAria": "Search published vacancies",
         "searchError": "Could not load jobs.",
         "loading": "Searching jobs…",
         "empty": "No jobs match your search.",
-        "resultsAria": "Resultados de vacantes",
+        "resultsAria": "Vacancy results",
         "selectedFallback": "Selected job",
         "clear": "Remove",
         "useThisVacancy": "Use this job",
@@ -4237,7 +4243,7 @@
         "loading": "Loading versions…",
         "empty": "You have no saved versions yet.",
         "emptyCta": "Process my profile for a job",
-        "listAria": "Listado de versiones",
+        "listAria": "Version list",
         "versionFallback": "Version {number}",
         "meta": "Version {number} · {date}",
         "latestBadge": "Latest",
@@ -4794,7 +4800,7 @@
         "period3": "3 meses post-contratacion",
         "period6": "6 meses post-contratacion",
         "period12": "12 meses post-contratacion",
-        "periodMonths": "{months} meses",
+        "periodMonths": "{months} months",
         "errors": {
           "missingCandidateId": "Applicant ID not available",
           "emptyFollowUp": "Debes completar al menos un seguimiento con un periodo o comentarios.",
@@ -4907,7 +4913,7 @@
         "loadCountriesError": "Countries could not be loaded.",
         "loadStatesError": "States or provinces could not be loaded.",
         "countryLabel": "Pais",
-        "stateLabel": "Estado / provincia",
+        "stateLabel": "State/province",
         "helperText": "Opcional. Elige pais y estado o provincia donde aplica la vacancy."
       },
       "page": {
@@ -4950,7 +4956,8 @@
         "draft": "Draft"
       },
       "catalogFallbacks": {
-        "uncategorized": "Uncategorized"
+        "uncategorized": "Uncategorized",
+        "unspecified": "Not specified"
       },
       "actions": {
         "create": "New Vacancy",
@@ -6524,8 +6531,11 @@
         "label": "Email language",
         "hint": "The email and its reminders will be sent in this language.",
         "options": {
-          "es": "Español",
-          "en": "English"
+          "es": "Spanish",
+          "en": "English",
+          "de": "German",
+          "fr": "French",
+          "it": "Italian"
         }
       },
       "forThisStage": "Sent at this stage"
@@ -7439,7 +7449,7 @@
         "editTitle": "Edit law",
         "nameLabel": "Name",
         "codeLabel": "Code",
-        "codePlaceholder": "ley-proteccion-datos-el-salvador",
+        "codePlaceholder": "data-protection-law-el-salvador",
         "jurisdictionLabel": "Jurisdiction",
         "jurisdictionSv": "El Salvador",
         "jurisdictionEu": "European Union",
@@ -7664,7 +7674,7 @@
           "timezone": "Time zone",
           "vacancy": "Vacancy",
           "recruiter": "Recruiter",
-          "type": "Tipo",
+          "type": "Type",
           "modality": "Modality",
           "interviewer": "Interviewer",
           "googleMeet": "Google Meet",
@@ -7674,8 +7684,8 @@
         },
         "eventChip": {
           "interview": "Interview",
-          "with": "con",
-          "for": "para"
+          "with": "with",
+          "for": "for"
         },
         "agenda": {
           "time": "Time",
@@ -7683,7 +7693,7 @@
           "vacancy": "Vacancy",
           "company": "Company",
           "recruiter": "Recruiter",
-          "type": "Tipo",
+          "type": "Type",
           "modality": "Modality",
           "status": "Status",
           "aria": "Agenda {dateKey}"
@@ -7796,8 +7806,8 @@
       }
     },
     "shell": {
-      "userFallback": "Usuario",
-      "roleFallback": "Administrador"
+      "userFallback": "User",
+      "roleFallback": "Administrator"
     },
     "metricsAlerts": {
       "page": {
@@ -7941,8 +7951,11 @@
       "current": "Current language: {locale}",
       "fieldLabel": "Language",
       "locales": {
-        "es": "Español",
-        "en": "English"
+        "es": "Spanish",
+        "en": "English",
+        "de": "German",
+        "fr": "French",
+        "it": "Italian"
       },
       "save": "Save",
       "saving": "Saving…",

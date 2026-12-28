@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { buildBackendPathFromSegments } from "@/lib/api/bff-path"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   jsonWithPrivateNoStore,
   PRIVATE_NO_STORE_CACHE_CONTROL,
@@ -57,19 +58,20 @@ async function proxyToBackend(
   request: NextRequest,
   context: { params: Promise<{ path?: string[] }> }
 ): Promise<NextResponse> {
+  const locale = await resolveBffLocale()
   const { path: segments } = await context.params
   const backendPath = buildBackendPathFromSegments(segments)
   if (!backendPath) {
-    return jsonWithPrivateNoStore({ message: "Ruta inválida" }, { status: 400 })
+    return jsonWithPrivateNoStore(
+      { message: bffRouteMessage("invalidRoute", locale) },
+      { status: 400 }
+    )
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      {
-        message:
-          "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-      },
+      { message: bffRouteMessage("serviceNotConfigured", locale) },
       { status: 500 }
     )
   }
@@ -96,7 +98,7 @@ async function proxyToBackend(
   let body: ArrayBuffer | undefined
   if (hasBody) {
     const maxBytes = getUploadMaxBytesForBackendPath(backendPath)
-    const bounded = await readRequestBodyWithinLimit(request, maxBytes)
+    const bounded = await readRequestBodyWithinLimit(request, maxBytes, locale)
     if (isBoundedBodyTooLarge(bounded)) {
       return jsonWithPrivateNoStore(
         { message: bounded.message },
@@ -117,7 +119,7 @@ async function proxyToBackend(
     })
   } catch {
     return jsonWithPrivateNoStore(
-      { message: "No se pudo contactar al servicio" },
+      { message: bffRouteMessage("serviceUnreachable", locale) },
       { status: 502 }
     )
   }

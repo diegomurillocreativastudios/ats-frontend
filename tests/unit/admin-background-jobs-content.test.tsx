@@ -405,9 +405,9 @@ describe("AdminBackgroundJobs i18n", () => {
   const messagesByLocale: Record<Locale, Record<string, unknown>> = {
     es: esMessages,
     en: enMessages,
-    de: deMessages,
-    fr: frMessages,
-    it: itMessages,
+  de: deMessages,
+  fr: frMessages,
+  it: itMessages,
   }
 
   function flattenKeys(value: unknown, prefix = ""): string[] {
@@ -418,7 +418,7 @@ describe("AdminBackgroundJobs i18n", () => {
     )
   }
 
-  it("mantiene las mismas claves de backgroundJobs en los 5 idiomas", () => {
+  it("mantiene las mismas claves de backgroundJobs en es y en", () => {
     const expected = flattenKeys(
       (esMessages.AdminPortal as Record<string, unknown>).backgroundJobs,
     ).sort()

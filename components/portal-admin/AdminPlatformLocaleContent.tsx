@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button"
 import Modal from "@/components/ui/Modal"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
 import Snackbar from "@/components/ui/Snackbar"
+import { isLocale } from "@/i18n/routing"
 import {
   getPlatformLocale,
   updatePlatformLocale,
@@ -38,6 +39,14 @@ type SnackbarState = {
   message: string
 }
 
+function catalogLocales(values: unknown): string[] {
+  const list = Array.isArray(values) ? values : ["es", "en", "de", "fr", "it"]
+  const filtered = list.filter(
+    (value): value is string => typeof value === "string" && isLocale(value),
+  )
+  return filtered.length > 0 ? filtered : ["es", "en", "de", "fr", "it"]
+}
+
 function isConflictError(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -45,6 +54,36 @@ function isConflictError(error: unknown): boolean {
     "status" in error &&
     (error as { status?: number }).status === 409
   )
+}
+
+const UNTRANSLATED_TEXTS_STORAGE_KEY = "ats.platformLocale.untranslatedTexts"
+
+function isUntranslatedText(value: unknown): value is PlatformCatalogUntranslatedText {
+  if (!value || typeof value !== "object") return false
+  const item = value as Record<string, unknown>
+  return (
+    typeof item.catalog === "string" &&
+    typeof item.key === "string" &&
+    typeof item.currentText === "string"
+  )
+}
+
+function readStoredUntranslatedTexts(): PlatformCatalogUntranslatedText[] {
+  if (typeof window === "undefined") return []
+  try {
+    const raw = window.sessionStorage.getItem(UNTRANSLATED_TEXTS_STORAGE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(isUntranslatedText)
+  } catch {
+    return []
+  }
+}
+
+function writeStoredUntranslatedTexts(items: PlatformCatalogUntranslatedText[]) {
+  if (typeof window === "undefined") return
+  window.sessionStorage.setItem(UNTRANSLATED_TEXTS_STORAGE_KEY, JSON.stringify(items))
 }
 
 export function AdminPlatformLocaleContent() {
@@ -56,7 +95,7 @@ export function AdminPlatformLocaleContent() {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [untranslatedTexts, setUntranslatedTexts] = useState<
     PlatformCatalogUntranslatedText[]
-  >([])
+  >(() => readStoredUntranslatedTexts())
   const [snackbar, setSnackbar] = useState<SnackbarState>({
     open: false,
     variant: "success",
@@ -67,9 +106,7 @@ export function AdminPlatformLocaleContent() {
     setLoadState({ status: "loading" })
     try {
       const response = await getPlatformLocale()
-      const enabledLocales = Array.isArray(response.enabledLocales)
-        ? response.enabledLocales
-        : ["es", "en"]
+      const enabledLocales = catalogLocales(response.enabledLocales)
       setSelectedLocale(response.locale)
       setLoadState({
         status: "ready",
@@ -91,13 +128,15 @@ export function AdminPlatformLocaleContent() {
     try {
       const response = await updatePlatformLocale({ locale: selectedLocale })
       setSelectedLocale(response.locale)
-      setUntranslatedTexts(
-        Array.isArray(response.untranslatedTexts) ? response.untranslatedTexts : [],
-      )
+      const texts = Array.isArray(response.untranslatedTexts)
+        ? response.untranslatedTexts
+        : []
+      setUntranslatedTexts(texts)
+      writeStoredUntranslatedTexts(texts)
       setLoadState({
         status: "ready",
         locale: response.locale,
-        enabledLocales: response.enabledLocales,
+        enabledLocales: catalogLocales(response.enabledLocales),
         isConfigured: true,
       })
       setConfirmOpen(false)

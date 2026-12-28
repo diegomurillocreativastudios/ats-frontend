@@ -90,4 +90,27 @@ describe("platform locale formats and copy", () => {
     expect(authMessage("loginFailed", "es")).toBe("Correo o contraseña incorrectos.")
     expect(authMessage("loginFailed", "en")).toBe("Incorrect email or password.")
   })
+
+  it("en alemán, francés e italiano formatea fechas y traduce etiquetas fijas", () => {
+    expect(formatReportDateOnly("2026-01-15", "de")).toBe(
+      new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(
+        new Date("2026-01-15"),
+      ),
+    )
+    expect(formatVacancyStatusSlug("open", "de")).not.toMatch(/Abierta|Open/)
+    expect(formatVacancyStatusSlug("open", "fr")).not.toMatch(/Abierta|Open/)
+    expect(formatVacancyStatusSlug("open", "it")).not.toMatch(/Abierta|Open/)
+    expect(executiveSummaryPdfCopy("de").title).not.toMatch(
+      /Resumen ejecutivo|Executive reports summary/,
+    )
+    expect(authMessage("loginFailed", "de")).not.toMatch(
+      /incorrectos|Incorrect email/,
+    )
+    expect(authMessage("loginFailed", "fr")).not.toMatch(
+      /incorrectos|Incorrect email/,
+    )
+    expect(authMessage("loginFailed", "it")).not.toMatch(
+      /incorrectos|Incorrect email/,
+    )
+  })
 })

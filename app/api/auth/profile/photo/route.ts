@@ -110,7 +110,7 @@ export async function PUT(request: NextRequest) {
   }
 
   const maxBytes = getUploadMaxBytesForBackendPath(PHOTO_BACKEND_PATH)
-  const bounded = await readRequestBodyWithinLimit(request, maxBytes)
+  const bounded = await readRequestBodyWithinLimit(request, maxBytes, locale)
   if (isBoundedBodyTooLarge(bounded)) {
     return jsonWithPrivateNoStore(
       { message: bounded.message },

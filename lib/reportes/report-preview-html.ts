@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import { sanitizeTemplateHtml } from "@/lib/html/sanitize-template-html"
 
 const REPORT_PREVIEW_BASE_STYLES = `
@@ -50,6 +51,6 @@ export function wrapReportPreviewHtml(
   if (/^<!DOCTYPE/i.test(sanitized) || /<html[\s>]/i.test(sanitized)) {
     return sanitized
   }
-  const lang = options?.locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  const lang = collatorLocaleTag(options?.locale)
   return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>${styles}</style></head><body><main class="report-preview-doc">${sanitized}</main></body></html>`
 }

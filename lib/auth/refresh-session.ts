@@ -4,6 +4,7 @@ import {
   generateCsrfToken,
   setCsrfCookie,
 } from "@/lib/auth/csrf"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
 export type RenewedSessionTokens = {
@@ -23,12 +24,13 @@ export type RefreshSessionResult =
 export async function refreshBackendSession(
   refreshToken: string | null | undefined
 ): Promise<RefreshSessionResult> {
+  const locale = await resolveBffLocale()
   const trimmed = refreshToken?.trim()
   if (!trimmed) {
     return {
       status: "rejected",
       httpStatus: 401,
-      message: "No hay refresh token",
+      message: bffRouteMessage("refreshMissingToken", locale),
     }
   }
 
@@ -37,7 +39,7 @@ export async function refreshBackendSession(
     return {
       status: "unavailable",
       httpStatus: 503,
-      message: "Servicio no disponible",
+      message: bffRouteMessage("serviceUnavailable", locale),
     }
   }
 
@@ -58,7 +60,7 @@ export async function refreshBackendSession(
       const message =
         (typeof data.message === "string" && data.message) ||
         (typeof data.detail === "string" && data.detail) ||
-        "Sesión expirada"
+        bffRouteMessage("sessionExpired", locale)
 
       if (res.status === 401 || res.status === 403) {
         return {
@@ -87,7 +89,7 @@ export async function refreshBackendSession(
       return {
         status: "rejected",
         httpStatus: 502,
-        message: "La respuesta del servidor no incluye token",
+        message: bffRouteMessage("missingToken", locale),
       }
     }
 
@@ -103,7 +105,7 @@ export async function refreshBackendSession(
     return {
       status: "unavailable",
       httpStatus: 500,
-      message: "Error al renovar sesión",
+      message: bffRouteMessage("refreshFailed", locale),
     }
   }
 }

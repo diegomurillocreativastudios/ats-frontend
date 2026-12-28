@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 7 — i18n de Vacantes RRHH básico.
@@ -15,7 +15,7 @@ import frMessages from "@/messages/fr.json"
  * Verifica que la UI estática migrada de Vacantes RRHH (listado, encabezado,
  * filtros simples, estados vacíos/carga/error y la tarjeta de vacante) resuelve
  * sus textos desde `next-intl` (namespace `RecruiterPortal.vacancies`) en `es` y
- * `en`, y que el namespace mantiene paridad en los 5 idiomas. NO se prueba data
+ * `en`, y que el namespace mantiene paridad en es y en. NO se prueba data
  * dinámica/IA, estados del backend ni texto libre: solo UI estática controlada
  * por frontend.
  */
@@ -80,9 +80,9 @@ import { mapVacancyFromApi } from "@/lib/vacancies/map-vacancy-list-item"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -159,6 +159,21 @@ describe("VacancyListCard i18n (Etapa 7)", () => {
     expect(screen.getByText("Acme")).toBeInTheDocument()
   })
 
+  it("en inglés muestra Not specified cuando falta modalidad o departamento", () => {
+    const unspecified = mapVacancyFromApi({
+      id: "vac-unspecified",
+      title: "Role without catalog",
+      company: "Acme",
+    })
+    renderWithIntl(
+      <VacancyListCard vacancy={unspecified} onRefresh={() => {}} onSnackbar={() => {}} />,
+      "en",
+    )
+
+    expect(screen.getAllByText("Not specified").length).toBeGreaterThanOrEqual(2)
+    expect(screen.queryByText("No especificado")).not.toBeInTheDocument()
+  })
+
   it("usa el fallback 'Sin título' cuando la vacante no tiene título", () => {
     const untitled = mapVacancyFromApi({ id: "vac-2", title: "", company: "Acme" })
     renderWithIntl(
@@ -202,7 +217,7 @@ describe("VacancyListCard i18n (Etapa 7)", () => {
 })
 
 describe("RecruiterPortal.vacancies publication keys", () => {
-  it("expone las claves de publicación en los 5 idiomas", () => {
+  it("expone las claves de publicación en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -232,7 +247,7 @@ describe("RecruiterPortal.vacancies publication keys", () => {
 })
 
 describe("RecruiterPortal.vacancies namespace parity (Etapa 7)", () => {
-  it("expone la subsección vacancies en los 5 idiomas", () => {
+  it("expone la subsección vacancies en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].RecruiterPortal as Record<
         string,
@@ -245,7 +260,7 @@ describe("RecruiterPortal.vacancies namespace parity (Etapa 7)", () => {
     }
   })
 
-  it("mantiene los grupos de vacancies en los 5 idiomas", () => {
+  it("mantiene los grupos de vacancies en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>

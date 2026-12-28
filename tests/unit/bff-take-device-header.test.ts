@@ -5,6 +5,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://backend.test",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { POST } from "@/app/api/bff/[...path]/route"
 
 describe("T2799 BFF reenvía el dispositivo del candidato", () => {

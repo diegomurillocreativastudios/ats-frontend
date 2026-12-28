@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import frMessages from "@/messages/fr.json"
 import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
 import itMessages from "@/messages/it.json"
 
 const locales = {
   es: esMessages,
   en: enMessages,
-  fr: frMessages,
   de: deMessages,
+  fr: frMessages,
   it: itMessages,
 } as const
 

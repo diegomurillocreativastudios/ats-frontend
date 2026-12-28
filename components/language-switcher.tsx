@@ -36,15 +36,15 @@ interface LocaleMeta {
   /** Nombre nativo del idioma (endónimo). No se traduce. */
   endonym: string
   /** Clave del diccionario `LanguageSwitcher` para el nombre traducido (a11y). */
-  nameKey: "spanish" | "english" | "italian" | "german" | "french"
+  nameKey: "spanish" | "english" | "german" | "french" | "italian"
 }
 
 const LOCALE_META: Record<Locale, LocaleMeta> = {
   es: { endonym: "Español", nameKey: "spanish" },
   en: { endonym: "English", nameKey: "english" },
-  it: { endonym: "Italiano", nameKey: "italian" },
   de: { endonym: "Deutsch", nameKey: "german" },
   fr: { endonym: "Français", nameKey: "french" },
+  it: { endonym: "Italiano", nameKey: "italian" },
 }
 
 /** Persiste el locale elegido en la cookie `NEXT_LOCALE` (cliente). */

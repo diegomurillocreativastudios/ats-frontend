@@ -1,6 +1,6 @@
-import { isLocale, type Locale } from "@/i18n/routing"
+import { isLocale } from "@/i18n/routing"
 
-export type CvOutputLanguage = "ES" | "EN" | "IT" | "FR" | "DE"
+export type CvOutputLanguage = "ES" | "EN" | "DE" | "FR" | "IT"
 
 export type CvOutputLanguageErrorKind = "invalid" | "mismatch"
 
@@ -10,20 +10,15 @@ export const CV_OUTPUT_LANGUAGE_FIELD = "outputLanguage"
 
 const CV_OUTPUT_LANGUAGE_MISMATCH_CODE = "CV_OUTPUT_LANGUAGE_MISMATCH"
 
-const OUTPUT_LANGUAGE_BY_LOCALE: Record<Locale, CvOutputLanguage> = {
-  es: "ES",
-  en: "EN",
-  it: "IT",
-  fr: "FR",
-  de: "DE",
-}
-
-/** Backend only accepts ES, EN, IT, FR, DE (German is DE, never GR). */
+/** Maps the environment locale to the CV output code. The backend uses the environment language. */
 export function toCvOutputLanguage(locale: unknown): CvOutputLanguage {
   const normalized = typeof locale === "string" ? locale.trim().toLowerCase() : ""
-  return isLocale(normalized)
-    ? OUTPUT_LANGUAGE_BY_LOCALE[normalized]
-    : DEFAULT_CV_OUTPUT_LANGUAGE
+  if (!isLocale(normalized)) return DEFAULT_CV_OUTPUT_LANGUAGE
+  if (normalized === "en") return "EN"
+  if (normalized === "de") return "DE"
+  if (normalized === "fr") return "FR"
+  if (normalized === "it") return "IT"
+  return DEFAULT_CV_OUTPUT_LANGUAGE
 }
 
 /**

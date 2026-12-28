@@ -19,6 +19,8 @@ import { buildReportTemplateContext } from "@/lib/reportes/report-template-conte
 import { buildVacancyProgressReportTemplateContext } from "@/lib/reportes/vacancy-progress-report-template-context"
 import { formatCreatedAtLabel, mapVacancyFromApi } from "@/lib/vacancies/map-vacancy-list-item"
 import { authMessage } from "@/lib/auth/platform-auth-messages"
+import { bffRouteMessage } from "@/lib/bff-route-messages"
+import { getPublicApplyErrorMessage } from "@/lib/public-vacancy-apply"
 
 const vacancyRow = {
   clientName: "Acme",
@@ -54,6 +56,7 @@ describe("remaining platform locale copy", () => {
       ),
     )
     expect(authMessage("unauthorized", "es")).toBe("No autorizado")
+    expect(bffRouteMessage("unauthorized", "es")).toBe("No autorizado")
     expect(vacancyHealthLabel("critica", "es")).toBe("Crítica")
     expect(getAiCoverage({} as never, "es").percentDisplay).toBe("Sin candidatos")
     expect(getConversionTone(0, 0, "es").badgeLabel).toBe("Sin contrataciones")
@@ -107,6 +110,14 @@ describe("remaining platform locale copy", () => {
         .createdAtLabel,
     ).toBe(created)
 
+    const presentation = mapVacancyFromApi(
+      { id: "1", title: "Role", presentationDueAtUtc: "2026-12-31T23:59:59.999Z" },
+      0,
+      "en",
+    ).presentationDueAtLabel
+    expect(presentation).toMatch(/Dec/)
+    expect(presentation).not.toMatch(/dic/i)
+
     const month = formatCalendarRangeTitle("month", new Date("2026-03-15T12:00:00"), "en")
     expect(month.toLowerCase()).toMatch(/march/)
     expect(month).not.toMatch(/marzo/i)
@@ -116,6 +127,19 @@ describe("remaining platform locale copy", () => {
     expect(mexico?.label).toBe("Mexico")
 
     expect(authMessage("unauthorized", "en")).toBe("Unauthorized")
+    expect(bffRouteMessage("unauthorized", "en")).toBe("Unauthorized")
+    expect(bffRouteMessage("unauthorized", "en")).not.toBe("No autorizado")
+    expect(getPublicApplyErrorMessage(400, {}, undefined, "en")).toMatch(
+      /Unsupported file format/i,
+    )
+    expect(
+      getPublicApplyErrorMessage(
+        400,
+        { message: "Country is required." },
+        undefined,
+        "en",
+      ),
+    ).toBe("Country is required.")
     expect(vacancyHealthLabel("critica", "en")).toBe("Critical")
     expect(getAiCoverage({} as never, "en").percentDisplay).toBe("No candidates")
     expect(getConversionTone(0, 0, "en").badgeLabel).toMatch(/hire|hiring/i)
@@ -125,5 +149,32 @@ describe("remaining platform locale copy", () => {
     )
     expect(reportPdfMessages.unauthorized("en")).toBe("Unauthorized")
     expect(reportPdfMessages.noRows("en")).not.toMatch(/No hay filas/)
+  })
+
+  it("en alemán no cae a español ni a inglés en auth, PDF y reportes", () => {
+    expect(authMessage("unauthorized", "de")).not.toBe("No autorizado")
+    expect(authMessage("unauthorized", "de")).not.toBe("Unauthorized")
+    expect(bffRouteMessage("unauthorized", "de")).not.toBe("No autorizado")
+    expect(bffRouteMessage("unauthorized", "de")).not.toBe("Unauthorized")
+    expect(reportPdfMessages.unauthorized("de")).not.toBe("No autorizado")
+    expect(reportPdfMessages.unauthorized("de")).not.toBe("Unauthorized")
+    expect(reportPdfMessages.noRows("de")).not.toMatch(/No hay filas|There are no rows/)
+    expect(vacancyHealthLabel("critica", "de")).not.toMatch(/Crítica|Critical/)
+    expect(getMatchLevelTone(null, "de").label).not.toMatch(/Sin nivel|No level/)
+    expect(groupByVacancyAverage([{ preliminaryMatchScore: 10 }], "de")[0]?.vacancyTitle).not.toMatch(
+      /Sin título|Untitled/,
+    )
+    expect(featuredSourceMessage({ candidatesCount: 0 } as never, "de")).not.toMatch(
+      /Sin actividad|No activity/,
+    )
+    expect(formatNumber(1200, "de")).toBe(
+      new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(1200),
+    )
+    const germanDate = formatDateTime("2026-01-15T15:30:00.000Z", "de")
+    expect(germanDate?.dateLine).toBe(
+      new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(
+        new Date("2026-01-15T15:30:00.000Z"),
+      ),
+    )
   })
 })

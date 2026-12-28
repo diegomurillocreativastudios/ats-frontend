@@ -5,15 +5,18 @@ import { NextIntlClientProvider } from "next-intl"
 import type { Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
+import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { InterviewStatusBadge } from "@/components/rrhh/interviews/interview-status-badge"
 import type { InterviewStatus } from "@/lib/api/interviews"
 
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: esMessages,
-  de: esMessages,
-  fr: esMessages,
+  de: deMessages,
+  fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {

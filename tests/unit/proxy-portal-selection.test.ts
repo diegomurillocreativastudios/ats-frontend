@@ -37,64 +37,64 @@ afterEach(() => {
 })
 
 describe("proxy portal selection (no role from ats_user)", () => {
-  it("sends authenticated / to portal selection regardless of cookie role", () => {
-    const res = proxy(requestWithToken("/", "candidate"))
+  it("sends authenticated / to portal selection regardless of cookie role", async () => {
+    const res = await proxy(requestWithToken("/", "candidate"))
     expect(redirectPath(res)).toBe(PORTAL_SELECTION_PATH)
   })
 
-  it("sends authenticated auth pages to portal selection", () => {
-    const res = proxy(requestWithToken("/auth/iniciar-sesion", "admin"))
+  it("sends authenticated auth pages to portal selection", async () => {
+    const res = await proxy(requestWithToken("/auth/iniciar-sesion", "admin"))
     expect(redirectPath(res)).toBe(PORTAL_SELECTION_PATH)
   })
 
-  it("does not redirect portal selection by cookie role", () => {
-    const res = proxy(requestWithToken(PORTAL_SELECTION_PATH, "candidate"))
+  it("does not redirect portal selection by cookie role", async () => {
+    const res = await proxy(requestWithToken(PORTAL_SELECTION_PATH, "candidate"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 
-  it("does not cross-redirect candidate and recruiter portals by cookie", () => {
-    const asRecruiterOnCandidate = proxy(
+  it("does not cross-redirect candidate and recruiter portals by cookie", async () => {
+    const asRecruiterOnCandidate = await proxy(
       requestWithToken("/portal-candidato", "recruiter")
     )
     expect(asRecruiterOnCandidate.status).toBeLessThan(300)
     expect(asRecruiterOnCandidate.headers.get("location")).toBeNull()
 
-    const asCandidateOnRrhh = proxy(
+    const asCandidateOnRrhh = await proxy(
       requestWithToken("/portal-rrhh", "candidate")
     )
     expect(asCandidateOnRrhh.status).toBeLessThan(300)
     expect(asCandidateOnRrhh.headers.get("location")).toBeNull()
   })
 
-  it("does not bounce servicio-no-disponible to portal selection when cookie exists", () => {
-    const res = proxy(requestWithToken("/auth/servicio-no-disponible", "admin"))
+  it("does not bounce servicio-no-disponible to portal selection when cookie exists", async () => {
+    const res = await proxy(requestWithToken("/auth/servicio-no-disponible", "admin"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 })
 
 describe("proxy PORTAL_PRUEBAS gate", () => {
-  it("con token y bandera apagada redirige /portal-pruebas a selección", () => {
+  it("con token y bandera apagada redirige /portal-pruebas a selección", async () => {
     vi.stubEnv("PORTAL_PRUEBAS", "false")
 
     expect(
-      redirectPath(proxy(requestWithToken("/portal-pruebas/evaluaciones", "admin"))),
+      redirectPath(await proxy(requestWithToken("/portal-pruebas/evaluaciones", "admin"))),
     ).toBe(PORTAL_SELECTION_PATH)
   })
 
-  it("con token y bandera true deja pasar /portal-pruebas", () => {
+  it("con token y bandera true deja pasar /portal-pruebas", async () => {
     vi.stubEnv("PORTAL_PRUEBAS", "true")
 
-    const res = proxy(requestWithToken("/portal-pruebas", "admin"))
+    const res = await proxy(requestWithToken("/portal-pruebas", "admin"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 
-  it("sin token sigue mandando /portal-pruebas al login", () => {
+  it("sin token sigue mandando /portal-pruebas al login", async () => {
     vi.stubEnv("PORTAL_PRUEBAS", "false")
 
-    expect(redirectPath(proxy(requestWithoutToken("/portal-pruebas")))).toBe(
+    expect(redirectPath(await proxy(requestWithoutToken("/portal-pruebas")))).toBe(
       "/auth/iniciar-sesion",
     )
   })

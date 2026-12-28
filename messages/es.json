@@ -2383,7 +2383,10 @@
       },
       "languages": {
         "es": "Español",
-        "en": "Inglés"
+        "en": "Inglés",
+        "de": "Alemán",
+        "fr": "Francés",
+        "it": "Italiano"
       },
       "configuration": {
         "heading": "¿Qué debe medir la evaluación?",
@@ -2984,7 +2987,10 @@
       },
       "language": {
         "es": "Español",
-        "en": "Inglés"
+        "en": "Inglés",
+        "de": "Alemán",
+        "fr": "Francés",
+        "it": "Italiano"
       },
       "table": {
         "title": "Título",
@@ -4950,7 +4956,8 @@
         "draft": "Borrador"
       },
       "catalogFallbacks": {
-        "uncategorized": "Sin categoría"
+        "uncategorized": "Sin categoría",
+        "unspecified": "No especificado"
       },
       "actions": {
         "create": "Nueva Vacante",
@@ -6525,7 +6532,10 @@
         "hint": "El correo y sus recordatorios saldrán en este idioma.",
         "options": {
           "es": "Español",
-          "en": "English"
+          "en": "English",
+          "de": "Deutsch",
+          "fr": "Français",
+          "it": "Italiano"
         }
       },
       "forThisStage": "Se envía en esta etapa"
@@ -7942,7 +7952,10 @@
       "fieldLabel": "Idioma",
       "locales": {
         "es": "Español",
-        "en": "English"
+        "en": "English",
+        "de": "Deutsch",
+        "fr": "Français",
+        "it": "Italiano"
       },
       "save": "Guardar",
       "saving": "Guardando…",

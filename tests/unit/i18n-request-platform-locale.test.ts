@@ -21,7 +21,7 @@ describe("resolvePlatformLocale", () => {
       ok: true,
       json: async () => ({
         locale: "en",
-        enabledLocales: ["es", "en"],
+        enabledLocales: ["es", "en", "de", "fr", "it"],
         isConfigured: true,
       }),
     })
@@ -50,7 +50,7 @@ describe("resolvePlatformLocale", () => {
         ok: true,
         json: async () => ({
           locale: "es",
-          enabledLocales: ["es", "en"],
+          enabledLocales: ["es", "en", "de", "fr", "it"],
           isConfigured: false,
         }),
       }),
@@ -66,7 +66,7 @@ describe("resolvePlatformLocale", () => {
       ok: true,
       json: async () => ({
         locale: "en",
-        enabledLocales: ["es", "en"],
+        enabledLocales: ["es", "en", "de", "fr", "it"],
         isConfigured: true,
       }),
     })
@@ -86,7 +86,7 @@ describe("resolvePlatformLocale", () => {
       ok: true,
       json: async () => ({
         locale: "es",
-        enabledLocales: ["es", "en"],
+        enabledLocales: ["es", "en", "de", "fr", "it"],
         isConfigured: false,
       }),
     })
@@ -134,12 +134,30 @@ describe("resolvePlatformLocale", () => {
       "fetch",
       vi.fn().mockResolvedValue({
         ok: true,
-        json: async () => ({ locale: "pt", enabledLocales: ["es", "en"] }),
+        json: async () => ({ locale: "pt", enabledLocales: ["es", "en", "de", "fr", "it"] }),
       }),
     )
 
     await expect(
       resolvePlatformLocale({ backendBaseUrl: "https://api.example.com" }),
     ).resolves.toBe("es")
+  })
+
+  it("acepta alemán cuando el backend lo habilita", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          locale: "de",
+          enabledLocales: ["es", "en", "de", "fr", "it"],
+          isConfigured: true,
+        }),
+      }),
+    )
+
+    await expect(
+      resolvePlatformLocale({ backendBaseUrl: "https://api.example.com" }),
+    ).resolves.toBe("de")
   })
 })

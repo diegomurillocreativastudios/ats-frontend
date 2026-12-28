@@ -669,7 +669,10 @@ function VacancySourceCard({ source }: { source: WizardConfig }) {
     .map((item) => item.trim())
     .filter(Boolean)
   const language = source.context.language ?? ""
-  const languageLabel = language === "es" || language === "en" ? t(`languages.${language}`) : language
+  const languageLabel =
+    language === "es" || language === "en" || language === "de" || language === "fr" || language === "it"
+      ? t(`languages.${language}`)
+      : language
 
   const body = (
     <dl className="flex flex-col gap-3 font-sans text-sm">

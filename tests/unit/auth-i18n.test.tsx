@@ -9,9 +9,9 @@ import Registrarse from "@/app/auth/registrarse/page"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 4 — i18n de pantallas auth/acceso.
@@ -19,7 +19,7 @@ import frMessages from "@/messages/fr.json"
  * Verifica que los textos estáticos de login, recuperar y restablecer
  * contraseña provienen de `next-intl`, que el selector de idioma está
  * disponible en pantallas no autenticadas y que los diccionarios mantienen
- * los namespaces de esta etapa en los 5 idiomas. NO se prueba data dinámica/IA.
+ * los namespaces de esta etapa en es y en. NO se prueba data dinámica/IA.
  */
 
 let searchParamsValue = new URLSearchParams()
@@ -186,12 +186,12 @@ describe("Diccionarios auth (Etapa 4)", () => {
   const allMessages: Record<Locale, Record<string, unknown>> = {
     es: esMessages,
     en: enMessages,
-    it: itMessages,
-    de: deMessages,
-    fr: frMessages,
+  de: deMessages,
+  fr: frMessages,
+  it: itMessages,
   }
 
-  it("define los namespaces de esta etapa en los 5 idiomas", () => {
+  it("define los namespaces de esta etapa en es y en", () => {
     const expected = ["Auth", "Validation", "Errors", "PortalSelection"]
     for (const locale of locales) {
       const namespaces = Object.keys(allMessages[locale])
@@ -204,7 +204,7 @@ describe("Diccionarios auth (Etapa 4)", () => {
     }
   })
 
-  it("mantiene las keys del wizard de registro en los 5 idiomas", () => {
+  it("mantiene las keys del wizard de registro en es y en", () => {
     const expected = Object.keys(
       (esMessages.Auth as { register: Record<string, unknown> }).register,
     ).sort()
@@ -217,7 +217,7 @@ describe("Diccionarios auth (Etapa 4)", () => {
     }
   })
 
-  it("mantiene las keys del login en los 5 idiomas", () => {
+  it("mantiene las keys del login en es y en", () => {
     const expected = Object.keys(
       (esMessages.Auth as { login: Record<string, unknown> }).login,
     ).sort()
@@ -230,7 +230,7 @@ describe("Diccionarios auth (Etapa 4)", () => {
     }
   })
 
-  it("define los mismos perfiles rotativos del panel de marca en los 5 idiomas", () => {
+  it("define los mismos perfiles rotativos del panel de marca en es y en", () => {
     const expected = ["sofia", "tomas", "irene", "marco", "helena", "julian"]
     for (const locale of locales) {
       const login = allMessages[locale].Auth as {

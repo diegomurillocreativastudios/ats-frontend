@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { TechnicalSheetModal } from "@/components/rrhh/technical-sheet/technical-sheet-modal"
 import { TechnicalSheetPanel } from "@/components/rrhh/technical-sheet/technical-sheet-panel"
 import {
@@ -55,9 +55,9 @@ vi.mock("@/lib/pdf/download-technical-sheet-preview-as-pdf", () => ({
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -318,7 +318,7 @@ describe("TechnicalSheetPanel i18n (Etapa 19)", () => {
 })
 
 describe("RecruiterPortal.technicalSheet namespace parity (Etapa 19)", () => {
-  it("expone technicalSheet en los 5 idiomas", () => {
+  it("expone technicalSheet en es y en", () => {
     for (const locale of locales) {
       const portal = messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
       expect(

@@ -178,6 +178,17 @@ describe("VacancyPruebasScreen (ATS-PR-003 FE)", () => {
     expect(screen.getByRole("button", { name: /agregar psicométrica/i })).toBeInTheDocument()
   })
 
+  it("hides IPIP create in English and keeps it in Spanish", async () => {
+    renderWithIntl(<VacancyPruebasScreen vacancyId="v-1" aiEnabled />, { locale: "en" })
+    await screen.findByText("SQL para Ingeniero de Datos")
+    expect(screen.getByText("Mini-IPIP")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /add psychometric/i })).not.toBeInTheDocument()
+
+    renderWithIntl(<VacancyPruebasScreen vacancyId="v-1" aiEnabled />, { locale: "es" })
+    await screen.findByText("SQL para Ingeniero de Datos")
+    expect(screen.getByRole("button", { name: /agregar psicométrica/i })).toBeInTheDocument()
+  })
+
   it("R1_CreateManuallyOpensTheExistingEditor", async () => {
     renderWithIntl(<VacancyPruebasScreen vacancyId="v-1" aiEnabled />)
 

@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { VacancyResultadosCandidatesBlock } from "@/components/rrhh/vacancy-resultados/vacancy-resultados-candidates-block"
 import type { VacancyResultadosViewModel } from "@/lib/api/vacancy-resultados"
 
@@ -60,9 +60,9 @@ import { fetchVacancyResultadosPayload } from "@/lib/api/vacancy-resultados"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -203,7 +203,7 @@ describe("VacancyResultadosCandidatesBlock i18n (Etapa 18)", () => {
 })
 
 describe("RecruiterPortal.vacancies.results namespace parity (Etapa 18)", () => {
-  it("expone results en los 5 idiomas", () => {
+  it("expone results en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -214,7 +214,7 @@ describe("RecruiterPortal.vacancies.results namespace parity (Etapa 18)", () => 
     }
   })
 
-  it("expone Metadata.recruiterVacancyResults en los 5 idiomas", () => {
+  it("expone Metadata.recruiterVacancyResults en es y en", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<string, unknown>
       expect(

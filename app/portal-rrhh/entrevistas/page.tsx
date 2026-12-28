@@ -1,5 +1,7 @@
 "use client"
 
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
+
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
@@ -49,7 +51,7 @@ const formatCreatedAtLabel = (iso: unknown, locale?: string | null): string | nu
   if (iso == null || typeof iso !== "string") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 

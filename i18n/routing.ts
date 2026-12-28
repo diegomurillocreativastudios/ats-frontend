@@ -1,15 +1,15 @@
 /**
- * Definición centralizada de los locales soportados por el frontend.
+ * Locales de interfaz soportados por el frontend.
  *
- * Etapa 1 (setup base): `next-intl` se configura SIN ruteo por prefijo de URL
- * (`/en`, `/it`, ...) para no refactorizar las ~62 rutas existentes hacia
- * `app/[locale]/`. El locale activo se resuelve en `i18n/request.ts` a partir
- * de la cookie `NEXT_LOCALE` (ver `localeCookieName`), con `es` como
- * default/fallback. La migración a ruteo por prefijo queda para una etapa
- * posterior y solo requerirá ajustar este archivo + `i18n/navigation.ts`.
+ * `next-intl` se configura SIN ruteo por prefijo de URL (`/en`, ...) para no
+ * refactorizar las rutas existentes hacia `app/[locale]/`. El locale activo
+ * es el idioma de ambiente: `i18n/request.ts` lo resuelve con
+ * `resolvePlatformLocale()` contra `GET /api/platform/locale`. Cookie
+ * `NEXT_LOCALE` y `Accept-Language` no eligen el idioma. `es` es el
+ * default/fallback.
  */
 
-export const locales = ["es", "en", "it", "de", "fr"] as const
+export const locales = ["es", "en", "de", "fr", "it"] as const
 
 export type Locale = (typeof locales)[number]
 

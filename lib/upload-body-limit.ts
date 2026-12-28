@@ -1,3 +1,4 @@
+import { bffRouteMessage } from "@/lib/bff-route-messages"
 import {
   UPLOAD_MAX_BYTES_5_MB,
   UPLOAD_MAX_BYTES_10_MB,
@@ -5,9 +6,6 @@ import {
   UPLOAD_MAX_INGEST_BODY_BYTES,
   UPLOAD_MAX_SINGLE_CV_BODY_BYTES,
 } from "@/lib/upload-constraints"
-
-const BODY_TOO_LARGE_MESSAGE =
-  "El cuerpo de la solicitud supera el límite permitido"
 
 /**
  * Path-aware upload body ceiling for Backend-for-Frontend and leftover upload routes.
@@ -66,8 +64,10 @@ export function isBoundedBodyTooLarge(
  */
 export async function readRequestBodyWithinLimit(
   request: Request,
-  maxBytes: number
+  maxBytes: number,
+  locale?: string | null
 ): Promise<BoundedBodyResult> {
+  const tooLargeMessage = bffRouteMessage("bodyTooLarge", locale)
   const contentLengthHeader = request.headers.get("content-length")
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader)
@@ -75,7 +75,7 @@ export async function readRequestBodyWithinLimit(
       return {
         ok: false,
         status: 413,
-        message: BODY_TOO_LARGE_MESSAGE,
+        message: tooLargeMessage,
       }
     }
   }
@@ -85,7 +85,7 @@ export async function readRequestBodyWithinLimit(
     return {
       ok: false,
       status: 413,
-      message: BODY_TOO_LARGE_MESSAGE,
+      message: tooLargeMessage,
     }
   }
 

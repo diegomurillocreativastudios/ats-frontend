@@ -57,7 +57,8 @@ export function PublicVacancyLoggedInApplyConfirm({
   const tForm = useTranslations("PublicOpportunities.applicationForm")
   const tReview = useTranslations("DocumentPrevalidation.review")
   const tCvLanguage = useTranslations("CvOutputLanguage")
-  const outputLanguage = toCvOutputLanguage(useLocale())
+  const locale = useLocale()
+  const outputLanguage = toCvOutputLanguage(locale)
   const fields = useMemo(
     () => mapCandidateProfileToApplyFields(profile),
     [profile]
@@ -191,7 +192,7 @@ export function PublicVacancyLoggedInApplyConfirm({
           return
         }
 
-        const apiMessage = getPublicApplyErrorMessage(status, body)
+        const apiMessage = getPublicApplyErrorMessage(status, body, undefined, locale)
         const fallbackMessage =
           err instanceof Error && err.message.trim() !== ""
             ? err.message.trim()
@@ -249,6 +250,7 @@ export function PublicVacancyLoggedInApplyConfirm({
       fields.nationalId,
       fields.phone,
       fields.websiteUrl,
+      locale,
       outputLanguage,
       t,
       tCvLanguage,

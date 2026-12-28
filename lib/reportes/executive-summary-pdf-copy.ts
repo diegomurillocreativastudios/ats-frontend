@@ -1,92 +1,76 @@
-import { isEnglishLocale } from "@/lib/platform-locale-format"
+import { pickLocaleCopy } from "@/lib/platform-locale-format"
 
 export function executiveSummaryPdfCopy(locale?: string | null) {
-  const en = isEnglishLocale(locale)
   return {
-    title: en ? "Executive reports summary" : "Resumen ejecutivo de reportes",
-    subtitle: en
-      ? "Overview of clients, vacancies, candidates, interviews, evaluations and recruitment sources."
-      : "Vista general del estado de clientes, vacantes, candidatos, entrevistas, evaluaciones y fuentes de reclutamiento.",
-    client: en ? "Client" : "Cliente",
-    all: en ? "All" : "Todos",
-    period: en ? "Period" : "Período",
-    clients: en ? "Clients" : "Clientes",
-    clientsHelp: en ? "Clients registered in the period" : "Clientes registrados en el período",
-    vacancies: en ? "Vacancies" : "Vacantes",
-    vacanciesHelp: en ? "Vacancies created" : "Vacantes creadas",
-    openVacancies: en ? "Open vacancies" : "Vacantes abiertas",
-    openVacanciesHelp: en ? "Currently active processes" : "Procesos activos actualmente",
-    candidates: en ? "Candidates" : "Candidatos",
-    candidatesHelp: en ? "Registered candidates" : "Candidatos registrados",
-    hired: en ? "Hired" : "Contratados",
-    hiredHelp: en
-      ? "Candidates finalized as hired"
-      : "Candidatos finalizados como contratados",
-    vacancyStatus: en ? "Vacancy status" : "Estado de vacantes",
-    vacancyStatusHelp: en
-      ? "Distribution between open and closed vacancies in the period."
-      : "Distribución entre vacantes abiertas y cerradas en el período.",
-    open: en ? "Open" : "Abiertas",
-    closed: en ? "Closed" : "Cerradas",
-    allOpenNote: en
-      ? "100% of vacancies in the period are still open; no closures have been recorded yet."
-      : "El 100% de las vacantes del período siguen abiertas; aún no hay cierres registrados.",
-    avgProgress: en ? "Average vacancy progress" : "Progreso promedio de vacantes",
-    avgProgressHelp: en
-      ? "Overall average progress of active processes."
-      : "Avance promedio general de los procesos activos.",
-    earlyStage: en
-      ? "Early stage: most processes still have more work ahead relative to overall progress."
-      : "Etapa temprana: la mayoría de los procesos aún concentra trabajo por delante respecto al avance global.",
-    matchTitle: en ? "Average preliminary match" : "Emparejamiento preliminar medio",
-    matchHelp: en
-      ? "Average preliminary match score between candidates and vacancies."
-      : "Score promedio de coincidencia preliminar entre candidatos y vacantes.",
-    matchHigh: en ? "High match level" : "Alto nivel de coincidencia",
-    matchMid: en ? "Moderate match" : "Coincidencia moderada",
-    matchLow: en ? "Low match" : "Coincidencia baja",
-    flowTitle: en ? "Candidate flow" : "Flujo de candidatos",
-    flowHelp: en
-      ? "Registered, in interview and hired."
-      : "Registrados, en entrevista y contratados.",
-    registered: en ? "Registered" : "Registrados",
-    inInterview: en ? "In interview" : "En entrevista",
-    ofTotal: en ? "of total candidates" : "del total de candidatos",
-    noInterviewOrHired: en
-      ? "There are currently no candidates in interview or hired."
-      : "Actualmente no hay candidatos en entrevista ni contratados.",
-    technicalTitle: en ? "Technical evaluations" : "Evaluaciones técnicas",
-    technicalHelp: en
-      ? "Follow-up of completed evaluations and pass rate."
-      : "Seguimiento de evaluaciones completadas y tasa de aprobación.",
+    title: pickLocaleCopy(locale, { es: "Resumen ejecutivo de reportes", en: "Executive reports summary", de: "Zusammenfassung der Geschäftsberichte", fr: "Résumé des rapports exécutifs", it: "Riepilogo dei rapporti esecutivi" }),
+    subtitle: pickLocaleCopy(locale, { es: "Vista general del estado de clientes, vacantes, candidatos, entrevistas, evaluaciones y fuentes de reclutamiento.", en: "Overview of clients, vacancies, candidates, interviews, evaluations and recruitment sources.", de: "Übersicht über Kunden, offene Stellen, Kandidaten, Interviews, Bewertungen und Rekrutierungsquellen.", fr: "Aperçu des clients, des postes vacants, des candidats, des entretiens, des évaluations et des sources de recrutement.", it: "Panoramica di clienti, posti vacanti, candidati, colloqui, valutazioni e fonti di reclutamento." }),
+    client: pickLocaleCopy(locale, { es: "Cliente", en: "Client", de: "Kunde", fr: "Client", it: "Cliente" }),
+    all: pickLocaleCopy(locale, { es: "Todos", en: "All", de: "Alle", fr: "Tous", it: "Tutti" }),
+    period: pickLocaleCopy(locale, { es: "Período", en: "Period", de: "Zeitraum", fr: "Période", it: "Periodo" }),
+    clients: pickLocaleCopy(locale, { es: "Clientes", en: "Clients", de: "Kunden", fr: "Clientèle", it: "Clienti" }),
+    clientsHelp: pickLocaleCopy(locale, { es: "Clientes registrados en el período", en: "Clients registered in the period", de: "Im Berichtszeitraum registrierte Kunden", fr: "Clients inscrits dans la période", it: "Clienti registrati nel periodo" }),
+    vacancies: pickLocaleCopy(locale, { es: "Vacantes", en: "Vacancies", de: "Stellenangebote", fr: "Postes vacants", it: "Posti vacanti" }),
+    vacanciesHelp: pickLocaleCopy(locale, { es: "Vacantes creadas", en: "Vacancies created", de: "Stellenangebote geschaffen", fr: "Postes vacants créés", it: "Posti vacanti creati" }),
+    openVacancies: pickLocaleCopy(locale, { es: "Vacantes abiertas", en: "Open vacancies", de: "Offene Stellen", fr: "Postes vacants", it: "Posti vacanti aperti" }),
+    openVacanciesHelp: pickLocaleCopy(locale, { es: "Procesos activos actualmente", en: "Currently active processes", de: "Derzeit aktive Prozesse", fr: "Processus actuellement actifs", it: "Processi attualmente attivi" }),
+    candidates: pickLocaleCopy(locale, { es: "Candidatos", en: "Candidates", de: "Kandidaten", fr: "Candidats", it: "Candidati" }),
+    candidatesHelp: pickLocaleCopy(locale, { es: "Candidatos registrados", en: "Registered candidates", de: "Registrierte Kandidaten", fr: "Candidats inscrits", it: "Candidati registrati" }),
+    hired: pickLocaleCopy(locale, { es: "Contratados", en: "Hired", de: "Eingestellt", fr: "Embauchés", it: "Assunti" }),
+    hiredHelp: pickLocaleCopy(locale, { es: "Candidatos finalizados como contratados", en: "Candidates finalized as hired", de: "Kandidaten gelten als eingestellt", fr: "Candidats finalisés comme embauchés", it: "I candidati sono stati definiti come assunti" }),
+    vacancyStatus: pickLocaleCopy(locale, { es: "Estado de vacantes", en: "Vacancy status", de: "Stellenstatus", fr: "Statut de poste vacant", it: "Stato del posto vacante" }),
+    vacancyStatusHelp: pickLocaleCopy(locale, { es: "Distribución entre vacantes abiertas y cerradas en el período.", en: "Distribution between open and closed vacancies in the period.", de: "Verteilung zwischen offenen und geschlossenen Stellen im Zeitraum.", fr: "Répartition entre postes vacants ouverts et fermés au cours de la période.", it: "Distribuzione tra posti vacanti aperti e chiusi nel periodo." }),
+    open: pickLocaleCopy(locale, { es: "Abiertas", en: "Open", de: "Offen", fr: "Ouvertes", it: "Aperte" }),
+    closed: pickLocaleCopy(locale, { es: "Cerradas", en: "Closed", de: "Geschlossen", fr: "Fermé", it: "Chiuso" }),
+    allOpenNote: pickLocaleCopy(locale, { es: "El 100% de las vacantes del período siguen abiertas; aún no hay cierres registrados.", en: "100% of vacancies in the period are still open; no closures have been recorded yet.", de: "100 % der offenen Stellen im Berichtszeitraum sind noch offen; Es wurden noch keine Schließungen verzeichnet.", fr: "100 % des postes vacants sur la période sont encore ouverts ; aucune fermeture n’a encore été enregistrée.", it: "Il 100% delle posizioni vacanti nel periodo sono ancora aperte; non sono state ancora registrate chiusure." }),
+    avgProgress: pickLocaleCopy(locale, { es: "Progreso promedio de vacantes", en: "Average vacancy progress", de: "Durchschnittlicher Leerstandsfortschritt", fr: "Progression moyenne des postes vacants", it: "Avanzamento medio dei posti vacanti" }),
+    avgProgressHelp: pickLocaleCopy(locale, { es: "Avance promedio general de los procesos activos.", en: "Overall average progress of active processes.", de: "Gesamtdurchschnittlicher Fortschritt aktiver Prozesse.", fr: "Progression moyenne globale des processus actifs.", it: "Avanzamento medio complessivo dei processi attivi." }),
+    earlyStage: pickLocaleCopy(locale, { es: "Etapa temprana: la mayoría de los procesos aún concentra trabajo por delante respecto al avance global.", en: "Early stage: most processes still have more work ahead relative to overall progress.", de: "Frühes Stadium: Bei den meisten Prozessen liegt im Verhältnis zum Gesamtfortschritt noch mehr Arbeit vor ihnen.", fr: "Stade précoce : la plupart des processus ont encore plus de travail à accomplir par rapport aux progrès globaux.", it: "Fase iniziale: la maggior parte dei processi ha ancora molto lavoro da fare rispetto al progresso complessivo." }),
+    matchTitle: pickLocaleCopy(locale, { es: "Emparejamiento preliminar medio", en: "Average preliminary match", de: "Durchschnittliches Vorrundenspiel", fr: "Match préliminaire moyen", it: "Partita preliminare media" }),
+    matchHelp: pickLocaleCopy(locale, { es: "Score promedio de coincidencia preliminar entre candidatos y vacantes.", en: "Average preliminary match score between candidates and vacancies.", de: "Durchschnittlicher vorläufiger Match-Score zwischen Kandidaten und offenen Stellen.", fr: "Score de correspondance préliminaire moyen entre les candidats et les postes vacants.", it: "Punteggio medio preliminare tra candidati e posti vacanti." }),
+    matchHigh: pickLocaleCopy(locale, { es: "Alto nivel de coincidencia", en: "High match level", de: "Hohes Matchniveau", fr: "Niveau de match élevé", it: "Livello di partita alto" }),
+    matchMid: pickLocaleCopy(locale, { es: "Coincidencia moderada", en: "Moderate match", de: "Mäßiges Spiel", fr: "Match modéré", it: "Partita moderata" }),
+    matchLow: pickLocaleCopy(locale, { es: "Coincidencia baja", en: "Low match", de: "Geringe Übereinstimmung", fr: "Correspondance faible", it: "Corrispondenza bassa" }),
+    flowTitle: pickLocaleCopy(locale, { es: "Flujo de candidatos", en: "Candidate flow", de: "Kandidatenfluss", fr: "Flux de candidats", it: "Flusso dei candidati" }),
+    flowHelp: pickLocaleCopy(locale, { es: "Registrados, en entrevista y contratados.", en: "Registered, in interview and hired.", de: "Registriert, im Vorstellungsgespräch und eingestellt.", fr: "Inscrit, en entretien et embauché.", it: "Registrato, in colloquio e assunto." }),
+    registered: pickLocaleCopy(locale, { es: "Registrados", en: "Registered", de: "Eingetragen", fr: "Inscrit", it: "Registrato" }),
+    inInterview: pickLocaleCopy(locale, { es: "En entrevista", en: "In interview", de: "Im Interview", fr: "En entretien", it: "Nell'intervista" }),
+    ofTotal: pickLocaleCopy(locale, { es: "del total de candidatos", en: "of total candidates", de: "der gesamten Kandidaten", fr: "du total des candidats", it: "del totale dei candidati" }),
+    noInterviewOrHired: pickLocaleCopy(locale, { es: "Actualmente no hay candidatos en entrevista ni contratados.", en: "There are currently no candidates in interview or hired.", de: "Derzeit sind keine Kandidaten im Vorstellungsgespräch oder eingestellt.", fr: "Il n'y a actuellement aucun candidat en entretien ou embauché.", it: "Al momento non ci sono candidati in colloquio o assunti." }),
+    technicalTitle: pickLocaleCopy(locale, { es: "Evaluaciones técnicas", en: "Technical evaluations", de: "Technische Bewertungen", fr: "Évaluations techniques", it: "Valutazioni tecniche" }),
+    technicalHelp: pickLocaleCopy(locale, { es: "Seguimiento de evaluaciones completadas y tasa de aprobación.", en: "Follow-up of completed evaluations and pass rate.", de: "Nachverfolgung abgeschlossener Bewertungen und Erfolgsquote.", fr: "Suivi des évaluations complétées et taux de réussite.", it: "Follow-up delle valutazioni completate e del tasso di superamento." }),
     technicalCompleted: (n: number) =>
-      en ? `${n} evaluations completed` : `${n} evaluaciones completadas`,
-    technicalEmpty: en
-      ? "There are no completed technical evaluations yet."
-      : "Aún no hay evaluaciones técnicas completadas.",
-    passRate: (value: string) => (en ? `Pass rate: ${value}` : `Tasa de aprobación: ${value}`),
-    passRateEmpty: en
-      ? "When results exist, the pass rate will appear here."
-      : "Cuando existan resultados, aquí se mostrará la tasa de aprobación.",
-    topSource: en ? "Main recruitment source" : "Fuente principal de captación",
-    topSourceHelp: en
-      ? "Channel with the most activity in the selected period."
-      : "Canal con mayor actividad registrada en el período seleccionado.",
-    noSource: en ? "No source recorded" : "Sin fuente registrada",
-    findings: en ? "Period findings" : "Hallazgos del período",
-    findingOpen: en
-      ? "All registered vacancies are open."
-      : "Todas las vacantes registradas se encuentran abiertas.",
+      pickLocaleCopy(locale, {
+        es: `${n} evaluaciones completadas`,
+        en: `${n} evaluations completed`,
+        de: `${n} Bewertungen abgeschlossen`,
+        fr: `${n} évaluations terminées`,
+        it: `${n} valutazioni completate`,
+      }),
+    technicalEmpty: pickLocaleCopy(locale, { es: "Aún no hay evaluaciones técnicas completadas.", en: "There are no completed technical evaluations yet.", de: "Es liegen noch keine abgeschlossenen technischen Bewertungen vor.", fr: "Il n’y a pas encore d’évaluations techniques terminées.", it: "Non ci sono ancora valutazioni tecniche completate." }),
+    passRate: (value: string) =>
+      pickLocaleCopy(locale, {
+        es: `Tasa de aprobación: ${value}`,
+        en: `Pass rate: ${value}`,
+        de: `Erfolgsquote: ${value}`,
+        fr: `Taux de réussite : ${value}`,
+        it: `Tasso di superamento: ${value}`,
+      }),
+    passRateEmpty: pickLocaleCopy(locale, { es: "Cuando existan resultados, aquí se mostrará la tasa de aprobación.", en: "When results exist, the pass rate will appear here.", de: "Wenn Ergebnisse vorliegen, wird hier die Erfolgsquote angezeigt.", fr: "Lorsque les résultats existent, le taux de réussite apparaîtra ici.", it: "Quando ci sono risultati, la percentuale di superamento verrà visualizzata qui." }),
+    topSource: pickLocaleCopy(locale, { es: "Fuente principal de captación", en: "Main recruitment source", de: "Hauptrekrutierungsquelle", fr: "Principale source de recrutement", it: "Principale fonte di reclutamento" }),
+    topSourceHelp: pickLocaleCopy(locale, { es: "Canal con mayor actividad registrada en el período seleccionado.", en: "Channel with the most activity in the selected period.", de: "Kanal mit der höchsten Aktivität im ausgewählten Zeitraum.", fr: "Chaîne avec le plus d'activité au cours de la période sélectionnée.", it: "Canale con più attività nel periodo selezionato." }),
+    noSource: pickLocaleCopy(locale, { es: "Sin fuente registrada", en: "No source recorded", de: "Keine Quelle aufgezeichnet", fr: "Aucune source enregistrée", it: "Nessuna fonte registrata" }),
+    findings: pickLocaleCopy(locale, { es: "Hallazgos del período", en: "Period findings", de: "Erkenntnisse des Zeitraums", fr: "Résultats de la période", it: "Risultati del periodo" }),
+    findingOpen: pickLocaleCopy(locale, { es: "Todas las vacantes registradas se encuentran abiertas.", en: "All registered vacancies are open.", de: "Alle registrierten Stellen sind offen.", fr: "Tous les postes vacants enregistrés sont ouverts.", it: "Tutti i posti vacanti registrati sono aperti." }),
     findingMatch: (value: string) =>
-      en
-        ? `The average preliminary match is high: ${value}.`
-        : `El emparejamiento preliminar promedio es alto: ${value}.`,
-    findingNoInterview: en
-      ? "There are no candidates in interview or hired yet."
-      : "Aún no hay candidatos en entrevista ni contratados.",
-    footer: en
-      ? "Report generated from the recruitment portal."
-      : "Reporte generado desde el portal de reclutamiento.",
-    generated: en ? "Generated" : "Generado",
+      pickLocaleCopy(locale, {
+        es: `El emparejamiento preliminar promedio es alto: ${value}.`,
+        en: `The average preliminary match is high: ${value}.`,
+        de: `Die durchschnittliche vorläufige Übereinstimmung ist hoch: ${value}.`,
+        fr: `La correspondance préliminaire moyenne est élevée : ${value}.`,
+        it: `La corrispondenza preliminare media è alta: ${value}.`,
+      }),
+    findingNoInterview: pickLocaleCopy(locale, { es: "Aún no hay candidatos en entrevista ni contratados.", en: "There are no candidates in interview or hired yet.", de: "Es sind noch keine Kandidaten im Vorstellungsgespräch oder eingestellt.", fr: "Il n'y a pas encore de candidats en entretien ou embauchés.", it: "Non ci sono ancora candidati in colloquio o assunti." }),
+    footer: pickLocaleCopy(locale, { es: "Reporte generado desde el portal de reclutamiento.", en: "Report generated from the recruitment portal.", de: "Vom Rekrutierungsportal generierter Bericht.", fr: "Rapport généré à partir du portail de recrutement.", it: "Report generato dal portale di reclutamento." }),
+    generated: pickLocaleCopy(locale, { es: "Generado", en: "Generated", de: "Generiert", fr: "Généré", it: "Generato" }),
   }
 }

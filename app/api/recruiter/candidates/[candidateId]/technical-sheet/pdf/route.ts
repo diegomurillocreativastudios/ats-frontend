@@ -6,6 +6,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import { logServerError } from "@/lib/security/safe-server-log"
 import {
   applyPrivateNoStore,
@@ -67,10 +68,14 @@ async function handleCandidateProfileTechnicalSheetPdf(
   request: Request,
   context: PdfRouteContext
 ) {
+  const locale = await resolveBffLocale()
   const { candidateId } = await context.params
   const cid = String(candidateId ?? "").trim()
   if (!cid) {
-    return jsonWithPrivateNoStore({ message: "Parámetros inválidos" }, { status: 400 })
+    return jsonWithPrivateNoStore(
+      { message: bffRouteMessage("invalidParams", locale) },
+      { status: 400 }
+    )
   }
 
   const cookieStore = await cookies()
@@ -87,10 +92,7 @@ async function handleCandidateProfileTechnicalSheetPdf(
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      {
-        message:
-          "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-      },
+      { message: bffRouteMessage("serviceNotConfigured", locale) },
       { status: 500 }
     )
   }
@@ -124,7 +126,7 @@ async function handleCandidateProfileTechnicalSheetPdf(
   if (!detailResult.ok) {
     const message =
       getApiErrorMessage(detailResult.raw) ||
-      "No se pudo obtener el perfil del candidato"
+      bffRouteMessage("technicalSheetProfileFailed", locale)
     return jsonWithPrivateNoStore({ message }, { status: detailResult.status })
   }
 
@@ -168,8 +170,9 @@ async function handleCandidateProfileTechnicalSheetPdf(
   )
 }
 
-function pdfErrorResponse(e: unknown) {
+async function pdfErrorResponse(e: unknown) {
   logServerError("candidate-profile-technical-sheet-pdf", e)
+  const locale = await resolveBffLocale()
   if (e instanceof TechnicalSheetPdfRateLimitError) {
     return jsonWithPrivateNoStore(
       { message: e.message },
@@ -201,7 +204,7 @@ function pdfErrorResponse(e: unknown) {
   const message =
     status !== 500 && errWithStatus.message
       ? errWithStatus.message
-      : "Error al generar el PDF"
+      : bffRouteMessage("pdfGenerateFailed", locale)
   return jsonWithPrivateNoStore({ message }, { status })
 }
 
@@ -209,7 +212,7 @@ export async function GET(request: Request, context: PdfRouteContext) {
   try {
     return await handleCandidateProfileTechnicalSheetPdf(request, context)
   } catch (e: unknown) {
-    return pdfErrorResponse(e)
+    return await pdfErrorResponse(e)
   }
 }
 
@@ -218,6 +221,6 @@ export async function POST(request: Request, context: PdfRouteContext) {
   try {
     return await handleCandidateProfileTechnicalSheetPdf(request, context)
   } catch (e: unknown) {
-    return pdfErrorResponse(e)
+    return await pdfErrorResponse(e)
   }
 }

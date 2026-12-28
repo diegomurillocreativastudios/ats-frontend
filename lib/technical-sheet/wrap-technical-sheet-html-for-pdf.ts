@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 /**
  * Injects `@page` Letter with zero margins and clears default document margins for `preferCSSPageSize`.
  * If the fragment is already a full HTML document, inserts the block into `<head>`.
@@ -7,7 +8,7 @@ html, body { margin: 0; padding: 0; }
 </style>`
 
 function htmlLang(locale?: string | null): string {
-  return locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  return collatorLocaleTag(locale)
 }
 
 export function ensureTechnicalSheetPdfDocument(html: string, locale?: string | null): string {

@@ -54,7 +54,11 @@ export function VacancyReadOnlyIdentity({
   titleAccessory,
 }: VacancyReadOnlyIdentityProps) {
   const t = useTranslations("RecruiterPortal.vacancies.detail.headerMeta")
+  const tDetail = useTranslations("RecruiterPortal.vacancies.detail")
   const tLaws = useTranslations("RecruiterPortal.vacancies.detail.laws")
+  const unspecified = tDetail("fallbacks.unspecified")
+  const departmentLabel = department.trim() || unspecified
+  const modalityLabel = modality.trim() || unspecified
   const typeLabel = vacancyType.trim() === "" ? "—" : vacancyType
   const dueLabel =
     presentationDueAtLabel == null || presentationDueAtLabel.trim() === ""
@@ -86,8 +90,8 @@ export function VacancyReadOnlyIdentity({
             {dueLabel}
           </span>
         </IdentityFact>
-        <IdentityFact label={t("department")}>{department}</IdentityFact>
-        <IdentityFact label={t("modality")}>{modality}</IdentityFact>
+        <IdentityFact label={t("department")}>{departmentLabel}</IdentityFact>
+        <IdentityFact label={t("modality")}>{modalityLabel}</IdentityFact>
         <IdentityFact label={t("location")}>
           <VacancyLocationLabel countryCode={countryCode} stateCode={stateCode} />
         </IdentityFact>

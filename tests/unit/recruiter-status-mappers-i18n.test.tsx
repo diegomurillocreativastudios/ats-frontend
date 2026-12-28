@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import {
   VACANCY_STATUS_TRANSLATION_KEYS,
   getVacancyStatusLabel,
@@ -26,9 +26,9 @@ import { mapVacancyFromApi } from "@/lib/vacancies/map-vacancy-list-item"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -171,7 +171,7 @@ describe("VacancyListCard estado de vacante i18n (Etapa 10)", () => {
 // --- Paridad de keys de los namespaces migrados ----------------------------
 
 describe("namespaces de estados/labels parity (Etapa 10)", () => {
-  it("expone vacancies.statuses con las mismas keys en los 5 idiomas", () => {
+  it("expone vacancies.statuses con las mismas keys en es y en", () => {
     for (const locale of locales) {
       const statuses = (
         (messagesByLocale[locale].RecruiterPortal as Record<string, unknown>)
@@ -186,7 +186,7 @@ describe("namespaces de estados/labels parity (Etapa 10)", () => {
     }
   })
 
-  it("expone candidates.noName / hired / notHired en los 5 idiomas", () => {
+  it("expone candidates.noName / hired / notHired en es y en", () => {
     for (const locale of locales) {
       const candidates = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -197,7 +197,7 @@ describe("namespaces de estados/labels parity (Etapa 10)", () => {
     }
   })
 
-  it("expone catalogFallbacks.uncategorized en los 5 idiomas", () => {
+  it("expone catalogFallbacks.uncategorized en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -207,6 +207,7 @@ describe("namespaces de estados/labels parity (Etapa 10)", () => {
       )
       const fallbacks = vacancies.catalogFallbacks as Record<string, string>
       expect(fallbacks.uncategorized?.length).toBeGreaterThan(0)
+      expect(fallbacks.unspecified?.length).toBeGreaterThan(0)
     }
   })
 

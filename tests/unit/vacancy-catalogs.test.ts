@@ -91,9 +91,15 @@ describe("vacancy catalog helpers", () => {
       expect(getVacancyModalityLabel(vacancy)).toBe("Híbrido")
     })
 
-    it("returns 'No especificado' when no data is present", () => {
-      expect(getVacancyDepartmentLabel(null)).toBe("No especificado")
-      expect(getVacancyModalityLabel({})).toBe("No especificado")
+    it("returns an empty label when no data is present", () => {
+      expect(getVacancyDepartmentLabel(null)).toBe("")
+      expect(getVacancyModalityLabel({})).toBe("")
+    })
+
+    it("does not treat jobCategory as a department label", () => {
+      expect(
+        getVacancyDepartmentLabel({ jobCategory: "Uncategorized" })
+      ).toBe("")
     })
   })
 

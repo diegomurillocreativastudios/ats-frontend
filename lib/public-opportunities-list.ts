@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import { formatCountryCodeLabel } from "@/lib/profile-form-options"
 import { normalizeCountryCode } from "@/lib/vacancies/vacancy-location"
 
@@ -114,7 +115,7 @@ export function mergeCountryFilterOptions(
     options.set(selectedOption.code, selectedOption)
   }
 
-  const sortTag = locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  const sortTag = collatorLocaleTag(locale)
   return [...options.values()].sort((left, right) =>
     left.label.localeCompare(right.label, sortTag)
   )

@@ -5,11 +5,14 @@ import DocumentosContent from "@/app/portal-candidato/documentos/DocumentosConte
 import type { Locale } from "@/i18n/routing"
 import { renderWithIntl } from "@/tests/helpers/render-with-intl"
 import esMessages from "@/messages/es.json"
+import enMessages from "@/messages/en.json"
 import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 const UPLOAD_GENERAL_ARIA: Partial<Record<Locale, string>> = {
   es: esMessages.CandidatePortal.documents.uploadGeneralAria,
-  de: deMessages.CandidatePortal.documents.uploadGeneralAria,
+  en: enMessages.CandidatePortal.documents.uploadGeneralAria,
 }
 
 const postFormData = vi.fn()
@@ -125,10 +128,10 @@ describe("DocumentosContent general upload", () => {
   })
 
   it("envía outputLanguage según el idioma activo de la interfaz", async () => {
-    await stageAndUpload("de")
+    await stageAndUpload("en")
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
-    expect(getLastFormData().get("outputLanguage")).toBe("DE")
+    expect(getLastFormData().get("outputLanguage")).toBe("EN")
   })
 
   it("muestra copy localizado cuando el CV no se pudo producir en el idioma pedido", async () => {

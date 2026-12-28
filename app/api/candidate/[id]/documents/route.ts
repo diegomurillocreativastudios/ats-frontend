@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   normalizeCandidateDocuments,
   toPublicCandidateDocument,
@@ -17,11 +18,6 @@ import {
   readRequestBodyWithinLimit,
 } from "@/lib/upload-body-limit"
 
-const GENERIC_DOCUMENTS_GET_ERROR =
-  "No se pudieron obtener los documentos del candidato"
-const GENERIC_DOCUMENTS_POST_ERROR =
-  "No se pudo subir el documento del candidato"
-
 const sortByCreatedAtDesc = (items: CandidateDocument[]) =>
   [...items].sort((a, b) => {
     const aTime = a.createdAt ? Date.parse(a.createdAt) : Number.NEGATIVE_INFINITY
@@ -33,12 +29,13 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const locale = await resolveBffLocale()
   try {
     const { id } = await context.params
     const candidateId = String(id ?? "").trim()
     if (!candidateId) {
       return jsonWithPrivateNoStore(
-        { message: "Id de candidato inválido" },
+        { message: bffRouteMessage("invalidCandidateId", locale) },
         { status: 400 }
       )
     }
@@ -46,16 +43,16 @@ export async function GET(
     const cookieStore = await cookies()
     const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
     if (!accessToken) {
-      return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+      return jsonWithPrivateNoStore(
+        { message: bffRouteMessage("unauthorized", locale) },
+        { status: 401 }
+      )
     }
 
     const baseUrl = getServerBackendBaseUrl()
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
-        {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-        },
+        { message: bffRouteMessage("serviceNotConfigured", locale) },
         { status: 500 }
       )
     }
@@ -79,7 +76,7 @@ export async function GET(
         publicApiErrorBody(
           backendResponse.status,
           payload,
-          GENERIC_DOCUMENTS_GET_ERROR
+          bffRouteMessage("documentsGetFailed", locale)
         ),
         { status: backendResponse.status }
       )
@@ -90,7 +87,7 @@ export async function GET(
   } catch (err: unknown) {
     logServerError("candidate-documents-get", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_DOCUMENTS_GET_ERROR },
+      { message: bffRouteMessage("documentsGetFailed", locale) },
       { status: 500 }
     )
   }
@@ -100,12 +97,13 @@ export async function POST(
   request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
+  const locale = await resolveBffLocale()
   try {
     const { id } = await context.params
     const candidateId = String(id ?? "").trim()
     if (!candidateId) {
       return jsonWithPrivateNoStore(
-        { message: "Id de candidato inválido" },
+        { message: bffRouteMessage("invalidCandidateId", locale) },
         { status: 400 }
       )
     }
@@ -113,23 +111,23 @@ export async function POST(
     const cookieStore = await cookies()
     const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
     if (!accessToken) {
-      return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+      return jsonWithPrivateNoStore(
+        { message: bffRouteMessage("unauthorized", locale) },
+        { status: 401 }
+      )
     }
 
     const baseUrl = getServerBackendBaseUrl()
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
-        {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-        },
+        { message: bffRouteMessage("serviceNotConfigured", locale) },
         { status: 500 }
       )
     }
 
     const backendPath = `/api/candidate/${encodeURIComponent(candidateId)}/documents`
     const maxBytes = getUploadMaxBytesForBackendPath(backendPath)
-    const bounded = await readRequestBodyWithinLimit(request, maxBytes)
+    const bounded = await readRequestBodyWithinLimit(request, maxBytes, locale)
     if (isBoundedBodyTooLarge(bounded)) {
       return jsonWithPrivateNoStore(
         { message: bounded.message },
@@ -138,7 +136,7 @@ export async function POST(
     }
     if (bounded.body.byteLength === 0) {
       return jsonWithPrivateNoStore(
-        { message: "No file uploaded." },
+        { message: bffRouteMessage("noFileUploaded", locale) },
         { status: 400 }
       )
     }
@@ -163,7 +161,7 @@ export async function POST(
         publicApiErrorBody(
           backendResponse.status,
           payload,
-          GENERIC_DOCUMENTS_POST_ERROR
+          bffRouteMessage("documentsPostFailed", locale)
         ),
         { status: backendResponse.status }
       )
@@ -172,7 +170,7 @@ export async function POST(
     const document = toPublicCandidateDocument(payload)
     if (!document) {
       return jsonWithPrivateNoStore(
-        { message: "Respuesta inválida al subir el documento del candidato" },
+        { message: bffRouteMessage("documentsUploadInvalidResponse", locale) },
         { status: 502 }
       )
     }
@@ -181,7 +179,7 @@ export async function POST(
   } catch (err: unknown) {
     logServerError("candidate-documents-post", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_DOCUMENTS_POST_ERROR },
+      { message: bffRouteMessage("documentsPostFailed", locale) },
       { status: 500 }
     )
   }

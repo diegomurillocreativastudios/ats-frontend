@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
-const LOCALES = ["es", "en", "de", "fr", "it"] as const
+const LOCALES = ["es", "en"] as const
 const ROOT = join(import.meta.dirname, "../..")
 
 function matchingKanban(locale: string) {

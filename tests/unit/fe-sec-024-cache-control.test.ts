@@ -100,7 +100,7 @@ describe("FE-SEC-024 cache control", () => {
     expect(response.headers.get("Cache-Control")).toBeNull()
   })
 
-  it("proxy stamps private, no-store on private portal navigation", () => {
+  it("proxy stamps private, no-store on private portal navigation", async () => {
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/portal-rrhh",
       {
@@ -109,15 +109,15 @@ describe("FE-SEC-024 cache control", () => {
         },
       }
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.headers.get("Cache-Control")).toBe(PRIVATE_NO_STORE_CACHE_CONTROL)
   })
 
-  it("proxy does not stamp private, no-store on public opportunities", () => {
+  it("proxy does not stamp private, no-store on public opportunities", async () => {
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/portal-oportunidades"
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.headers.get("Cache-Control")).toBeNull()
   })
 

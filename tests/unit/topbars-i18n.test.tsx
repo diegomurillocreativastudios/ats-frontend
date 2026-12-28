@@ -8,6 +8,9 @@ import AdminTopbar from "@/components/portal-admin/AdminTopbar"
 import type { Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
+import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 const { useCurrentUserMock, usePathnameMock } = vi.hoisted(() => ({
   useCurrentUserMock: vi.fn(() => ({

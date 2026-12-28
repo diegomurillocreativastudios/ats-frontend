@@ -1,3 +1,4 @@
+import { normalizePlatformLocale, type PlatformLocale } from "@/lib/platform-locale-format"
 import { apiClient } from "@/lib/api"
 import type { CandidateAuthConsentSubmitBody } from "@/lib/candidate-auth-consent"
 import {
@@ -100,19 +101,22 @@ function getBodyTextMessage(body: unknown): string | null {
   return getApiMessage(getRecord(body))
 }
 
-function mapIdentityDocumentApplyError(message: string | null): string | null {
+function mapIdentityDocumentApplyError(
+  message: string | null,
+  locale?: string | null
+): string | null {
   if (!message) return null
   if (/documentType(Code|Id).*required|required.*documentType(Code|Id)/i.test(message)) {
-    return "Seleccioná el tipo de documento de identidad e intentá de nuevo."
+    return applyMessage("identityTypeRequired", locale)
   }
   if (/nationalId is required when documentType/i.test(message)) {
-    return "Ingresá el número de documento de identidad e intentá de nuevo."
+    return applyMessage("identityNumberRequired", locale)
   }
   if (/documentTypeCode is invalid|documentTypeId is invalid/i.test(message)) {
-    return "El tipo de documento no es válido. Elegí otra opción del listado."
+    return applyMessage("identityTypeInvalid", locale)
   }
   if (/documentTypeCode and documentTypeId must reference/i.test(message)) {
-    return "El tipo de documento no es consistente. Revisá el formulario."
+    return applyMessage("identityTypeInconsistent", locale)
   }
   return null
 }
@@ -154,11 +158,138 @@ export const ALREADY_APPLIED_CODE = "ALREADY_APPLIED"
 /** Código cuando falta consentimiento vigente y no se envió AuthConsent. */
 export const AUTH_CONSENT_REQUIRED_CODE = "AUTH_CONSENT_REQUIRED"
 
-const ALREADY_APPLIED_MESSAGE =
-  "Ya postulaste a esta vacante. Revisá el estado en tu portal de candidato."
+function applyCopyLocale(locale?: string | null): PlatformLocale {
+  return normalizePlatformLocale(locale)
+}
 
-const AUTH_CONSENT_REQUIRED_MESSAGE =
-  "Necesitás aceptar la autorización y consentimiento para postular."
+const APPLY_MESSAGES = {
+  alreadyApplied: {
+    es: "Ya postulaste a esta vacante. Revisá el estado en tu portal de candidato.",
+    en: "You already applied to this vacancy. Check the status in your candidate portal.",
+    de: "Sie haben sich bereits auf diese Stelle beworben. Überprüfen Sie den Status in Ihrem Kandidatenportal.",
+    fr: "Vous avez déjà postulé à ce poste. Vérifiez le statut sur votre portail candidat.",
+    it: "Ti sei già candidato per questo posto vacante. Controlla lo stato nel portale dei candidati.",
+  },
+  authConsentRequired: {
+    es: "Necesitás aceptar la autorización y consentimiento para postular.",
+    en: "You need to accept the authorization and consent to apply.",
+    de: "Um sich bewerben zu können, müssen Sie die Genehmigung und Einwilligung akzeptieren.",
+    fr: "Vous devez accepter l’autorisation et le consentement pour postuler.",
+    it: "È necessario accettare l'autorizzazione e il consenso per presentare domanda.",
+  },
+  authConsentVersionMismatch: {
+    es: "El documento de autorización se actualizó. Recarga la página e intenta de nuevo.",
+    en: "The authorization document was updated. Reload the page and try again.",
+    de: "Das Autorisierungsdokument wurde aktualisiert. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    fr: "Le document d'autorisation a été mis à jour. Actualisez la page et réessayez.",
+    it: "Il documento autorizzativo è stato aggiornato. Ricarica la pagina e riprova.",
+  },
+  authConsentNationalIdConflict: {
+    es: "Ese documento de identidad ya está asociado a otro perfil. Usa otro valor o contacta soporte.",
+    en: "That identity document is already linked to another profile. Use a different value or contact support.",
+    de: "Dieses Ausweisdokument ist bereits mit einem anderen Profil verknüpft. Verwenden Sie einen anderen Wert oder wenden Sie sich an den Support.",
+    fr: "Cette pièce d'identité est déjà liée à un autre profil. Utilisez une valeur différente ou contactez le support.",
+    it: "Quel documento di identità è già collegato ad un altro profilo. Utilizza un valore diverso o contatta l'assistenza.",
+  },
+  authConsentValidation: {
+    es: "Revisa la autorización y consentimiento e intenta de nuevo.",
+    en: "Review the authorization and consent and try again.",
+    de: "",
+    fr: "Vérifiez l'autorisation et le consentement et réessayez.",
+    it: "Rivedi l'autorizzazione e il consenso e riprova.",
+  },
+  identityTypeRequired: {
+    es: "Seleccioná el tipo de documento de identidad e intentá de nuevo.",
+    en: "Select the identity document type and try again.",
+    de: "Wählen Sie den Typ des Ausweisdokuments aus und versuchen Sie es erneut.",
+    fr: "Sélectionnez le type de pièce d'identité et réessayez.",
+    it: "Seleziona il tipo di documento di identità e riprova.",
+  },
+  identityNumberRequired: {
+    es: "Ingresá el número de documento de identidad e intentá de nuevo.",
+    en: "Enter the identity document number and try again.",
+    de: "Geben Sie die Nummer des Ausweisdokuments ein und versuchen Sie es erneut.",
+    fr: "Saisissez le numéro de la pièce d'identité et réessayez.",
+    it: "Inserisci il numero del documento di identità e riprova.",
+  },
+  identityTypeInvalid: {
+    es: "El tipo de documento no es válido. Elegí otra opción del listado.",
+    en: "The document type is not valid. Choose another option from the list.",
+    de: "Der Dokumenttyp ist ungültig. Wählen Sie eine andere Option aus der Liste.",
+    fr: "Le type de document n'est pas valide. Choisissez une autre option dans la liste.",
+    it: "Il tipo di documento non è valido. Scegli un'altra opzione dall'elenco.",
+  },
+  identityTypeInconsistent: {
+    es: "El tipo de documento no es consistente. Revisá el formulario.",
+    en: "The document type is inconsistent. Review the form.",
+    de: "Der Dokumenttyp ist inkonsistent. Überprüfen Sie das Formular.",
+    fr: "Le type de document est incohérent. Examinez le formulaire.",
+    it: "Il tipo di documento non è coerente. Esamina il modulo.",
+  },
+  emailMustMatch: {
+    es: "El correo ingresado debe coincidir con tu cuenta de candidato.",
+    en: "The email entered must match your candidate account.",
+    de: "Die eingegebene E-Mail-Adresse muss mit Ihrem Kandidatenkonto übereinstimmen.",
+    fr: "L'email saisi doit correspondre à votre compte candidat.",
+    it: "L'e-mail inserita deve corrispondere al tuo account candidato.",
+  },
+  vacancyUnavailable: {
+    es: "La vacante ya no está disponible.",
+    en: "This vacancy is no longer available.",
+    de: "Diese Stelle ist nicht mehr verfügbar.",
+    fr: "Ce poste n'est plus disponible.",
+    it: "Questo posto vacante non è più disponibile.",
+  },
+  tooManyAttempts: {
+    es: "Demasiados intentos. Intenta de nuevo más tarde.",
+    en: "Too many attempts. Try again later.",
+    de: "Zu viele Versuche. Versuchen Sie es später noch einmal.",
+    fr: "Trop de tentatives. Réessayez plus tard.",
+    it: "Troppi tentativi. Riprova più tardi.",
+  },
+  cvProcessFailed: {
+    es: "No pudimos procesar el CV para esta vacante. Verifica el archivo e intenta nuevamente.",
+    en: "We could not process the resume for this vacancy. Check the file and try again.",
+    de: "Der Lebenslauf für diese Stelle konnte nicht bearbeitet werden. Überprüfen Sie die Datei und versuchen Sie es erneut.",
+    fr: "Nous n'avons pas pu traiter le CV pour ce poste vacant. Vérifiez le fichier et réessayez.",
+    it: "Non è stato possibile elaborare il curriculum per questo posto vacante. Controlla il file e riprova.",
+  },
+  cvTooLargeNoSize: {
+    es: "Limite para CVs de Candidatos 35 Mb",
+    en: "Limit for candidate CVs 35 Mb",
+    de: "Beschränkung für Kandidaten-Lebensläufe auf 35 MB",
+    fr: "Limite de CV des candidats 35 Mo",
+    it: "Limite CV candidati 35 Mb",
+  },
+  cvTypeMismatch: {
+    es: "El archivo no coincide con el tipo declarado o no es un PDF válido.",
+    en: "The file does not match the declared type or is not a valid PDF.",
+    de: "Die Datei entspricht nicht dem deklarierten Typ oder ist keine gültige PDF-Datei.",
+    fr: "Le fichier ne correspond pas au type déclaré ou n'est pas un PDF valide.",
+    it: "Il file non corrisponde al tipo dichiarato o non è un PDF valido.",
+  },
+  unsupportedFormat: {
+    es: "Formato de archivo no soportado. Revisa el formulario e intenta nuevamente.",
+    en: "Unsupported file format. Review the form and try again.",
+    de: "Nicht unterstütztes Dateiformat. Überprüfen Sie das Formular und versuchen Sie es erneut.",
+    fr: "Format de fichier non pris en charge. Consultez le formulaire et réessayez.",
+    it: "Formato file non supportato. Controlla il modulo e riprova.",
+  },
+  unexpected: {
+    es: "Ocurrió un error inesperado. Intenta de nuevo.",
+    en: "An unexpected error occurred. Try again.",
+    de: "Es ist ein unerwarteter Fehler aufgetreten. Versuchen Sie es erneut.",
+    fr: "Une erreur inattendue s'est produite. Essayer à nouveau.",
+    it: "Si è verificato un errore imprevisto. Riprova.",
+  },
+} as const
+
+function applyMessage(
+  key: keyof typeof APPLY_MESSAGES,
+  locale?: string | null
+): string {
+  return APPLY_MESSAGES[key][applyCopyLocale(locale)]
+}
 
 /** True cuando el API rechaza por postulación duplicada (no otros 409 de consent). */
 export function isAlreadyAppliedConflict(
@@ -195,7 +326,8 @@ export function isAuthConsentRequiredError(
 export function getPublicApplyErrorMessage(
   status: number,
   body: unknown,
-  sizeBytes?: number
+  sizeBytes?: number,
+  locale?: string | null
 ): string {
   const record = getRecord(body)
   const code =
@@ -203,61 +335,52 @@ export function getPublicApplyErrorMessage(
   const fromApi = getBodyTextMessage(body)
 
   if (code === AUTH_CONSENT_REQUIRED_CODE || isAuthConsentRequiredError(status, body)) {
-    return AUTH_CONSENT_REQUIRED_MESSAGE
+    return fromApi ?? applyMessage("authConsentRequired", locale)
   }
   if (code === "AUTH_CONSENT_VERSION_MISMATCH") {
-    return "El documento de autorización se actualizó. Recarga la página e intenta de nuevo."
+    return fromApi ?? applyMessage("authConsentVersionMismatch", locale)
   }
   if (code === "AUTH_CONSENT_NATIONAL_ID_CONFLICT") {
-    return "Ese documento de identidad ya está asociado a otro perfil. Usa otro valor o contacta soporte."
+    return fromApi ?? applyMessage("authConsentNationalIdConflict", locale)
   }
   if (code === "AUTH_CONSENT_VALIDATION") {
-    return "Revisa la autorización y consentimiento e intenta de nuevo."
+    return fromApi ?? applyMessage("authConsentValidation", locale)
   }
 
   if (isAlreadyAppliedConflict(status, body)) {
-    return ALREADY_APPLIED_MESSAGE
+    return applyMessage("alreadyApplied", locale)
   }
 
-  const identityError = mapIdentityDocumentApplyError(fromApi)
+  const identityError = mapIdentityDocumentApplyError(fromApi, locale)
   if (identityError) {
-    return identityError
+    return applyCopyLocale(locale) === "en" && fromApi ? fromApi : identityError
   }
 
   if (status === 403) {
-    return "El correo ingresado debe coincidir con tu cuenta de candidato."
+    return fromApi ?? applyMessage("emailMustMatch", locale)
   }
-  if (status === 404) return "La vacante ya no está disponible."
+  if (status === 404) return fromApi ?? applyMessage("vacancyUnavailable", locale)
   if (status === 429) {
-    return fromApi ?? "Demasiados intentos. Intenta de nuevo más tarde."
+    return fromApi ?? applyMessage("tooManyAttempts", locale)
   }
   if (status === 422) {
-    return (
-      fromApi ??
-      "No pudimos procesar el CV para esta vacante. Verifica el archivo e intenta nuevamente."
-    )
+    return fromApi ?? applyMessage("cvProcessFailed", locale)
   }
   if (status === 413) {
     return (
       fromApi ??
       (typeof sizeBytes === "number"
-        ? formatCvTooLargeMessage(sizeBytes)
-        : "Limite para CVs de Candidatos 35 Mb")
+        ? formatCvTooLargeMessage(sizeBytes, locale)
+        : applyMessage("cvTooLargeNoSize", locale))
     )
   }
   if (status === 415) {
-    return (
-      fromApi ??
-      "El archivo no coincide con el tipo declarado o no es un PDF válido."
-    )
+    return fromApi ?? applyMessage("cvTypeMismatch", locale)
   }
   if (status === 400) {
-    return (
-      fromApi ??
-      "Formato de archivo no soportado. Revisa el formulario e intenta nuevamente."
-    )
+    return fromApi ?? applyMessage("unsupportedFormat", locale)
   }
-  return "Ocurrió un error inesperado. Intenta de nuevo."
+  return fromApi ?? applyMessage("unexpected", locale)
 }
 
 export function isValidEmailFormat(email: string): boolean {

@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 6 — i18n del Portal RRHH básico.
@@ -15,7 +15,7 @@ import frMessages from "@/messages/fr.json"
  * Verifica que la UI estática migrada del Portal RRHH (listado de candidatos
  * como home y la pantalla de configuración) resuelve sus textos desde
  * `next-intl` (namespace `RecruiterPortal`) en `es` y `en`, y que el namespace
- * mantiene paridad en los 5 idiomas. NO se prueba data dinámica/IA ni texto
+ * mantiene paridad en es y en. NO se prueba data dinámica/IA ni texto
  * libre del backend: solo UI estática controlada por frontend.
  */
 
@@ -67,9 +67,9 @@ vi.mock("next-intl/server", async () => {
   const dicts: Record<string, unknown> = {
     es: (await import("@/messages/es.json")).default,
     en: (await import("@/messages/en.json")).default,
-    it: (await import("@/messages/it.json")).default,
     de: (await import("@/messages/de.json")).default,
     fr: (await import("@/messages/fr.json")).default,
+    it: (await import("@/messages/it.json")).default,
   }
 
   const resolve = (obj: unknown, path: string): unknown =>
@@ -109,9 +109,9 @@ import RRHHConfiguracionPage from "@/app/portal-rrhh/configuracion/page"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -193,7 +193,7 @@ describe("RRHHConfiguracionPage i18n (Etapa 6)", () => {
 })
 
 describe("RecruiterPortal namespace parity (Etapa 6)", () => {
-  it("expone el namespace RecruiterPortal en los 5 idiomas", () => {
+  it("expone el namespace RecruiterPortal en es y en", () => {
     for (const locale of locales) {
       expect(
         Object.keys(messagesByLocale[locale]),
@@ -202,7 +202,7 @@ describe("RecruiterPortal namespace parity (Etapa 6)", () => {
     }
   })
 
-  it("mantiene las subsecciones candidates/settings en los 5 idiomas", () => {
+  it("mantiene las subsecciones candidates/settings en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].RecruiterPortal as Record<
         string,

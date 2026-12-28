@@ -168,7 +168,13 @@ export function hasVacancyFieldValue(value?: string | null): boolean {
   const normalized = value?.trim() ?? ""
   if (!normalized) return false
   const comparable = normalizeComparable(normalized)
-  return comparable !== "no especificado" && comparable !== "not specified"
+  return (
+    comparable !== "no especificado" &&
+    comparable !== "not specified" &&
+    comparable !== "nicht angegeben" &&
+    comparable !== "non specifie" &&
+    comparable !== "non specificato"
+  )
 }
 
 const DUPLICATE_WORD_OVERLAP = 0.85

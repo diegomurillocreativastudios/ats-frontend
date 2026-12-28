@@ -6,6 +6,9 @@ import { PublicVacancyApplicationForm } from "@/components/public/PublicVacancyA
 import { resetPhoneCountriesCache } from "@/lib/phone-countries"
 import { getPhonePlaceholder } from "@/lib/phone-format"
 import enMessages from "@/messages/en.json"
+import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import esMessages from "@/messages/es.json"
 
 const postFormData = vi.fn()

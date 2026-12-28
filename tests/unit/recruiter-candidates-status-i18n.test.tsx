@@ -5,6 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
+import deMessages from "@/messages/de.json"
+import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 10 — Fallback frontend "Sin nombre" y booleano contratado/no contratado
@@ -50,6 +53,9 @@ import CandidatosPage from "@/app/portal-rrhh/candidatos/page"
 const messagesByLocale: Record<"es" | "en", Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
+  de: deMessages,
+  fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(locale: "es" | "en") {

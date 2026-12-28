@@ -15,9 +15,9 @@ import {
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 5D — i18n del Perfil del Candidato.
@@ -25,16 +25,16 @@ import frMessages from "@/messages/fr.json"
  * Verifica que la vista de perfil y el formulario de edición resuelven su UI
  * estática desde `next-intl` (namespace `CandidatePortal.profile`) en `es` y
  * `en`, que las opciones de formulario migradas conservan su `value` canónico
- * y que el namespace mantiene paridad en los 5 idiomas. NO se prueba data
+ * y que el namespace mantiene paridad en es y en. NO se prueba data
  * dinámica/IA ni texto libre del backend.
  */
 
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderProfileView(locale: Locale) {
@@ -240,7 +240,7 @@ describe("mergeLegacySelectOption (Etapa 5E)", () => {
 })
 
 describe("Namespace CandidatePortal.profile (Etapa 5D)", () => {
-  it("expone las subsecciones esperadas en los 5 idiomas", () => {
+  it("expone las subsecciones esperadas en es y en", () => {
     const expectedSubsections = [
       "page",
       "session",
@@ -275,7 +275,7 @@ describe("Namespace CandidatePortal.profile (Etapa 5D)", () => {
     }
   })
 
-  it("expone las claves del botón Completar información en los 5 idiomas", () => {
+  it("expone las claves del botón Completar información en es y en", () => {
     const expectedKeys = ["completeInfo", "completeInfoShort", "completeInfoAria"]
     for (const locale of locales) {
       const profile = (
@@ -291,7 +291,7 @@ describe("Namespace CandidatePortal.profile (Etapa 5D)", () => {
     }
   })
 
-  it("conserva las opciones de formulario migradas en los 5 idiomas", () => {
+  it("conserva las opciones de formulario migradas en es y en", () => {
     for (const locale of locales) {
       const options = (
         (
@@ -305,7 +305,7 @@ describe("Namespace CandidatePortal.profile (Etapa 5D)", () => {
     }
   })
 
-  it("incluye el campo de currículum en texto en los 5 idiomas", () => {
+  it("incluye el campo de currículum en texto en es y en", () => {
     for (const locale of locales) {
       const profile = (
         (messagesByLocale[locale] as Record<string, unknown>)

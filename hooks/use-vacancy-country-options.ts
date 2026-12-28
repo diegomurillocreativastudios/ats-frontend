@@ -1,5 +1,7 @@
 "use client"
 
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
+
 import { useEffect, useState } from "react"
 import { useLocale } from "next-intl"
 import { fetchAllLocationCountries, getLocationCatalogStatus } from "@/lib/api/locations"
@@ -19,7 +21,7 @@ export function useVacancyCountryOptions(): { options: VacancyCountryOption[]; l
 
   useEffect(() => {
     let cancelled = false
-    const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
+    const collator = collatorLocaleTag(locale)
     const applyBundledCatalog = () => {
       if (!cancelled) setOptions(getBundledCountryOptions(locale))
     }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { NextRequest } from "next/server"
 import {
   assertMutationCsrf,
@@ -7,6 +7,10 @@ import {
 } from "@/lib/auth/csrf"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { buildBackendPathFromSegments } from "@/lib/api/bff-path"
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { proxy } from "../../proxy"
 
 describe("csrfTokensEqual", () => {
@@ -112,7 +116,7 @@ describe("buildBackendPathFromSegments", () => {
 })
 
 describe("proxy CSRF gate", () => {
-  it("returns 403 JSON for cross-site API mutations", () => {
+  it("returns 403 JSON for cross-site API mutations", async () => {
     const headers = new Headers({
       "sec-fetch-site": "cross-site",
       origin: "https://evil.example",
@@ -123,7 +127,7 @@ describe("proxy CSRF gate", () => {
       method: "POST",
       headers,
     })
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.status).toBe(403)
     expect(res.headers.get("Cache-Control")).toBe("private, no-store")
   })

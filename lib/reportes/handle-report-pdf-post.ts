@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
@@ -125,7 +126,7 @@ function resolveClientNameFromAuthoritative(
     if (company) return company
   }
 
-  return locale?.toLowerCase().startsWith("en") ? "All" : "Todos"
+  return pickLocaleCopy(locale, { es: "Todos", en: "All", de: "Alle", fr: "Tous", it: "Tutto" })
 }
 
 export async function handleReportPdfPost(

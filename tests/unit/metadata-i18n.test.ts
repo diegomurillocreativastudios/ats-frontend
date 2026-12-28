@@ -3,9 +3,9 @@ import { describe, it, expect, beforeEach, vi } from "vitest"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 5A — i18n de metadata estática de auth/acceso.
@@ -22,9 +22,9 @@ vi.mock("next-intl/server", async () => {
   const dicts: Record<string, unknown> = {
     es: (await import("@/messages/es.json")).default,
     en: (await import("@/messages/en.json")).default,
-    it: (await import("@/messages/it.json")).default,
     de: (await import("@/messages/de.json")).default,
     fr: (await import("@/messages/fr.json")).default,
+    it: (await import("@/messages/it.json")).default,
   }
 
   const resolve = (obj: unknown, path: string): unknown =>
@@ -68,9 +68,9 @@ import { generateMetadata as candidateProfileMetadata } from "@/app/portal-candi
 const allMessages: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 beforeEach(() => {
@@ -139,7 +139,7 @@ describe("Metadata auth/acceso (Etapa 5A)", () => {
 })
 
 describe("Diccionarios Metadata (Etapa 5A)", () => {
-  it("define el namespace Metadata en los 5 idiomas", () => {
+  it("define el namespace Metadata en es y en", () => {
     for (const locale of locales) {
       expect(
         Object.keys(allMessages[locale]),
@@ -148,7 +148,7 @@ describe("Diccionarios Metadata (Etapa 5A)", () => {
     }
   })
 
-  it("mantiene las keys de Metadata.auth y Metadata.portalSelection en los 5 idiomas", () => {
+  it("mantiene las keys de Metadata.auth y Metadata.portalSelection en es y en", () => {
     for (const locale of locales) {
       const metadata = allMessages[locale].Metadata as Record<string, unknown>
       const auth = metadata.auth as Record<string, unknown>

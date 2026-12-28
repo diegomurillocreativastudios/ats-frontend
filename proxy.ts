@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { assertMutationCsrf } from "@/lib/auth/csrf"
+import { resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   isMaintenanceMode,
   MAINTENANCE_API_MESSAGE,
@@ -91,7 +92,7 @@ function maintenanceGate(
  * Role-based portal isolation lives in server layouts (backend session).
  * FE-SEC-010: defensive headers + Content Security Policy with nonce.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const nonce = generateCspNonce()
 
@@ -102,7 +103,16 @@ export function proxy(request: NextRequest) {
     return secureResponse(request, new NextResponse(null, { status: 404 }), nonce)
   }
 
-  const csrf = assertMutationCsrf(request)
+  const method = request.method.toUpperCase()
+  const csrfLocale =
+    pathname.startsWith("/api/") &&
+    (method === "POST" ||
+      method === "PUT" ||
+      method === "PATCH" ||
+      method === "DELETE")
+      ? await resolveBffLocale()
+      : undefined
+  const csrf = assertMutationCsrf(request, csrfLocale)
   if (csrf.ok === false) {
     return secureResponse(
       request,

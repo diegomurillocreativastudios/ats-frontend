@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 /**
  * Suggests presentationDueAtUtc as end of UTC calendar day N days after `now`.
  * Matches backend calendar-UTC SLA (Headhunting 3 / Outsourcing 5).
@@ -61,7 +62,8 @@ export function formatPresentationDueAtLabel(
   if (iso == null || String(iso).trim() === "") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat(locale, {
+  const tag = dateLocaleTag(locale, locale)
+  return new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
     timeZone: "UTC",
   }).format(d)

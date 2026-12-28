@@ -1,5 +1,7 @@
 import PDFDocument from "pdfkit"
 
+import { pickLocaleCopy } from "@/lib/platform-locale-format"
+
 export type PdfDoc = InstanceType<typeof PDFDocument>
 
 const PAGE_MARGIN = 48
@@ -136,9 +138,13 @@ export function addPageFooter(doc: PdfDoc, options: PageFooterOptions): void {
   }
 
   doc.text(
-    options.locale?.toLowerCase().startsWith("en")
-      ? `Page ${options.pageNumber} of ${options.totalPages}`
-      : `Página ${options.pageNumber} de ${options.totalPages}`,
+    pickLocaleCopy(options.locale, {
+      es: `Página ${options.pageNumber} de ${options.totalPages}`,
+      en: `Page ${options.pageNumber} of ${options.totalPages}`,
+      de: `Seite ${options.pageNumber} von ${options.totalPages}`,
+      fr: `Page ${options.pageNumber} sur ${options.totalPages}`,
+      it: `Pagina ${options.pageNumber} di ${options.totalPages}`,
+    }),
     doc.page.width - 180,
     bottomY,
     {

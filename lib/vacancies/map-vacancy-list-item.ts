@@ -1,3 +1,4 @@
+import { dateLocaleTag } from "@/lib/platform-locale-format"
 import { readCompanyIsActiveForVacancy } from "@/lib/vacancies/read-company-is-active"
 import { isVacancyClosedForAi } from "@/lib/vacancies/is-vacancy-closed-for-ai"
 import { readVacancyIsActive } from "@/lib/vacancies/read-vacancy-is-active"
@@ -109,7 +110,7 @@ export const formatCreatedAtLabel = (iso: unknown, locale?: string | null): stri
   if (iso == null || typeof iso !== "string") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   return new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -162,7 +163,10 @@ export const mapVacancyFromApi = (
   const vacancyType = getVacancyTypeLabel(item)
   const vacancyTypeId = getVacancyTypeId(item)
   const presentationDueAtUtc = getVacancyPresentationDueAtUtc(item)
-  const presentationDueAtLabel = formatPresentationDueAtLabel(presentationDueAtUtc)
+  const presentationDueAtLabel = formatPresentationDueAtLabel(
+    presentationDueAtUtc,
+    locale ?? "es",
+  )
   const isPresentationOverdue = isPresentationDueOverdue(presentationDueAtUtc)
   const location = String(
     item?.location ?? item?.work_arrangement ?? companyRaw ?? "—"

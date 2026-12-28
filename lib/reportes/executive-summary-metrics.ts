@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { ReportsRecruiterSummary } from "@/lib/api/recruiter-reports"
 
 export function formatExecutiveInt(n: number | undefined): string {
@@ -31,7 +32,6 @@ export function buildExecutiveInsights(
   s: ReportsRecruiterSummary,
   locale?: string | null,
 ): string[] {
-  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const totalVac = pickExecutiveNumber(s, "totalVacancies")
   const openVac = pickExecutiveNumber(s, "openVacancies")
   const closedVac = pickExecutiveNumber(s, "closedVacancies")
@@ -44,37 +44,33 @@ export function buildExecutiveInsights(
 
   if (totalVac > 0 && openVac === totalVac) {
     items.push(
-      english
-        ? "All registered vacancies are open."
-        : "Todas las vacantes registradas se encuentran abiertas.",
+      pickLocaleCopy(locale, { es: "Todas las vacantes registradas se encuentran abiertas.", en: "All registered vacancies are open.", de: "Alle registrierten Stellen sind offen.", fr: "Tous les postes vacants enregistrés sont ouverts.", it: "Tutti i posti vacanti registrati sono aperti." }),
     )
   }
 
   if (match != null && !Number.isNaN(match) && match >= 75) {
     items.push(
-      english
-        ? `The average preliminary match is high: ${formatExecutivePercent(match).replace("—", "")}.`
-        : `El match preliminar promedio es alto: ${formatExecutivePercent(match).replace("—", "")}.`
+      pickLocaleCopy(locale, {
+        es: `El match preliminar promedio es alto: ${formatExecutivePercent(match).replace("—", "")}.`,
+        en: `The average preliminary match is high: ${formatExecutivePercent(match).replace("—", "")}.`,
+        de: `Die durchschnittliche vorläufige Übereinstimmung ist hoch: ${formatExecutivePercent(match).replace("—", "")}.`,
+        fr: `La correspondance préliminaire moyenne est élevée : ${formatExecutivePercent(match).replace("—", "")}.`,
+        it: `La corrispondenza preliminare media è alta: ${formatExecutivePercent(match).replace("—", "")}.`,
+      })
     )
   }
 
   if (inInt === 0 && hired === 0) {
     items.push(
       totalCand > 0
-        ? english
-          ? "There are no candidates in interview or hired yet."
-          : "Aún no hay candidatos en entrevista ni contratados."
-        : english
-          ? "There are no candidates registered in the selected period."
-          : "No hay candidatos registrados en el periodo seleccionado."
+        ? pickLocaleCopy(locale, { es: "Aún no hay candidatos en entrevista ni contratados.", en: "There are no candidates in interview or hired yet.", de: "Es sind noch keine Kandidaten im Vorstellungsgespräch oder eingestellt.", fr: "Il n'y a pas encore de candidats en entretien ou embauchés.", it: "Non ci sono ancora candidati in colloquio o assunti." })
+        : pickLocaleCopy(locale, { es: "No hay candidatos registrados en el periodo seleccionado.", en: "There are no candidates registered in the selected period.", de: "Im ausgewählten Zeitraum sind keine Kandidaten registriert.", fr: "Il n'y a aucun candidat inscrit dans la période sélectionnée.", it: "Non ci sono candidati registrati nel periodo selezionato." })
     )
   }
 
   if (items.length < 3 && totalVac > 0 && closedVac === totalVac && openVac === 0) {
     items.push(
-      english
-        ? "All vacancies in the period are closed."
-        : "Todas las vacantes del periodo están cerradas.",
+      pickLocaleCopy(locale, { es: "Todas las vacantes del periodo están cerradas.", en: "All vacancies in the period are closed.", de: "Alle offenen Stellen in diesem Zeitraum sind geschlossen.", fr: "Tous les postes vacants pendant la période sont fermés.", it: "Tutti i posti vacanti nel periodo sono chiusi." }),
     )
   }
 
@@ -86,9 +82,7 @@ export function buildExecutiveInsights(
     s.averageVacancyProgressPercent < 35
   ) {
     items.push(
-      english
-        ? "Average vacancy progress is low; review funnels and follow-up."
-        : "El avance promedio de las vacantes es bajo; conviene revisar embudos y seguimiento."
+      pickLocaleCopy(locale, { es: "El avance promedio de las vacantes es bajo; conviene revisar embudos y seguimiento.", en: "Average vacancy progress is low; review funnels and follow-up.", de: "Der durchschnittliche Leerstandsfortschritt ist gering; Überprüfungstrichter und Follow-up.", fr: "La progression moyenne des postes vacants est faible ; examiner les entonnoirs et le suivi.", it: "L’avanzamento medio dei posti vacanti è basso; rivedere le canalizzazioni e il follow-up." })
     )
   }
 
@@ -101,47 +95,71 @@ export function buildExecutiveInsights(
     const rate = s.technicalEvaluationPassRate ?? s.technicalEvaluationApprovalRate
     if (typeof rate === "number" && !Number.isNaN(rate)) {
       items.push(
-        english
-          ? `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s); approximate pass rate ${formatExecutivePercent(rate)}.`
-          : `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s); tasa de aprobación aproximada ${formatExecutivePercent(rate)}.`
+        pickLocaleCopy(locale, {
+          es: `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s); tasa de aprobación aproximada ${formatExecutivePercent(rate)}.`,
+          en: `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s); approximate pass rate ${formatExecutivePercent(rate)}.`,
+          de: `Es gibt ${formatExecutiveInt(techDone)} abgeschlossene technische Bewertung(en); ungefähre Bestehensquote ${formatExecutivePercent(rate)}.`,
+          fr: `Il y a ${formatExecutiveInt(techDone)} évaluation(s) technique(s) terminée(s) ; taux de réussite approximatif ${formatExecutivePercent(rate)}.`,
+          it: `Ci sono ${formatExecutiveInt(techDone)} valutazione(i) tecnica(e) completata(e); tasso di superamento approssimativo ${formatExecutivePercent(rate)}.`,
+        })
       )
     } else {
       items.push(
-        english
-          ? `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s) in the period.`
-          : `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s) en el periodo.`
+        pickLocaleCopy(locale, {
+          es: `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s) en el periodo.`,
+          en: `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s) in the period.`,
+          de: `Im Zeitraum gibt es ${formatExecutiveInt(techDone)} abgeschlossene technische Bewertung(en).`,
+          fr: `Il y a ${formatExecutiveInt(techDone)} évaluation(s) technique(s) terminée(s) sur la période.`,
+          it: `Nel periodo ci sono ${formatExecutiveInt(techDone)} valutazione(i) tecnica(e) completata(e).`,
+        })
       )
     }
   }
 
   if (items.length < 3 && totalVac > 0 && closedVac > 0 && openVac < totalVac) {
     items.push(
-      english
-        ? `${formatExecutiveInt(closedVac)} closed vacancy(ies) and ${formatExecutiveInt(openVac)} open in the period.`
-        : `${formatExecutiveInt(closedVac)} vacante(s) cerrada(s) y ${formatExecutiveInt(openVac)} abierta(s) en el periodo.`
+      pickLocaleCopy(locale, {
+        es: `${formatExecutiveInt(closedVac)} vacante(s) cerrada(s) y ${formatExecutiveInt(openVac)} abierta(s) en el periodo.`,
+        en: `${formatExecutiveInt(closedVac)} closed vacancy(ies) and ${formatExecutiveInt(openVac)} open in the period.`,
+        de: `${formatExecutiveInt(closedVac)} geschlossene Stelle(n) und ${formatExecutiveInt(openVac)} offene im Zeitraum.`,
+        fr: `${formatExecutiveInt(closedVac)} poste(s) fermé(s) et ${formatExecutiveInt(openVac)} ouvert(s) sur la période.`,
+        it: `${formatExecutiveInt(closedVac)} posto/i chiuso/i e ${formatExecutiveInt(openVac)} aperto/i nel periodo.`,
+      })
     )
   }
 
   const filler: string[] = []
   if (totalVac > 0) {
     filler.push(
-      english
-        ? `${formatExecutiveInt(totalVac)} vacancy(ies) were registered in the period.`
-        : `Se registraron ${formatExecutiveInt(totalVac)} vacante(s) en el periodo.`,
+      pickLocaleCopy(locale, {
+        es: `Se registraron ${formatExecutiveInt(totalVac)} vacante(s) en el periodo.`,
+        en: `${formatExecutiveInt(totalVac)} vacancy(ies) were registered in the period.`,
+        de: `Im Zeitraum wurden ${formatExecutiveInt(totalVac)} Stelle(n) erfasst.`,
+        fr: `${formatExecutiveInt(totalVac)} poste(s) ont été enregistré(s) sur la période.`,
+        it: `Nel periodo sono stati registrati ${formatExecutiveInt(totalVac)} posto/i.`,
+      }),
     )
   }
   if (totalCand > 0) {
     filler.push(
-      english
-        ? `There are ${formatExecutiveInt(totalCand)} candidate(s) considered in the period.`
-        : `Hay ${formatExecutiveInt(totalCand)} candidato(s) considerados en el periodo.`,
+      pickLocaleCopy(locale, {
+        es: `Hay ${formatExecutiveInt(totalCand)} candidato(s) considerados en el periodo.`,
+        en: `There are ${formatExecutiveInt(totalCand)} candidate(s) considered in the period.`,
+        de: `Im Zeitraum werden ${formatExecutiveInt(totalCand)} Kandidat(en) berücksichtigt.`,
+        fr: `Il y a ${formatExecutiveInt(totalCand)} candidat(s) pris en compte sur la période.`,
+        it: `Nel periodo ci sono ${formatExecutiveInt(totalCand)} candidato/i considerati.`,
+      }),
     )
   }
   if (totalClients > 0) {
     filler.push(
-      english
-        ? `${formatExecutiveInt(totalClients)} client(s) with activity in the current filters.`
-        : `${formatExecutiveInt(totalClients)} cliente(s) con actividad en los filtros actuales.`,
+      pickLocaleCopy(locale, {
+        es: `${formatExecutiveInt(totalClients)} cliente(s) con actividad en los filtros actuales.`,
+        en: `${formatExecutiveInt(totalClients)} client(s) with activity in the current filters.`,
+        de: `${formatExecutiveInt(totalClients)} Kunde(n) mit Aktivität in den aktuellen Filtern.`,
+        fr: `${formatExecutiveInt(totalClients)} client(s) avec une activité dans les filtres actuels.`,
+        it: `${formatExecutiveInt(totalClients)} cliente/i con attività nei filtri attuali.`,
+      }),
     )
   }
   for (const line of filler) {
@@ -166,10 +184,13 @@ export function formatGeneratedAtForPdf(
   const day = String(date.getDate()).padStart(2, "0")
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const year = date.getFullYear()
-  if (locale?.toLowerCase().startsWith("en")) {
-    return `${month}/${day}/${year}`
-  }
-  return `${day}/${month}/${year}`
+  return pickLocaleCopy(locale, {
+    es: `${day}/${month}/${year}`,
+    en: `${month}/${day}/${year}`,
+    de: `${day}.${month}.${year}`,
+    fr: `${day}/${month}/${year}`,
+    it: `${day}/${month}/${year}`,
+  })
 }
 
 export function mapSummaryToExecutiveReportPdfData(

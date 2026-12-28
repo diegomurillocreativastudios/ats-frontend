@@ -1,3 +1,4 @@
+import { numberLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { ReportRuntimeRow } from "@/lib/api/recruiter-report-runtime"
 import type {
   SalaryDistributionBucket,
@@ -9,7 +10,6 @@ import {
   formatExecutivePercent,
 } from "@/lib/reportes/executive-summary-metrics"
 import { formatReportDate } from "@/lib/reportes-display"
-import { isEnglishLocale, numberLocaleTag } from "@/lib/platform-locale-format"
 
 export const SALARY_EXPECTATIONS_REPORT_KEY = "salary-expectations"
 
@@ -78,13 +78,12 @@ function formatRange(
 }
 
 function rangeStatusLabel(row: SalaryExpectationRow, locale?: string | null): string {
-  const english = isEnglishLocale(locale)
-  if (row.withinRange === true) return english ? "Within range" : "Dentro del rango"
+  if (row.withinRange === true) return pickLocaleCopy(locale, { es: "Dentro del rango", en: "Within range", de: "Innerhalb der Spanne", fr: "Dans la fourchette", it: "Entro l'intervallo" })
   const gap = row.gapAmountUsd
   if (gap == null) return EM_DASH
-  if (Number(gap) > 0) return english ? "Above range" : "Sobre el rango"
-  if (Number(gap) < 0) return english ? "Below range" : "Bajo el rango"
-  return english ? "Within range" : "Dentro del rango"
+  if (Number(gap) > 0) return pickLocaleCopy(locale, { es: "Sobre el rango", en: "Above range", de: "Oberhalb des Bereichs", fr: "Au-dessus de la plage", it: "Sopra la portata" })
+  if (Number(gap) < 0) return pickLocaleCopy(locale, { es: "Bajo el rango", en: "Below range", de: "Unterhalb des Bereichs", fr: "En dessous de la plage", it: "Sotto la portata" })
+  return pickLocaleCopy(locale, { es: "Dentro del rango", en: "Within range", de: "Innerhalb der Spanne", fr: "Dans la fourchette", it: "Entro l'intervallo" })
 }
 
 function safePercent(part: number, whole: number): number | null {

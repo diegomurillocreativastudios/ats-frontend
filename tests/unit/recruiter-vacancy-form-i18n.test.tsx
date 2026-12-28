@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 8 — i18n del formulario de creación de vacante RRHH (NuevaVacanteModal).
@@ -16,7 +16,7 @@ import frMessages from "@/messages/fr.json"
  * placeholders, acciones y validaciones frontend) resuelve sus textos desde
  * `next-intl` (namespace `RecruiterPortal.vacancies.form`) en `es` y `en`, que
  * los `value` canónicos de los selects controlados por frontend no cambian, y
- * que el subnamespace `form` mantiene paridad de keys en los 5 idiomas.
+ * que el subnamespace `form` mantiene paridad de keys en es y en.
  *
  * NO se prueba data dinámica/IA, opciones que provienen de API/BD (empresas,
  * departamentos, modalidades) ni texto libre del backend: solo UI estática
@@ -68,9 +68,9 @@ import NuevaVacanteModal from "@/components/rrhh/NuevaVacanteModal"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -197,13 +197,13 @@ describe("RecruiterPortal.vacancies.form namespace parity (Etapa 8)", () => {
     return vacancies.form as Record<string, unknown>
   }
 
-  it("expone el subnamespace form en los 5 idiomas", () => {
+  it("expone el subnamespace form en es y en", () => {
     for (const locale of locales) {
       expect(getFormNamespace(locale), `form ausente en ${locale}.json`).toBeTruthy()
     }
   })
 
-  it("mantiene paridad exacta de keys de form en los 5 idiomas", () => {
+  it("mantiene paridad exacta de keys de form en es y en", () => {
     const baseKeys = collectKeys(getFormNamespace("es")).sort()
     for (const locale of locales) {
       const localeKeys = collectKeys(getFormNamespace(locale)).sort()

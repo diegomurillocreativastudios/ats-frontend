@@ -2,6 +2,10 @@ import { describe, expect, it, vi, afterEach } from "vitest"
 import { NextRequest } from "next/server"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { assertMutationCsrf } from "@/lib/auth/csrf"
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { proxy } from "../../proxy"
 
 describe("proxy security headers (FE-SEC-010)", () => {
@@ -9,11 +13,11 @@ describe("proxy security headers (FE-SEC-010)", () => {
     delete process.env.CSP_MODE
   })
 
-  it("adds defensive headers and CSP on NextResponse.next", () => {
+  it("adds defensive headers and CSP on NextResponse.next", async () => {
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/auth/iniciar-sesion"
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
     expect(res.headers.get("X-Frame-Options")).toBe("DENY")
@@ -31,29 +35,29 @@ describe("proxy security headers (FE-SEC-010)", () => {
     expect(res.headers.get("Strict-Transport-Security")).toBeNull()
   })
 
-  it("adds security headers on redirects", () => {
+  it("adds security headers on redirects", async () => {
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/iniciar-sesion"
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.status).toBeGreaterThanOrEqual(300)
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
     expect(res.headers.get("Content-Security-Policy")).toMatch(/'nonce-/)
   })
 
-  it("uses Report-Only when CSP_MODE=report-only", () => {
+  it("uses Report-Only when CSP_MODE=report-only", async () => {
     process.env.CSP_MODE = "report-only"
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/auth/iniciar-sesion"
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.headers.get("Content-Security-Policy")).toBeNull()
     expect(res.headers.get("Content-Security-Policy-Report-Only")).toMatch(
       /'nonce-/
     )
   })
 
-  it("adds security headers on CSRF rejection JSON", () => {
+  it("adds security headers on CSRF rejection JSON", async () => {
     const req = new NextRequest(
       "https://dev-applicantree-ats.vercel.app/api/auth/logout",
       {
@@ -64,7 +68,7 @@ describe("proxy security headers (FE-SEC-010)", () => {
         },
       }
     )
-    const res = proxy(req)
+    const res = await proxy(req)
     expect(res.status).toBe(403)
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff")
     expect(res.headers.get("Content-Security-Policy")).toBeTruthy()

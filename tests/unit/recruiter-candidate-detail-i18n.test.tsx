@@ -6,9 +6,9 @@ import { RecruiterCandidateProfileView } from "@/components/rrhh/recruiter-candi
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 14 — i18n del detalle básico de candidato RRHH (sin IA).
@@ -16,7 +16,7 @@ import frMessages from "@/messages/fr.json"
  * Verifica que la UI estática del detalle de candidato resuelve textos desde
  * `next-intl` (namespace `RecruiterPortal.candidateDetail`) en `es` y `en`, que
  * los empty states usan diccionario, que la data dinámica permanece verbatim y
- * que el namespace mantiene paridad en los 5 idiomas.
+ * que el namespace mantiene paridad en es y en.
  */
 
 const hoisted = vi.hoisted(() => ({ locale: "es" }))
@@ -69,9 +69,9 @@ vi.mock("next-intl/server", async () => {
   const dicts: Record<string, unknown> = {
     es: (await import("@/messages/es.json")).default,
     en: (await import("@/messages/en.json")).default,
-    it: (await import("@/messages/it.json")).default,
     de: (await import("@/messages/de.json")).default,
     fr: (await import("@/messages/fr.json")).default,
+    it: (await import("@/messages/it.json")).default,
   }
 
   const resolve = (obj: unknown, path: string): unknown =>
@@ -144,9 +144,9 @@ const canonicalFixture = {
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderProfileView(locale: Locale) {
@@ -201,7 +201,7 @@ describe("RecruiterCandidateProfileView i18n (Etapa 14)", () => {
 })
 
 describe("RecruiterPortal.candidateDetail namespace parity (Etapa 14)", () => {
-  it("expone candidateDetail en los 5 idiomas", () => {
+  it("expone candidateDetail en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
       expect(
@@ -211,7 +211,7 @@ describe("RecruiterPortal.candidateDetail namespace parity (Etapa 14)", () => {
     }
   })
 
-  it("expone Metadata.recruiterCandidateDetail en los 5 idiomas", () => {
+  it("expone Metadata.recruiterCandidateDetail en es y en", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<string, unknown>
       expect(

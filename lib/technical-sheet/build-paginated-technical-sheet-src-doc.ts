@@ -1,7 +1,8 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import { TECHNICAL_SHEET_MULTI_PAGE_STYLES } from "@/lib/technical-sheet/technical-sheet-page-shell"
 
 function htmlLang(locale?: string | null): string {
-  return locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  return collatorLocaleTag(locale)
 }
 
 /** Documento HTML multipágina listo para iframe de vista previa o `page.pdf`. */

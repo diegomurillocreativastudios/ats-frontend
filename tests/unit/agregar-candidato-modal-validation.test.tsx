@@ -3,7 +3,10 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react"
 
 import AgregarCandidatoModal from "@/components/candidato/AgregarCandidatoModal"
 import { apiClient } from "@/lib/api"
+import enMessages from "@/messages/en.json"
+import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { renderWithIntl } from "@/tests/helpers/render-with-intl"
 
 vi.mock("@/lib/api", () => ({
@@ -158,9 +161,9 @@ describe("AgregarCandidatoModal outputLanguage", () => {
     postFormData.mockResolvedValue({})
     renderWithIntl(
       <AgregarCandidatoModal variant="recruiter" isOpen onClose={vi.fn()} />,
-      { locale: "fr" },
+      { locale: "en" },
     )
-    const submitName = frMessages.CandidatePortal.documents.modal.recruiter.submit
+    const submitName = enMessages.CandidatePortal.documents.modal.recruiter.submit
     await screen.findByRole("button", { name: submitName })
 
     const input = document.querySelector(
@@ -176,11 +179,11 @@ describe("AgregarCandidatoModal outputLanguage", () => {
     expect(await screen.findByText("cv.pdf")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", { name: submitName }))
     const confirmName =
-      frMessages.DocumentPrevalidation.review.confirmRecruiterOne
+      enMessages.DocumentPrevalidation.review.confirmRecruiterOne
     fireEvent.click(await screen.findByRole("button", { name: confirmName }))
 
     await waitFor(() => expect(postFormData).toHaveBeenCalled())
-    expect(getLastFormData().get("outputLanguage")).toBe("FR")
+    expect(getLastFormData().get("outputLanguage")).toBe("EN")
   })
 
   it("prioriza el mensaje localizado del 422 CV_OUTPUT_LANGUAGE_MISMATCH", async () => {

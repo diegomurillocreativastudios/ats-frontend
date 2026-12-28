@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   applyPrivateNoStore,
   jsonWithPrivateNoStore,
@@ -28,13 +29,14 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string; documentId: string }> }
 ) {
+  const locale = await resolveBffLocale()
   try {
     const { id, documentId } = await context.params
     const candidateId = String(id ?? "").trim()
     const docId = String(documentId ?? "").trim()
     if (!candidateId || !docId) {
       return jsonWithPrivateNoStore(
-        { message: "Parámetros inválidos" },
+        { message: bffRouteMessage("invalidParams", locale) },
         { status: 400 }
       )
     }
@@ -42,16 +44,16 @@ export async function GET(
     const cookieStore = await cookies()
     const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
     if (!accessToken) {
-      return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+      return jsonWithPrivateNoStore(
+        { message: bffRouteMessage("unauthorized", locale) },
+        { status: 401 }
+      )
     }
 
     const baseUrl = getServerBackendBaseUrl()
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
-        {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-        },
+        { message: bffRouteMessage("serviceNotConfigured", locale) },
         { status: 500 }
       )
     }
@@ -72,7 +74,7 @@ export async function GET(
       const message =
         getApiErrorMessage(errBody) ||
         getApiErrorMessage(backendResponse.statusText) ||
-        "No se pudo descargar el documento"
+        bffRouteMessage("documentDownloadFailed", locale)
       return jsonWithPrivateNoStore(
         { message },
         { status: backendResponse.status }
@@ -93,7 +95,11 @@ export async function GET(
     })
   } catch (err: unknown) {
     return jsonWithPrivateNoStore(
-      { message: getApiErrorMessage(err) || "Error al descargar el documento" },
+      {
+        message:
+          getApiErrorMessage(err) ||
+          bffRouteMessage("documentDownloadError", locale),
+      },
       { status: 500 }
     )
   }
@@ -103,13 +109,14 @@ export async function DELETE(
   _request: Request,
   context: { params: Promise<{ id: string; documentId: string }> }
 ) {
+  const locale = await resolveBffLocale()
   try {
     const { id, documentId } = await context.params
     const candidateId = String(id ?? "").trim()
     const docId = String(documentId ?? "").trim()
     if (!candidateId || !docId) {
       return jsonWithPrivateNoStore(
-        { message: "Parámetros inválidos" },
+        { message: bffRouteMessage("invalidParams", locale) },
         { status: 400 }
       )
     }
@@ -117,16 +124,16 @@ export async function DELETE(
     const cookieStore = await cookies()
     const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
     if (!accessToken) {
-      return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+      return jsonWithPrivateNoStore(
+        { message: bffRouteMessage("unauthorized", locale) },
+        { status: 401 }
+      )
     }
 
     const baseUrl = getServerBackendBaseUrl()
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
-        {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
-        },
+        { message: bffRouteMessage("serviceNotConfigured", locale) },
         { status: 500 }
       )
     }
@@ -154,7 +161,7 @@ export async function DELETE(
       const message =
         getApiErrorMessage(payload) ||
         getApiErrorMessage(backendResponse.statusText) ||
-        "No se pudo eliminar el documento del candidato"
+        bffRouteMessage("documentDeleteFailed", locale)
       return jsonWithPrivateNoStore(
         { message },
         { status: backendResponse.status }
@@ -167,7 +174,7 @@ export async function DELETE(
       {
         message:
           getApiErrorMessage(err) ||
-          "Error al eliminar el documento del candidato",
+          bffRouteMessage("documentDeleteError", locale),
       },
       { status: 500 }
     )

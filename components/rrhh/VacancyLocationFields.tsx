@@ -1,5 +1,7 @@
 "use client"
 
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
+
 import { useEffect, useMemo, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import {
@@ -101,7 +103,7 @@ export function VacancyLocationFields({
               iso2: country.iso2.toUpperCase(),
               label: resolveCountryDisplayLabel(country.iso2, country.names.display, locale),
             }))
-            setCountryOptions(mapped.sort((a, b) => a.label.localeCompare(b.label, locale?.toLowerCase().startsWith("en") ? "en" : "es")))
+            setCountryOptions(mapped.sort((a, b) => a.label.localeCompare(b.label, collatorLocaleTag(locale))))
             return
           }
         }

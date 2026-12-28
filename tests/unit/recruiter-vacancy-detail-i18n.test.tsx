@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 import { VacancyReadOnlyBanner } from "@/components/rrhh/VacancyReadOnlyBanner"
 import { VacancyFinishedSummary } from "@/components/rrhh/VacancyFinishedSummary"
 import { FinishVacancyProcessModal } from "@/components/rrhh/FinishVacancyProcessModal"
@@ -19,7 +19,7 @@ import { getVacancyStatusLabel } from "@/lib/vacancies/vacancy-status-labels"
  * Verifica que la UI estática del detalle básico de vacante resuelve textos desde
  * `next-intl` (namespace `RecruiterPortal.vacancies.detail`) en `es` y `en`, que
  * los fallbacks/empty states usan diccionario, que la data dinámica permanece
- * verbatim y que el namespace mantiene paridad en los 5 idiomas.
+ * verbatim y que el namespace mantiene paridad en es y en.
  */
 
 vi.mock("@/lib/api", () => ({
@@ -80,9 +80,9 @@ import VacanteDetallePage from "@/app/portal-rrhh/vacantes/[id]/page"
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -159,7 +159,7 @@ describe("getVacancyStatusLabel en detalle (Etapa 17)", () => {
 })
 
 describe("RecruiterPortal.vacancies.detail namespace parity (Etapa 17)", () => {
-  it("expone detail en los 5 idiomas", () => {
+  it("expone detail en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -170,7 +170,7 @@ describe("RecruiterPortal.vacancies.detail namespace parity (Etapa 17)", () => {
     }
   })
 
-  it("expone createEvaluation y evaluationCreated en los 5 idiomas", () => {
+  it("expone createEvaluation y evaluationCreated en es y en", () => {
     for (const locale of locales) {
       const vacancies = (
         messagesByLocale[locale].RecruiterPortal as Record<string, unknown>
@@ -193,7 +193,7 @@ describe("RecruiterPortal.vacancies.detail namespace parity (Etapa 17)", () => {
     }
   })
 
-  it("expone Metadata.recruiterVacancyDetail en los 5 idiomas", () => {
+  it("expone Metadata.recruiterVacancyDetail en es y en", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<string, unknown>
       expect(

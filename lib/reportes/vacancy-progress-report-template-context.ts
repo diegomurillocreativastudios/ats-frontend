@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { ReportRuntimeRow } from "@/lib/api/recruiter-report-runtime"
 import type { VacancyProgressByClientRow } from "@/lib/api/recruiter-reports"
 import {
@@ -43,7 +44,7 @@ function formatSpanishDate(value: string | null | undefined, locale?: string | n
   if (value == null || String(value).trim() === "") return EM_DASH
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 
@@ -190,7 +191,7 @@ function aggregateByClient(
     map.set(label, cur)
   }
   return [...map.values()].sort((a, b) =>
-    a.clientLabel.localeCompare(b.clientLabel, locale?.toLowerCase().startsWith("en") ? "en" : "es")
+    a.clientLabel.localeCompare(b.clientLabel, collatorLocaleTag(locale))
   )
 }
 

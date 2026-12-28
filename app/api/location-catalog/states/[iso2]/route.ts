@@ -2,6 +2,7 @@ import { createRequire } from "node:module"
 import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { NextResponse, type NextRequest } from "next/server"
+import { bffRouteMessage, resolveBffLocale } from "@/lib/bff-route-messages"
 import {
   jsonWithPrivateNoStore,
   PRIVATE_NO_STORE_CACHE_CONTROL,
@@ -119,10 +120,14 @@ export async function GET(
   _request: NextRequest,
   context: RouteContext
 ): Promise<NextResponse> {
+  const locale = await resolveBffLocale()
   const { iso2: rawIso2 } = await context.params
   const iso2 = rawIso2.trim().toUpperCase()
   if (!ISO2_PATTERN.test(iso2)) {
-    return jsonWithPrivateNoStore({ message: "Código de país inválido" }, { status: 400 })
+    return jsonWithPrivateNoStore(
+      { message: bffRouteMessage("invalidCountryCode", locale) },
+      { status: 400 }
+    )
   }
 
   try {
@@ -136,7 +141,10 @@ export async function GET(
     })
   } catch (error) {
     if (isMissingFileError(error)) {
-      return jsonWithPrivateNoStore({ message: "No encontrado" }, { status: 404 })
+      return jsonWithPrivateNoStore(
+        { message: bffRouteMessage("notFound", locale) },
+        { status: 404 }
+      )
     }
     console.error("[location-catalog] failed to read states file", {
       iso2,
@@ -146,7 +154,7 @@ export async function GET(
           : undefined,
     })
     return jsonWithPrivateNoStore(
-      { message: "No se pudo leer el catálogo de estados" },
+      { message: bffRouteMessage("statesCatalogFailed", locale) },
       { status: 500 }
     )
   }

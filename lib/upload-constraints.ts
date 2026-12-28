@@ -1,4 +1,5 @@
 import { getApiErrorMessage } from "@/lib/api-error"
+import { pickLocaleCopy } from "@/lib/platform-locale-format"
 
 /** CV / documents / ingest — aligned with BE-SEC-016 (35 MiB per file). */
 export const UPLOAD_MAX_BYTES_35_MB = 35 * 1024 * 1024
@@ -26,9 +27,19 @@ export function formatCvSizeMegabytes(sizeBytes: number): string {
   return fraction === 0 ? String(whole) : `${whole}.${fraction}`
 }
 
-/** Spanish CV size rejection, same wording as the API. */
-export function formatCvTooLargeMessage(sizeBytes: number): string {
-  return `Limite para CVs de Candidatos 35 Mb, este archivo tiene ${formatCvSizeMegabytes(sizeBytes)} Mb`
+/** CV size rejection, same wording as the API. */
+export function formatCvTooLargeMessage(
+  sizeBytes: number,
+  locale?: string | null
+): string {
+  const size = formatCvSizeMegabytes(sizeBytes)
+  return pickLocaleCopy(locale, {
+    es: `Limite para CVs de Candidatos 35 Mb, este archivo tiene ${size} Mb`,
+    en: `Limit for candidate CVs 35 Mb, this file is ${size} Mb`,
+    de: `Limit für Kandidaten-Lebensläufe 35 MB, diese Datei hat ${size} MB`,
+    fr: `Limite pour les CV des candidats 35 Mo, ce fichier fait ${size} Mo`,
+    it: `Limite per i CV dei candidati 35 Mb, questo file è di ${size} Mb`,
+  })
 }
 
 /** Vacancy tailoring multipart file — ~10 MB. */

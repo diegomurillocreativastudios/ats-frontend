@@ -1,3 +1,4 @@
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
 import type { AdminCalendarEvent } from "@/lib/api/admin-interviews-calendar"
 
 export type CalendarViewMode = "day" | "week" | "month" | "year" | "agenda"
@@ -251,7 +252,7 @@ export function formatCalendarRangeTitle(
   anchor: Date,
   locale?: string | null,
 ): string {
-  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const tag = dateLocaleTag(locale, "es")
   const fmtMonthYear = new Intl.DateTimeFormat(tag, {
     month: "long",
     year: "numeric",

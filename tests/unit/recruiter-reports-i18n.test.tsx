@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 12 — i18n de la UI estática básica de Reportes RRHH.
@@ -44,9 +44,9 @@ import { ReportesViewPdfButton } from "@/components/rrhh/reportes/reportes-view-
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -167,7 +167,7 @@ describe("ReportesViewPdfButton i18n (Etapa 12)", () => {
 })
 
 describe("RecruiterPortal.reports namespace parity (Etapa 12)", () => {
-  it("expone el subnamespace reports en los 5 idiomas", () => {
+  it("expone el subnamespace reports en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].RecruiterPortal as Record<
         string,
@@ -179,7 +179,7 @@ describe("RecruiterPortal.reports namespace parity (Etapa 12)", () => {
     }
   })
 
-  it("mantiene las subsecciones esperadas de reports en los 5 idiomas", () => {
+  it("mantiene las subsecciones esperadas de reports en es y en", () => {
     const expected = [
       "breadcrumb",
       "page",
@@ -206,7 +206,7 @@ describe("RecruiterPortal.reports namespace parity (Etapa 12)", () => {
     }
   })
 
-  it("expone Metadata.recruiterReports en los 5 idiomas", () => {
+  it("expone Metadata.recruiterReports en es y en", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<
         string,

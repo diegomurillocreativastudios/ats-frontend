@@ -5,9 +5,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 13 — i18n del Portal Admin básico.
@@ -15,7 +15,7 @@ import frMessages from "@/messages/fr.json"
  * Verifica que la UI estática migrada del Portal Admin (listado de empresas,
  * listado de usuarios y la pantalla de configuración) resuelve sus textos desde
  * `next-intl` (namespace `AdminPortal`) en `es` y `en`, y que el namespace +
- * `Metadata.adminPortal` mantienen paridad en los 5 idiomas. NO se prueba data
+ * `Metadata.adminPortal` mantienen paridad en es y en. NO se prueba data
  * dinámica/IA ni texto libre del backend: solo UI estática controlada por
  * frontend. Los nombres de empresa/usuario y los roles (Admin/Recruiter/
  * Candidate) se mantienen verbatim.
@@ -60,9 +60,9 @@ vi.mock("next-intl/server", async () => {
   const dicts: Record<string, unknown> = {
     es: (await import("@/messages/es.json")).default,
     en: (await import("@/messages/en.json")).default,
-    it: (await import("@/messages/it.json")).default,
     de: (await import("@/messages/de.json")).default,
     fr: (await import("@/messages/fr.json")).default,
+    it: (await import("@/messages/it.json")).default,
   }
 
   const resolve = (obj: unknown, path: string): unknown =>
@@ -102,9 +102,9 @@ import AdminUsuariosContent from "@/components/portal-admin/AdminUsuariosContent
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -176,7 +176,7 @@ describe("AdminUsuariosContent i18n (Etapa 13)", () => {
 })
 
 describe("AdminPortal namespace parity (Etapa 13)", () => {
-  it("expone el namespace AdminPortal en los 5 idiomas", () => {
+  it("expone el namespace AdminPortal en es y en", () => {
     for (const locale of locales) {
       expect(
         Object.keys(messagesByLocale[locale]),
@@ -185,7 +185,7 @@ describe("AdminPortal namespace parity (Etapa 13)", () => {
     }
   })
 
-  it("mantiene las subsecciones companies/users/presentationReminders en los 5 idiomas", () => {
+  it("mantiene las subsecciones companies/users/presentationReminders en es y en", () => {
     for (const locale of locales) {
       const ns = messagesByLocale[locale].AdminPortal as Record<string, unknown>
       expect(Object.keys(ns), `subsecciones en ${locale}.json`).toEqual(
@@ -198,7 +198,7 @@ describe("AdminPortal namespace parity (Etapa 13)", () => {
     }
   })
 
-  it("expone Metadata.adminPortal en los 5 idiomas", () => {
+  it("expone Metadata.adminPortal en es y en", () => {
     for (const locale of locales) {
       const metadata = messagesByLocale[locale].Metadata as Record<
         string,

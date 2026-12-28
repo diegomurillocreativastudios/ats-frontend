@@ -1,5 +1,7 @@
 "use client"
 
+import { collatorLocaleTag, dateLocaleTag, pickLocaleCopy } from "@/lib/platform-locale-format"
+
 import { ExportXlsxButton } from "@/components/shared/ExportXlsxButton"
 import {
   buildReportExportParams,
@@ -609,7 +611,7 @@ export function ReportDataViewClient({
   const totalCountLabel =
     response?.totalCount != null
       ? response.totalCount.toLocaleString(
-          locale.toLowerCase().startsWith("en") ? "en-US" : "es-MX",
+          pickLocaleCopy(locale, { es: "es-MX", en: "en-US", de: "en-US", fr: "fr-US", it: "it-USA" }),
         )
       : "—"
 

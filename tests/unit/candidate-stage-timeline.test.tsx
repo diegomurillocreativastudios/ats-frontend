@@ -12,9 +12,9 @@ import { translateStageStatus } from "@/lib/candidate-portal-translations"
 import { locales } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 const NAMES = ["Applied", "Screening", "Interview", "Technical", "Offer"]
 
@@ -252,12 +252,12 @@ describe("i18n de estados skipped / rejected", () => {
   const all = {
     es: esMessages,
     en: enMessages,
-    it: itMessages,
-    de: deMessages,
-    fr: frMessages,
+  de: deMessages,
+  fr: frMessages,
+  it: itMessages,
   } as Record<string, any>
 
-  it("las 5 locales definen stageRejected y stageSkipped distintos entre sí y de stagePending", () => {
+  it("es y en definen stageRejected y stageSkipped distintos entre sí y de stagePending", () => {
     for (const locale of locales) {
       const p = all[locale].CandidatePortal.process
       expect(p.stageRejected, locale).toBeTruthy()

@@ -15,6 +15,12 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+const resolvePlatformLocaleMock = vi.fn(async () => "es")
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: () => resolvePlatformLocaleMock(),
+}))
+
+import { cookies } from "next/headers"
 import { GET, POST } from "@/app/api/candidate/[id]/documents/route"
 
 describe("GET /api/candidate/[id]/documents", () => {
@@ -22,6 +28,11 @@ describe("GET /api/candidate/[id]/documents", () => {
 
   beforeEach(() => {
     fetchMock.mockReset()
+    resolvePlatformLocaleMock.mockReset()
+    resolvePlatformLocaleMock.mockResolvedValue("es")
+    vi.mocked(cookies).mockResolvedValue({
+      get: () => ({ value: "test-token" }),
+    } as never)
     vi.stubGlobal("fetch", fetchMock)
   })
 
@@ -82,6 +93,22 @@ describe("GET /api/candidate/[id]/documents", () => {
       createdAt: "2026-03-01T00:00:00Z",
     })
   })
+
+  it("returns Unauthorized in English when the environment locale is en", async () => {
+    resolvePlatformLocaleMock.mockResolvedValue("en")
+    vi.mocked(cookies).mockResolvedValue({
+      get: () => undefined,
+    } as never)
+
+    const response = await GET(new Request("https://app.example.com"), {
+      params: Promise.resolve({ id: "cand-1" }),
+    })
+
+    expect(response.status).toBe(401)
+    const payload = (await response.json()) as { message?: string }
+    expect(payload.message).toBe("Unauthorized")
+    expect(payload.message).not.toBe("No autorizado")
+  })
 })
 
 describe("POST /api/candidate/[id]/documents", () => {
@@ -89,6 +116,11 @@ describe("POST /api/candidate/[id]/documents", () => {
 
   beforeEach(() => {
     fetchMock.mockReset()
+    resolvePlatformLocaleMock.mockReset()
+    resolvePlatformLocaleMock.mockResolvedValue("es")
+    vi.mocked(cookies).mockResolvedValue({
+      get: () => ({ value: "test-token" }),
+    } as never)
     vi.stubGlobal("fetch", fetchMock)
   })
 

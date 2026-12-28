@@ -9,16 +9,16 @@ import AgregarCandidatoModal from "@/components/candidato/AgregarCandidatoModal"
 import { locales, type Locale } from "@/i18n/routing"
 import esMessages from "@/messages/es.json"
 import enMessages from "@/messages/en.json"
-import itMessages from "@/messages/it.json"
 import deMessages from "@/messages/de.json"
 import frMessages from "@/messages/fr.json"
+import itMessages from "@/messages/it.json"
 
 /**
  * Etapa 5C — i18n del Portal Candidato (documentos, zonas de subida, modal).
  *
  * Verifica que los componentes estáticos de documentos resuelven su UI desde
  * `next-intl` (namespace `CandidatePortal.documents`) en `es` y `en`, y que las
- * nuevas subsecciones existen con paridad en los 5 idiomas. NO se prueba data
+ * nuevas subsecciones existen con paridad en es y en. NO se prueba data
  * dinámica/IA: solo texto estático de UI controlado por frontend.
  */
 
@@ -37,9 +37,9 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 const messagesByLocale: Record<Locale, Record<string, unknown>> = {
   es: esMessages,
   en: enMessages,
-  it: itMessages,
   de: deMessages,
   fr: frMessages,
+  it: itMessages,
 }
 
 function renderWithIntl(ui: React.ReactNode, locale: Locale) {
@@ -161,7 +161,7 @@ describe("AgregarCandidatoModal i18n (Etapa 5C)", () => {
 })
 
 describe("Namespace CandidatePortal.documents (Etapa 5C)", () => {
-  it("expone las subsecciones de documentos en los 5 idiomas", () => {
+  it("expone las subsecciones de documentos en es y en", () => {
     const expectedSubsections = ["upload", "list", "singleUpload", "modal"]
     for (const locale of locales) {
       const documents = (
@@ -177,7 +177,7 @@ describe("Namespace CandidatePortal.documents (Etapa 5C)", () => {
     }
   })
 
-  it("conserva las variantes self/recruiter del modal en los 5 idiomas", () => {
+  it("conserva las variantes self/recruiter del modal en es y en", () => {
     for (const locale of locales) {
       const modal = (
         (

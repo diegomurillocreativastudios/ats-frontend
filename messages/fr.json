@@ -10,21 +10,21 @@
     "pickDate": "Choisir une date",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
-    "delete": "Delete",
-    "unspecified": "No especificar",
-    "downloadPdf": "Descargar PDF",
-    "generatingPdf": "Generando PDF...",
-    "userFallback": "User",
-    "adminRoleFallback": "Administrador",
-    "selectPlaceholder": "Select...",
-    "retry": "Retry",
-    "search": "Search",
-    "clear": "Clear",
-    "edit": "Edit",
-    "create": "Crear",
-    "close": "Close",
-    "back": "Back",
-    "continue": "Continue"
+    "delete": "Supprimer",
+    "unspecified": "Non spécifié",
+    "downloadPdf": "Télécharger le PDF",
+    "generatingPdf": "Génération de PDF...",
+    "userFallback": "Utilisateur",
+    "adminRoleFallback": "Administrateur",
+    "selectPlaceholder": "Sélectionner...",
+    "retry": "Réessayer",
+    "search": "Recherche",
+    "clear": "Clair",
+    "edit": "Modifier",
+    "create": "Créer",
+    "close": "Fermer",
+    "back": "Dos",
+    "continue": "Continuer"
   },
   "DocumentPrevalidation": {
     "status": {
@@ -79,16 +79,16 @@
   },
   "Actions": {
     "logout": "Se déconnecter",
-    "delete": "Delete",
-    "cancel": "Cancel",
-    "save": "Save"
+    "delete": "Supprimer",
+    "cancel": "Annuler",
+    "save": "Sauvegarder"
   },
   "Navigation": {
     "home": "Accueil",
     "myProfile": "Mon profil",
     "documents": "Documents",
     "interviews": "Entretiens",
-    "tests": "Tests",
+    "tests": "Essais",
     "evaluations": "Évaluations",
     "opportunitiesPortal": "Portail opportunités",
     "candidates": "Candidats",
@@ -107,7 +107,7 @@
     "modalities": "Modalités",
     "documentTypes": "Types de document",
     "presentationReminders": "Rappels de présentation",
-    "interviewTypes": "Types",
+    "interviewTypes": "Espèces",
     "interviewModalities": "Modalités",
     "interviewStatuses": "Statuts",
     "tailorProfile": "Adapter mon profil",
@@ -413,7 +413,7 @@
       "title": "Une erreur est survenue",
       "description": "Nous n'avons pas pu afficher cette page. Vous pouvez réessayer ou revenir plus tard.",
       "retry": "Réessayer",
-      "ref": "Ref: {digest}"
+      "ref": "Réf : {digest}"
     }
   },
   "Metadata": {
@@ -431,7 +431,7 @@
         "description": "Définissez un nouveau mot de passe avec le lien de récupération reçu par e-mail"
       },
       "register": {
-        "title": "Registrarse",
+        "title": "Registre",
         "description": "Créez votre compte sur la plateforme ApplicanTree"
       }
     },
@@ -527,8 +527,8 @@
         "description": "Gestion du catalogue des statuts d'entretien"
       },
       "interviewsCalendar": {
-        "title": "Interview calendar | Admin Portal",
-        "description": "Overview of scheduled interviews"
+        "title": "Calendrier des entretiens | Portail d'administration",
+        "description": "Aperçu des entretiens programmés"
       },
       "softSkills": {
         "title": "Compétences transversales",
@@ -585,7 +585,7 @@
       }
     },
     "recruiterPortal": {
-      "title": "ApplicanTree | Portal RRHH",
+      "title": "Arbre des candidats | Portail RH",
       "description": "Portal RRHH - Dashboard de reclutamiento y gestion de candidates"
     },
     "recruiterCandidates": {
@@ -593,8 +593,8 @@
       "description": "Manage los candidates y sus perfiles en el portal RRHH"
     },
     "recruiterSettings": {
-      "title": "ApplicanTree | Portal RRHH | Settings",
-      "description": "Settings del portal RRHH"
+      "title": "Arbre des candidats | Portail RRHH | Paramètres",
+      "description": "Paramètres du portail RRHH"
     },
     "recruiterProfile": {
       "title": "ApplicanTree | Portail RH | Mon profil",
@@ -767,27 +767,27 @@
       "title": "Évaluations",
       "description": "Catalogue de tests techniques et psychométriques. Statuts de définition : brouillon, publié et archivé.",
       "create": "Nouvelle évaluation",
-      "createWithAi": "New with AI",
+      "createWithAi": "Nouveau avec l'IA",
       "aiPicker": {
-        "title": "New AI assessment",
-        "description": "Choose the vacancy to preload role, area, and requirements in the wizard.",
-        "vacancyLabel": "Vacancy",
-        "vacancyPlaceholder": "Select a vacancy",
-        "continue": "Continue to wizard",
-        "cancel": "Cancel",
-        "loadError": "We could not load vacancies.",
-        "emptyTitle": "No vacancies available",
-        "emptyDescription": "Create or publish a vacancy first to generate its AI assessment.",
-        "goToVacancies": "Go to vacancies",
-        "backToEvaluations": "Back to assessments",
-        "searchPlaceholder": "Search by role, company, area, or code…",
-        "companyFilter": "Filter by company",
-        "allCompanies": "All companies",
-        "resultsCount": "{count} vacancies",
-        "noMatches": "No vacancies match your search.",
-        "clearFilters": "Clear filters",
-        "closedBadge": "Closed",
-        "loadingVacancies": "Loading vacancies…"
+        "title": "Nouvelle évaluation de l’IA",
+        "description": "Choisissez le poste vacant pour précharger le rôle, le domaine et les exigences dans l'assistant.",
+        "vacancyLabel": "Vacance",
+        "vacancyPlaceholder": "Sélectionnez un poste vacant",
+        "continue": "Continuer vers l'assistant",
+        "cancel": "Annuler",
+        "loadError": "Nous n'avons pas pu charger les postes vacants.",
+        "emptyTitle": "Aucun poste disponible",
+        "emptyDescription": "Créez ou publiez d'abord un poste vacant pour générer son évaluation IA.",
+        "goToVacancies": "Aller aux postes vacants",
+        "backToEvaluations": "Retour aux évaluations",
+        "searchPlaceholder": "Recherchez par rôle, entreprise, domaine ou code…",
+        "companyFilter": "Filtrer par entreprise",
+        "allCompanies": "Toutes les entreprises",
+        "resultsCount": "{count} postes vacants",
+        "noMatches": "Aucun poste ne correspond à votre recherche.",
+        "clearFilters": "Effacer les filtres",
+        "closedBadge": "Fermé",
+        "loadingVacancies": "Chargement des offres d'emploi…"
       },
       "search": "Rechercher par titre",
       "searchPlaceholder": "Nom de l'évaluation",
@@ -810,7 +810,7 @@
         "kind": "Catégorie",
         "status": "État",
         "createdAt": "Créée",
-        "actions": "Actions",
+        "actions": "Actes",
         "view": "Voir",
         "openActions": "Ouvrir les actions de {title}"
       },
@@ -841,7 +841,7 @@
         "likert": "Likert",
         "numeric": "Numérique",
         "open": "Ouverte",
-        "short_text": "Short answer"
+        "short_text": "Réponse courte"
       },
       "duplicateTitle": "Copie de {title}",
       "confirmPublish": {
@@ -929,7 +929,7 @@
         "linkVacancyDisabled": "Seules les évaluations publiées peuvent être liées.",
         "instructions": "Instructions",
         "duration": "Durée",
-        "durationValue": "{minutes} min",
+        "durationValue": "{minutes} minutes",
         "maxAttempts": "Tentatives maximales",
         "versionLabel": "Version {number}",
         "draftVersion": "Brouillon",
@@ -938,12 +938,12 @@
         "noLinks": "Aucun lien d’offre affiché ici.",
         "linkActive": "Actif",
         "linkInactive": "Inactif",
-        "points": "{points} pts",
+        "points": "{points} points",
         "dimension": "Dimension : {dimension}",
         "createdAt": "Créée",
         "createdAtValue": "{date} à {time}",
         "openVersions": "Voir les versions",
-        "questionCount": "{count} questions",
+        "questionCount": "Questions {count}",
         "versionCaption": "Version",
         "linksCtaDescription": "Les liens se gèrent depuis Liens, associés à une offre.",
         "linksLoading": "Chargement des associations…",
@@ -1003,7 +1003,7 @@
           "title": "Nom",
           "description": "Description",
           "company": "Entreprise",
-          "kind": "Type",
+          "kind": "Taper",
           "kindTechnical": "Technique",
           "kindPsychometric": "Psychométrique",
           "instructions": "Instructions",
@@ -1040,9 +1040,9 @@
           "addFromCatalog": "Ajouter depuis le catalogue",
           "catalogSearch": "Rechercher dans le catalogue",
           "catalogPlaceholder": "Texte de la question",
-          "catalogKind": "Type",
+          "catalogKind": "Taper",
           "catalogAllKinds": "Tous les types",
-          "catalogCount": "{count} disponibles",
+          "catalogCount": "{count} disponible",
           "catalogLoading": "Chargement du catalogue…",
           "catalogError": "Impossible de charger le catalogue.",
           "catalogErrorTitle": "Impossible de charger le catalogue",
@@ -1050,8 +1050,8 @@
           "catalogNoMatchesTitle": "Aucun résultat",
           "catalogNoMatchesDescription": "Essayez un autre texte ou un autre type.",
           "catalogClear": "Effacer la recherche",
-          "catalogMetaOptions": "{count} options",
-          "catalogMetaPoints": "{points} pts",
+          "catalogMetaOptions": "Options {count}",
+          "catalogMetaPoints": "{points} points",
           "attachNamed": "Ajouter {prompt}",
           "sharedEditWarning": "Si une autre évaluation utilise cette question, l’enregistrement crée une copie seulement pour ce brouillon. Les autres ne changent pas.",
           "edit": "Modifier",
@@ -1124,7 +1124,7 @@
         "title": "Filtres",
         "toggle": "Filtres",
         "regionLabel": "Filtres de la banque de questions",
-        "kind": "Type",
+        "kind": "Taper",
         "all": "Tous",
         "clear": "Effacer les filtres",
         "company": "Entreprise",
@@ -1138,12 +1138,12 @@
         "likert": "Likert",
         "numeric": "Numérique",
         "open": "Ouverte",
-        "short_text": "Short answer"
+        "short_text": "Réponse courte"
       },
       "table": {
         "prompt": "Énoncé",
-        "kind": "Type",
-        "actions": "Actions",
+        "kind": "Taper",
+        "actions": "Actes",
         "preview": "Aperçu",
         "edit": "Modifier",
         "openActions": "Ouvrir les actions de {prompt}"
@@ -1155,12 +1155,12 @@
         "summary": "Page {page} sur {totalPages}",
         "prev": "Précédent",
         "next": "Suivant",
-        "count": "{count} questions"
+        "count": "Questions {count}"
       },
       "fields": {
         "kind": "Type de question",
         "prompt": "Énoncé",
-        "options": "Options",
+        "options": "Possibilités",
         "addOption": "Ajouter une option",
         "optionPlaceholder": "Option {index}",
         "optionLabel": "Texte de l’option {index}",
@@ -1179,17 +1179,17 @@
         "moveUp": "Monter l’option {index}",
         "moveDown": "Descendre l’option {index}",
         "removeOption": "Supprimer l’option {index}",
-        "acceptedAnswers": "Accepted answers",
-        "acceptedAnswer": "Accepted answer {index}",
-        "addAcceptedAnswer": "Add accepted answer",
-        "removeAcceptedAnswer": "Remove accepted answer {index}"
+        "acceptedAnswers": "Réponses acceptées",
+        "acceptedAnswer": "Réponse acceptée {index}",
+        "addAcceptedAnswer": "Ajouter une réponse acceptée",
+        "removeAcceptedAnswer": "Supprimer la réponse acceptée {index}"
       },
       "hints": {
         "multipleChoiceScoring": "Le score est tout ou rien : les points sont accordés seulement si toutes les options correctes et aucune incorrecte sont cochées.",
         "likertScale": "L’échelle Likert est fixe de 1 à 5. Pas de bonne réponse ni de points.",
         "numericDemo": "La tolérance définit la marge acceptée autour de la valeur attendue.",
         "openReview": "Les réponses ouvertes nécessitent une révision manuelle dans la file de révision.",
-        "shortTextScoring": "Graded automatically: it is correct when it matches an accepted answer, ignoring case, accents and spaces."
+        "shortTextScoring": "Noté automatiquement : il est correct lorsqu'il correspond à une réponse acceptée, en ignorant la casse, les accents et les espaces."
       },
       "validation": {
         "promptRequired": "Saisissez un énoncé.",
@@ -1203,7 +1203,7 @@
         "expectedRequired": "Indiquez la réponse numérique attendue.",
         "toleranceRange": "La tolérance doit être zéro ou un nombre positif.",
         "rubricRequired": "Saisissez la grille d’évaluation.",
-        "acceptedAnswersRequired": "Add at least one accepted answer."
+        "acceptedAnswersRequired": "Ajoutez au moins une réponse acceptée."
       },
       "preview": {
         "title": "Aperçu candidat",
@@ -1267,9 +1267,9 @@
         "openInstrument": "Voir les versions de {name}",
         "versionLabel": "Version",
         "status": "Statut",
-        "itemCount": "Items",
+        "itemCount": "Articles",
         "publishedAt": "Publiée",
-        "contentHash": "Hash",
+        "contentHash": "Hacher",
         "materialized": "Matérialisée",
         "openVersion": "Voir le détail de {label}",
         "scale": "Échelle",
@@ -1292,7 +1292,7 @@
         "instructions": "Instructions",
         "scaleRange": "Échelle Likert {min}–{max}",
         "scalesTitle": "Échelles",
-        "itemsTitle": "Items",
+        "itemsTitle": "Articles",
         "reversed": "Inversé",
         "notReversed": "Direct",
         "ungroupedScale": "Sans échelle",
@@ -1357,7 +1357,7 @@
         "statusFilterLabel": "État",
         "clearFilters": "Effacer les filtres",
         "linkedAt": "Date",
-        "actions": "Actions",
+        "actions": "Actes",
         "deactivate": "Désactiver",
         "reactivate": "Réactiver"
       },
@@ -1505,7 +1505,7 @@
         "statusActive": "Actif",
         "statusInactive": "Inactif",
         "linkedAt": "Lié",
-        "actions": "Actions",
+        "actions": "Actes",
         "assign": "Attribuer"
       },
       "modal": {
@@ -1546,7 +1546,7 @@
         "version": "Version",
         "status": "État",
         "expiresAt": "Expire",
-        "actions": "Actions",
+        "actions": "Actes",
         "open": "Voir le détail"
       },
       "actions": {
@@ -1773,7 +1773,7 @@
         "version": "Version",
         "openQuestions": "Ouvertes",
         "completedAt": "Envoyée",
-        "actions": "Actions",
+        "actions": "Actes",
         "open": "Réviser",
         "versionLabel": "{title} · v{version}",
         "attempt": "Tentative {n}",
@@ -1849,7 +1849,7 @@
         "toggle": "Filtres",
         "regionLabel": "Filtres des résultats",
         "vacancy": "Poste",
-        "kind": "Type",
+        "kind": "Taper",
         "status": "Statut",
         "assignedFrom": "Assignée du",
         "assignedTo": "Assignée au",
@@ -1869,11 +1869,11 @@
         "candidate": "Candidat",
         "vacancy": "Poste",
         "version": "Version",
-        "kind": "Type",
+        "kind": "Taper",
         "status": "Statut",
         "score": "Score",
         "assignedAt": "Assignée",
-        "actions": "Actions",
+        "actions": "Actes",
         "open": "Voir le résultat",
         "scoreValue": "{score} / {max}",
         "scoreEmpty": "—"
@@ -2342,74 +2342,77 @@
       }
     },
     "wizard": {
-      "title": "New AI assessment",
+      "title": "Nouvelle évaluation de l’IA",
       "steps": {
-        "navLabel": "Wizard steps",
-        "progress": "Step {step} of {total}: {label}",
-        "context": "Context",
+        "navLabel": "Étapes de l'assistant",
+        "progress": "Étape {step} de {total} : {label}",
+        "context": "Contexte",
         "configuration": "Settings",
-        "summary": "Summary",
-        "review": "Review",
-        "application": "Send",
+        "summary": "Résumé",
+        "review": "Revoir",
+        "application": "Envoyer",
         "difficulty": "Difficulté"
       },
       "source": {
-        "title": "From the vacancy",
-        "hint": "This data comes from the vacancy. You can change it in the assessment without editing the vacancy.",
-        "role": "Role",
-        "area": "Area",
-        "requirements": "Requirements",
-        "language": "Language",
-        "empty": "Not set",
-        "toggle": "Show vacancy data"
+        "title": "Du poste vacant",
+        "hint": "Ces données proviennent du poste vacant. Vous pouvez le modifier dans l'évaluation sans modifier le poste vacant.",
+        "role": "Rôle",
+        "area": "Zone",
+        "requirements": "Exigences",
+        "language": "Langue",
+        "empty": "Non défini",
+        "toggle": "Afficher les données sur les postes vacants"
       },
       "context": {
-        "heading": "Which role is the assessment for?",
-        "lead": "Check what we took from the vacancy and fill in anything missing.",
-        "name": "Assessment name",
-        "nameHint": "This is how it appears in the assessments list.",
-        "roleTitle": "Role",
-        "area": "Area",
-        "seniority": "Seniority",
-        "seniorityPlaceholder": "Choose a level",
-        "language": "Question language",
-        "requirements": "Requirements to cover",
-        "technicalSheet": "Technical sheet (optional)"
+        "heading": "À quel rôle s’adresse l’évaluation ?",
+        "lead": "Vérifiez ce que nous avons retenu du poste vacant et complétez tout ce qui manque.",
+        "name": "Nom de l'évaluation",
+        "nameHint": "C'est ainsi qu'il apparaît dans la liste des évaluations.",
+        "roleTitle": "Rôle",
+        "area": "Zone",
+        "seniority": "Ancienneté",
+        "seniorityPlaceholder": "Choisissez un niveau",
+        "language": "Langue des questions",
+        "requirements": "Exigences à couvrir",
+        "technicalSheet": "Fiche technique (facultatif)"
       },
       "seniority": {
         "Junior": "Junior",
-        "Mid": "Mid-level",
+        "Mid": "Niveau intermédiaire",
         "Senior": "Senior"
       },
       "languages": {
-        "es": "Spanish",
-        "en": "English"
+        "es": "Espagnol",
+        "en": "Anglais",
+        "de": "Allemand",
+        "fr": "Français",
+        "it": "Italien"
       },
       "configuration": {
-        "heading": "What should the assessment measure?",
-        "lead": "Choose the competencies and how much each one weighs. Everything else has recommended values.",
-        "competencies": "Competencies and weight",
-        "competencyName": "Competency {index}",
-        "weightOf": "Weight of {name}",
-        "fromRequirements": "from the requirements",
-        "removeCompetency": "Remove {name}",
-        "addCompetency": "Add competency",
+        "heading": "Que doit mesurer l’évaluation ?",
+        "lead": "Choisissez les compétences et le poids de chacune. Modifier un poids ajuste les autres pour totaliser 100 %.",
+        "competencies": "Compétences et poids",
+        "competencyName": "Compétence {index}",
+        "weightOf": "Poids de {name}",
+        "fromRequirements": "des exigences",
+        "removeCompetency": "Supprimer {name}",
+        "addCompetency": "Ajouter une compétence",
         "difficultyMixLabel": "Difficulté pour {name}",
         "difficultyLevelOf": "Pourcentage {level} pour {name}",
-        "questionTypes": "Question types",
-        "questionCount": "Number of questions",
-        "difficulty": "Difficulty",
-        "theoryPercent": "Theory and practice",
-        "theoryValue": "{theory} % theory · {practice} % practice",
-        "durationMinutes": "Duration (minutes)",
-        "moreOptions": "More options",
+        "questionTypes": "Types de questions",
+        "questionCount": "Nombre de questions",
+        "difficulty": "Difficulté",
+        "theoryPercent": "Théorie et pratique",
+        "theoryValue": "{theory} % théorie · {practice} % pratique",
+        "durationMinutes": "Durée (minutes)",
+        "moreOptions": "Plus d'options",
         "moreOptionsHint": "Tentatives, validité, note minimale, ordre et instructions pour le candidat",
-        "maxAttempts": "Allowed attempts",
-        "validityDays": "Validity (days)",
-        "passingScorePercent": "Passing score (%)",
-        "shuffleQuestions": "Show questions in random order",
-        "instructions": "Instructions for the candidate (optional)",
-        "instructionsHint": "Shown to the candidate before starting.",
+        "maxAttempts": "Tentatives autorisées",
+        "validityDays": "Validité (jours)",
+        "passingScorePercent": "Note de passage (%)",
+        "shuffleQuestions": "Afficher les questions dans un ordre aléatoire",
+        "instructions": "Instructions pour le candidat (facultatif)",
+        "instructionsHint": "Montré au candidat avant de commencer.",
         "generationNotes": "Indications pour rédiger les questions (facultatif)",
         "generationNotesHint": "Les thèmes ou angles à privilégier. Utilisées uniquement pour générer les questions ; le candidat ne les voit pas.",
         "minimumQuestions": "Mettez au moins {count} : une par compétence.",
@@ -2417,30 +2420,30 @@
         "splitEvenly": "Répartir à parts égales",
         "difficultyShort": "Difficulté :",
         "difficultyGlobal": "Comme la générale ({difficulty})",
-        "difficultyCustom": "Mix",
+        "difficultyCustom": "Mélanger",
         "difficultyCustomHint": "Quelle part des questions de cette compétence sera de chaque niveau.",
         "weightValue": "{weight} %, environ {questions} questions",
         "questionsApprox": "{count, plural, one {≈ # question} other {≈ # questions}}"
       },
       "questionTypes": {
-        "SingleChoice": "Single choice",
-        "MultipleChoice": "Multiple choice",
-        "TrueFalse": "True / false",
-        "ShortText": "Short answer",
-        "OpenText": "Open answer"
+        "SingleChoice": "Choix unique",
+        "MultipleChoice": "Choix multiple",
+        "TrueFalse": "Vrai / faux",
+        "ShortText": "Réponse courte",
+        "OpenText": "Réponse ouverte"
       },
       "difficulty": {
-        "Easy": "Basic",
-        "Medium": "Medium",
-        "Hard": "Advanced"
+        "Easy": "Basique",
+        "Medium": "Moyen",
+        "Hard": "Avancé"
       },
       "summary": {
-        "heading": "Check before generating",
-        "lead": "AI will create the questions with these settings. You can review and edit them afterwards.",
-        "edit": "Edit",
-        "generate": "Generate assessment",
-        "generating": "Generating the assessment… this can take a minute.",
-        "questions": "{count} questions · {difficulty} · {minutes} min",
+        "heading": "Vérifiez avant de générer",
+        "lead": "L'IA créera les questions avec ces paramètres. Vous pouvez les consulter et les modifier par la suite.",
+        "edit": "Modifier",
+        "generate": "Générer une évaluation",
+        "generating": "Générer l’évaluation… cela peut prendre une minute.",
+        "questions": "Questions {count} · {difficulty} · {minutes} min",
         "chosenSection": "Vos choix",
         "suggestionsSection": "Suggestions du système",
         "suggestionsSourceSystem": "Système",
@@ -2461,71 +2464,71 @@
         "loadError": "Impossible de charger le récapitulatif avant la génération."
       },
       "review": {
-        "heading": "Review and publish",
-        "lead": "Review each generated question. You can edit it manually or regenerate only the one that needs work.",
-        "editQuestions": "Review and edit questions",
-        "editManually": "Edit manually",
-        "regenerateAi": "Regenerate with AI",
-        "regenerating": "Regenerating…",
-        "previewLoading": "Loading question preview…",
-        "previewError": "We could not load the question preview.",
-        "previewEmpty": "This assessment has no questions yet.",
-        "generating": "Generating the assessment with AI…",
-        "generatingHint": "This can take a few seconds. You can stay on this screen; publishing will be enabled when it finishes.",
-        "questionCount": "{count} questions",
-        "points": "{points} pts",
-        "acceptedAnswers": "Accepted answers:",
-        "rubric": "Rubric:",
-        "saveAsTemplate": "Also save as a template",
-        "templateTitle": "Template name",
-        "publish": "Approve and publish",
+        "heading": "Réviser et publier",
+        "lead": "Passez en revue chaque question générée. Vous pouvez le modifier manuellement ou régénérer uniquement celui qui nécessite du travail.",
+        "editQuestions": "Réviser et modifier les questions",
+        "editManually": "Modifier manuellement",
+        "regenerateAi": "Régénérez-vous avec l'IA",
+        "regenerating": "Régénérant…",
+        "previewLoading": "Chargement de l'aperçu de la question…",
+        "previewError": "Nous n'avons pas pu charger l'aperçu de la question.",
+        "previewEmpty": "Cette évaluation n'a pas encore de questions.",
+        "generating": "Générer l’évaluation avec l’IA…",
+        "generatingHint": "Cela peut prendre quelques secondes. Vous pouvez rester sur cet écran ; la publication sera activée une fois terminée.",
+        "questionCount": "Questions {count}",
+        "points": "{points} points",
+        "acceptedAnswers": "Réponses acceptées :",
+        "rubric": "Rubrique:",
+        "saveAsTemplate": "Enregistrez également comme modèle",
+        "templateTitle": "Nom du modèle",
+        "publish": "Approuver et publier",
         "partialTitle": "{generated} questions générées sur {requested}.",
         "partialBody": "{missing, plural, one {Une n'a pas passé les contrôles de qualité et n'a pas été enregistrée.} other {# n'ont pas passé les contrôles de qualité et n'ont pas été enregistrées.}} Vous pouvez les ajouter dans « Revoir et modifier les questions »."
       },
       "application": {
-        "heading": "Send to candidates",
-        "lead": "The assessment is published and linked to the vacancy.",
-        "sendNow": "Send to candidates now",
-        "backToTests": "Back to Assessments"
+        "heading": "Envoyer aux candidats",
+        "lead": "L'évaluation est publiée et liée au poste vacant.",
+        "sendNow": "Envoyer aux candidats maintenant",
+        "backToTests": "Retour aux évaluations"
       },
       "actions": {
-        "back": "Back",
-        "next": "Next",
-        "nextTo": "Next: {label}"
+        "back": "Dos",
+        "next": "Suivant",
+        "nextTo": "Suivant : {label}"
       },
       "save": {
-        "saving": "Saving…",
-        "saved": "Saved",
-        "offline": "Offline. Retrying…"
+        "saving": "Économie…",
+        "saved": "Enregistré",
+        "offline": "Hors ligne. Nouvelle tentative…"
       },
       "errors": {
-        "generation_unavailable": "AI generation is not available yet. Your draft is saved; try again later.",
-        "generation_failed": "The assessment could not be generated. Your draft is saved; try again.",
-        "generation_daily_limit_reached": "You reached the daily AI generation limit. Your draft is saved; try again tomorrow.",
-        "wizard_not_confirmed": "Generate the assessment first.",
-        "not_found": "This draft does not exist or is no longer available.",
-        "publish": "The assessment could not be published.",
-        "fixInEditor": "Fix in the editor",
-        "load": "We could not load the wizard.",
-        "retry": "Retry",
+        "generation_unavailable": "La génération IA n'est pas encore disponible. Votre brouillon est enregistré ; réessayez plus tard.",
+        "generation_failed": "L'évaluation n'a pas pu être générée. Votre brouillon est enregistré ; essayer à nouveau.",
+        "generation_daily_limit_reached": "Vous avez atteint la limite quotidienne de génération d'IA. Votre brouillon est enregistré ; réessayez demain.",
+        "wizard_not_confirmed": "Générez d’abord l’évaluation.",
+        "not_found": "Ce brouillon n'existe pas ou n'est plus disponible.",
+        "publish": "L'évaluation n'a pas pu être publiée.",
+        "fixInEditor": "Correction dans l'éditeur",
+        "load": "Nous n'avons pas pu charger l'assistant.",
+        "retry": "Réessayer",
         "wizard_summary_stale": "La configuration du brouillon a changé depuis le chargement du récapitulatif. Les données ont été actualisées ; vérifiez et relancez la génération."
       },
       "fieldErrors": {
-        "name": "Enter a name up to 120 characters.",
-        "roleTitle": "Enter the role title (maximum 200 characters).",
-        "area": "Area must be at most 100 characters.",
-        "seniority": "Choose a seniority level (Junior, Mid or Senior).",
-        "language": "Choose a valid language.",
-        "competencies": "Add at least one competency with a name and weights adding up to 100%.",
-        "allowedQuestionTypes": "Select at least one allowed question type.",
-        "questionCount": "Choose between 1 and 100 questions.",
-        "difficulty": "Choose a valid difficulty.",
-        "theoryPercent": "Theory percentage must be between 0 and 100.",
+        "name": "Saisissez un nom comportant jusqu'à 120 caractères.",
+        "roleTitle": "Saisissez le titre du rôle (200 caractères maximum).",
+        "area": "La zone doit comporter au maximum 100 caractères.",
+        "seniority": "Choisissez un niveau d'ancienneté (Junior, Mid ou Senior).",
+        "language": "Choisissez une langue valide.",
+        "competencies": "Ajoutez au moins une compétence avec un nom et des pondérations totalisant 100 %.",
+        "allowedQuestionTypes": "Sélectionnez au moins un type de question autorisé.",
+        "questionCount": "Choisissez entre 1 et 100 questions.",
+        "difficulty": "Choisissez une difficulté valide.",
+        "theoryPercent": "Le pourcentage théorique doit être compris entre 0 et 100.",
         "durationMinutes": "Duration must be between 1 and 240 minutes.",
-        "maxAttempts": "Attempts must be between 1 and 5.",
-        "validityDays": "Validity must be between 1 and 365 days.",
-        "passingScorePercent": "Passing score must be between 0 and 100%.",
-        "instructions": "Instructions must be at most 2000 characters.",
+        "maxAttempts": "Les tentatives doivent être comprises entre 1 et 5.",
+        "validityDays": "La validité doit être comprise entre 1 et 365 jours.",
+        "passingScorePercent": "La note de passage doit être comprise entre 0 et 100 %.",
+        "instructions": "Les instructions doivent comporter au maximum 2 000 caractères.",
         "generationNotes": "Les indications ne peuvent pas dépasser 1000 caractères.",
         "competencyDifficultyMix": "Chaque répartition doit contenir des pourcentages entre 0 et 100 totalisant 100 %.",
         "autoAssignStageId": "L'étape choisie pour l'envoi automatique n'est pas valide. Choisissez-en une autre."
@@ -2546,7 +2549,7 @@
     },
     "durationEstimate": {
       "estimatedLabel": "Durée estimée :",
-      "minutesValue": "~{minutes} min",
+      "minutesValue": "~{minutes} min",
       "configuredAndMax": "Limite configurée : {configured} min · max. {max} min",
       "maxOnly": "Maximum autorisé : {max} min",
       "warnings": {
@@ -2555,7 +2558,7 @@
       }
     },
     "rrhhIndex": {
-      "breadcrumb": "Tests",
+      "breadcrumb": "Essais",
       "title": "Tests et évaluations par offre",
       "lead": "Choisissez une offre pour gérer ses tests ou ouvrir le tableau d'évaluation des candidats.",
       "searchLabel": "Rechercher une offre par titre",
@@ -2679,106 +2682,106 @@
       }
     },
     "evaluationOverview": {
-      "breadcrumb": "Tests",
-      "title": "Candidate evaluation",
-      "lead": "Vacancies, candidates and tests in a single view to compare and decide.",
-      "generatedAt": "Calculated on {date}",
-      "refresh": "Refresh",
-      "exportPdf": "Export PDF",
+      "breadcrumb": "Essais",
+      "title": "Évaluation des candidats",
+      "lead": "Offres d'emploi, candidats et tests dans une seule vue pour comparer et décider.",
+      "generatedAt": "Calculé le {date}",
+      "refresh": "Rafraîchir",
+      "exportPdf": "Exporter un PDF",
       "exportingPdf": "Génération du PDF…",
       "exportPdfError": "Impossible de générer le PDF. Réessayez.",
-      "exportCandidatePdf": "Export candidate PDF",
-      "noData": "No data",
+      "exportCandidatePdf": "Exporter le PDF du candidat",
+      "noData": "Aucune donnée",
       "emDash": "—",
       "unnamedVacancy": "Sans nom",
-      "progress": "{loaded} of {total}",
-      "partialError": "Some data could not be loaded.",
-      "partialRetry": "Retry failed",
-      "loadErrorTitle": "We could not load the dashboard",
-      "loadErrorDescription": "An error occurred while loading vacancies or evaluations.",
-      "retry": "Retry",
-      "emptyTitle": "No candidates to show",
-      "emptyDescription": "When applications have evaluation data, they will appear here.",
-      "emptyFilteredTitle": "No candidates match the filters",
-      "emptyFilteredDescription": "Try widening the range or clear the active filters.",
-      "openVacancyTests": "View vacancy tests",
+      "progress": "{loaded} sur {total}",
+      "partialError": "Certaines données n'ont pas pu être chargées.",
+      "partialRetry": "La nouvelle tentative a échoué",
+      "loadErrorTitle": "Nous n'avons pas pu charger le tableau de bord",
+      "loadErrorDescription": "Une erreur s'est produite lors du chargement des offres d'emploi ou des évaluations.",
+      "retry": "Réessayer",
+      "emptyTitle": "Aucun candidat à afficher",
+      "emptyDescription": "Lorsque les candidatures disposent de données d’évaluation, elles apparaîtront ici.",
+      "emptyFilteredTitle": "Aucun candidat ne correspond aux filtres",
+      "emptyFilteredDescription": "Essayez d'élargir la plage ou de supprimer les filtres actifs.",
+      "openVacancyTests": "Voir les tests de vacance",
       "back": "Retour",
       "kpis": {
-        "candidates": "Candidates",
+        "candidates": "Candidats",
         "applications": "Candidatures",
         "uniqueCandidates": "Candidats uniques",
-        "averageOverall": "Avg. combined score",
+        "averageOverall": "Moy. score combiné",
         "avgCv": "Moyenne CV",
         "avgCombined": "Moyenne combinée",
         "avgSample": "n={count}",
-        "completed": "Tests completed",
-        "passed": "Tests passed",
-        "pendingReview": "Pending review",
-        "rose": "Rose in ranking"
+        "completed": "Tests terminés",
+        "passed": "Tests réussis",
+        "pendingReview": "En attente d'examen",
+        "rose": "Rose au classement"
       },
       "filters": {
-        "region": "Dashboard filters",
-        "toggle": "Filters",
-        "vacancies": "Vacancies",
-        "vacanciesAll": "All",
-        "vacanciesPlaceholder": "Select vacancies",
-        "vacanciesSelected": "{count} vacancies selected",
-        "vacanciesSearch": "Search vacancy…",
-        "vacanciesSearchAria": "Search vacancies",
-        "vacanciesListAria": "Vacancy list",
-        "vacanciesNoResults": "No results",
-        "vacanciesLoading": "Loading…",
-        "vacanciesSelectVisible": "Select visible",
-        "vacanciesClear": "Clear selection",
-        "vacanciesMore": "+{count} more",
-        "vacanciesRemove": "Remove {label}",
-        "searchLabel": "Search candidate by name",
-        "searchPlaceholder": "Search candidate by name",
+        "region": "Filtres du tableau de bord",
+        "toggle": "Filtres",
+        "vacancies": "Postes vacants",
+        "vacanciesAll": "Tous",
+        "vacanciesPlaceholder": "Sélectionnez les postes vacants",
+        "vacanciesSelected": "{count} postes vacants sélectionnés",
+        "vacanciesSearch": "Rechercher un poste vacant…",
+        "vacanciesSearchAria": "Rechercher des postes vacants",
+        "vacanciesListAria": "Liste des postes vacants",
+        "vacanciesNoResults": "Aucun résultat",
+        "vacanciesLoading": "Chargement…",
+        "vacanciesSelectVisible": "Sélectionnez visible",
+        "vacanciesClear": "Effacer la sélection",
+        "vacanciesMore": "+{count} plus",
+        "vacanciesRemove": "Supprimer {label}",
+        "searchLabel": "Rechercher un candidat par son nom",
+        "searchPlaceholder": "Rechercher un candidat par son nom",
         "score": "Score",
         "scoreRange": "{min} — {max}",
-        "minScore": "Minimum score",
-        "maxScore": "Maximum score",
-        "testStatus": "Test status",
-        "testStatusNone": "No tests",
-        "testStatusPending": "Pending",
-        "testStatusPassed": "Passed",
-        "testStatusFailed": "Not passed",
-        "axes": "Axes",
-        "axesWithData": "Axes with data",
-        "rankChange": "Ranking change",
-        "rankUp": "Up",
-        "rankDown": "Down",
-        "rankSame": "Same",
-        "provisionalOnly": "Provisional only",
-        "matchCount": "{count} candidates match the active filters",
-        "clear": "Clear filters",
+        "minScore": "Note minimale",
+        "maxScore": "Note maximale",
+        "testStatus": "Statut des tests",
+        "testStatusNone": "Aucun test",
+        "testStatusPending": "En attente",
+        "testStatusPassed": "Passé",
+        "testStatusFailed": "Non réussi",
+        "axes": "Haches",
+        "axesWithData": "Axes avec données",
+        "rankChange": "Changement de classement",
+        "rankUp": "En haut",
+        "rankDown": "Vers le bas",
+        "rankSame": "Même",
+        "provisionalOnly": "Provisoire seulement",
+        "matchCount": "Les candidats {count} correspondent aux filtres actifs",
+        "clear": "Effacer les filtres",
         "vacancyOption": "{title} ({count})",
         "axesMissing": "Axes sans données"
       },
       "radar": {
-        "heading": "Evaluation axes",
-        "averageVacancy": "Vacancy average",
-        "average": "Average",
-        "candidate": "Candidate",
+        "heading": "Axes d'évaluation",
+        "averageVacancy": "Moyenne des postes vacants",
+        "average": "Moyenne",
+        "candidate": "Candidat",
         "empty": "Moins de 3 axes ont des données. Le radar s'affiche à partir de 3 axes ; un axe sans donnée n'est pas dessiné à 0.",
         "omitted": "Sans donnée : {axes}"
       },
       "ranking": {
-        "heading": "Candidate ranking",
+        "heading": "Classement des candidats",
         "initial": "Initial",
-        "final": "Final",
-        "name": "Candidate",
-        "axes": "Axes",
-        "overall": "Combined",
+        "final": "Fin",
+        "name": "Candidat",
+        "axes": "Haches",
+        "overall": "Combiné",
         "position": "Position",
         "status": "État",
         "missingAxes": "Axes sans données",
         "rankInVacancy": "#{position} sur {total} · {vacancy}",
-        "viewAll": "View all",
-        "viewLess": "View less",
-        "approximationNote": "The initial ranking is an approximation based on the stored CV score.",
-        "noScoreTitle": "No score",
-        "outOfRankingTitle": "Out of ranking",
+        "viewAll": "Voir tout",
+        "viewLess": "Voir moins",
+        "approximationNote": "Le classement initial est une approximation basée sur le score CV stocké.",
+        "noScoreTitle": "Aucun score",
+        "outOfRankingTitle": "Hors classement",
         "duplicate": "Doublon possible",
         "duplicateOf": "Doublon possible de {id}",
         "partial": "Partiel",
@@ -2800,9 +2803,9 @@
         "rowAria": "{name}, position {rank}",
         "axisShort": {
           "cv": "CV",
-          "tecnica": "Tech",
+          "tecnica": "Technologie",
           "psicometrica": "Psy",
-          "entrevista": "Ent"
+          "entrevista": "ent"
         },
         "reasons": {
           "no_cv": "Sans CV",
@@ -2813,23 +2816,23 @@
         }
       },
       "charts": {
-        "histogram": "Score distribution",
-        "status": "Test status",
-        "statusCompleted": "Completed",
-        "statusPending": "Pending",
-        "statusExpired": "Expired",
-        "statusCancelled": "Cancelled",
-        "matrix": "Average by axis and vacancy",
-        "heatmap": "Psychometric traits",
+        "histogram": "Répartition des notes",
+        "status": "Statut des tests",
+        "statusCompleted": "Complété",
+        "statusPending": "En attente",
+        "statusExpired": "Expiré",
+        "statusCancelled": "Annulé",
+        "matrix": "Moyenne par axe et poste vacant",
+        "heatmap": "Traits psychométriques",
         "correlation": "Corrélation des compétences comportementales",
-        "correlationOrientative": "With fewer than 30 candidates with data, the coefficient is indicative only.",
+        "correlationOrientative": "Avec moins de 30 candidats disposant de données, le coefficient est uniquement indicatif.",
         "correlationN": "n={n}",
-        "guide": "How to read it",
-        "guideStrong": "≥ 0.70 — strong correlation",
-        "guideModerate": "0.40–0.69 — moderate",
-        "guideWeak": "0.20–0.39 — weak",
-        "guideMuted": "< 0.20 — little relationship",
-        "guideSample": "If n < 30, the value is indicative only.",
+        "guide": "Comment le lire",
+        "guideStrong": "≥ 0,70 — forte corrélation",
+        "guideModerate": "0,40-0,69 — modéré",
+        "guideWeak": "0,20-0,39 — faible",
+        "guideMuted": "< 0,20 — peu de relation",
+        "guideSample": "Si n < 30, la valeur est uniquement indicative.",
         "guideStrongest": "La paire la plus marquée est actuellement {a} ↔ {b} (r={r}).",
         "correlationEmptyTitle": "Données insuffisantes",
         "correlationEmptyDescription": "Au moins {min} candidats avec des données sont nécessaires.",
@@ -2846,15 +2849,15 @@
         "matrixSample": "n={count}"
       },
       "findings": {
-        "heading": "Findings",
-        "ranking_improved": "{count} candidates rose in ranking",
-        "ranking_declined": "{count} candidates fell in ranking",
-        "ranking_unchanged": "{count} candidates kept their position",
-        "tests_failed": "{count} candidates with failed tests",
-        "tests_pending_review": "{count} candidates pending review",
-        "missing_axes": "{count} candidates with missing axes",
-        "no_axis_data": "{count} candidates with no axis data",
-        "no_tests": "{count} candidates with no tests",
+        "heading": "Résultats",
+        "ranking_improved": "Les candidats {count} ont progressé dans le classement",
+        "ranking_declined": "Les candidats {count} ont chuté dans le classement",
+        "ranking_unchanged": "{count} candidats ont conservé leur poste",
+        "tests_failed": "{count} candidats avec échec aux tests",
+        "tests_pending_review": "{count} candidats en attente d'examen",
+        "missing_axes": "{count} candidats avec des axes manquants",
+        "no_axis_data": "{count} candidats sans données d'axe",
+        "no_tests": "{count} candidats sans tests",
         "withTests": "{count} candidatures avec des évaluations supplémentaires (test ou entretien)",
         "withAdditionalEvaluations": "{count} candidatures avec des évaluations supplémentaires (test ou entretien)",
         "testsCompleted": "{count} tests terminés",
@@ -2865,90 +2868,90 @@
         "rankSame": "{count} ont gardé leur position"
       },
       "summaries": {
-        "heading": "Saved AI summaries"
+        "heading": "Résumés IA enregistrés"
       },
       "detail": {
-        "heading": "Detail",
-        "close": "Close detail",
+        "heading": "Détail",
+        "close": "Fermer le détail",
         "selectPlaceholder": "Sélectionnez un candidat dans le tableau",
-        "overall": "Combined score",
+        "overall": "Note combinée",
         "position": "Position",
-        "rankOf": "{position} of {total}",
-        "axes": "Axes",
-        "tests": "Assigned tests",
-        "traits": "Traits",
-        "aiSummary": "AI summary",
-        "strengths": "Strengths",
-        "provisional": "Provisional",
+        "rankOf": "{position} sur {total}",
+        "axes": "Haches",
+        "tests": "Tests assignés",
+        "traits": "Caractéristiques",
+        "aiSummary": "Résumé de l'IA",
+        "strengths": "Points forts",
+        "provisional": "Provisoire",
         "loading": "Chargement du détail…",
         "loadError": "Le détail du candidat n’a pas pu être chargé."
       },
       "pagination": {
-        "perPage": "Per page",
-        "pageSizeAria": "Items per page",
-        "regionAria": "Ranking pagination",
-        "summary": "Page {page} of {totalPages}",
-        "prev": "Previous",
-        "next": "Next",
-        "count": "{from}–{to} of {total}"
+        "perPage": "Par page",
+        "pageSizeAria": "Articles par page",
+        "regionAria": "Pagination du classement",
+        "summary": "Page {page} sur {totalPages}",
+        "prev": "Précédent",
+        "next": "Suivant",
+        "count": "{from}–{to} sur {total}"
       },
       "vacancyNotFound": "Une ou plusieurs offres sélectionnées ne sont plus disponibles. Ce filtre a été réinitialisé.",
       "sampleCount": "{count} avec données"
     },
     "vacancyTab": {
-      "title": "Vacancy assessments",
-      "lead": "Every assessment for this vacancy, however it was created.",
+      "title": "Évaluations des postes vacants",
+      "lead": "Chaque évaluation pour ce poste vacant, quelle que soit la manière dont il a été créé.",
       "candidateEvaluation": "Évaluation des candidats",
-      "newAi": "New AI assessment",
-      "createManual": "Create manually",
-      "addIpip": "Add psychometric (IPIP)",
-      "testsHeading": "Assessments",
-      "draftsHeading": "Unfinished drafts",
-      "emptyTitle": "This vacancy has no assessments yet",
-      "emptyDescription": "Create a technical assessment with AI, build one by hand, or add a psychometric test.",
-      "readOnly": "The vacancy is closed: assessments are read-only.",
-      "draftStep": "Step {step} of {total}",
-      "continue": "Continue",
-      "discard": "Discard",
-      "discardTitle": "Discard this draft?",
-      "discardDescription": "What you entered in the wizard will be lost. This cannot be undone.",
-      "discardConfirm": "Yes, discard",
-      "cancel": "Cancel",
-      "linked": "Linked",
-      "notLinked": "Not linked",
-      "view": "View",
+      "newAi": "Nouvelle évaluation de l’IA",
+      "createManual": "Créer manuellement",
+      "addIpip": "Ajouter un psychométrique (IPIP)",
+      "testsHeading": "Évaluations",
+      "draftsHeading": "Brouillons inachevés",
+      "emptyTitle": "Ce poste n'a pas encore d'évaluations",
+      "emptyDescription": "Créez une évaluation technique avec l'IA, construisez-en une à la main ou ajoutez un test psychométrique.",
+      "readOnly": "Le poste est clôturé : les évaluations sont en lecture seule.",
+      "draftStep": "Étape {step} de {total}",
+      "continue": "Continuer",
+      "discard": "Jeter",
+      "discardTitle": "Supprimer ce brouillon ?",
+      "discardDescription": "Ce que vous avez entré dans l'assistant sera perdu. Cela ne peut pas être annulé.",
+      "discardConfirm": "Oui, je jette",
+      "cancel": "Annuler",
+      "linked": "Lié",
+      "notLinked": "Non lié",
+      "view": "Voir",
       "origin": {
-        "AiGenerated": "AI generated",
-        "Template": "From template",
-        "Catalog": "IPIP catalog",
-        "Manual": "Manual"
+        "AiGenerated": "IA générée",
+        "Template": "À partir du modèle",
+        "Catalog": "Catalogue IPIP",
+        "Manual": "Manuel"
       },
       "type": {
-        "Technical": "Technical",
-        "Psychometric": "Psychometric"
+        "Technical": "Technique",
+        "Psychometric": "Psychométrique"
       },
       "status": {
-        "Draft": "Draft",
-        "Published": "Published",
-        "Archived": "Archived"
+        "Draft": "Brouillon",
+        "Published": "Publié",
+        "Archived": "Archivé"
       },
-      "loadError": "We could not load the vacancy assessments.",
-      "retry": "Retry",
+      "loadError": "Nous n'avons pas pu charger les évaluations des postes vacants.",
+      "retry": "Réessayer",
       "ipip": {
-        "title": "Add psychometric test",
+        "title": "Ajouter un test psychométrique",
         "description": "Choisissez un test officiel IPIP. Il est associé au poste comme un test distinct ; vous pouvez en ajouter plusieurs différents.",
         "empty": "Aucun test IPIP disponible dans le catalogue.",
-        "link": "Link to vacancy",
-        "cancel": "Cancel",
-        "linked": "Psychometric test linked to the vacancy.",
-        "unavailable": "Psychometric tests cannot be linked from the vacancy yet.",
+        "link": "Lien vers le poste vacant",
+        "cancel": "Annuler",
+        "linked": "Test psychométrique lié au poste vacant.",
+        "unavailable": "Les tests psychométriques ne peuvent pas encore être liés au poste vacant.",
         "alreadyLinked": "Ce test est déjà associé à ce poste.",
         "error": "Impossible d'associer le test.",
         "linkedBadge": "Déjà liée"
       },
-      "manualCreated": "Assessment created and linked to the vacancy.",
-      "manualDraft": "Assessment created.",
-      "detail": "Vacancy"
+      "manualCreated": "Évaluation créée et liée au poste vacant.",
+      "manualDraft": "Évaluation créée.",
+      "detail": "Vacance"
     },
     "library": {
       "title": "Bibliothèque d'évaluations",
@@ -2962,7 +2965,7 @@
         "area": "Domaine",
         "roleTitle": "Poste",
         "seniority": "Niveau",
-        "type": "Type",
+        "type": "Taper",
         "language": "Langue",
         "scope": "Portée",
         "all": "Tous",
@@ -2975,7 +2978,7 @@
       },
       "seniority": {
         "Junior": "Junior",
-        "Mid": "Mid",
+        "Mid": "Milieu",
         "Senior": "Senior"
       },
       "kind": {
@@ -2984,7 +2987,10 @@
       },
       "language": {
         "es": "Espagnol",
-        "en": "Anglais"
+        "en": "Anglais",
+        "de": "Allemand",
+        "fr": "Français",
+        "it": "Italien"
       },
       "table": {
         "title": "Titre",
@@ -2992,9 +2998,9 @@
         "roleTitle": "Poste",
         "seniority": "Niveau",
         "language": "Langue",
-        "type": "Type",
+        "type": "Taper",
         "updatedAt": "Mise à jour",
-        "actions": "Actions",
+        "actions": "Actes",
         "catalogBadge": "Catalogue"
       },
       "actions": {
@@ -3030,10 +3036,10 @@
       "preview": {
         "readOnly": "Les questions d'un modèle ne sont pas modifiables. Pour changer le contenu, utilisez le modèle, modifiez la copie et enregistrez-la comme nouveau modèle.",
         "questions": "Questions",
-        "questionCount": "{count} questions",
+        "questionCount": "Questions {count}",
         "noQuestions": "Ce modèle n'a pas de questions.",
         "correct": "Correcte",
-        "points": "{points} pts",
+        "points": "{points} points",
         "dimension": "Dimension : {dimension}"
       },
       "use": {
@@ -3400,8 +3406,8 @@
       "contactPrefix": "Contact :",
       "descriptionLabel": "Description",
       "instructionsLabel": "Indications",
-      "durationMinutes": "{minutes} min",
-      "durationHours": "{hours} h",
+      "durationMinutes": "{minutes} minutes",
+      "durationHours": "{hours}h",
       "durationHoursMinutes": "{hours} h {minutes} min"
     },
     "evaluations": {
@@ -3423,7 +3429,7 @@
       "backToList": "Retour aux évaluations",
       "backToDetail": "Retour au détail",
       "privacy": "Vos réponses sont enregistrées de façon sécurisée pendant l'évaluation. Vous ne verrez ni scores ni solutions à la fin.",
-      "questionCount": "{count} questions",
+      "questionCount": "Questions {count}",
       "card": {
         "version": "Version {version}",
         "expires": "Échéance : {date}"
@@ -3926,129 +3932,129 @@
         "linkPlatform": "Lien"
       },
       "consent": {
-        "title": "Authorization and consent",
-        "subtitle": "You must accept each section to continue",
-        "progress": "Progress: {accepted} of {total} sections",
-        "acceptSection": "I have read and accept this section",
-        "verifiedBadge": "Authorized",
-        "verifiedBadgeTitle": "Authorization and consent submitted successfully",
-        "footerHint": "Check all 7 sections and complete every field to submit",
-        "footerReady": "Ready to submit the authorization",
-        "cancel": "Cancel",
-        "accept": "Submit authorization",
+        "title": "Autorisation et consentement",
+        "subtitle": "Vous devez accepter chaque section pour continuer",
+        "progress": "Progression : {accepted} sur {total} sections",
+        "acceptSection": "J'ai lu et accepté cette section",
+        "verifiedBadge": "Autorisé",
+        "verifiedBadgeTitle": "Autorisation et consentement soumis avec succès",
+        "footerHint": "Vérifiez les 7 sections et remplissez tous les champs à soumettre",
+        "footerReady": "Prêt à soumettre l'autorisation",
+        "cancel": "Annuler",
+        "accept": "Soumettre l'autorisation",
         "toasts": {
-          "submitSuccess": "Authorization submitted successfully.",
-          "submitError": "Could not submit the authorization. Please try again.",
-          "validation": "Please review the form data and try again.",
-          "versionMismatch": "The authorization document was updated. Reload the page and try again.",
-          "nationalIdConflict": "That identity document is already linked to another profile. Use a different value or contact support.",
-          "profileNotFound": "You do not have a candidate profile yet. Complete your profile and try again.",
-          "forbidden": "Your account is not allowed to submit this authorization."
+          "submitSuccess": "Autorisation soumise avec succès.",
+          "submitError": "Impossible de soumettre l'autorisation. Veuillez réessayer.",
+          "validation": "Veuillez consulter les données du formulaire et réessayer.",
+          "versionMismatch": "Le document d'autorisation a été mis à jour. Actualisez la page et réessayez.",
+          "nationalIdConflict": "Cette pièce d'identité est déjà liée à un autre profil. Utilisez une valeur différente ou contactez le support.",
+          "profileNotFound": "Vous n’avez pas encore de profil candidat. Complétez votre profil et réessayez.",
+          "forbidden": "Votre compte n'est pas autorisé à soumettre cette autorisation."
         },
         "sections": {
           "profileUse": {
-            "title": "Authorization for profile use and presentation",
-            "body": "I freely and voluntarily authorize {companyName} to receive, review, store, analyze, process, and present my curriculum vitae, professional profile, work experience, academic background, skills, salary expectations, availability, references, and other information related to my candidacy.\n\nThis authorization applies to recruitment, selection, headhunting, outsourcing, staffing, professional services, temporary projects, and future job or professional opportunities.\n\nI authorize {companyName} to share my professional profile with current or potential clients, domestic or international, solely for purposes related to evaluation, interview, selection, hiring, project assignment, or provision of outsourced services.\n\nI understand that presenting my profile does not guarantee an interview, job offer, or hiring."
+            "title": "Autorisation d'utilisation et de présentation du profil",
+            "body": "J'autorise librement et volontairement {companyName} à recevoir, examiner, stocker, analyser, traiter et présenter mon curriculum vitae, mon profil professionnel, mon expérience professionnelle, ma formation académique, mes compétences, mes attentes salariales, ma disponibilité, mes références et d'autres informations liées à ma candidature.\n\nCette autorisation s'applique au recrutement, à la sélection, à la chasse de têtes, à l'externalisation, à la dotation, aux services professionnels, aux projets temporaires et aux opportunités d'emploi ou professionnelles futures.\n\nJ'autorise {companyName} à partager mon profil professionnel avec des clients actuels ou potentiels, nationaux ou internationaux, uniquement à des fins liées à l'évaluation, aux entretiens, à la sélection, à l'embauche, à l'affectation de projets ou à la fourniture de services externalisés.\n\nJe comprends que présenter mon profil ne garantit pas un entretien, une offre d'emploi ou une embauche."
           },
           "personalData": {
-            "title": "Personal data protection",
-            "body": "I authorize {companyName} to process my personal and professional data exclusively for recruitment, selection, headhunting, outsourcing, staffing, talent administration, and presentation of job or professional opportunities.\n\n{companyName} commits to using my information confidentially, responsibly, and limited to the purposes stated above.\n\nI may request updating, correction, or deletion of my data by writing to the contact email indicated by {companyName}."
+            "title": "Protection des données personnelles",
+            "body": "J'autorise {companyName} à traiter mes données personnelles et professionnelles exclusivement à des fins de recrutement, de sélection, de chasse de têtes, d'externalisation, de recrutement, de gestion des talents et de présentation d'emplois ou d'opportunités professionnelles.\n\n{companyName} s'engage à utiliser mes informations de manière confidentielle, responsable et limitée aux fins indiquées ci-dessus.\n\nJe peux demander la mise à jour, la correction ou la suppression de mes données en écrivant à l'e-mail de contact indiqué par {companyName}."
           },
           "confidentiality": {
-            "title": "Process confidentiality",
-            "body": "I commit to keeping confidential the information I receive during the process, including data about clients, vacancies, interviews, tests, conditions, proposals, methodologies, contacts, documents, or any information shared by {companyName} or its clients.\n\nThis information must be used only for my participation in the corresponding process."
+            "title": "Confidentialité des processus",
+            "body": "Je m'engage à garder confidentielles les informations que je reçois au cours du processus, y compris les données sur les clients, les postes vacants, les entretiens, les tests, les conditions, les propositions, les méthodologies, les contacts, les documents ou toute information partagée par {companyName} ou ses clients.\n\nCes informations doivent être utilisées uniquement pour ma participation à la démarche correspondante."
           },
           "communications": {
-            "title": "Channeling of process-related communications",
-            "body": "I acknowledge that {companyName} performs professional management of search, contact, evaluation, selection, and presentation of candidates to its clients.\n\nTherefore, if during the process or within the months following my formal presentation to a client I receive a communication, interview, proposal, or direct offer related to the same vacancy, client, or process managed by {companyName}, I commit to informing {companyName} and channeling the corresponding communication through the company.\n\nThis provision does not limit my right to work, seek employment, participate in other processes, or accept job opportunities. Its purpose is to maintain process traceability, protect information confidentiality, and recognize the professional management performed by {companyName}."
+            "title": "Canalisation des communications liées aux processus",
+            "body": "Je reconnais que {companyName} gère de façon professionnelle la recherche, le contact, l’évaluation, la sélection et la présentation des candidats, et traite mes données à cette fin."
           },
           "nonExclusivity": {
-            "title": "Non-exclusivity and freedom to work",
-            "body": "I declare that my participation as a candidate does not imply exclusivity, does not limit my right to work, does not prevent me from participating in other processes, and does not constitute an automatic employment relationship with {companyName} or its clients.\n\nAn employment, commercial, or service relationship will exist only if a contract, offer letter, service agreement, or corresponding onboarding document is later signed."
+            "title": "Non-exclusivité et liberté de travailler",
+            "body": "Je déclare que ma participation en tant que candidat n’implique aucune exclusivité, ne limite pas mon droit au travail et ne m’empêche pas de participer à d’autres processus."
           },
           "electronicSignature": {
-            "title": "Electronic signature and acceptance",
-            "body": "I accept that this form may be signed physically or electronically through platforms such as DocuSign, PandaDoc, or other equivalent tools used by {companyName}.\n\nAn electronic signature, digitized signature, click acceptance, digital confirmation, or validation through an electronic platform will constitute a free and informed expression of my consent for the processing and presentation of my professional profile under this document.\n\n{companyName} may retain the electronic evidence generated by the platform used, including date, time, email address, IP address, audit log, signed document version, and other supporting technical elements.\n\nThis acceptance does not constitute an employment relationship, promise of employment, or hiring obligation."
+            "title": "Signature et acceptation électroniques",
+            "body": "J'accepte que ce formulaire puisse être signé physiquement ou électroniquement via des plateformes telles que DocuSign, PandaDoc ou d'autres outils équivalents utilisés par {companyName}.\n\nUne signature électronique, une signature numérisée, un clic d'acceptation, une confirmation numérique ou une validation via une plateforme électronique constitueront l'expression libre et éclairée de mon consentement au traitement et à la présentation de mon profil professionnel au titre du présent document.\n\n{companyName} peut conserver les preuves électroniques générées par la plateforme utilisée, y compris la date, l'heure, l'adresse e-mail, l'adresse IP, le journal d'audit, la version du document signé et d'autres éléments techniques de support.\n\nCette acceptation ne constitue pas une relation de travail, une promesse d'emploi ou une obligation d'embauche."
           },
           "acceptance": {
             "title": "Acceptance (candidate signature and details)",
-            "body": "I declare that I have read and understood this document, that I voluntarily participate in the processes managed by {companyName}, and that I authorize the processing and presentation of my information according to the stated purposes."
+            "body": "Je déclare avoir lu et compris ce document, que je participe volontairement aux processus gérés par {companyName}, et que j'autorise le traitement et la présentation de mes informations selon les finalités indiquées."
           }
         },
         "signature": {
-          "firstNames": "First names",
-          "lastNames": "Last names",
+          "firstNames": "Prénoms",
+          "lastNames": "Noms de famille",
           "signature": "Signature",
-          "signaturePlaceholder": "Type your full name as your signature",
-          "documentId": "Identity document",
+          "signaturePlaceholder": "Tapez votre nom complet comme signature",
+          "documentId": "Pièce d'identité",
           "date": "Date",
           "email": "Email",
-          "phone": "Phone",
+          "phone": "Téléphone",
           "phonePlaceholder": "1234-5678",
-          "countryAria": "Country code",
-          "countrySearchPlaceholder": "Search by country, ISO or code (+503)",
-          "countryNoResults": "No countries found",
-          "countryLoading": "Loading countries…",
-          "completeFormFirst": "Complete all form fields before checking this section",
-          "finalConfirm": "I confirm my final acceptance"
+          "countryAria": "Code du pays",
+          "countrySearchPlaceholder": "Recherche par pays, ISO ou code (+503)",
+          "countryNoResults": "Aucun pays trouvé",
+          "countryLoading": "Chargement des pays…",
+          "completeFormFirst": "Remplissez tous les champs du formulaire avant de consulter cette section",
+          "finalConfirm": "Je confirme mon acceptation définitive"
         }
       }
     },
     "profileTailoring": {
       "title": "Adapter mon profil",
-      "description": "Enter a job posting, process your profile with AI, and compare the result with your current profile before saving.",
-      "historyLink": "View version history",
-      "aiBadge": "Asistido por IA",
-      "processForVacancy": "Process my profile for this job",
-      "processLoading": "Processing…",
+      "description": "Saisissez une offre d'emploi, traitez votre profil avec l'IA et comparez le résultat avec votre profil actuel avant de sauvegarder.",
+      "historyLink": "Afficher l'historique des versions",
+      "aiBadge": "Assisté par l'IA",
+      "processForVacancy": "Traiter mon profil pour ce poste",
+      "processLoading": "Traitement…",
       "vacancyInput": {
-        "title": "Target job",
-        "description": "Choose one source: file, pasted text, or a job published on the platform.",
-        "tabsAria": "Fuente de la vacante",
+        "title": "Emploi cible",
+        "description": "Choisissez une source : un fichier, un texte collé ou une offre publiée sur la plateforme.",
+        "tabsAria": "Source de poste vacant",
         "tabs": {
-          "file": "File",
-          "text": "Text",
-          "platform": "System job"
+          "file": "Déposer",
+          "text": "Texte",
+          "platform": "Travail système"
         },
-        "fileHelper": "PDF, DOCX or MD up to 10 MB",
-        "textLabel": "Job description",
-        "textPlaceholder": "Paste the job content here…",
-        "charCount": "{count} / {max} characters"
+        "fileHelper": "PDF, DOCX ou MD jusqu'à 10 Mo",
+        "textLabel": "Description de l'emploi",
+        "textPlaceholder": "Collez le contenu du poste ici…",
+        "charCount": "Caractères {count} / {max}"
       },
       "validation": {
-        "none": "Select a job source to continue.",
-        "multiple": "You can only use one source at a time (file, text, or system job).",
-        "empty_text": "Job text cannot be empty.",
-        "text_too_long": "Text exceeds the allowed limit.",
-        "missing_vacancy": "Select a system job.",
-        "generic": "Check the job source and try again."
+        "none": "Sélectionnez une source de travail pour continuer.",
+        "multiple": "Vous ne pouvez utiliser qu'une seule source à la fois (fichier, texte ou tâche système).",
+        "empty_text": "Le texte du travail ne peut pas être vide.",
+        "text_too_long": "Le texte dépasse la limite autorisée.",
+        "missing_vacancy": "Sélectionnez une tâche système.",
+        "generic": "Vérifiez la source du travail et réessayez."
       },
       "tabConfirm": {
-        "title": "Change job source",
-        "message": "You have content in another tab. If you continue, that draft will be discarded.",
-        "cancel": "Cancel",
-        "confirm": "Continue"
+        "title": "Changer la source du travail",
+        "message": "Vous avez du contenu dans un autre onglet. Si vous continuez, ce brouillon sera supprimé.",
+        "cancel": "Annuler",
+        "confirm": "Continuer"
       },
       "applyConfirm": {
-        "title": "Apply to main profile",
-        "message": "Adapted profile changes will replace your main profile. Continue?",
-        "cancel": "Cancel",
-        "confirm": "Apply to my profile"
+        "title": "Postuler au profil principal",
+        "message": "Les modifications de profil adaptées remplaceront votre profil principal. Continuer?",
+        "cancel": "Annuler",
+        "confirm": "Postuler à mon profil"
       },
       "toasts": {
-        "processSuccess": "Profile processed. Review the comparison and save if needed.",
-        "versionSaved": "Version saved successfully.",
-        "versionSaveError": "Could not save the version.",
-        "applySuccess": "Your main profile was updated.",
-        "applyError": "Could not update your main profile.",
+        "processSuccess": "Profil traité. Vérifiez la comparaison et enregistrez-la si nécessaire.",
+        "versionSaved": "Version enregistrée avec succès.",
+        "versionSaveError": "Impossible d'enregistrer la version.",
+        "applySuccess": "Votre profil principal a été mis à jour.",
+        "applyError": "Impossible de mettre à jour votre profil principal.",
         "downloadCvSuccess": "CV adapté téléchargé.",
         "downloadCvFailed": "Impossible de télécharger le CV adapté."
       },
       "actions": {
-        "saveVersion": "Save to this version",
-        "savingVersion": "Saving version…",
-        "applyToProfile": "Apply to my profile",
-        "applying": "Applying…"
+        "saveVersion": "Enregistrer dans cette version",
+        "savingVersion": "Sauvegarde de la version…",
+        "applyToProfile": "Postuler à mon profil",
+        "applying": "Candidature…"
       },
       "atsCompliance": {
         "title": "Conformité ATS",
@@ -4061,7 +4067,7 @@
           "Met": "Conforme",
           "Partial": "Partiel",
           "Missing": "Non conforme",
-          "NotApplicable": "N/A"
+          "NotApplicable": "N / A"
         },
         "gapType": {
           "writingGap": "Améliorable dans le CV",
@@ -4098,9 +4104,9 @@
         "skillsShowLess": "Voir moins",
         "experienceEnhanced": "Description enrichie pour ce poste",
         "panel": {
-          "hero": "Professional identity",
-          "headline": "Headline",
-          "summary": "Summary",
+          "hero": "Identité professionnelle",
+          "headline": "Titre",
+          "summary": "Résumé",
           "contact": "Contact"
         },
         "dashboard": {
@@ -4162,7 +4168,7 @@
           "categories": {
             "titleMatch": "Correspondance du poste",
             "dotnetSkills": "Compétences .NET",
-            "frontend": "Frontend",
+            "frontend": "L'extrémité avant",
             "cloudDevops": "Cloud/DevOps",
             "english": "Anglais",
             "atsKeywords": "Mots-clés ATS"
@@ -4203,18 +4209,18 @@
         }
       },
       "editor": {
-        "hint": "You can edit the tailored profile before saving the version or applying it to your main profile."
+        "hint": "Vous pouvez modifier le profil personnalisé avant d'enregistrer la version ou de l'appliquer à votre profil principal."
       },
       "vacancyPicker": {
-        "searchLabel": "Search jobs",
-        "searchPlaceholder": "Title, company or keyword…",
-        "searchAria": "Buscar vacantes publicadas",
-        "searchError": "Could not load jobs.",
-        "loading": "Searching jobs…",
-        "empty": "No jobs match your search.",
-        "resultsAria": "Resultados de vacantes",
-        "selectedFallback": "Selected job",
-        "clear": "Remove",
+        "searchLabel": "Rechercher des emplois",
+        "searchPlaceholder": "Titre, entreprise ou mot-clé…",
+        "searchAria": "Rechercher des offres d'emploi publiées",
+        "searchError": "Impossible de charger les tâches.",
+        "loading": "Recherche d'emplois…",
+        "empty": "Aucun emploi ne correspond à votre recherche.",
+        "resultsAria": "Résultats des postes vacants",
+        "selectedFallback": "Emploi sélectionné",
+        "clear": "Retirer",
         "useThisVacancy": "Utiliser cette offre",
         "selectedBadge": "Sélectionnée",
         "detailLoading": "Chargement des détails de l'offre…",
@@ -4231,39 +4237,39 @@
         }
       },
       "history": {
-        "title": "Version history",
-        "description": "Versions of your profile generated when tailoring to different jobs.",
-        "backToTailoring": "Tailor profile",
-        "loading": "Loading versions…",
-        "empty": "You have no saved versions yet.",
-        "emptyCta": "Process my profile for a job",
-        "listAria": "Listado de versiones",
+        "title": "Historique des versions",
+        "description": "Versions de votre profil générées lors de l'adaptation à différents emplois.",
+        "backToTailoring": "Profil sur mesure",
+        "loading": "Chargement des versions…",
+        "empty": "Vous n'avez pas encore de versions enregistrées.",
+        "emptyCta": "Traiter mon profil pour un emploi",
+        "listAria": "Liste des versions",
         "versionFallback": "Version {number}",
         "meta": "Version {number} · {date}",
         "latestBadge": "Plus récente",
         "labelEdit": {
-          "editAria": "Edit name of {title}",
-          "inputLabel": "Version name",
-          "placeholder": "e.g. Version {number}",
-          "saveAria": "Save name",
-          "cancelAria": "Cancel editing"
+          "editAria": "Modifier le nom de {title}",
+          "inputLabel": "Nom de la version",
+          "placeholder": "par ex. Version {number}",
+          "saveAria": "Enregistrer le nom",
+          "cancelAria": "Annuler la modification"
         },
         "actions": {
-          "view": "View",
+          "view": "Voir",
           "downloadCv": "Télécharger le CV adapté",
-          "delete": "Delete"
+          "delete": "Supprimer"
         },
         "toasts": {
-          "saved": "Version updated.",
-          "saveError": "Could not save the version.",
-          "renamed": "Version name updated.",
-          "renameError": "Could not update the name.",
-          "deleted": "Version deleted.",
-          "deleteError": "Could not delete the version."
+          "saved": "Version mise à jour.",
+          "saveError": "Impossible d'enregistrer la version.",
+          "renamed": "Nom de la version mis à jour.",
+          "renameError": "Impossible de mettre à jour le nom.",
+          "deleted": "Version supprimée.",
+          "deleteError": "Impossible de supprimer la version."
         },
         "deleteConfirm": {
-          "title": "Delete version",
-          "message": "This version will be removed from history. Your main profile will not change."
+          "title": "Supprimer la version",
+          "message": "Cette version sera supprimée de l'historique. Votre profil principal ne changera pas."
         }
       }
     }
@@ -4361,7 +4367,7 @@
           "loadFailed": "Impossible de charger le résumé",
           "loading": "Chargement du résumé",
           "kpisAria": "Indicateurs principaux",
-          "clients": "Clients",
+          "clients": "Clientèle",
           "vacancies": "Postes vacants",
           "openVacancies": "Postes ouverts",
           "candidates": "Candidats",
@@ -4489,7 +4495,7 @@
         "country": "Pays",
         "headline": "Titre",
         "uploadedAt": "Date de téléversement",
-        "actions": "Actions"
+        "actions": "Actes"
       },
       "pagination": {
         "perPage": "Par page",
@@ -4514,8 +4520,8 @@
         "backToCandidatesAria": "Retour aux candidats",
         "interviews": "Entretiens",
         "interviewsAria": "Voir les entretiens de ce candidat",
-        "history": "History",
-        "historyAria": "View this candidate's application history"
+        "history": "Histoire",
+        "historyAria": "Afficher l'historique des candidatures de ce candidat"
       },
       "nav": {
         "aria": "Aller à la section du profil",
@@ -4780,26 +4786,26 @@
         "otherNamePlaceholder": "Ex. Portfolio, Behance…"
       },
       "followUp": {
-        "title": "Follow-up | {name}",
-        "add": "Add",
-        "cancel": "Cancel",
-        "saving": "Saving...",
-        "save": "Save seguimiento",
-        "sectionTitle": "Follow-up {index}",
-        "periodLabel": "Period de seguimiento",
-        "selectPeriod": "Select periodo",
-        "commentsLabel": "Comments de evaluacion",
+        "title": "Suivi | {name}",
+        "add": "Ajouter",
+        "cancel": "Annuler",
+        "saving": "Économie...",
+        "save": "Enregistrer la suite",
+        "sectionTitle": "Suivi {index}",
+        "periodLabel": "Période de suivi",
+        "selectPeriod": "Sélectionnez la période",
+        "commentsLabel": "Commentaires d'évaluation",
         "commentsPlaceholder": "Escribe comentarios sobre el seguimiento del candidate...",
-        "deleteAria": "Delete seguimiento {index}",
-        "period3": "3 meses post-contratacion",
-        "period6": "6 meses post-contratacion",
-        "period12": "12 meses post-contratacion",
-        "periodMonths": "{months} meses",
+        "deleteAria": "Supprimer la suite {index}",
+        "period3": "3 mois après le contrat",
+        "period6": "6 mois après le contrat",
+        "period12": "12 mois après le contrat",
+        "periodMonths": "{months} mois",
         "errors": {
           "missingCandidateId": "ID de candidate no disponible",
-          "emptyFollowUp": "Debes completar al menos un seguimiento con un periodo o comentarios.",
-          "invalidPeriod": "Debes seleccionar un periodo de seguimiento valido.",
-          "saveFailed": "Could not guardar el seguimiento."
+          "emptyFollowUp": "Il faudra compléter au moins une suite avec une période ou des commentaires.",
+          "invalidPeriod": "Vous devez sélectionner une période de suivi valide.",
+          "saveFailed": "Impossible de garder le suivi."
         }
       }
     },
@@ -4906,9 +4912,9 @@
         "unspecified": "Non spécifié",
         "loadCountriesError": "Impossible de charger les pays.",
         "loadStatesError": "Impossible de charger les états ou provinces.",
-        "countryLabel": "Pais",
-        "stateLabel": "Estado / provincia",
-        "helperText": "Opcional. Elige pais y estado o provincia donde aplica la vacancy."
+        "countryLabel": "Pays",
+        "stateLabel": "État/province",
+        "helperText": "En option. Elige pais y estado o provincia où est appliqué le poste vacant."
       },
       "page": {
         "title": "Postes",
@@ -4930,27 +4936,28 @@
         "allMale": "Tous",
         "filterByAria": "Filtrer par {label}",
         "clearFilters": "Effacer les filtres",
-        "vacancyType": "Type"
+        "vacancyType": "Taper"
       },
       "cards": {
         "untitled": "Sans titre",
         "candidates": "Candidats",
         "cardAria": "Poste : {title}",
         "cardReadOnlyAria": "Poste inactif, lecture seule : {title}",
-        "logoAlt": "Logo de {company}",
+        "logoAlt": "Logo {company}",
         "published": "Publiée",
         "archived": "Archivée",
         "presentationDue": "Présentation : {date}",
         "presentationOverdue": "Présentation en retard : {date}"
       },
       "statuses": {
-        "active": "Active",
+        "active": "Actif",
         "closed": "Fermée",
         "paused": "En pause",
         "draft": "Brouillon"
       },
       "catalogFallbacks": {
-        "uncategorized": "Sans catégorie"
+        "uncategorized": "Sans catégorie",
+        "unspecified": "Non spécifié"
       },
       "actions": {
         "create": "Nouveau poste",
@@ -5044,7 +5051,7 @@
             "helper": "Choisissez au moins une loi. Le pays en suggère une ; vous pouvez changer la sélection.",
             "placeholder": "Sélectionnez une ou plusieurs lois",
             "empty": "Aucune loi active.",
-            "inactive": "Inactive",
+            "inactive": "Inactif",
             "loading": "Chargement des lois…",
             "loadFailed": "Impossible de charger les lois."
           },
@@ -5118,7 +5125,7 @@
           "fallbackTitle": "Détail du poste",
           "vacancyInfoAria": "Informations du poste",
           "createdPrefix": "Créé :",
-          "logoAlt": "Logo de {company}"
+          "logoAlt": "Logo {company}"
         },
         "sections": {
           "description": "Description du poste",
@@ -5143,8 +5150,8 @@
         },
         "laws": {
           "none": "Aucune loi liée",
-          "active": "Active",
-          "inactive": "Inactive"
+          "active": "Actif",
+          "inactive": "Inactif"
         },
         "headerMeta": {
           "department": "Département",
@@ -5183,8 +5190,8 @@
           "addRequirement": "Ajouter",
           "addRequirementAria": "Ajouter une exigence",
           "companyChangeHint": "Changer le client ne modifie pas le statut du poste ni les candidatures existantes.",
-          "tests": "Assessments",
-          "testsAria": "View and create the assessments for this vacancy"
+          "tests": "Évaluations",
+          "testsAria": "Afficher et créer les évaluations pour ce poste vacant"
         },
         "loadingStates": {
           "loading": "Chargement du poste..."
@@ -5839,11 +5846,11 @@
         "table": {
           "dateTime": "Date et heure",
           "candidate": "Candidat",
-          "type": "Type",
+          "type": "Taper",
           "duration": "Durée",
           "interviewer": "Intervieweur",
           "status": "Statut",
-          "actions": "Actions"
+          "actions": "Actes"
         }
       },
       "cards": {
@@ -5859,7 +5866,7 @@
         "newInterview": "Nouvel entretien",
         "createFirst": "Créer le premier entretien",
         "manage": "Gérer",
-        "notes": "Notes",
+        "notes": "Remarques",
         "technicalSheet": "Fiche technique",
         "retry": "Réessayer"
       },
@@ -5906,7 +5913,7 @@
         "fields": {
           "candidate": "Candidat",
           "dateTime": "Date et heure",
-          "type": "Type",
+          "type": "Taper",
           "modality": "Modalité",
           "interviewer": "Intervieweur",
           "description": "Description"
@@ -5947,10 +5954,10 @@
         "backToList": "Retour à la liste",
         "candidateFallback": "Candidat",
         "vacancyFallback": "Offre",
-        "durationMinutes": "{minutes} min",
+        "durationMinutes": "{minutes} minutes",
         "descriptionPlaceholder": "Ordre du jour, liens ou contexte pour la personne qui mène l'entretien…",
         "sessionLinks": "Lien et calendrier",
-        "meetLink": "Google Meet",
+        "meetLink": "Google Rencontre",
         "openMeet": "Ouvrir Meet",
         "copyMeet": "Copier le lien",
         "meetCopied": "Lien Meet copié.",
@@ -5962,7 +5969,7 @@
           "date": "Date",
           "startTime": "Début",
           "endTime": "Fin",
-          "type": "Type",
+          "type": "Taper",
           "modality": "Modalité",
           "interviewer": "Intervieweur",
           "description": "Description"
@@ -5999,13 +6006,13 @@
         "createTitle": "Nouvel entretien",
         "detailTitle": "Gérer l'entretien",
         "notesTitle": "Notes de l'entretien",
-        "notesField": "Notes",
+        "notesField": "Remarques",
         "notesPlaceholder": "Rédigez des observations ou un suivi concernant cet entretien…",
         "notesSave": "Enregistrer",
         "notesSaving": "Enregistrement…"
       },
       "calendar": {
-        "title": "Google Calendar",
+        "title": "Google Agenda",
         "notConnected": "Connectez votre Google Calendar dans les",
         "settingsLink": "paramètres",
         "notConnectedSuffix": "pour synchroniser les entretiens et envoyer des invitations.",
@@ -6029,7 +6036,7 @@
           "cancel": "Annuler",
           "delete": "Supprimer",
           "name": "Nom",
-          "actions": "Actions",
+          "actions": "Actes",
           "yes": "Oui",
           "no": "Non",
           "editNameAria": "Modifier le nom du type",
@@ -6101,8 +6108,8 @@
           "editTitle": "Modifier la modalité d'entretien",
           "newLabel": "Nouvelle modalité",
           "namePlaceholder": "Nom visible",
-          "googleMeet": "Google Meet",
-          "meetLabel": "Meet",
+          "googleMeet": "Google Rencontre",
+          "meetLabel": "rencontrer",
           "meetAria": "Inclure un lien Google Meet",
           "editNameAria": "Modifier le nom de la modalité",
           "listAria": "Liste des modalités d'entretien",
@@ -6345,7 +6352,7 @@
         "error": "Impossible de charger le détail. Réessayez.",
         "unavailable": "Ce rappel n'a pas encore de données.",
         "partialGeneric": "Décompte partiel : le total réel peut être supérieur.",
-        "inactiveStatus": "Inactive",
+        "inactiveStatus": "Inactif",
         "window": {
           "upcomingInterviews": "Prochains {days} jours.",
           "staleCandidates": "Sans changement d'étape depuis {days} jours ou plus.",
@@ -6368,7 +6375,7 @@
           "since": "Depuis",
           "lastActivity": "Dernière activité",
           "status": "Statut",
-          "actions": "Actions",
+          "actions": "Actes",
           "presentationDue": "Présentation"
         },
         "invalidKey": {
@@ -6434,84 +6441,84 @@
       "tailoringStepsAria": "Étapes d'adaptation du profil"
     },
     "assessmentStageSend": {
-      "title": "Assessments for {name}",
-      "description": "This stage allows sending tests. Choose which to send now; you can also do it later.",
-      "notNow": "Not now",
-      "autoAssigned": "Sent automatically",
-      "newExpiry": "New expiry date",
-      "copyLink": "Copy link",
-      "copied": "Link copied",
-      "expiresAt": "Expires: {date}",
+      "title": "Évaluations pour {name}",
+      "description": "Cette étape permet d'envoyer des tests. Choisissez lequel envoyer maintenant ; vous pouvez aussi le faire plus tard.",
+      "notNow": "Pas maintenant",
+      "autoAssigned": "Envoyé automatiquement",
+      "newExpiry": "Nouvelle date d'expiration",
+      "copyLink": "Copier le lien",
+      "copied": "Lien copié",
+      "expiresAt": "Expire : {date}",
       "states": {
-        "not_sent": "Not sent",
-        "pending": "Sent, not started",
-        "in_progress": "In progress",
-        "expired": "Expired",
-        "timed_out": "Time ran out, closed",
-        "completed": "Already completed"
+        "not_sent": "Non envoyé",
+        "pending": "Envoyé, pas démarré",
+        "in_progress": "En cours",
+        "expired": "Expiré",
+        "timed_out": "Le temps s'est écoulé, fermé",
+        "completed": "Déjà terminé"
       },
       "actions": {
-        "send": "Send",
-        "resend": "Resend",
-        "resendLink": "Resend link",
-        "resendWithExpiry": "Resend with new date"
+        "send": "Envoyer",
+        "resend": "Renvoyer",
+        "resendLink": "Renvoyer le lien",
+        "resendWithExpiry": "Renvoyer avec une nouvelle date"
       },
       "warnings": {
-        "pending": "The previous link will stop working.",
-        "inProgress": "Keeps the answers so far; the timer does not restart."
+        "pending": "Le lien précédent cessera de fonctionner.",
+        "inProgress": "Conserve les réponses jusqu'à présent ; la minuterie ne redémarre pas."
       },
       "errors": {
-        "generic": "The test could not be sent. Please try again.",
-        "copyFailed": "The link could not be copied.",
-        "expires_at_required": "Choose a new expiry date.",
-        "invalid_expires_at": "The date is invalid: it must be in the future and within the allowed maximum.",
-        "already_completed": "The candidate already completed this test.",
-        "timed_out": "The test time ran out and it was closed.",
-        "stage_not_evaluation": "The application is not in the assessment stage.",
-        "link_inactive": "This test link is inactive.",
-        "test_not_published": "The test is not published.",
-        "vacancy_closed": "The vacancy is closed.",
-        "application_closed": "This application's process is closed.",
-        "duplicate_assignment": "The candidate already has this test assigned.",
-        "action_not_allowed": "This action is not allowed in the test's current state.",
-        "not_found": "The application was not found.",
-        "link_missing": "The linked test no longer exists on this vacancy.",
-        "forbidden": "You don't have permission to send tests.",
+        "generic": "Le test n'a pas pu être envoyé. Veuillez réessayer.",
+        "copyFailed": "Le lien n'a pas pu être copié.",
+        "expires_at_required": "Choisissez une nouvelle date d'expiration.",
+        "invalid_expires_at": "La date n'est pas valide : elle doit être dans le futur et dans le maximum autorisé.",
+        "already_completed": "Le candidat a déjà complété ce test.",
+        "timed_out": "Le temps de test était écoulé et il a été fermé.",
+        "stage_not_evaluation": "La candidature n’est pas en phase d’évaluation.",
+        "link_inactive": "Ce lien de test est inactif.",
+        "test_not_published": "Le test n'est pas publié.",
+        "vacancy_closed": "Le poste est clôturé.",
+        "application_closed": "Le processus de cette candidature est terminé.",
+        "duplicate_assignment": "Le candidat s'est déjà vu attribuer ce test.",
+        "action_not_allowed": "Cette action n'est pas autorisée dans l'état actuel du test.",
+        "not_found": "L'application n'a pas été trouvée.",
+        "link_missing": "Le test lié n'existe plus sur ce poste vacant.",
+        "forbidden": "Vous n'êtes pas autorisé à envoyer des tests.",
         "assignment_batch_rejected": "Le test n'a pas pu être attribué. Vérifiez l'offre et réessayez.",
         "invalid_language": "Choisissez Español ou English comme langue de l’e-mail."
       },
-      "regenerateLink": "Copy new link",
-      "regenerateWarning": "Generates a new link; the previous one will stop working.",
+      "regenerateLink": "Copier le nouveau lien",
+      "regenerateWarning": "Génère un nouveau lien ; le précédent cessera de fonctionner.",
       "bulk": {
-        "open": "Send to whole stage",
-        "title": "Send “{test}” to the assessment stage",
-        "loading": "Loading candidates…",
-        "loadFailed": "Candidates could not be loaded.",
-        "empty": "There are no candidates in the assessment stage.",
-        "summary": "{eligible} eligible · {skipped} skipped",
-        "expiry": "Expiry date (optional; defaults to 14 days)",
-        "send": "Send to {count} candidates",
-        "close": "Close",
-        "result": "Sent: {sent}. Skipped: {skipped}.",
-        "notEligible": "Skipped: {reason}"
+        "open": "Envoyer à toute la scène",
+        "title": "Envoyez « {test} » à l’étape d’évaluation",
+        "loading": "Chargement des candidats…",
+        "loadFailed": "Les candidats n'ont pas pu être chargés.",
+        "empty": "Il n’y a aucun candidat en phase d’évaluation.",
+        "summary": "{eligible} éligible · {skipped} ignoré",
+        "expiry": "Date d'expiration (facultatif ; la valeur par défaut est 14 jours)",
+        "send": "Envoyer aux candidats {count}",
+        "close": "Fermer",
+        "result": "Envoyé : {sent}. Ignoré : {skipped}.",
+        "notEligible": "Ignoré : {reason}"
       },
       "reasons": {
-        "duplicate_assignment": "already had it",
-        "application_final": "process closed",
-        "vacancy_closed": "vacancy closed",
-        "link_inactive": "link inactive",
-        "test_not_published": "test not published",
-        "action_not_allowed": "action not allowed"
+        "duplicate_assignment": "je l'avais déjà",
+        "application_final": "processus clôturé",
+        "vacancy_closed": "poste vacant fermé",
+        "link_inactive": "lien inactif",
+        "test_not_published": "essai non publié",
+        "action_not_allowed": "action non autorisée"
       },
       "open": {
-        "button": "Assessments",
-        "aria": "Assessments for {name}: send or resend",
-        "noTests": "This vacancy has no linked, published tests.",
-        "loadFailed": "The assessments could not be loaded. Please try again."
+        "button": "Évaluations",
+        "aria": "Évaluations pour {name} : envoyer ou renvoyer",
+        "noTests": "Ce poste vacant n'a pas de tests publiés et liés.",
+        "loadFailed": "Les évaluations n'ont pas pu être chargées. Veuillez réessayer."
       },
       "notices": {
-        "sent": "Test sent to {name}.",
-        "resent": "Test resent to {name}. The previous link no longer works."
+        "sent": "Test envoyé à {name}.",
+        "resent": "Test renvoyé à {name}. Le lien précédent ne fonctionne plus."
       },
       "viewResults": "Voir les résultats",
       "viewResultsAria": "Voir les résultats de {test}",
@@ -6524,45 +6531,48 @@
         "label": "Langue de l’e-mail",
         "hint": "L’e-mail et ses rappels seront envoyés dans cette langue.",
         "options": {
-          "es": "Español",
-          "en": "English"
+          "es": "Espagnol",
+          "en": "Anglais",
+          "de": "Allemand",
+          "fr": "Français",
+          "it": "Italien"
         }
       },
       "forThisStage": "Envoyé à cette étape"
     },
     "candidateApplicationHistory": {
-      "title": "Application history",
-      "description": "Vacancies this candidate has applied to, most recent first.",
-      "breadcrumb": "History",
-      "count": "{count, plural, one {# application} other {# applications}}",
-      "empty": "This candidate has not applied to any vacancy",
-      "error": "The application history could not be loaded",
-      "notFound": "Candidate not found or you do not have access",
-      "retry": "Retry",
-      "vacancy": "Vacancy",
-      "company": "Company",
-      "stage": "Stage",
-      "status": "Status",
-      "match": "Match",
+      "title": "Historique des candidatures",
+      "description": "Postes vacants auxquels ce candidat a postulé, le plus récent en premier.",
+      "breadcrumb": "Histoire",
+      "count": "{count, plural, one {# candidature} other {# candidatures}}",
+      "empty": "Ce candidat n'a postulé à aucun poste vacant",
+      "error": "L'historique de l'application n'a pas pu être chargé",
+      "notFound": "Candidat introuvable ou vous n'y avez pas accès",
+      "retry": "Réessayer",
+      "vacancy": "Vacance",
+      "company": "Entreprise",
+      "stage": "Étape",
+      "status": "Statut",
+      "match": "correspondre",
       "source": "Source",
       "appliedAt": "Date",
       "matchValue": "{value} %",
-      "updatedAt": "Updated: {date}",
-      "hiredOn": "Hired on {date}",
-      "wasHiredOn": "Was hired on {date}",
+      "updatedAt": "Mise à jour : {date}",
+      "hiredOn": "Embauché le {date}",
+      "wasHiredOn": "A été embauché le {date}",
       "badge": {
-        "hired": "Hired",
-        "withdrawn": "Withdrawn",
-        "discarded": "Discarded",
-        "currentVacancy": "Current vacancy"
+        "hired": "Embauché",
+        "withdrawn": "Retiré",
+        "discarded": "Écarté",
+        "currentVacancy": "Poste vacant actuel"
       },
-      "sourceRecruiter": "Recruiter",
-      "sourcePersonal": "Applied on their own",
+      "sourceRecruiter": "Recruteur",
+      "sourcePersonal": "Appliqué seul",
       "sourceLinkedIn": "LinkedIn",
-      "sourceReferral": "Referral",
-      "sourceJobBoard": "Job board",
-      "sourceOther": "Other",
-      "profile": "Profile"
+      "sourceReferral": "Référence",
+      "sourceJobBoard": "Tableau d'emploi",
+      "sourceOther": "Autre",
+      "profile": "Profil"
     },
     "candidateAssessments": {
       "title": "Tests",
@@ -6787,14 +6797,14 @@
         "industry": "Secteur",
         "status": "Statut",
         "createdAt": "Créée",
-        "actions": "Actions"
+        "actions": "Actes"
       },
       "status": {
-        "active": "Active",
-        "inactive": "Inactive"
+        "active": "Actif",
+        "inactive": "Inactif"
       },
       "logoCell": {
-        "withName": "Logo de {name}",
+        "withName": "Logo {name}",
         "none": "Aucun logo"
       },
       "count": {
@@ -6907,7 +6917,7 @@
         "roles": "Rôles",
         "emailOk": "Confirmé",
         "lockout": "Verrouillage",
-        "actions": "Actions"
+        "actions": "Actes"
       },
       "values": {
         "yes": "Oui",
@@ -7281,7 +7291,7 @@
         "table": {
           "name": "Nom",
           "description": "Description",
-          "actions": "Actions",
+          "actions": "Actes",
           "presentationSlaDays": "Délai (jours)"
         },
         "actions": {
@@ -7367,7 +7377,7 @@
         "singular": "modalité",
         "singularCapitalized": "Modalité",
         "plural": "modalités",
-        "article": "la",
+        "article": "le",
         "createCta": "Créer une modalité",
         "emptyMessage": "Aucune modalité créée pour le moment",
         "headingDescription": "Gérez le catalogue global de modalités pour les offres.",
@@ -7386,7 +7396,7 @@
         "singular": "compétence transversale",
         "singularCapitalized": "Compétence transversale",
         "plural": "compétences transversales",
-        "article": "la",
+        "article": "le",
         "createCta": "Créer une compétence transversale",
         "emptyMessage": "Aucune compétence transversale créée pour le moment",
         "headingDescription": "Gérez le catalogue global des compétences transversales utilisées dans le feedback d'entretien.",
@@ -7429,9 +7439,9 @@
       "table": {
         "name": "Nom",
         "jurisdiction": "Territoire",
-        "actions": "Actions",
-        "active": "Active",
-        "inactive": "Inactive",
+        "actions": "Actes",
+        "active": "Actif",
+        "inactive": "Inactif",
         "missingBody": "Sans texte juridique"
       },
       "form": {
@@ -7439,9 +7449,9 @@
         "editTitle": "Modifier la loi",
         "nameLabel": "Nom",
         "codeLabel": "Code",
-        "codePlaceholder": "ley-proteccion-datos-el-salvador",
+        "codePlaceholder": "loi-sur-la-protection-des-données-el-salvador",
         "jurisdictionLabel": "Territoire",
-        "jurisdictionSv": "El Salvador",
+        "jurisdictionSv": "Salvador",
         "jurisdictionEu": "Union européenne",
         "jurisdictionOther": "Autre",
         "jurisdictionOtherLabel": "Code du territoire",
@@ -7522,7 +7532,7 @@
         "name": "Nom",
         "createdAt": "Date de création",
         "updatedAt": "Dernière mise à jour",
-        "actions": "Actions"
+        "actions": "Actes"
       },
       "form": {
         "createTitle": "Nouveau type de document",
@@ -7605,119 +7615,119 @@
       },
       "calendar": {
         "page": {
-          "title": "Interview calendar",
-          "description": "Overview of all scheduled interviews. Times are shown in your time zone; the API operates in UTC."
+          "title": "Calendrier des entretiens",
+          "description": "Aperçu de tous les entretiens programmés. Les heures sont affichées dans votre fuseau horaire ; l'API fonctionne en UTC."
         },
         "loadingStates": {
-          "loading": "Loading interviews…"
+          "loading": "Chargement des interviews…"
         },
         "emptyStates": {
-          "noEvents": "No interviews in this range with the current filters."
+          "noEvents": "Aucune interview dans cette gamme avec les filtres actuels."
         },
         "actions": {
-          "retry": "Retry"
+          "retry": "Réessayer"
         },
         "filters": {
-          "regionAria": "Calendar filters",
-          "heading": "Filters",
-          "clear": "Clear filters",
-          "reload": "Update",
-          "company": "Company",
-          "vacancy": "Vacancy",
-          "recruiter": "Recruiter",
-          "status": "Status",
+          "regionAria": "Filtres de calendrier",
+          "heading": "Filtres",
+          "clear": "Effacer les filtres",
+          "reload": "Mise à jour",
+          "company": "Entreprise",
+          "vacancy": "Vacance",
+          "recruiter": "Recruteur",
+          "status": "Statut",
           "typeLocal": "Type (local)",
-          "modalityLocal": "Modality (local)",
-          "search": "Search",
+          "modalityLocal": "Modalité (locale)",
+          "search": "Recherche",
           "searchPlaceholder": "Candidate, vacancy, recruiter…",
-          "includeCancelled": "Include cancelled",
-          "allFeminine": "All",
-          "allMasculine": "All"
+          "includeCancelled": "Inclure annulé",
+          "allFeminine": "Tous",
+          "allMasculine": "Tous"
         },
         "toolbar": {
-          "today": "Today",
-          "prevPeriodAria": "Previous period",
-          "nextPeriodAria": "Next period",
-          "mobileAgendaHint": "Agenda view on mobile",
-          "viewSwitcherAria": "Calendar view",
+          "today": "Aujourd'hui",
+          "prevPeriodAria": "Période précédente",
+          "nextPeriodAria": "Période suivante",
+          "mobileAgendaHint": "Affichage de l'agenda sur mobile",
+          "viewSwitcherAria": "Vue Calendrier",
           "views": {
-            "day": "Day",
-            "week": "Week",
-            "month": "Month",
-            "year": "Year",
-            "agenda": "Agenda"
+            "day": "Jour",
+            "week": "Semaine",
+            "month": "Mois",
+            "year": "Année",
+            "agenda": "Ordre du jour"
           }
         },
         "kpis": {
-          "regionAria": "Interview indicators",
-          "total": "Total in range",
-          "scheduled": "Scheduled",
-          "completed": "Completed",
-          "cancelled": "Cancelled"
+          "regionAria": "Indicateurs d'entretien",
+          "total": "Total dans la plage",
+          "scheduled": "Programmé",
+          "completed": "Complété",
+          "cancelled": "Annulé"
         },
         "eventDetail": {
-          "title": "Interview detail",
-          "openInPortal": "Open in HR portal →",
-          "close": "Close",
-          "when": "When",
-          "duration": "Duration",
-          "timezone": "Time zone",
-          "vacancy": "Vacancy",
-          "recruiter": "Recruiter",
-          "type": "Tipo",
-          "modality": "Modality",
-          "interviewer": "Interviewer",
-          "googleMeet": "Google Meet",
-          "googleCalendar": "Google Calendar",
-          "minutes": "{minutes} min",
+          "title": "Détails de l'entretien",
+          "openInPortal": "Ouvrir dans le portail RH →",
+          "close": "Fermer",
+          "when": "Quand",
+          "duration": "Durée",
+          "timezone": "Fuseau horaire",
+          "vacancy": "Vacance",
+          "recruiter": "Recruteur",
+          "type": "Gars",
+          "modality": "Modalité",
+          "interviewer": "Intervieweur",
+          "googleMeet": "Google Rencontre",
+          "googleCalendar": "Google Agenda",
+          "minutes": "{minutes} minutes",
           "dash": "—"
         },
         "eventChip": {
-          "interview": "Interview",
-          "with": "con",
-          "for": "para"
+          "interview": "Entretien",
+          "with": "avec",
+          "for": "pour"
         },
         "agenda": {
-          "time": "Time",
+          "time": "Temps",
           "candidate": "Candidate",
-          "vacancy": "Vacancy",
-          "company": "Company",
-          "recruiter": "Recruiter",
-          "type": "Tipo",
-          "modality": "Modality",
-          "status": "Status",
-          "aria": "Agenda {dateKey}"
+          "vacancy": "Vacance",
+          "company": "Entreprise",
+          "recruiter": "Recruteur",
+          "type": "Gars",
+          "modality": "Modalité",
+          "status": "Statut",
+          "aria": "Ordre du jour {dateKey}"
         },
         "month": {
           "weekdays": {
-            "mon": "Mon",
-            "tue": "Tue",
-            "wed": "Wed",
-            "thu": "Thu",
-            "fri": "Fri",
-            "sat": "Sat",
-            "sun": "Sun"
+            "mon": "Lun",
+            "tue": "Mer",
+            "wed": "Épouser",
+            "thu": "Jeu",
+            "fri": "Ven",
+            "sat": "Assis",
+            "sun": "Soleil"
           },
-          "dayAria": "Day {day}",
-          "overflowMore": "++{count} more"
+          "dayAria": "Jour {day}",
+          "overflowMore": "++{count} plus"
         },
         "year": {
           "months": {
             "jan": "Jan",
-            "feb": "Feb",
-            "mar": "Tue",
-            "apr": "Apr",
-            "may": "May",
-            "jun": "Jun",
-            "jul": "Jul",
-            "aug": "Aug",
+            "feb": "Fév",
+            "mar": "Mer",
+            "apr": "Avr",
+            "may": "Peut",
+            "jun": "juin",
+            "jul": "Juillet",
+            "aug": "Août",
             "sep": "Sep",
-            "oct": "Oct",
+            "oct": "Octobre",
             "nov": "Nov",
-            "dec": "Dec"
+            "dec": "Déc"
           },
-          "dayTitle": "{day}: {count, plural, one {# interview} other {# interviews}}",
-          "dayAria": "{day} de {month}, {count, plural, one {# interview} other {# interviews}}"
+          "dayTitle": "{day} : {count, plural, one {# entretien} other {# entretiens}}",
+          "dayAria": "{day} {month}, {count, plural, one {# entretien} other {# entretiens}}"
         }
       }
     },
@@ -7796,8 +7806,8 @@
       }
     },
     "shell": {
-      "userFallback": "Usuario",
-      "roleFallback": "Administrador"
+      "userFallback": "Utilisateur",
+      "roleFallback": "Administrateur"
     },
     "metricsAlerts": {
       "page": {
@@ -7941,8 +7951,11 @@
       "current": "Langue actuelle : {locale}",
       "fieldLabel": "Langue",
       "locales": {
-        "es": "Español",
-        "en": "English"
+        "es": "Espagnol",
+        "en": "Anglais",
+        "de": "Allemand",
+        "fr": "Français",
+        "it": "Italien"
       },
       "save": "Enregistrer",
       "saving": "Enregistrement…",
@@ -8001,7 +8014,7 @@
       "fallbackDepartment": "Département non spécifié",
       "fallbackModality": "Modalité non spécifiée",
       "fallbackLocation": "Localisation non spécifiée",
-      "companyLogoAlt": "Logo de {company}",
+      "companyLogoAlt": "Logo {company}",
       "companyLogoGeneric": "Logo de l'entreprise",
       "resultsShowing": "Affichage {from}-{to} sur {total}",
       "resultsFilterQuote": "pour « {query} »",
@@ -8009,7 +8022,7 @@
       "locationMobileLabel": "Localisation",
       "resultsFilterDepartment": "dans le département {department}",
       "resultsFilterModality": "avec la modalité {modality}",
-      "resultsFilterCountry": "en {country}",
+      "resultsFilterCountry": "dans {country}",
       "activeProcessesSubtitle": "Processus actifs actuellement"
     },
     "detail": {
@@ -8107,7 +8120,7 @@
         "website": "Site web ou portfolio",
         "minSalary": "Prétention salariale *",
         "minSalaryCurrency": "USD",
-        "notes": "Notes",
+        "notes": "Remarques",
         "resume": "CV (PDF) *"
       },
       "placeholders": {
@@ -8118,7 +8131,7 @@
         "documentNumber": "Saisissez votre numéro de document",
         "firstName": "Ex. Ana",
         "lastName": "Ex. Martinez",
-        "email": "name@example.com",
+        "email": "nom@exemple.com",
         "phone": "1234-5678",
         "minSalary": "0.00",
         "loadingCountries": "Chargement des pays…",
@@ -8431,74 +8444,74 @@
     }
   },
   "PublicAssessmentTake": {
-    "metaTitle": "Assessment | ApplicanTree",
-    "loading": "Loading the assessment…",
+    "metaTitle": "Évaluation | Arbre des candidats",
+    "loading": "Chargement de l'évaluation…",
     "welcome": {
       "questions": "{count, plural, one {# question} other {# questions}}",
-      "duration": "Time: {minutes} min",
-      "expires": "Available until {date}",
+      "duration": "Durée : {minutes} min",
+      "expires": "Disponible jusqu'au {date}",
       "instructions": "Instructions",
-      "timerNotice": "The timer starts when you begin and does not stop if you close the page.",
-      "start": "Start the assessment",
-      "resume": "Continue the assessment"
+      "timerNotice": "Le chronomètre démarre lorsque vous commencez et ne s'arrête pas si vous fermez la page.",
+      "start": "Commencer l'évaluation",
+      "resume": "Poursuivre l'évaluation"
     },
     "taking": {
-      "progress": "Question {current} of {total}",
-      "previous": "Previous",
-      "next": "Next",
-      "finish": "Finish",
-      "required": "Answer this question to continue.",
-      "timeLeftAria": "Time left: {time}"
+      "progress": "Question {current} sur {total}",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "finish": "Finition",
+      "required": "Répondez à cette question pour continuer.",
+      "timeLeftAria": "Temps restant : {time}"
     },
     "confirm": {
-      "title": "Submit your answers?",
+      "title": "Soumettre vos réponses ?",
       "description": "Après l’envoi, vous ne pourrez plus modifier vos réponses.",
-      "review": "Review answers",
-      "submit": "Submit answers"
+      "review": "Examiner les réponses",
+      "submit": "Soumettre les réponses"
     },
     "done": {
-      "title": "Done! We received your answers",
-      "description": "Thanks for completing the assessment. The hiring team will contact you about next steps."
+      "title": "Fait! Nous avons reçu vos réponses",
+      "description": "Merci d'avoir complété l'évaluation. L'équipe de recrutement vous contactera pour connaître les prochaines étapes."
     },
     "errors": {
-      "generic": "Could not save. Check your connection and try again."
+      "generic": "Impossible d'enregistrer. Vérifiez votre connexion et réessayez."
     },
     "gate": {
       "link_invalid": {
-        "title": "This link is not valid",
-        "description": "The link may be incomplete, or you may have received a newer one. Use the link from the latest email."
+        "title": "Ce lien n'est pas valide",
+        "description": "Le lien est peut-être incomplet ou vous en avez peut-être reçu un plus récent. Utilisez le lien du dernier e-mail."
       },
       "assessment_expired": {
-        "title": "The assessment expired",
-        "description": "The deadline has passed. If you need more time, contact the hiring team."
+        "title": "L'évaluation a expiré",
+        "description": "Le délai est passé. Si vous avez besoin de plus de temps, contactez l'équipe de recrutement."
       },
       "assessment_completed": {
-        "title": "You already completed this assessment",
-        "description": "Your answers were already submitted. There is nothing else to do."
+        "title": "Vous avez déjà terminé cette évaluation",
+        "description": "Vos réponses ont déjà été soumises. Il n'y a rien d'autre à faire."
       },
       "assessment_cancelled": {
-        "title": "The assessment was cancelled",
-        "description": "This assessment is no longer available. If you have questions, contact the hiring team."
+        "title": "L'évaluation a été annulée",
+        "description": "Cette évaluation n'est plus disponible. Si vous avez des questions, contactez l'équipe de recrutement."
       },
       "time_up": {
-        "title": "Time is up",
-        "description": "The assessment time ended and what you answered was saved."
+        "title": "Le temps s'est écoulé",
+        "description": "Le temps d'évaluation est terminé et ce que vous avez répondu a été enregistré."
       },
       "no_attempts_left": {
-        "title": "No attempts left",
-        "description": "You have used all the allowed attempts for this assessment."
+        "title": "Aucune tentative restante",
+        "description": "Vous avez utilisé toutes les tentatives autorisées pour cette évaluation."
       },
       "rate_limited": {
-        "title": "Too many attempts",
-        "description": "Wait a few minutes and open the link again."
+        "title": "Trop de tentatives",
+        "description": "Attendez quelques minutes et ouvrez à nouveau le lien."
       },
       "process_closed": {
-        "title": "The process is closed",
-        "description": "The vacancy or your application is no longer active, so the assessment is unavailable."
+        "title": "Le processus est clôturé",
+        "description": "Le poste vacant ou votre candidature n'est plus actif, l'évaluation n'est donc pas disponible."
       },
       "unavailable": {
-        "title": "The assessment is unavailable",
-        "description": "We couldn't open the assessment right now. Try again later or contact the hiring team."
+        "title": "L'évaluation n'est pas disponible",
+        "description": "Nous ne pouvons pas ouvrir l'évaluation pour le moment. Réessayez plus tard ou contactez l'équipe de recrutement."
       }
     }
   },
@@ -8569,7 +8582,7 @@
         "linked": "Déjà lié",
         "sent": "Déjà envoyé"
       },
-      "testMeta": "{items} questions · {minutes} min",
+      "testMeta": "Questions {items} · {minutes} min",
       "measuredAs": "mesuré comme {scale} : {level}",
       "lockedHint": "Ce test est déjà lié : seul l'envoi automatique peut être modifié.",
       "form": {
@@ -8588,7 +8601,7 @@
         "maxAttempts": "Tentatives",
         "instructions": "Introduction",
         "title": "Titre",
-        "items": "Tests",
+        "items": "Essais",
         "generic": "Champ"
       },
       "useTests": "Utiliser les tests",
@@ -8836,7 +8849,7 @@
       "effect": "Effet",
       "until": "Jusqu'au",
       "createdBy": "Restreint par",
-      "actions": "Actions"
+      "actions": "Actes"
     },
     "effect": {
       "Hide": "Masqué",
@@ -8977,7 +8990,7 @@
       "loadError": "Impossible de charger les motifs.",
       "created": "Motif créé",
       "updated": "Motif mis à jour",
-      "actions": "Actions",
+      "actions": "Actes",
       "activateShort": "Activer",
       "deactivateShort": "Désactiver"
     }

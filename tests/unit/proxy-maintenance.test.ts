@@ -15,30 +15,30 @@ describe("proxy maintenance mode", () => {
     delete process.env.MAINTENANCE_MODE
   })
 
-  it("leaves the app alone when the flag is absent", () => {
-    const res = proxy(requestFor("/auth/iniciar-sesion"))
+  it("leaves the app alone when the flag is absent", async () => {
+    const res = await proxy(requestFor("/auth/iniciar-sesion"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 
-  it("does not treat other truthy values as on", () => {
+  it("does not treat other truthy values as on", async () => {
     process.env.MAINTENANCE_MODE = "1"
-    const res = proxy(requestFor("/auth/iniciar-sesion"))
+    const res = await proxy(requestFor("/auth/iniciar-sesion"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
   })
 
-  it("redirects pages to /mantenimiento without copying the query", () => {
+  it("redirects pages to /mantenimiento without copying the query", async () => {
     process.env.MAINTENANCE_MODE = "true"
-    const res = proxy(requestFor("/?from=/portal-rrhh"))
+    const res = await proxy(requestFor("/?from=/portal-rrhh"))
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).toBe(`${ORIGIN}/mantenimiento`)
     expect(res.headers.get("Cache-Control")).toBe(PRIVATE_NO_STORE_CACHE_CONTROL)
   })
 
-  it("redirects public pages with no-store so the 307 cannot stick", () => {
+  it("redirects public pages with no-store so the 307 cannot stick", async () => {
     process.env.MAINTENANCE_MODE = "true"
-    const res = proxy(
+    const res = await proxy(
       requestFor("/portal-oportunidades?from=/portal-rrhh/vacantes")
     )
     expect(res.status).toBe(307)
@@ -46,16 +46,16 @@ describe("proxy maintenance mode", () => {
     expect(res.headers.get("Cache-Control")).toBe(PRIVATE_NO_STORE_CACHE_CONTROL)
   })
 
-  it("redirects a trailing slash on the maintenance path itself", () => {
+  it("redirects a trailing slash on the maintenance path itself", async () => {
     process.env.MAINTENANCE_MODE = "true"
-    const res = proxy(requestFor("/mantenimiento/?next=/auth/iniciar-sesion"))
+    const res = await proxy(requestFor("/mantenimiento/?next=/auth/iniciar-sesion"))
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).toBe(`${ORIGIN}/mantenimiento`)
   })
 
-  it("lets the maintenance page through", () => {
+  it("lets the maintenance page through", async () => {
     process.env.MAINTENANCE_MODE = "true"
-    const res = proxy(requestFor("/mantenimiento"))
+    const res = await proxy(requestFor("/mantenimiento"))
     expect(res.status).toBeLessThan(300)
     expect(res.headers.get("location")).toBeNull()
     expect(res.headers.get("Cache-Control")).toBe(PRIVATE_NO_STORE_CACHE_CONTROL)
@@ -65,7 +65,7 @@ describe("proxy maintenance mode", () => {
     process.env.MAINTENANCE_MODE = "true"
 
     for (const path of ["/api/bff/api/Vacancies", "/api/csp-report"]) {
-      const res = proxy(requestFor(path, "POST"))
+      const res = await proxy(requestFor(path, "POST"))
       expect(res.status).toBe(503)
       expect(res.headers.get("Retry-After")).toBe("3600")
       expect(res.headers.get("Cache-Control")).toBe(PRIVATE_NO_STORE_CACHE_CONTROL)
