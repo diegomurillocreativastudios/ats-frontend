@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AlertCircle, FileDown, Loader2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { ExecutiveSummaryReportPdfTemplate } from "@/components/recruiter/reports/executive-summary-report-pdf-template"
 import RrhhReportsShell from "@/components/rrhh/reportes/rrhh-reports-shell"
 import { ReportFilterRenderer } from "@/components/rrhh/reportes/report-filter-renderer"
@@ -119,6 +119,7 @@ function coercePreviewRows(context: Record<string, unknown> | null): unknown[] {
 
 export function ReportTemplateDetailClient({ templateId }: ReportTemplateDetailClientProps) {
   const tReport = useTranslations("RecruiterPortal.reports.templateDetail")
+  const locale = useLocale()
   const m = useMemo(() => getReportTemplateMessages(tReport), [tReport])
   const reactPreviewRef = useRef<HTMLDivElement>(null)
   const initialPreviewDoneRef = useRef(false)
@@ -410,7 +411,7 @@ export function ReportTemplateDetailClient({ templateId }: ReportTemplateDetailC
           renderSchemaErrorHtml(
             `Este reporte (${reportKey}) no tiene pipeline de esquema JSON configurado.`
           ),
-          { screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM }
+          { screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM, locale }
         )
       )
       setUseReactPreview(false)
@@ -422,6 +423,7 @@ export function ReportTemplateDetailClient({ templateId }: ReportTemplateDetailC
       setPreviewSrcDoc(
         wrapReportPreviewHtml(renderSchemaErrorHtml(parsed.error), {
           screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM,
+          locale,
         })
       )
       setUseReactPreview(false)
@@ -430,10 +432,10 @@ export function ReportTemplateDetailClient({ templateId }: ReportTemplateDetailC
 
     const rendered = renderReportSchemaToHtml(parsed.data, previewContext)
     setPreviewSrcDoc(
-      wrapReportPreviewHtml(rendered, { screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM })
+      wrapReportPreviewHtml(rendered, { screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM, locale })
     )
     setUseReactPreview(false)
-  }, [previewContext, reportConfig?.reportKey, template])
+  }, [previewContext, reportConfig?.reportKey, template, locale])
 
   const handleApplyFilters = () => {
     const next = cloneFilters(draftFilters)

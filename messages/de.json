@@ -117,6 +117,7 @@
     "aiCostAudit": "KI-Kosten",
     "metricsAlerts": "Metriken und Alarme",
     "backgroundJobs": "Hintergrundjobs",
+    "platformLocale": "Umgebungssprache",
     "restricted": "Gesperrt",
     "restrictionReasons": "Sperrgründe"
   },
@@ -466,6 +467,10 @@
       "backgroundJobs": {
         "title": "Hintergrundjobs",
         "description": "Fehlgeschlagene Hangfire-Jobs, die über das Admin-Portal erneut ausgeführt werden können"
+      },
+      "platformLocale": {
+        "title": "Umgebungssprache",
+        "description": "Wähle die einzige Sprache dieser Plattform"
       },
       "title": "Admin-Portal",
       "description": "Verwaltung der ApplicanTree-Plattform",
@@ -4416,7 +4421,8 @@
         },
         "headerAria": "Berichtskopf",
         "liveDataHint": "Live-Berichtsdaten. Passen Sie die Filter an und wenden Sie sie an, um neu zu laden.",
-        "filtersAria": "Berichtsfilter"
+        "filtersAria": "Berichtsfilter",
+        "noSchemaPipeline": "Für diesen Bericht ist keine JSON-Schema-Pipeline konfiguriert."
       },
       "templateDetail": {
         "loading": "Bericht wird geladen…",
@@ -7928,6 +7934,30 @@
         "templateInvalid": "Die verknüpfte Vorlage ist ungültig.",
         "forbidden": "Nur Administratoren können diesen Bericht erstellen."
       }
+    },
+    "platformLocale": {
+      "title": "Umgebungssprache",
+      "description": "Diese Sprache wird nur einmal gewählt und gilt für alle Personen auf der Plattform, für System-E-Mails und für neuen KI-Text.",
+      "current": "Aktuelle Sprache: {locale}",
+      "fieldLabel": "Sprache",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "save": "Speichern",
+      "saving": "Speichern…",
+      "saved": "Umgebungssprache konfiguriert",
+      "saveError": "Die Umgebungssprache konnte nicht gespeichert werden.",
+      "loading": "Umgebungssprache wird geladen…",
+      "loadError": "Die Umgebungssprache konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "confirmTitle": "Umgebungssprache bestätigen",
+      "confirmBody": "Diese Einstellung erfolgt nur einmal und kann später nicht geändert werden. Sie gilt für alle Personen auf der Plattform. Bereits erzeugte Inhalte werden nicht übersetzt.",
+      "confirm": "Bestätigen",
+      "cancel": "Abbrechen",
+      "lockedNotice": "Die Umgebungssprache ist bereits konfiguriert und kann nicht geändert werden.",
+      "alreadyConfigured": "Die Umgebungssprache wurde bereits konfiguriert. Der aktuelle Stand wurde neu geladen.",
+      "untranslatedTitle": "Texte, die nicht übersetzt wurden, weil sie bearbeitet waren"
     }
   },
   "CvOutputLanguage": {

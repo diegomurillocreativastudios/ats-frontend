@@ -158,6 +158,7 @@ describe("AssessmentWizardScreen (ATS-PR-003 FE)", () => {
     expect(await screen.findByRole("heading", { name: /desde la vacante/i })).toBeInTheDocument()
     const name = screen.getByLabelText(/nombre de la evaluación/i) as HTMLInputElement
     expect(name.value).toBe("Ingeniero de Datos — Noviembre 2026")
+    expect(screen.queryByLabelText(/idioma de las preguntas/i)).not.toBeInTheDocument()
     fireEvent.change(name, { target: { value: "Datos Senior" } })
     expect(name.value).toBe("Datos Senior")
   })

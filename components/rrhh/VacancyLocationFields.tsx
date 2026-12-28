@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import {
   fetchAllLocationCountries,
   fetchAllLocationDivisions,
@@ -63,6 +63,7 @@ export function VacancyLocationFields({
   loadStatesErrorLabel,
 }: VacancyLocationFieldsProps) {
   const tLocation = useTranslations("RecruiterPortal.vacancies.location")
+  const locale = useLocale()
   const resolvedCountryLabel = countryLabel ?? tLocation("countryLabel")
   const resolvedStateLabel = stateLabel ?? tLocation("stateLabel")
   const resolvedHelperText = helperText ?? tLocation("helperText")
@@ -98,15 +99,15 @@ export function VacancyLocationFields({
             setUseGeoNamesApi(true)
             const mapped = countries.map((country) => ({
               iso2: country.iso2.toUpperCase(),
-              label: resolveCountryDisplayLabel(country.iso2, country.names.display),
+              label: resolveCountryDisplayLabel(country.iso2, country.names.display, locale),
             }))
-            setCountryOptions(mapped.sort((a, b) => a.label.localeCompare(b.label, "es")))
+            setCountryOptions(mapped.sort((a, b) => a.label.localeCompare(b.label, locale?.toLowerCase().startsWith("en") ? "en" : "es")))
             return
           }
         }
 
         setUseGeoNamesApi(false)
-        const mapped = getBundledCountryOptions()
+        const mapped = getBundledCountryOptions(locale)
         if (mapped.length === 0) {
           setCountryOptions([])
           setLoadError("countries")
@@ -116,7 +117,7 @@ export function VacancyLocationFields({
       } catch {
         if (cancelled) return
         setUseGeoNamesApi(false)
-        const mapped = getBundledCountryOptions()
+        const mapped = getBundledCountryOptions(locale)
         if (mapped.length === 0) {
           setCountryOptions([])
           setLoadError("countries")
@@ -133,7 +134,7 @@ export function VacancyLocationFields({
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [locale])
 
   useEffect(() => {
     if (!normalizedCountryCode) {

@@ -79,6 +79,6 @@ export function sameAllowedCountries(
   return left.length === right.length && left.every((code, i) => code === right[i])
 }
 
-export function allowedCountryNames(codes: string[]): string[] {
-  return codes.map((code) => formatCountryCodeLabel(code))
+export function allowedCountryNames(codes: string[], locale?: string | null): string[] {
+  return codes.map((code) => formatCountryCodeLabel(code, locale))
 }

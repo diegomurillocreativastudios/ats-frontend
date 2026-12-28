@@ -133,14 +133,20 @@ function getCountryRegionOrder(iso2: string): number {
   return 4
 }
 
-function sortOptionsByRegionThenNameEs(
-  items: Array<{ sortKey: string; label: string }>
+function sortOptionsByRegionThenName(
+  items: Array<{ sortKey: string; label: string }>,
+  locale?: string | null,
 ): void {
+  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
   items.sort((a, b) => {
     const rg = getCountryRegionOrder(a.sortKey) - getCountryRegionOrder(b.sortKey)
     if (rg !== 0) return rg
-    return a.label.localeCompare(b.label, "es")
+    return a.label.localeCompare(b.label, collator)
   })
+}
+
+function countryDisplayLocale(locale?: string | null): string {
+  return locale?.toLowerCase().startsWith("en") ? "en" : "es"
 }
 
 /** Nombres preferidos en UI (ISO 3166-1 alpha-2 → etiqueta). */
@@ -153,7 +159,8 @@ const COUNTRY_LABEL_OVERRIDES: Record<string, string> = {
  */
 export function resolveCountryDisplayLabel(
   iso2: string,
-  intlOrApiLabel?: string | null
+  intlOrApiLabel?: string | null,
+  locale?: string | null,
 ): string {
   const upper = iso2.trim().toUpperCase()
   const override = COUNTRY_LABEL_OVERRIDES[upper]
@@ -163,7 +170,7 @@ export function resolveCountryDisplayLabel(
     return String(intlOrApiLabel).trim()
   }
 
-  const display = new Intl.DisplayNames(["es"], { type: "region" })
+  const display = new Intl.DisplayNames([countryDisplayLocale(locale)], { type: "region" })
   try {
     return display.of(upper) ?? upper
   } catch {
@@ -230,17 +237,19 @@ function getIso2RegionCodes(): string[] {
   )
 }
 
-let countryOptionsCache: SelectOption[] | null = null
+const countryOptionsCache = new Map<string, SelectOption[]>()
 
 /**
- * Países y territorios ISO 3166-1 alpha-2 con nombre en español (sin banderas).
+ * Países y territorios ISO 3166-1 alpha-2 con nombre en el idioma del ambiente (sin banderas).
  * Orden: Norte América, Centro América, América del Sur, Europa, resto (alfabético en cada grupo).
  */
-export function getCountrySelectOptions(): SelectOption[] {
-  if (countryOptionsCache) return countryOptionsCache
+export function getCountrySelectOptions(locale?: string | null): SelectOption[] {
+  const cacheKey = countryDisplayLocale(locale)
+  const cached = countryOptionsCache.get(cacheKey)
+  if (cached) return cached
 
   const codes = getIso2RegionCodes()
-  const display = new Intl.DisplayNames(["es"], { type: "region" })
+  const display = new Intl.DisplayNames([cacheKey], { type: "region" })
   const seen = new Set<string>()
   const rows: Array<{ sortKey: string; label: string; value: string }> = []
 
@@ -252,31 +261,33 @@ export function getCountrySelectOptions(): SelectOption[] {
     } catch {
       name = upper
     }
-    name = resolveCountryDisplayLabel(upper, name)
+    name = resolveCountryDisplayLabel(upper, name, locale)
     if (!name || name === upper || seen.has(name)) continue
     seen.add(name)
     rows.push({ sortKey: upper, value: name, label: name })
   }
 
-  sortOptionsByRegionThenNameEs(rows)
+  sortOptionsByRegionThenName(rows, locale)
 
   const out: SelectOption[] = rows.map((r) => ({ value: r.value, label: r.label }))
 
-  countryOptionsCache = out
+  countryOptionsCache.set(cacheKey, out)
   return out
 }
 
-let countryIso2OptionsCache: SelectOption[] | null = null
+const countryIso2OptionsCache = new Map<string, SelectOption[]>()
 
 /**
  * Misma lista que `getCountrySelectOptions`, pero `value` es ISO 3166-1 alpha-2 (p. ej. `SV`, `MX`) para APIs que exigen código.
  * Sin banderas; mismo orden regional.
  */
-export function getCountryIso2SelectOptions(): SelectOption[] {
-  if (countryIso2OptionsCache) return countryIso2OptionsCache
+export function getCountryIso2SelectOptions(locale?: string | null): SelectOption[] {
+  const cacheKey = countryDisplayLocale(locale)
+  const cached = countryIso2OptionsCache.get(cacheKey)
+  if (cached) return cached
 
   const codes = getIso2RegionCodes()
-  const display = new Intl.DisplayNames(["es"], { type: "region" })
+  const display = new Intl.DisplayNames([cacheKey], { type: "region" })
   const seen = new Set<string>()
   const rows: Array<{ sortKey: string; label: string; value: string }> = []
 
@@ -290,26 +301,29 @@ export function getCountryIso2SelectOptions(): SelectOption[] {
     } catch {
       name = upper
     }
-    name = resolveCountryDisplayLabel(upper, name)
+    name = resolveCountryDisplayLabel(upper, name, locale)
     rows.push({ sortKey: upper, value: upper, label: name })
   }
 
-  sortOptionsByRegionThenNameEs(rows)
+  sortOptionsByRegionThenName(rows, locale)
 
   const out: SelectOption[] = rows.map((r) => ({ value: r.value, label: r.label }))
 
-  countryIso2OptionsCache = out
+  countryIso2OptionsCache.set(cacheKey, out)
   return out
 }
 
 /**
  * Texto para mostrar un `countryCode` ISO alpha-2 devuelto por el API (`null` = sin especificar).
  */
-export function formatCountryCodeLabel(code: string | null | undefined): string {
+export function formatCountryCodeLabel(
+  code: string | null | undefined,
+  locale?: string | null,
+): string {
   if (code == null || String(code).trim() === "") return "—"
   const upper = String(code).trim().toUpperCase()
   if (!/^[A-Z]{2}$/.test(upper)) return upper
-  return resolveCountryDisplayLabel(upper)
+  return resolveCountryDisplayLabel(upper, undefined, locale)
 }
 
 const stripDiacritics = (value: string): string =>

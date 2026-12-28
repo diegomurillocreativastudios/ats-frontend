@@ -22,11 +22,6 @@ import {
 } from "@/lib/api/recruiter-assessments-tracking"
 import { authorizeAssessmentRetry } from "@/lib/api/recruiter-assessment-authorize-retry"
 import { InvitationDeliveryBadge } from "@/components/pruebas/shared/invitation-delivery-badge"
-import { InvitationLanguageSelect } from "@/components/rrhh/assessment-stage/invitation-language-select"
-import {
-  DEFAULT_INVITATION_LANGUAGE,
-  type InvitationLanguage,
-} from "@/lib/pruebas/invitation-delivery"
 
 /**
  * T2848 · sección Pruebas de la ficha del candidato.
@@ -91,8 +86,6 @@ function typeKey(testType: string): "technical" | "psychometric" | "unknown" {
   return "unknown"
 }
 
-const SEND_KINDS: ReadonlySet<ConfirmKind> = new Set<ConfirmKind>(["send", "resend", "resendWithExpiry"])
-const isSendKind = (kind: ConfirmKind) => SEND_KINDS.has(kind)
 
 const rowKey = (applicationId: string, linkId: string) => `${applicationId}:${linkId}`
 
@@ -127,8 +120,6 @@ export function CandidateAssessmentsSection({ candidateId }: { candidateId: stri
   const lastConfirm = useRef<ConfirmState | null>(null)
   if (confirm) lastConfirm.current = confirm
   const [expiryValue, setExpiryValue] = useState("")
-  /** T2850 CA-2: idioma del correo al enviar o reenviar. */
-  const [language, setLanguage] = useState<InvitationLanguage>(DEFAULT_INVITATION_LANGUAGE)
   const [dialogError, setDialogError] = useState<{ message: string; field: boolean } | null>(null)
 
   const load = useCallback(async () => {
@@ -220,7 +211,6 @@ export function CandidateAssessmentsSection({ candidateId }: { candidateId: stri
 
   const openConfirm = (kind: ConfirmKind, applicationId: string, option: AssessmentOption) => {
     setExpiryValue("")
-    setLanguage(DEFAULT_INVITATION_LANGUAGE)
     setDialogError(null)
     setConfirm({ kind, applicationId, option })
   }
@@ -282,7 +272,7 @@ export function CandidateAssessmentsSection({ candidateId }: { candidateId: stri
         applicationId,
         option,
         async () => {
-          await sendStageAssessment(applicationId, option.linkId, expiresAtUtc, language)
+          await sendStageAssessment(applicationId, option.linkId, expiresAtUtc)
           return t("notices.resent")
         },
         (err) => {
@@ -303,7 +293,7 @@ export function CandidateAssessmentsSection({ candidateId }: { candidateId: stri
       case "send":
       case "resend":
         await runRowAction(applicationId, option, async () => {
-          await sendStageAssessment(applicationId, option.linkId, undefined, language)
+          await sendStageAssessment(applicationId, option.linkId)
           return t(kind === "send" ? "notices.sent" : "notices.resent")
         }, onError)
         return
@@ -615,9 +605,6 @@ export function CandidateAssessmentsSection({ candidateId }: { candidateId: stri
         {shown && confirmTexts ? (
           <div className="space-y-3">
             <p className="font-sans text-sm text-foreground">{confirmTexts.body}</p>
-            {isSendKind(shown.kind) ? (
-              <InvitationLanguageSelect id="ca-language" value={language} onChange={setLanguage} />
-            ) : null}
             {shown.kind === "resendWithExpiry" ? (
               <div>
                 <label htmlFor="ca-expiry" className="block font-sans text-sm font-medium text-foreground">

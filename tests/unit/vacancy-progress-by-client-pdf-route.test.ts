@@ -22,6 +22,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "http://localhost",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 vi.mock("@/lib/reportes/fetch-report-for-server", () => ({
   fetchReportForServer: (...args: unknown[]) => fetchReportForServerMock(...args),
   FetchReportForServerError: class FetchReportForServerError extends Error {

@@ -145,6 +145,9 @@ describe("admin portal nav", () => {
         "/portal-admin/administracion/jobs-segundo-plano",
       ),
     ).toBe("backgroundJobs")
+    expect(
+      resolveAdminPortalNavLabelKey("/portal-admin/administracion/idioma"),
+    ).toBe("platformLocale")
     expect(resolveAdminPortalNavLabelKey("/portal-admin/entrevistas/general")).toBe(
       "interviewsCalendar",
     )

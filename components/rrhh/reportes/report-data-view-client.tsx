@@ -13,7 +13,7 @@ import {
   useState,
 } from "react"
 import { AlertCircle, FileDown, Loader2, RefreshCw } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import RrhhReportsShell from "@/components/rrhh/reportes/rrhh-reports-shell"
 import ReportesFiltersPlaceholder, {
   ReportesFilterControl,
@@ -106,10 +106,14 @@ function escapePreviewHtml(value: string): string {
     .replace(/'/g, "&#39;")
 }
 
-function renderSchemaErrorHtml(message: string): string {
-  return `<section class="report-template-error"><h2>Plantilla de reporte inválida</h2><p>${escapePreviewHtml(
+function renderSchemaErrorHtml(
+  message: string,
+  title: string,
+  body: string,
+): string {
+  return `<section class="report-template-error"><h2>${escapePreviewHtml(title)}</h2><p>${escapePreviewHtml(
     message
-  )}</p><p>Revisá el JSON guardado en Administración → Plantillas.</p></section>`
+  )}</p><p>${escapePreviewHtml(body)}</p></section>`
 }
 
 interface ReportPreviewMeta {
@@ -189,6 +193,7 @@ function FilterField({
   vacancies,
   optionsLoading,
 }: FilterFieldProps) {
+  const t = useTranslations("RecruiterPortal.reports.dataView")
   const controlId = `report-filter-${filter.key}`
   const label = filter.label?.trim() || filter.key
 
@@ -209,7 +214,7 @@ function FilterField({
             disabled={disabled || optionsLoading}
             onChange={(e) => onChange(e.target.value)}
           >
-            <option value="">Todos</option>
+            <option value="">{t("all")}</option>
             {companies.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -238,7 +243,7 @@ function FilterField({
             disabled={disabled || optionsLoading}
             onChange={(e) => onChange(e.target.value)}
           >
-            <option value="">Todas</option>
+            <option value="">{t("allFeminine")}</option>
             {vacancies.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.title}
@@ -302,6 +307,7 @@ export function ReportDataViewClient({
   catalogItem,
 }: ReportDataViewClientProps) {
   const t = useTranslations("RecruiterPortal.reports.dataView")
+  const locale = useLocale()
   const tReports = useTranslations("RecruiterPortal.reports")
   const catalogFilters = useMemo(
     () => catalogItem.filters ?? [],
@@ -462,19 +468,19 @@ export function ReportDataViewClient({
   const previewMeta = useMemo<ReportPreviewMeta>(() => {
     const origin = resolveBrowserOrigin()
     return {
-      generatedAt: formatGeneratedAtForPdf(),
+      generatedAt: formatGeneratedAtForPdf(new Date(), locale),
       logoUrl: origin ? `${origin}${APP_LOGO_SVG_SRC}` : "",
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [response])
+  }, [response, locale])
 
   const usesSchemaPipeline = supportsSchemaReportPipeline(catalogItem.reportKey)
 
   const resolvedClientName = useMemo(() => {
     const clientId = String(appliedFilters.clientId ?? appliedFilters.companyId ?? "").trim()
-    if (!clientId) return "Todos"
-    return companies.find((c) => c.id === clientId)?.name?.trim() || "Cliente"
-  }, [appliedFilters, companies])
+    if (!clientId) return t("all")
+    return companies.find((c) => c.id === clientId)?.name?.trim() || t("client")
+  }, [appliedFilters, companies, t])
 
   const previewContext = useMemo<Record<string, unknown> | null>(() => {
     if (!response) return null
@@ -488,6 +494,7 @@ export function ReportDataViewClient({
       clientName: resolvedClientName,
       generatedAt: previewMeta.generatedAt,
       extras: response.extras,
+      locale,
     })
     return {
       ...ctx,
@@ -502,13 +509,14 @@ export function ReportDataViewClient({
     previewMeta,
     resolvedClientName,
     response,
+    locale,
   ])
 
   const parsedSchema = useMemo(() => {
     if (!usesSchemaPipeline) {
       return {
         success: false as const,
-        error: "Este reporte no tiene pipeline de esquema JSON configurado.",
+        error: t("noSchemaPipeline"),
       }
     }
     const content = template?.contentTemplate?.trim() ?? ""
@@ -522,21 +530,28 @@ export function ReportDataViewClient({
     if (!previewContext) return null
     if (!usesSchemaPipeline) {
       return renderSchemaErrorHtml(
-        "Este reporte no tiene pipeline de esquema JSON configurado."
+        t("noSchemaPipeline"),
+        t("invalidTemplateTitle"),
+        t("invalidTemplateBody"),
       )
     }
     if (parsedSchema.success === false) {
-      return renderSchemaErrorHtml(parsedSchema.error)
+      return renderSchemaErrorHtml(
+        parsedSchema.error,
+        t("invalidTemplateTitle"),
+        t("invalidTemplateBody"),
+      )
     }
     return renderReportSchemaToHtml(parsedSchema.data, previewContext)
-  }, [parsedSchema, previewContext, usesSchemaPipeline])
+  }, [parsedSchema, previewContext, t, usesSchemaPipeline])
 
   const previewSrcDoc = useMemo(() => {
     if (!renderedHtml) return null
     return wrapReportPreviewHtml(renderedHtml, {
       screenZoom: REPORT_PRINT_PREVIEW_SCREEN_ZOOM,
+      locale,
     })
-  }, [renderedHtml])
+  }, [renderedHtml, locale])
 
   const handleDownloadPdf = useCallback(async () => {
     setPdfActionError(null)
@@ -593,10 +608,12 @@ export function ReportDataViewClient({
 
   const totalCountLabel =
     response?.totalCount != null
-      ? response.totalCount.toLocaleString("es-MX")
+      ? response.totalCount.toLocaleString(
+          locale.toLowerCase().startsWith("en") ? "en-US" : "es-MX",
+        )
       : "—"
 
-  const emptyMessage = resolveReportEmptyMessage(catalogItem.reportKey)
+  const emptyMessage = resolveReportEmptyMessage(catalogItem.reportKey, locale)
   const exportEndpoint = getReportExportEndpoint(catalogItem.reportKey)
   const exportParams = useMemo(
     () => buildReportExportParams(catalogItem.reportKey, appliedFilters),
@@ -611,14 +628,14 @@ export function ReportDataViewClient({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <section
           className="shrink-0 px-4 pt-6 md:px-8"
-          aria-label="Encabezado del reporte"
+          aria-label={t("headerAria")}
         >
           <PortalPageHeader
             className="shrink-0 gap-3 pb-2 sm:flex-row sm:items-center sm:justify-between"
             title={catalogItem.name}
             description={
               catalogItem.description?.trim() ||
-              "Datos en vivo del reporte. Ajustá filtros y aplicá para recargar."
+              t("liveDataHint")
             }
             actions={
               <div className="flex flex-wrap items-center gap-2">
@@ -675,7 +692,7 @@ export function ReportDataViewClient({
           ) : null}
 
           {hasFilters ? (
-            <section className="shrink-0" aria-label="Filtros del reporte">
+            <section className="shrink-0" aria-label={t("filtersAria")}>
               <ReportesFiltersPlaceholder
                 hintText={tReports("filters.hint")}
                 controlsClassName={filterGridClass}
@@ -785,11 +802,11 @@ export function ReportDataViewClient({
                 className="report-preview-wrapper flex min-h-0 flex-1 flex-col gap-3 overflow-hidden"
               >
                 <h2 className="shrink-0 font-sans text-sm font-semibold text-foreground">
-                  Vista previa
+                  {t("preview")}
                 </h2>
                 <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-border bg-muted/15">
                   <iframe
-                    title="Vista previa del reporte"
+                    title={t("previewTitle")}
                     sandbox="allow-same-origin"
                     srcDoc={previewSrcDoc}
                     className="h-full min-h-0 w-full border-0 bg-background"

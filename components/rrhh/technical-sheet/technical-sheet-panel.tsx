@@ -3,7 +3,7 @@
 import type { ReactNode } from "react"
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { FileDown, Loader2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { TechnicalSheetLoadingState } from "@/components/rrhh/technical-sheet/technical-sheet-loading-state"
 import { getApiErrorMessage } from "@/lib/api-error"
 import {
@@ -93,6 +93,7 @@ export function TechnicalSheetPanel({
   onDisplayCopySaved,
 }: TechnicalSheetPanelProps) {
   const t = useTranslations("RecruiterPortal.technicalSheet")
+  const locale = useLocale()
   const titleId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const previewScrollRef = useRef<HTMLDivElement>(null)
@@ -377,7 +378,7 @@ export function TechnicalSheetPanel({
             companyBrand: previewMeta.companyBrand,
           })
         )
-        setPaginatedSrcDoc(buildPaginatedTechnicalSheetSrcDoc(pages))
+        setPaginatedSrcDoc(buildPaginatedTechnicalSheetSrcDoc(pages, locale))
       } finally {
         iframe.remove()
       }
@@ -391,7 +392,7 @@ export function TechnicalSheetPanel({
       iframe.removeEventListener("load", handleLoad)
       iframe.remove()
     }
-  }, [templateHtml, previewMeta])
+  }, [templateHtml, previewMeta, locale])
 
   useEffect(() => {
     if (!enabled || variant !== "modal" || !panelRef.current) return

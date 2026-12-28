@@ -1,7 +1,7 @@
 "use client"
 
 import { Globe2 } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import {
   ALLOWED_COUNTRIES_TAG_VISIBLE,
   allowedCountryNames,
@@ -23,10 +23,11 @@ export function VacancyAllowedCountriesTag({
   hideIcon = false,
 }: VacancyAllowedCountriesTagProps) {
   const t = useTranslations("PublicOpportunities.allowedCountries")
+  const locale = useLocale()
   const open = isOpenToAllCountries === true
   if (!open && allowedCountryCodes.length === 0) return null
 
-  const names = open ? [] : allowedCountryNames(allowedCountryCodes)
+  const names = open ? [] : allowedCountryNames(allowedCountryCodes, locale)
   const visible = names.slice(0, ALLOWED_COUNTRIES_TAG_VISIBLE).join(", ")
   const extra = names.length - ALLOWED_COUNTRIES_TAG_VISIBLE
   const text = open

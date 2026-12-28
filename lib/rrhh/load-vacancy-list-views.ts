@@ -19,9 +19,9 @@ export interface LoadedVacancySources {
   progressTruncated: boolean
 }
 
-export async function loadVacancyListSources(): Promise<LoadedVacancySources> {
+export async function loadVacancyListSources(locale?: string | null): Promise<LoadedVacancySources> {
   const [listLoad, progressLoad] = await Promise.all([
-    loadUntilCapped((page, pageSize) => loadVacancyListPage(page, pageSize)),
+    loadUntilCapped((page, pageSize) => loadVacancyListPage(page, pageSize, {}, locale)),
     loadUntilCapped((page, pageSize) => loadOpenProgressPage(page, pageSize)),
   ])
   return {
@@ -35,13 +35,13 @@ export async function loadVacancyListSources(): Promise<LoadedVacancySources> {
 }
 
 /** Loads vacancies with presentation deadline overdue (server filter). */
-export async function loadPresentationOverdueVacancies(): Promise<{
+export async function loadPresentationOverdueVacancies(locale?: string | null): Promise<{
   items: VacancyListItem[]
   totalCount: number
   truncated: boolean
 }> {
   const load = await loadUntilCapped((page, pageSize) =>
-    loadVacancyListPage(page, pageSize, { presentationOverdue: true })
+    loadVacancyListPage(page, pageSize, { presentationOverdue: true }, locale)
   )
   return {
     items: load.items,
@@ -72,13 +72,14 @@ async function loadVacancyListPage(
     vacancyTypeId?: string
     presentationOverdue?: boolean
     presentationDueWithinDays?: number
-  } = {}
+  } = {},
+  locale?: string | null,
 ): Promise<PagedBatch<VacancyListItem>> {
   const result = await listRecruiterVacanciesPage({ page, pageSize, ...filters })
   const offset = (page - 1) * pageSize
   return {
     items: result.items.map((item, index) =>
-      mapVacancyFromApi(item as Record<string, unknown>, offset + index)
+      mapVacancyFromApi(item as Record<string, unknown>, offset + index, locale)
     ),
     totalCount: result.totalCount,
     hasNextPage: result.hasNextPage,

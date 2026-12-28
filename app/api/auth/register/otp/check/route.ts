@@ -3,10 +3,8 @@ import {
   isValidRegisterEmail,
   isValidRegisterOtpCode,
   normalizeRegisterEmail,
-  REGISTER_OTP_CHECK_OK_MESSAGE,
-  REGISTER_OTP_GENERIC_ERROR,
-  REGISTER_OTP_INVALID_CODE_MESSAGE,
 } from "@/lib/auth/register-otp"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { publicApiErrorBody } from "@/lib/security/public-api-error"
 import {
   applyPrivateNoStore,
@@ -16,6 +14,7 @@ import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json().catch(() => ({}))
     const payload = body as Record<string, unknown>
@@ -24,7 +23,7 @@ export async function POST(request: NextRequest) {
 
     if (!email || !isValidRegisterEmail(email) || !isValidRegisterOtpCode(code)) {
       return jsonWithPrivateNoStore(
-        { message: REGISTER_OTP_GENERIC_ERROR },
+        { message: authMessage("otpGenericError", locale) },
         { status: 400 },
       )
     }
@@ -33,8 +32,7 @@ export async function POST(request: NextRequest) {
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
         {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL o API_URL (backend en red accesible desde Next.js).",
+          message: authMessage("serviceNotConfigured", locale),
         },
         { status: 503 },
       )
@@ -57,7 +55,7 @@ export async function POST(request: NextRequest) {
       if (res.status === 401) {
         return applyPrivateNoStore(
           NextResponse.json(
-            { message: REGISTER_OTP_INVALID_CODE_MESSAGE },
+            { message: authMessage("otpInvalidCode", locale) },
             { status: 401, headers },
           ),
         )
@@ -65,17 +63,17 @@ export async function POST(request: NextRequest) {
 
       return applyPrivateNoStore(
         NextResponse.json(
-          publicApiErrorBody(res.status, data, REGISTER_OTP_GENERIC_ERROR),
+          publicApiErrorBody(res.status, data, authMessage("otpGenericError", locale)),
           { status: res.status, headers },
         ),
       )
     }
 
-    return jsonWithPrivateNoStore({ message: REGISTER_OTP_CHECK_OK_MESSAGE })
+    return jsonWithPrivateNoStore({ message: authMessage("otpCheckOk", locale) })
   } catch (err: unknown) {
     logServerError("register-otp-check", err)
     return jsonWithPrivateNoStore(
-      { message: REGISTER_OTP_GENERIC_ERROR },
+      { message: authMessage("otpGenericError", locale) },
       { status: 500 },
     )
   }

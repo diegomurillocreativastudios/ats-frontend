@@ -22,6 +22,8 @@ export const REPORT_PRINT_PREVIEW_SCREEN_ZOOM = 10 / 9
 export interface WrapReportPreviewHtmlOptions {
   /** Applied only inside `@media screen` (iframe preview), not for PDF capture. */
   screenZoom?: number
+  /** Environment locale for the document `lang` attribute. Defaults to `es`. */
+  locale?: string | null
 }
 
 function buildPreviewStyles(options?: WrapReportPreviewHtmlOptions): string {
@@ -48,5 +50,6 @@ export function wrapReportPreviewHtml(
   if (/^<!DOCTYPE/i.test(sanitized) || /<html[\s>]/i.test(sanitized)) {
     return sanitized
   }
-  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>${styles}</style></head><body><main class="report-preview-doc">${sanitized}</main></body></html>`
+  const lang = options?.locale?.toLowerCase().startsWith("en") ? "en" : "es"
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><style>${styles}</style></head><body><main class="report-preview-doc">${sanitized}</main></body></html>`
 }

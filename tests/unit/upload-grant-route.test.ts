@@ -8,6 +8,10 @@ vi.mock("next/headers", () => ({
   })),
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { POST } from "@/app/api/auth/upload-grant/route"
 
 describe("POST /api/auth/upload-grant", () => {

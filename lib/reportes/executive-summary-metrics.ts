@@ -27,7 +27,11 @@ export function pickExecutiveTopSource(s: ReportsRecruiterSummary): string | nul
   return hit != null ? String(hit).trim() : null
 }
 
-export function buildExecutiveInsights(s: ReportsRecruiterSummary): string[] {
+export function buildExecutiveInsights(
+  s: ReportsRecruiterSummary,
+  locale?: string | null,
+): string[] {
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const totalVac = pickExecutiveNumber(s, "totalVacancies")
   const openVac = pickExecutiveNumber(s, "openVacancies")
   const closedVac = pickExecutiveNumber(s, "closedVacancies")
@@ -39,25 +43,39 @@ export function buildExecutiveInsights(s: ReportsRecruiterSummary): string[] {
   const items: string[] = []
 
   if (totalVac > 0 && openVac === totalVac) {
-    items.push("Todas las vacantes registradas se encuentran abiertas.")
+    items.push(
+      english
+        ? "All registered vacancies are open."
+        : "Todas las vacantes registradas se encuentran abiertas.",
+    )
   }
 
   if (match != null && !Number.isNaN(match) && match >= 75) {
     items.push(
-      `El match preliminar promedio es alto: ${formatExecutivePercent(match).replace("—", "")}.`
+      english
+        ? `The average preliminary match is high: ${formatExecutivePercent(match).replace("—", "")}.`
+        : `El match preliminar promedio es alto: ${formatExecutivePercent(match).replace("—", "")}.`
     )
   }
 
   if (inInt === 0 && hired === 0) {
     items.push(
       totalCand > 0
-        ? "Aún no hay candidatos en entrevista ni contratados."
-        : "No hay candidatos registrados en el periodo seleccionado."
+        ? english
+          ? "There are no candidates in interview or hired yet."
+          : "Aún no hay candidatos en entrevista ni contratados."
+        : english
+          ? "There are no candidates registered in the selected period."
+          : "No hay candidatos registrados en el periodo seleccionado."
     )
   }
 
   if (items.length < 3 && totalVac > 0 && closedVac === totalVac && openVac === 0) {
-    items.push("Todas las vacantes del periodo están cerradas.")
+    items.push(
+      english
+        ? "All vacancies in the period are closed."
+        : "Todas las vacantes del periodo están cerradas.",
+    )
   }
 
   if (
@@ -68,7 +86,9 @@ export function buildExecutiveInsights(s: ReportsRecruiterSummary): string[] {
     s.averageVacancyProgressPercent < 35
   ) {
     items.push(
-      "El avance promedio de las vacantes es bajo; conviene revisar embudos y seguimiento."
+      english
+        ? "Average vacancy progress is low; review funnels and follow-up."
+        : "El avance promedio de las vacantes es bajo; conviene revisar embudos y seguimiento."
     )
   }
 
@@ -81,26 +101,48 @@ export function buildExecutiveInsights(s: ReportsRecruiterSummary): string[] {
     const rate = s.technicalEvaluationPassRate ?? s.technicalEvaluationApprovalRate
     if (typeof rate === "number" && !Number.isNaN(rate)) {
       items.push(
-        `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s); tasa de aprobación aproximada ${formatExecutivePercent(rate)}.`
+        english
+          ? `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s); approximate pass rate ${formatExecutivePercent(rate)}.`
+          : `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s); tasa de aprobación aproximada ${formatExecutivePercent(rate)}.`
       )
     } else {
       items.push(
-        `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s) en el periodo.`
+        english
+          ? `There are ${formatExecutiveInt(techDone)} completed technical evaluation(s) in the period.`
+          : `Hay ${formatExecutiveInt(techDone)} evaluación(es) técnica(s) completada(s) en el periodo.`
       )
     }
   }
 
   if (items.length < 3 && totalVac > 0 && closedVac > 0 && openVac < totalVac) {
     items.push(
-      `${formatExecutiveInt(closedVac)} vacante(s) cerrada(s) y ${formatExecutiveInt(openVac)} abierta(s) en el periodo.`
+      english
+        ? `${formatExecutiveInt(closedVac)} closed vacancy(ies) and ${formatExecutiveInt(openVac)} open in the period.`
+        : `${formatExecutiveInt(closedVac)} vacante(s) cerrada(s) y ${formatExecutiveInt(openVac)} abierta(s) en el periodo.`
     )
   }
 
   const filler: string[] = []
-  if (totalVac > 0) filler.push(`Se registraron ${formatExecutiveInt(totalVac)} vacante(s) en el periodo.`)
-  if (totalCand > 0) filler.push(`Hay ${formatExecutiveInt(totalCand)} candidato(s) considerados en el periodo.`)
+  if (totalVac > 0) {
+    filler.push(
+      english
+        ? `${formatExecutiveInt(totalVac)} vacancy(ies) were registered in the period.`
+        : `Se registraron ${formatExecutiveInt(totalVac)} vacante(s) en el periodo.`,
+    )
+  }
+  if (totalCand > 0) {
+    filler.push(
+      english
+        ? `There are ${formatExecutiveInt(totalCand)} candidate(s) considered in the period.`
+        : `Hay ${formatExecutiveInt(totalCand)} candidato(s) considerados en el periodo.`,
+    )
+  }
   if (totalClients > 0) {
-    filler.push(`${formatExecutiveInt(totalClients)} cliente(s) con actividad en los filtros actuales.`)
+    filler.push(
+      english
+        ? `${formatExecutiveInt(totalClients)} client(s) with activity in the current filters.`
+        : `${formatExecutiveInt(totalClients)} cliente(s) con actividad en los filtros actuales.`,
+    )
   }
   for (const line of filler) {
     if (items.length >= 3) break
@@ -117,10 +159,16 @@ export function formatIsoDateForPdf(iso: string | null | undefined): string {
   return String(iso)
 }
 
-export function formatGeneratedAtForPdf(date: Date = new Date()): string {
+export function formatGeneratedAtForPdf(
+  date: Date = new Date(),
+  locale?: string | null,
+): string {
   const day = String(date.getDate()).padStart(2, "0")
   const month = String(date.getMonth() + 1).padStart(2, "0")
   const year = date.getFullYear()
+  if (locale?.toLowerCase().startsWith("en")) {
+    return `${month}/${day}/${year}`
+  }
   return `${day}/${month}/${year}`
 }
 

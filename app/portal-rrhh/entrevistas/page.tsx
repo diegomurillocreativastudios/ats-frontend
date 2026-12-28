@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Briefcase, Calendar, Loader2, MapPin, Users } from "lucide-react"
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell"
 import PortalPageHeader from "@/components/ui/PortalPageHeader"
@@ -45,11 +45,12 @@ const mapStatusKey = (item: Record<string, unknown>) => {
   return "activa" as const
 }
 
-const formatCreatedAtLabel = (iso: unknown): string | null => {
+const formatCreatedAtLabel = (iso: unknown, locale?: string | null): string | null => {
   if (iso == null || typeof iso !== "string") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(d)
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 
 const STATUS_LABELS = {
@@ -78,6 +79,7 @@ const STATUS_LABELS = {
 export default function EntrevistasHubPage() {
   const t = useTranslations("RecruiterPortal.interviews")
   const tVacancy = useTranslations("RecruiterPortal.vacancies")
+  const locale = useLocale()
   const [vacancies, setVacancies] = useState<VacancyRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -114,11 +116,12 @@ export default function EntrevistasHubPage() {
         return {
           id,
           title,
-          countryLabel: formatCountryCodeLabel(countryCode),
+          countryLabel: formatCountryCodeLabel(countryCode, locale),
           statusKey: mapStatusKey(record),
           candidatesAmount,
           createdAtLabel: formatCreatedAtLabel(
-            record.createdAt ?? record.created_at
+            record.createdAt ?? record.created_at,
+            locale,
           ),
         }
       })
@@ -131,7 +134,7 @@ export default function EntrevistasHubPage() {
     } finally {
       setLoading(false)
     }
-  }, [t, page, pageSize])
+  }, [t, page, pageSize, locale])
 
   useEffect(() => {
     load()

@@ -110,15 +110,17 @@ export interface ConversionToneMeta {
 
 export function getConversionTone(
   conversionPercent: number | null | undefined,
-  hiresCount?: number | null
+  hiresCount?: number | null,
+  locale?: string | null,
 ): ConversionToneMeta {
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const h = safeNum(hiresCount)
   const p = conversionPercent == null || Number.isNaN(Number(conversionPercent)) ? 0 : Number(conversionPercent)
 
   if (h <= 0) {
     return {
       tone: "none",
-      badgeLabel: "Sin contrataciones",
+      badgeLabel: english ? "No hires" : "Sin contrataciones",
       badgeClassName: "border-border bg-muted/60 text-muted-foreground",
     }
   }
@@ -126,7 +128,7 @@ export function getConversionTone(
   if (p <= 0) {
     return {
       tone: "low",
-      badgeLabel: "Conversión baja",
+      badgeLabel: english ? "Low conversion" : "Conversión baja",
       badgeClassName:
         "border-amber-300/80 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100",
     }
@@ -134,7 +136,7 @@ export function getConversionTone(
   if (p <= 30) {
     return {
       tone: "low",
-      badgeLabel: "Conversión baja",
+      badgeLabel: english ? "Low conversion" : "Conversión baja",
       badgeClassName:
         "border-amber-300/80 bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100",
     }
@@ -142,13 +144,13 @@ export function getConversionTone(
   if (p <= 60) {
     return {
       tone: "medium",
-      badgeLabel: "Conversión media",
+      badgeLabel: english ? "Medium conversion" : "Conversión media",
       badgeClassName: "border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100",
     }
   }
   return {
     tone: "high",
-    badgeLabel: "Conversión alta",
+    badgeLabel: english ? "High conversion" : "Conversión alta",
     badgeClassName: "border-emerald-300/80 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100",
   }
 }
@@ -183,19 +185,21 @@ export function formatPercent(value: number | null | undefined, fractionDigits =
   return `${Number(value).toFixed(fractionDigits)}%`
 }
 
-export function formatNumber(value: number | null | undefined): string {
+export function formatNumber(value: number | null | undefined, locale?: string | null): string {
   if (value == null || Number.isNaN(Number(value))) return "—"
-  return new Intl.NumberFormat("es", { maximumFractionDigits: 0 }).format(Number(value))
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  return new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(Number(value))
 }
 
 export function normalizeSourceLabel(
   sourceLabel: string | null | undefined,
-  sourceKey: string | null | undefined
+  sourceKey: string | null | undefined,
+  locale?: string | null,
 ): string {
   return formatRecruitmentSourceLabel({
     sourceLabel: sourceLabel ?? undefined,
     sourceKey: sourceKey ?? undefined,
-  })
+  }, locale)
 }
 
 export interface PipelineStageModel {
@@ -204,12 +208,16 @@ export interface PipelineStageModel {
   value: number
 }
 
-export function getPipelineStages(row: RecruitmentSourceRow): PipelineStageModel[] {
+export function getPipelineStages(
+  row: RecruitmentSourceRow,
+  locale?: string | null,
+): PipelineStageModel[] {
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   return [
-    { key: "pre", label: "Preseleccionados", value: safeNum(row.preselectedCount) },
-    { key: "int", label: "Entrevistados", value: safeNum(row.interviewedCount) },
-    { key: "fin", label: "Finalistas", value: safeNum(row.finalistsCount) },
-    { key: "hir", label: "Contratados", value: safeNum(row.hiresCount) },
+    { key: "pre", label: english ? "Preselected" : "Preseleccionados", value: safeNum(row.preselectedCount) },
+    { key: "int", label: english ? "Interviewed" : "Entrevistados", value: safeNum(row.interviewedCount) },
+    { key: "fin", label: english ? "Finalists" : "Finalistas", value: safeNum(row.finalistsCount) },
+    { key: "hir", label: english ? "Hired" : "Contratados", value: safeNum(row.hiresCount) },
   ]
 }
 
@@ -234,12 +242,15 @@ export function getFeaturedSources(
   return copy.slice(0, limit)
 }
 
-export function featuredSourceMessage(row: RecruitmentSourceRow): string {
+export function featuredSourceMessage(row: RecruitmentSourceRow, locale?: string | null): string {
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   const c = safeNum(row.candidatesCount)
   const h = safeNum(row.hiresCount)
-  if (c <= 0) return "Sin actividad en el periodo."
-  if (h > 0) return "Canal con resultados positivos."
-  return "Canal con actividad, pendiente de conversión."
+  if (c <= 0) return english ? "No activity in this period." : "Sin actividad en el periodo."
+  if (h > 0) return english ? "Channel with positive results." : "Canal con resultados positivos."
+  return english
+    ? "Channel with activity, pending conversion."
+    : "Canal con actividad, pendiente de conversión."
 }
 
 export function allConversionsZero(rows: readonly RecruitmentSourceRow[]): boolean {

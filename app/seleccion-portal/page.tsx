@@ -11,7 +11,6 @@ import {
   resolveSolePortalHref,
   type PortalKey,
 } from "@/lib/portal-access"
-import LanguageSwitcher from "@/components/language-switcher"
 import ProductBrand from "@/components/branding/ProductBrand"
 import PortalSelectionGallery, {
   type PortalSelectionItem,
@@ -144,9 +143,6 @@ export default async function SeleccionPortalPage() {
         <div className="ambient-orb ambient-orb--green left-[-120px] top-[-60px] h-[440px] w-[440px]" />
         <div className="ambient-orb ambient-orb--violet right-[-140px] top-[10%] h-[460px] w-[460px]" />
         <div className="ambient-orb ambient-orb--blue bottom-[-160px] left-1/3 h-[420px] w-[420px]" />
-      </div>
-      <div className="absolute right-3 top-3 z-50 md:right-4 md:top-4">
-        <LanguageSwitcher />
       </div>
       <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-3 py-3 md:px-6 md:py-4">
         <header className="shrink-0 text-center">

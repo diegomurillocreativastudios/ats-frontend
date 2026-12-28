@@ -1,11 +1,9 @@
 import { NextResponse } from "next/server"
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { resolvePublicApiOrigin } from "@/lib/public-api-origin"
 import { applyPrivateNoStore } from "@/lib/security/cache-headers"
-
-const MISSING_PUBLIC_API_URL_MESSAGE =
-  "No se puede enviar este archivo porque la URL pública del API no está configurada."
 
 /**
  * Tells the browser whether a large multipart body can skip the BFF.
@@ -14,6 +12,7 @@ const MISSING_PUBLIC_API_URL_MESSAGE =
  * access token. Other hosts keep the token HttpOnly and upload through the BFF.
  */
 export async function POST() {
+  const locale = await resolveAuthLocale()
   if (process.env.VERCEL !== "1") {
     return applyPrivateNoStore(NextResponse.json({ direct: false }))
   }
@@ -22,7 +21,7 @@ export async function POST() {
   if (!apiBaseUrl) {
     return applyPrivateNoStore(
       NextResponse.json(
-        { message: MISSING_PUBLIC_API_URL_MESSAGE },
+        { message: authMessage("uploadGrantMissingUrl", locale) },
         { status: 500 }
       )
     )

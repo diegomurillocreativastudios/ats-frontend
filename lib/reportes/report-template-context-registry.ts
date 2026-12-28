@@ -103,6 +103,7 @@ export interface BuildReportTemplateContextInput {
    * leerlos para hidratar KPIs precomputados.
    */
   extras?: Record<string, unknown> | null
+  locale?: string | null
 }
 
 function resolvePeriod(appliedFilters: Record<string, string>) {
@@ -127,10 +128,11 @@ function formatColumnValue(
 
 function buildRegistryTableRows(
   reportKey: string,
-  rows: ReportRuntimeRow[]
+  rows: ReportRuntimeRow[],
+  locale?: string | null,
 ): Array<Record<string, string>> {
   const sample = rows[0]
-  const columns = resolveReportColumns(reportKey, sample)
+  const columns = resolveReportColumns(reportKey, sample, locale)
   return rows.map((row) => {
     const out: Record<string, string> = {}
     for (const col of columns) {
@@ -144,7 +146,7 @@ function buildBaseContext(
   input: BuildReportTemplateContextInput
 ): Record<string, unknown> {
   const period = resolvePeriod(input.appliedFilters)
-  const tableRows = buildRegistryTableRows(input.reportKey, input.rows)
+  const tableRows = buildRegistryTableRows(input.reportKey, input.rows, input.locale)
 
   return {
     report: {
@@ -203,7 +205,7 @@ function buildCandidateStatusContext(
       stageName: candidateStageLabel(r),
       daysInStage: days || EM_DASH,
       status: r.pipelineStatus ?? r.applicationStatus ?? EM_DASH,
-      lastMovedAt: formatReportDate(r.lastMovedAt),
+      lastMovedAt: formatReportDate(r.lastMovedAt, input.locale),
       responsible: r.ownerName ?? r.recruiterName ?? EM_DASH,
     }
   })
@@ -241,18 +243,19 @@ function buildTechnicalEvaluationsContext(
       outcome: technicalOutcomeLabel(r),
       difficulty: r.difficultyLevel ?? EM_DASH,
       aiRecommendation: r.aiRecommendation ?? EM_DASH,
-      sentAt: formatReportDate(r.sentAt),
-      completedAt: formatReportDate(r.completedAt ?? r.evaluatedAt),
+      sentAt: formatReportDate(r.sentAt, input.locale),
+      completedAt: formatReportDate(r.completedAt ?? r.evaluatedAt, input.locale),
       evaluatorName: r.evaluatorName ?? EM_DASH,
       bucket: technicalEvaluationBucket(r),
     }
   })
 
+  const english = Boolean(input.locale?.toLowerCase().startsWith("en"))
   const distribution = [
-    { label: "Aprobadas", value: formatExecutiveInt(kpis.approved) },
-    { label: "En revisión", value: formatExecutiveInt(kpis.review) },
-    { label: "Reprobadas", value: formatExecutiveInt(kpis.failed) },
-    { label: "Pendientes", value: formatExecutiveInt(kpis.pending) },
+    { label: english ? "Approved" : "Aprobadas", value: formatExecutiveInt(kpis.approved) },
+    { label: english ? "In review" : "En revisión", value: formatExecutiveInt(kpis.review) },
+    { label: english ? "Failed" : "Reprobadas", value: formatExecutiveInt(kpis.failed) },
+    { label: english ? "Pending" : "Pendientes", value: formatExecutiveInt(kpis.pending) },
   ]
 
   return {
@@ -280,7 +283,8 @@ function buildRecruitmentSourcesContext(
   const detailRows = rows.map((r) => ({
     sourceLabel: normalizeSourceLabel(
       r.sourceLabel,
-      r.sourceKey ?? r.applicationSource
+      r.sourceKey ?? r.applicationSource,
+      input.locale,
     ),
     vacancyTitle: r.vacancyTitle ?? EM_DASH,
     clientName: displayCompanyOrClientLabel(r.clientName, undefined),
@@ -294,12 +298,13 @@ function buildRecruitmentSourcesContext(
     ),
   }))
 
+  const englishFunnel = Boolean(input.locale?.toLowerCase().startsWith("en"))
   const funnel = [
-    { label: "Candidatos", value: getSourceTotalCandidates(rows) },
-    { label: "Preseleccionados", value: getSourceTotalPreselected(rows) },
-    { label: "Entrevistados", value: getSourceTotalInterviewed(rows) },
-    { label: "Finalistas", value: getSourceTotalFinalists(rows) },
-    { label: "Contratados", value: getSourceTotalHires(rows) },
+    { label: englishFunnel ? "Candidates" : "Candidatos", value: getSourceTotalCandidates(rows) },
+    { label: englishFunnel ? "Preselected" : "Preseleccionados", value: getSourceTotalPreselected(rows) },
+    { label: englishFunnel ? "Interviewed" : "Entrevistados", value: getSourceTotalInterviewed(rows) },
+    { label: englishFunnel ? "Finalists" : "Finalistas", value: getSourceTotalFinalists(rows) },
+    { label: englishFunnel ? "Hired" : "Contratados", value: getSourceTotalHires(rows) },
   ].map((s) => ({
     label: s.label,
     value: formatExecutiveInt(s.value),
@@ -314,7 +319,8 @@ function buildRecruitmentSourcesContext(
     bestSourceLabel: best
       ? normalizeSourceLabel(
           best.row.sourceLabel,
-          best.row.sourceKey ?? best.row.applicationSource
+          best.row.sourceKey ?? best.row.applicationSource,
+          input.locale,
         )
       : EM_DASH,
     funnelStages: funnel,
@@ -330,8 +336,8 @@ function buildPreliminaryMatchContext(
   const rows = input.rows as PreliminaryMatchScoreRow[]
   const avg = calculateAverageScore(rows)
   const levels = groupByMatchLevel(rows)
-  const vacancyAvg = groupByVacancyAverage(rows)
-  const lastFmt = latestAnalysisFormatted(rows)
+  const vacancyAvg = groupByVacancyAverage(rows, input.locale)
+  const lastFmt = latestAnalysisFormatted(rows, input.locale)
 
   const detailRows = rows.map((r) => {
     const score = preliminaryMatchScoreValue(r)
@@ -345,7 +351,7 @@ function buildPreliminaryMatchContext(
       matchLevel: lvl,
       status: (r.analysisStatus ?? r.status ?? EM_DASH).trim() || EM_DASH,
       stageName: stageDisplayLabel(r),
-      analyzedAt: formatReportDate(rowAnalysisIso(r)),
+      analyzedAt: formatReportDate(rowAnalysisIso(r), input.locale),
     }
   })
 
@@ -463,8 +469,8 @@ function buildTimeToHireKpiContext(
     clientName: r.clientName ?? EM_DASH,
     vacancyTitle: r.vacancyTitle ?? EM_DASH,
     vacancyStatus: r.vacancyStatus ?? EM_DASH,
-    openedAt: formatReportDate(r.openedAt),
-    firstHireAt: formatReportDate(r.firstHireAt),
+    openedAt: formatReportDate(r.openedAt, input.locale),
+    firstHireAt: formatReportDate(r.firstHireAt, input.locale),
     isFilled: formatBoolValue(r.isFilled ?? null),
     timeToFillDays: formatDaysValue(r.timeToFillDays),
     timeToHireDays: formatDaysValue(r.timeToHireDays),
@@ -523,6 +529,7 @@ function buildSalaryExpectationsContext(
     totalCount: input.totalCount,
     summary,
     currency,
+    locale: input.locale,
   })
   return { ...base, ...specific }
 }
@@ -539,6 +546,7 @@ function buildVacancyProgressContext(
     periodStart: period.periodStart,
     periodEnd: period.periodEnd,
     clientName: input.clientName,
+    locale: input.locale,
   })
   return {
     ...buildBaseContext(input),

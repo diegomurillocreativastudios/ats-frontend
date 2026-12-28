@@ -1,5 +1,6 @@
 import { cookies } from "next/headers"
 import { AUTH_COOKIES } from "@/lib/auth"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { fetchBackendSessionUser } from "@/lib/fetch-backend-session-user"
 import { jsonWithPrivateNoStore } from "@/lib/security/cache-headers"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
@@ -10,16 +11,17 @@ import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
  * Nunca lee ni reutiliza la cookie `ats_user`.
  */
 export async function GET() {
+  const locale = await resolveAuthLocale()
   const cookieStore = await cookies()
   const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      { message: "Servicio no disponible" },
+      { message: authMessage("serviceUnavailable", locale) },
       { status: 503 }
     )
   }
@@ -31,11 +33,11 @@ export async function GET() {
   }
 
   if (result.status === "unauthenticated") {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   return jsonWithPrivateNoStore(
-    { message: "Servicio no disponible" },
+    { message: authMessage("serviceUnavailable", locale) },
     { status: 503 }
   )
 }

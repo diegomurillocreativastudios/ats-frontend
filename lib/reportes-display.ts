@@ -1,48 +1,69 @@
-const VACANCY_STATUS_LABELS: Record<string, string> = {
-  open: "Abierta",
-  closed: "Cerrada",
-  draft: "Borrador",
-  paused: "Pausada",
+import { dateLocaleTag, isEnglishLocale } from "@/lib/platform-locale-format"
+
+const VACANCY_STATUS_LABELS: Record<string, { es: string; en: string }> = {
+  open: { es: "Abierta", en: "Open" },
+  closed: { es: "Cerrada", en: "Closed" },
+  draft: { es: "Borrador", en: "Draft" },
+  paused: { es: "Pausada", en: "Paused" },
 }
 
-const SOURCE_LABELS: Record<string, string> = {
-  recruiter: "Reclutador",
-  personal: "Personal",
-  linkedin: "LinkedIn",
-  referral: "Referido",
-  referido: "Referido",
-  jobboard: "Bolsa de empleo",
-  website: "Página web",
-  web: "Página web",
-  internal: "Base interna",
-  interna: "Base interna",
-  social: "Redes sociales",
-  agency: "Agencia externa",
-  manual: "Carga manual",
-  other: "Otra",
+const SOURCE_LABELS: Record<string, { es: string; en: string }> = {
+  recruiter: { es: "Reclutador", en: "Recruiter" },
+  personal: { es: "Personal", en: "Personal" },
+  linkedin: { es: "LinkedIn", en: "LinkedIn" },
+  referral: { es: "Referido", en: "Referral" },
+  referido: { es: "Referido", en: "Referral" },
+  jobboard: { es: "Bolsa de empleo", en: "Job board" },
+  website: { es: "Página web", en: "Website" },
+  web: { es: "Página web", en: "Website" },
+  internal: { es: "Base interna", en: "Internal" },
+  interna: { es: "Base interna", en: "Internal" },
+  social: { es: "Redes sociales", en: "Social media" },
+  agency: { es: "Agencia externa", en: "External agency" },
+  manual: { es: "Carga manual", en: "Manual upload" },
+  other: { es: "Otra", en: "Other" },
 }
 
-export function formatReportDate(value: string | null | undefined): string {
+function pickLabel(
+  labels: { es: string; en: string },
+  locale?: string | null,
+): string {
+  return isEnglishLocale(locale) ? labels.en : labels.es
+}
+
+export function formatReportDate(
+  value: string | null | undefined,
+  locale?: string | null,
+): string {
   if (value == null || String(value).trim() === "") return "—"
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  return new Intl.DateTimeFormat("es", {
+  return new Intl.DateTimeFormat(dateLocaleTag(locale, "es"), {
     dateStyle: "short",
     timeStyle: "short",
   }).format(d)
 }
 
-export function formatReportDateOnly(value: string | null | undefined): string {
+export function formatReportDateOnly(
+  value: string | null | undefined,
+  locale?: string | null,
+): string {
   if (value == null || String(value).trim() === "") return "—"
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  return new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(d)
+  return new Intl.DateTimeFormat(dateLocaleTag(locale, "es"), {
+    dateStyle: "medium",
+  }).format(d)
 }
 
-export function formatVacancyStatusSlug(slug: string | null | undefined): string {
+export function formatVacancyStatusSlug(
+  slug: string | null | undefined,
+  locale?: string | null,
+): string {
   if (slug == null || String(slug).trim() === "") return "—"
   const key = String(slug).toLowerCase().trim()
-  return VACANCY_STATUS_LABELS[key] ?? slug
+  const labels = VACANCY_STATUS_LABELS[key]
+  return labels ? pickLabel(labels, locale) : slug
 }
 
 export function formatPercent(value: number | null | undefined): string {
@@ -51,14 +72,15 @@ export function formatPercent(value: number | null | undefined): string {
 }
 
 export function formatRecruitmentSourceLabel(
-  row: { sourceKey?: string; applicationSource?: string; sourceLabel?: string; label?: string }
+  row: { sourceKey?: string; applicationSource?: string; sourceLabel?: string; label?: string },
+  locale?: string | null,
 ): string {
   const explicit = row.sourceLabel ?? row.label
   if (explicit != null && String(explicit).trim() !== "") return String(explicit).trim()
   const key = String(row.sourceKey ?? row.applicationSource ?? "")
     .toLowerCase()
     .trim()
-  if (key && SOURCE_LABELS[key]) return SOURCE_LABELS[key]
+  if (key && SOURCE_LABELS[key]) return pickLabel(SOURCE_LABELS[key], locale)
   return key ? key : "—"
 }
 

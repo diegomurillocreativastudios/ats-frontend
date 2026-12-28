@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Grid3x3, User } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { ApplicanTreeLogo } from "@/components/branding/ApplicanTreeLogo"
-import LanguageSwitcher from "@/components/language-switcher"
 import { useCurrentUser } from "@/hooks/useCurrentUser"
 import { PORTAL_HOME_HREF } from "@/lib/portal-access"
 import { publicOpportunitiesTheme as theme } from "@/lib/public-opportunities-theme"
@@ -41,7 +40,6 @@ export function PublicOpportunitiesNavbar({
         </Link>
 
         <div className="relative flex items-center gap-2 sm:gap-3">
-          <LanguageSwitcher triggerClassName={theme.navAction} />
           {showCandidatePortal ? (
             <Link
               href={PORTAL_HOME_HREF.candidate}

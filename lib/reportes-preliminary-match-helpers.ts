@@ -64,7 +64,10 @@ export function normalizeMatchLevel(
   return "Unknown"
 }
 
-export function getMatchLevelTone(level: string | null | undefined): LevelTone {
+export function getMatchLevelTone(
+  level: string | null | undefined,
+  locale?: string | null,
+): LevelTone {
   const t = (level ?? "").trim().toLowerCase()
   if (t === "high") {
     return {
@@ -88,7 +91,7 @@ export function getMatchLevelTone(level: string | null | undefined): LevelTone {
   }
   return {
     badgeClass: "border border-zinc-200 bg-zinc-50 text-zinc-700",
-    label: "Sin nivel",
+    label: locale?.toLowerCase().startsWith("en") ? "No level" : "Sin nivel",
   }
 }
 
@@ -139,15 +142,17 @@ export interface FormattedDateTime {
 }
 
 export function formatDateTime(
-  iso: string | null | undefined
+  iso: string | null | undefined,
+  locale?: string | null,
 ): FormattedDateTime | null {
   if (iso == null || String(iso).trim() === "") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  const dateLine = new Intl.DateTimeFormat("es", {
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const dateLine = new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
   }).format(d)
-  const timeLine = new Intl.DateTimeFormat("es", {
+  const timeLine = new Intl.DateTimeFormat(tag, {
     timeStyle: "short",
   }).format(d)
   return { dateLine, timeLine }
@@ -203,11 +208,13 @@ export interface VacancyAverageRow {
 }
 
 export function groupByVacancyAverage(
-  rows: readonly PreliminaryMatchScoreRow[]
+  rows: readonly PreliminaryMatchScoreRow[],
+  locale?: string | null,
 ): VacancyAverageRow[] {
+  const fallback = locale?.toLowerCase().startsWith("en") ? "Untitled" : "Sin título"
   const map = new Map<string, { sum: number; count: number }>()
   for (const r of rows) {
-    const title = (r.vacancyTitle ?? "Sin título").trim() || "Sin título"
+    const title = (r.vacancyTitle ?? fallback).trim() || fallback
     const v = preliminaryMatchScoreValue(r)
     if (v == null) continue
     const cur = map.get(title) ?? { sum: 0, count: 0 }
@@ -262,7 +269,8 @@ export function bestScoringRow(
 }
 
 export function latestAnalysisFormatted(
-  rows: readonly PreliminaryMatchScoreRow[]
+  rows: readonly PreliminaryMatchScoreRow[],
+  locale?: string | null,
 ): FormattedDateTime | null {
   let bestTs = -Infinity
   let bestIso: string | null = null
@@ -276,7 +284,7 @@ export function latestAnalysisFormatted(
     }
   }
   if (bestIso == null) return null
-  return formatDateTime(bestIso)
+  return formatDateTime(bestIso, locale)
 }
 
 export function countMatchLevelEquals(

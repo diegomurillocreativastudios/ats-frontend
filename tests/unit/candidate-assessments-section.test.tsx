@@ -179,7 +179,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.send.confirm }))
 
     await waitFor(() =>
-      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "es"),
+      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1"),
     )
     await waitFor(() =>
       expect(within(screen.getByRole("listitem", { name: "Lógica" })).getByText(m.states.pending)).toBeInTheDocument(),
@@ -210,7 +210,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.resend.confirm }))
 
     await waitFor(() =>
-      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "es"),
+      expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1"),
     )
   })
 
@@ -237,7 +237,6 @@ describe("CandidateAssessmentsSection (T2848)", () => {
         "app-1",
         "l1",
         new Date("2027-01-10T10:00").toISOString(),
-        "es",
       ),
     )
     expect(await within(dialog).findByText(m.errors.invalid_expires_at)).toBeInTheDocument()
@@ -498,7 +497,7 @@ describe("CandidateAssessmentsSection (T2848)", () => {
       expect(within(r).getByRole("button", { name: m.actions.resend })).toBeEnabled()
     })
 
-    it("CA2_SendConfirmSendsSelectedLanguage", async () => {
+    it("CA2_SendConfirmDoesNotOfferLanguageSelector", async () => {
       setupSingle([opt({ state: "not_sent", action: "send" })])
       vi.mocked(stageApi.sendStageAssessment).mockResolvedValue({
         action: "send", assignmentId: "a1", status: "pending", expiresAtUtc: null, accessToken: null, takeUrl: null,
@@ -507,12 +506,10 @@ describe("CandidateAssessmentsSection (T2848)", () => {
       const r = await row("Lógica")
       fireEvent.click(within(r).getByRole("button", { name: m.actions.send }))
       const dialog = screen.getByRole("dialog")
-      const select = within(dialog).getByRole("combobox", { name: /idioma del correo/i }) as HTMLSelectElement
-      expect(select.value).toBe("es")
-      fireEvent.change(select, { target: { value: "en" } })
+      expect(within(dialog).queryByRole("combobox", { name: /idioma del correo/i })).toBeNull()
       fireEvent.click(within(dialog).getByRole("button", { name: m.confirm.send.confirm }))
       await waitFor(() =>
-        expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1", undefined, "en"),
+        expect(stageApi.sendStageAssessment).toHaveBeenCalledWith("app-1", "l1"),
       )
     })
   })

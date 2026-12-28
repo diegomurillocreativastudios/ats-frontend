@@ -5,6 +5,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { POST } from "@/app/api/auth/register/otp/request/route"
 
 const UNIFORM_MESSAGE =

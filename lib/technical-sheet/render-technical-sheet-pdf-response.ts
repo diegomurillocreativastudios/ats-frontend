@@ -21,6 +21,8 @@ export interface RenderTechnicalSheetPdfInput {
    */
   engine?: "pdfkit" | "chromium"
   preferPdfKit?: boolean
+  /** Environment locale for PDF document `lang`. */
+  locale?: string | null
 }
 
 export interface RenderTechnicalSheetPdfResult {
@@ -114,6 +116,7 @@ async function renderFromSchemaChromium(input: RenderTechnicalSheetPdfInput): Pr
             logoDataUri: companyBrand.logoDataUri,
           }
         : null,
+      locale: input.locale,
     }
   )
 }

@@ -1,5 +1,11 @@
 import type { ReactNode } from "react"
 import type { ReportRuntimeRow } from "@/lib/api/recruiter-report-runtime"
+import { dateLocaleTag, numberLocaleTag, yesNoLabel } from "@/lib/platform-locale-format"
+import {
+  recruiterRoleLabel,
+  translateReportEmptyMessage,
+  translateReportHeader,
+} from "@/lib/reportes/report-data-copy"
 
 /**
  * Declarative column descriptor for a recruiter report table.
@@ -27,32 +33,36 @@ export interface ReportColumnConfig {
   emptyMessage?: string
 }
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("es-MX", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-})
-
-const DATE_TIME_FORMATTER = new Intl.DateTimeFormat("es-MX", {
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-})
-
-function formatDate(value: unknown): string {
-  if (value == null || value === "") return "—"
-  const date = new Date(String(value))
-  if (Number.isNaN(date.getTime())) return "—"
-  return DATE_FORMATTER.format(date)
+function dateFormatter(locale?: string | null) {
+  return new Intl.DateTimeFormat(dateLocaleTag(locale, "es-MX"), {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  })
 }
 
-function formatDateTime(value: unknown): string {
+function dateTimeFormatter(locale?: string | null) {
+  return new Intl.DateTimeFormat(dateLocaleTag(locale, "es-MX"), {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}
+
+function formatDate(value: unknown, locale?: string | null): string {
   if (value == null || value === "") return "—"
   const date = new Date(String(value))
   if (Number.isNaN(date.getTime())) return "—"
-  return DATE_TIME_FORMATTER.format(date)
+  return dateFormatter(locale).format(date)
+}
+
+function formatDateTime(value: unknown, locale?: string | null): string {
+  if (value == null || value === "") return "—"
+  const date = new Date(String(value))
+  if (Number.isNaN(date.getTime())) return "—"
+  return dateTimeFormatter(locale).format(date)
 }
 
 function formatPercent(value: unknown): string {
@@ -69,18 +79,20 @@ function formatScore(value: unknown): string {
   return n.toFixed(1)
 }
 
-function formatInteger(value: unknown): string {
+function formatInteger(value: unknown, locale?: string | null): string {
   if (value == null || value === "") return "—"
   const n = Number(value)
   if (!Number.isFinite(n)) return "—"
-  return n.toLocaleString("es-MX")
+  return n.toLocaleString(numberLocaleTag(locale, "es-MX"))
 }
 
-function formatNullableInteger(value: unknown): string {
-  return formatInteger(value)
+function formatNullableInteger(value: unknown, locale?: string | null): string {
+  return formatInteger(value, locale)
 }
 
-export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
+function buildReportDataRegistry(locale?: string | null): Record<string, ReportColumnConfig> {
+  return {
+
   "vacancy-progress-by-client": {
     columns: [
       { key: "clientName", header: "Cliente" },
@@ -89,42 +101,42 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
       {
         key: "openedAt",
         header: "Apertura",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
       {
         key: "closedAt",
         header: "Cierre",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
       {
         key: "totalCandidates",
         header: "Candidatos",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "candidatesInInterview",
         header: "En entrevista",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "candidatesFinalist",
         header: "Finalistas",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "candidatesHired",
         header: "Contratados",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "averageDaysToFill",
         header: "Días promedio para cierre",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "progressPercent",
@@ -142,7 +154,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "candidatesWithPreliminaryAnalysis",
         header: "Con análisis IA",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
     ],
     emptyMessage:
@@ -163,12 +175,12 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "daysInStage",
         header: "Días en etapa",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "lastMovedAt",
         header: "Último movimiento",
-        format: (v) => formatDateTime(v),
+        format: (v) => formatDateTime(v, locale),
       },
     ],
     emptyMessage:
@@ -188,7 +200,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
       {
         key: "evaluatedAt",
         header: "Evaluado",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
       { key: "evaluatorName", header: "Evaluador" },
     ],
@@ -207,25 +219,25 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "candidatesCount",
         header: "Candidatos",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "interviewedCount",
         header: "Entrevistados",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "finalistsCount",
         header: "Finalistas",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "hiresCount",
         header: "Contratados",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "conversionPercent",
@@ -245,38 +257,38 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
       {
         key: "openedAt",
         header: "Apertura",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
       {
         key: "firstHireAt",
         header: "Primera contratación",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
       {
         key: "timeToFillDays",
         header: "TTF (días)",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "timeToHireDays",
         header: "TTH (días)",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "daysOpen",
         header: "Días abierta",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "isSlaBreached",
         header: "SLA roto",
         align: "center",
         format: (v) => {
-          if (v === true) return "Sí"
-          if (v === false) return "No"
+          if (v === true) return yesNoLabel(true, locale)
+          if (v === false) return yesNoLabel(false, locale)
           return "—"
         },
       },
@@ -284,13 +296,13 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "totalCandidates",
         header: "Candidatos",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "candidatesHired",
         header: "Contratados",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
     ],
     emptyMessage:
@@ -315,7 +327,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
           if (v == null || v === "") return "—"
           const n = Number(v)
           if (!Number.isFinite(n)) return "—"
-          return n.toLocaleString("es-MX", { maximumFractionDigits: 0 })
+          return n.toLocaleString(numberLocaleTag(locale, "es-MX"), { maximumFractionDigits: 0 })
         },
       },
       {
@@ -326,7 +338,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
           if (v == null || v === "") return "—"
           const n = Number(v)
           if (!Number.isFinite(n)) return "—"
-          return n.toLocaleString("es-MX", { maximumFractionDigits: 0 })
+          return n.toLocaleString(numberLocaleTag(locale, "es-MX"), { maximumFractionDigits: 0 })
         },
       },
       {
@@ -337,7 +349,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
           if (v == null || v === "") return "—"
           const n = Number(v)
           if (!Number.isFinite(n)) return "—"
-          return n.toLocaleString("es-MX", { maximumFractionDigits: 0 })
+          return n.toLocaleString(numberLocaleTag(locale, "es-MX"), { maximumFractionDigits: 0 })
         },
       },
       {
@@ -345,8 +357,8 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         header: "En rango",
         align: "center",
         format: (v) => {
-          if (v === true) return "Sí"
-          if (v === false) return "No"
+          if (v === true) return yesNoLabel(true, locale)
+          if (v === false) return yesNoLabel(false, locale)
           return "—"
         },
       },
@@ -360,13 +372,13 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
           if (!Number.isFinite(n)) return "—"
           if (n === 0) return "0"
           const sign = n > 0 ? "+" : "-"
-          return `${sign}${Math.abs(n).toLocaleString("es-MX", { maximumFractionDigits: 0 })}`
+          return `${sign}${Math.abs(n).toLocaleString(numberLocaleTag(locale, "es-MX"), { maximumFractionDigits: 0 })}`
         },
       },
       {
         key: "appliedAt",
         header: "Aplicado",
-        format: (v) => formatDate(v),
+        format: (v) => formatDate(v, locale),
       },
     ],
     emptyMessage:
@@ -381,47 +393,44 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         header: "Rol",
         format: (_v, row) => {
           const r = row as { isAdmin?: boolean; isRecruiter?: boolean }
-          if (r.isAdmin && r.isRecruiter) return "Admin / Reclutador"
-          if (r.isAdmin) return "Admin"
-          if (r.isRecruiter) return "Reclutador"
-          return "—"
+          return recruiterRoleLabel(Boolean(r.isAdmin), Boolean(r.isRecruiter), locale)
         },
       },
       {
         key: "applicationsManaged",
         header: "Aplicaciones",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "openVacancies",
         header: "Vacantes abiertas",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "interviewsScheduled",
         header: "Entrevistas prog.",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "interviewsCompleted",
         header: "Entrevistas compl.",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "stageMoves",
         header: "Mov. de etapa",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "hires",
         header: "Contrataciones",
         align: "right",
-        format: (v) => formatInteger(v),
+        format: (v) => formatInteger(v, locale),
       },
       {
         key: "conversionPercent",
@@ -433,7 +442,7 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "averageTimeToHireDays",
         header: "TTH prom. (días)",
         align: "right",
-        format: (v) => formatNullableInteger(v),
+        format: (v) => formatNullableInteger(v, locale),
       },
       {
         key: "averagePreliminaryMatchScore",
@@ -475,13 +484,43 @@ export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> = {
         key: "analyzedAt",
         header: "Analizado",
         format: (v, row) =>
-          formatDate(v ?? row.evaluatedAt ?? row.createdAt),
+          formatDate(v ?? row.evaluatedAt ?? row.createdAt, locale),
       },
     ],
     emptyMessage:
       "No hay scores preliminares para los filtros seleccionados.",
   },
+  }
 }
+
+function localizeRegistry(
+  registry: Record<string, ReportColumnConfig>,
+  locale?: string | null,
+): Record<string, ReportColumnConfig> {
+  const localized: Record<string, ReportColumnConfig> = {}
+  for (const [key, config] of Object.entries(registry)) {
+    localized[key] = {
+      ...config,
+      columns: config.columns.map((column) => ({
+        ...column,
+        header: translateReportHeader(column.header, locale),
+      })),
+      emptyMessage: config.emptyMessage
+        ? translateReportEmptyMessage(config.emptyMessage, locale)
+        : config.emptyMessage,
+    }
+  }
+  return localized
+}
+
+export function getReportDataRegistry(
+  locale?: string | null,
+): Record<string, ReportColumnConfig> {
+  return localizeRegistry(buildReportDataRegistry(locale), locale)
+}
+
+export const REPORT_DATA_REGISTRY: Record<string, ReportColumnConfig> =
+  getReportDataRegistry("es")
 
 const HUMAN_HEADER_REPLACEMENTS: Record<string, string> = {
   id: "ID",
@@ -503,15 +542,16 @@ function humanizeKey(key: string): string {
 }
 
 function inferColumnFormat(
-  value: unknown
+  value: unknown,
+  locale?: string | null,
 ): ReportColumn["format"] | undefined {
   if (value == null) return undefined
   if (typeof value === "string") {
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value)) {
-      return (v) => formatDateTime(v)
+      return (v) => formatDateTime(v, locale)
     }
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-      return (v) => formatDate(v)
+      return (v) => formatDate(v, locale)
     }
   }
   return undefined
@@ -524,9 +564,10 @@ function inferColumnFormat(
  */
 export function resolveReportColumns(
   reportKey: string,
-  sampleRow?: ReportRuntimeRow
+  sampleRow?: ReportRuntimeRow,
+  locale?: string | null,
 ): ReportColumn[] {
-  const cfg = REPORT_DATA_REGISTRY[reportKey.trim()]
+  const cfg = getReportDataRegistry(locale)[reportKey.trim()]
   if (cfg) return cfg.columns
   if (!sampleRow) return []
   return Object.entries(sampleRow)
@@ -538,14 +579,20 @@ export function resolveReportColumns(
         typeof value === "number" || typeof value === "bigint"
           ? "right"
           : undefined,
-      format: inferColumnFormat(value),
+      format: inferColumnFormat(value, locale),
     }))
 }
 
-export function resolveReportEmptyMessage(reportKey: string): string {
+export function resolveReportEmptyMessage(
+  reportKey: string,
+  locale?: string | null,
+): string {
   return (
-    REPORT_DATA_REGISTRY[reportKey.trim()]?.emptyMessage ??
-    "El endpoint no devolvió filas para los filtros aplicados."
+    getReportDataRegistry(locale)[reportKey.trim()]?.emptyMessage ??
+    translateReportEmptyMessage(
+      "El endpoint no devolvió filas para los filtros aplicados.",
+      locale,
+    )
   )
 }
 

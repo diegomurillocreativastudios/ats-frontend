@@ -1,3 +1,5 @@
+import { authMessage } from "@/lib/auth/platform-auth-messages"
+
 export const REGISTER_OTP_REQUEST_MESSAGE =
   "Si el correo es válido, te enviamos un código."
 
@@ -11,6 +13,26 @@ export const REGISTER_OTP_GENERIC_ERROR =
 
 export const REGISTER_OTP_REQUEST_ERROR =
   "No se pudo procesar la solicitud. Intenta de nuevo."
+
+export function registerOtpRequestMessage(locale?: string | null): string {
+  return authMessage("otpRequestUniform", locale ?? "es")
+}
+
+export function registerOtpInvalidCodeMessage(locale?: string | null): string {
+  return authMessage("otpInvalidCode", locale ?? "es")
+}
+
+export function registerOtpCheckOkMessage(locale?: string | null): string {
+  return authMessage("otpCheckOk", locale ?? "es")
+}
+
+export function registerOtpGenericError(locale?: string | null): string {
+  return authMessage("otpGenericError", locale ?? "es")
+}
+
+export function registerOtpRequestError(locale?: string | null): string {
+  return authMessage("otpRequestError", locale ?? "es")
+}
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const CODE_RE = /^\d{6}$/

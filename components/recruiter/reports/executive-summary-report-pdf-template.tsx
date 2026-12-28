@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef } from 'react'
+import { useLocale } from 'next-intl'
 import {
   BarChart3,
   BriefcaseBusiness,
@@ -10,6 +11,8 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
+import { dateLocaleTag } from '@/lib/platform-locale-format'
+import { executiveSummaryPdfCopy } from '@/lib/reportes/executive-summary-pdf-copy'
 
 export type ExecutiveSummaryReportPdfData = {
   totalClients: number
@@ -36,6 +39,7 @@ type ExecutiveSummaryReportPdfTemplateProps = {
   data: ExecutiveSummaryReportPdfData
   filters: ExecutiveSummaryReportPdfFilters
   generatedAt?: string
+  locale?: string
 }
 
 const purple = '#6EB940'
@@ -147,10 +151,16 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
   {
     data,
     filters,
-    generatedAt = new Date().toLocaleDateString('es-SV'),
+    generatedAt,
+    locale: localeProp,
   },
   ref
 ) {
+  const intlLocale = useLocale()
+  const locale = localeProp ?? intlLocale
+  const copy = executiveSummaryPdfCopy(locale)
+  const resolvedGeneratedAt =
+    generatedAt ?? new Date().toLocaleDateString(dateLocaleTag(locale, 'es-SV'))
   const totalClients = safeNumber(data.totalClients)
   const totalVacancies = safeNumber(data.totalVacancies)
   const openVacancies = safeNumber(data.openVacancies)
@@ -176,10 +186,10 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
 
   const matchLabel =
     matchScore >= 75
-      ? 'Alto nivel de coincidencia'
+      ? copy.matchHigh
       : matchScore >= 45
-        ? 'Coincidencia moderada'
-        : 'Coincidencia baja'
+        ? copy.matchMid
+        : copy.matchLow
 
   return (
     <article
@@ -192,15 +202,14 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
     >
       <header>
         <h1 className="text-[22px] font-bold leading-tight text-slate-950">
-          Resumen ejecutivo de reportes
+          {copy.title}
         </h1>
 
         <p className="mt-1 text-[13px] leading-normal text-slate-500">
-          Vista general del estado de clientes, vacantes, candidatos, entrevistas,
-          evaluaciones y fuentes de reclutamiento.
+          {copy.subtitle}
         </p>
         <p className="mt-2 text-[12px] leading-normal text-slate-600">
-          Cliente: {filters.clientName || 'Todos'} · Período: {filters.from || '—'} –{' '}
+          {copy.client}: {filters.clientName || copy.all} · {copy.period}: {filters.from || '—'} –{' '}
           {filters.to || '—'}
         </p>
       </header>
@@ -208,45 +217,45 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
       <div className="mt-8 border-t border-slate-100 pt-5">
         <section className="grid grid-cols-5 gap-3">
           <KpiCard
-            label="Clientes"
+            label={copy.clients}
             value={totalClients}
-            description="Clientes registrados en el período"
+            description={copy.clientsHelp}
             icon={<BarChart3 size={16} />}
           />
 
           <KpiCard
-            label="Vacantes"
+            label={copy.vacancies}
             value={totalVacancies}
-            description="Vacantes creadas"
+            description={copy.vacanciesHelp}
             icon={<BriefcaseBusiness size={16} />}
           />
 
           <KpiCard
-            label="Vacantes abiertas"
+            label={copy.openVacancies}
             value={openVacancies}
-            description="Procesos activos actualmente"
+            description={copy.openVacanciesHelp}
             icon={<TrendingUp size={16} />}
           />
 
           <KpiCard
-            label="Candidatos"
+            label={copy.candidates}
             value={totalCandidates}
-            description="Candidatos registrados"
+            description={copy.candidatesHelp}
             icon={<Users size={16} />}
           />
 
           <KpiCard
-            label="Contratados"
+            label={copy.hired}
             value={candidatesHired}
-            description="Candidatos finalizados como contratados"
+            description={copy.hiredHelp}
             icon={<UserCheck size={16} />}
           />
         </section>
 
         <section className="mt-4 grid grid-cols-2 gap-3">
           <SectionCard
-            title="Estado de vacantes"
-            subtitle="Distribución entre vacantes abiertas y cerradas en el período."
+            title={copy.vacancyStatus}
+            subtitle={copy.vacancyStatusHelp}
           >
             <ProgressBar value={openVacanciesPercent} color={purple} />
 
@@ -254,7 +263,7 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-[#6EB940]" />
                 <span>
-                  <strong>Abiertas:</strong> {openVacancies}{' '}
+                  <strong>{copy.open}:</strong> {openVacancies}{' '}
                   ({formatPercent(openVacanciesPercent)})
                 </span>
               </div>
@@ -262,21 +271,20 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-slate-400" />
                 <span>
-                  <strong>Cerradas:</strong> {closedVacancies}{' '}
+                  <strong>{copy.closed}:</strong> {closedVacancies}{' '}
                   ({formatPercent(closedVacanciesPercent)})
                 </span>
               </div>
             </div>
 
             <div className="mt-4 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[12px] leading-normal text-slate-600">
-              El 100% de las vacantes del período siguen abiertas; aún no hay
-              cierres registrados.
+              {copy.allOpenNote}
             </div>
           </SectionCard>
 
           <SectionCard
-            title="Progreso promedio de vacantes"
-            subtitle="Avance promedio general de los procesos activos."
+            title={copy.avgProgress}
+            subtitle={copy.avgProgressHelp}
           >
             <p className="text-[28px] font-bold leading-none text-orange-700">
               {formatPercent(vacancyProgress)}
@@ -287,14 +295,13 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
             </div>
 
             <p className="mt-4 text-[12px] leading-normal text-slate-500">
-              Etapa temprana: la mayoría de los procesos aún concentra trabajo
-              por delante respecto al avance global.
+              {copy.earlyStage}
             </p>
           </SectionCard>
 
           <SectionCard
-            title="Emparejamiento preliminar medio"
-            subtitle="Score promedio de coincidencia preliminar entre candidatos y vacantes."
+            title={copy.matchTitle}
+            subtitle={copy.matchHelp}
             className="bg-emerald-50/40"
           >
             <div className="flex items-center justify-between gap-4">
@@ -313,73 +320,73 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
           </SectionCard>
 
           <SectionCard
-            title="Flujo de candidatos"
-            subtitle="Registrados, en entrevista y contratados."
+            title={copy.flowTitle}
+            subtitle={copy.flowHelp}
           >
             <div className="space-y-3">
               <div>
                 <div className="mb-1 flex items-center justify-between text-[12px] text-slate-700">
-                  <span>Registrados</span>
+                  <span>{copy.registered}</span>
                   <strong>{totalCandidates}</strong>
                 </div>
                 <ProgressBar value={100} color={purple} />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  100% del total de candidatos
+                  100% {copy.ofTotal}
                 </p>
               </div>
 
               <div>
                 <div className="mb-1 flex items-center justify-between text-[12px] text-slate-700">
-                  <span>En entrevista</span>
+                  <span>{copy.inInterview}</span>
                   <strong>{candidatesInInterview}</strong>
                 </div>
                 <ProgressBar value={interviewPercent} color={purple} />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  {formatPercent(interviewPercent)} del total de candidatos
+                  {formatPercent(interviewPercent)} {copy.ofTotal}
                 </p>
               </div>
 
               <div>
                 <div className="mb-1 flex items-center justify-between text-[12px] text-slate-700">
-                  <span>Contratados</span>
+                  <span>{copy.hired}</span>
                   <strong>{candidatesHired}</strong>
                 </div>
                 <ProgressBar value={hiredPercent} color={purple} />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  {formatPercent(hiredPercent)} del total de candidatos
+                  {formatPercent(hiredPercent)} {copy.ofTotal}
                 </p>
               </div>
 
               <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-[12px] leading-normal text-slate-500">
-                Actualmente no hay candidatos en entrevista ni contratados.
+                {copy.noInterviewOrHired}
               </div>
             </div>
           </SectionCard>
 
           <SectionCard
-            title="Evaluaciones técnicas"
-            subtitle="Seguimiento de evaluaciones completadas y tasa de aprobación."
+            title={copy.technicalTitle}
+            subtitle={copy.technicalHelp}
           >
             <div className="rounded-lg border border-dashed border-slate-200 bg-background px-4 py-5">
               <Target className="text-[#6EB940]" size={20} />
 
               <p className="mt-3 text-[13px] font-bold text-slate-900">
                 {data.technicalEvaluationsCompleted > 0
-                  ? `${data.technicalEvaluationsCompleted} evaluaciones completadas`
-                  : 'Aún no hay evaluaciones técnicas completadas.'}
+                  ? copy.technicalCompleted(data.technicalEvaluationsCompleted)
+                  : copy.technicalEmpty}
               </p>
 
               <p className="mt-2 text-[12px] leading-normal text-slate-500">
                 {data.technicalEvaluationPassRate !== null
-                  ? `Tasa de aprobación: ${formatPercent(data.technicalEvaluationPassRate)}`
-                  : 'Cuando existan resultados, aquí se mostrará la tasa de aprobación.'}
+                  ? copy.passRate(formatPercent(data.technicalEvaluationPassRate))
+                  : copy.passRateEmpty}
               </p>
             </div>
           </SectionCard>
 
           <SectionCard
-            title="Fuente principal de captación"
-            subtitle="Canal con mayor actividad registrada en el período seleccionado."
+            title={copy.topSource}
+            subtitle={copy.topSourceHelp}
           >
             <div className="flex items-start gap-4">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-[#6EB940]">
@@ -388,7 +395,7 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
 
               <div>
                 <p className="text-[20px] font-bold leading-normal text-slate-950">
-                  {data.topRecruitmentSource || 'Sin fuente registrada'}
+                  {data.topRecruitmentSource || copy.noSource}
                 </p>
               </div>
             </div>
@@ -399,28 +406,28 @@ export const ExecutiveSummaryReportPdfTemplate = forwardRef<
           <div className="flex items-center gap-2">
             <TrendingUp size={16} className="text-[#6EB940]" />
             <h3 className="text-[15px] font-bold text-slate-950">
-              Hallazgos del período
+              {copy.findings}
             </h3>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-3">
             <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] leading-normal text-slate-700">
-              Todas las vacantes registradas se encuentran abiertas.
+              {copy.findingOpen}
             </div>
 
             <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] leading-normal text-slate-700">
-              El emparejamiento preliminar promedio es alto: {formatPercent(matchScore)}.
+              {copy.findingMatch(formatPercent(matchScore))}
             </div>
 
             <div className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-[12px] leading-normal text-slate-700">
-              Aún no hay candidatos en entrevista ni contratados.
+              {copy.findingNoInterview}
             </div>
           </div>
         </section>
 
         <footer className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-[10px] text-slate-400">
-          <span>Reporte generado desde el portal de reclutamiento.</span>
-          <span>Generado: {generatedAt}</span>
+          <span>{copy.footer}</span>
+          <span>{copy.generated}: {resolvedGeneratedAt}</span>
         </footer>
       </div>
     </article>

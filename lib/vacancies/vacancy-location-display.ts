@@ -119,8 +119,11 @@ const ENGLISH_STATE_NAME_FIXES: Array<[RegExp, string]> = [
   [/^Almeria$/i, "Almería"],
 ]
 
-export function formatVacancyCountryLabel(countryCode: string | null | undefined): string {
-  const label = formatCountryCodeLabel(countryCode)
+export function formatVacancyCountryLabel(
+  countryCode: string | null | undefined,
+  locale?: string | null,
+): string {
+  const label = formatCountryCodeLabel(countryCode, locale)
   if (label === "—") return ""
   return label
 }

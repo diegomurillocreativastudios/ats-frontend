@@ -120,19 +120,25 @@ export function resolveHighlightCode(
   return KNOWN_HIGHLIGHT_CODES[code] ?? null
 }
 
-const evaluationPercentFormatter = new Intl.NumberFormat("es-SV", {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  useGrouping: false,
-})
+function evaluationPercentFormatter(locale?: string | null) {
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es-SV"
+  return new Intl.NumberFormat(tag, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+    useGrouping: false,
+  })
+}
 
 /**
  * One decimal in es-SV. The percent sign is appended here for labels and
  * tooltips. Visible report values go through `renderEvaluationPercent`.
  * `style: "percent"` is avoided because several locales insert a space.
  */
-export function formatEvaluationPercent(percent: number): string {
-  return `${evaluationPercentFormatter.format(percent)}%`
+export function formatEvaluationPercent(
+  percent: number,
+  locale?: string | null,
+): string {
+  return `${evaluationPercentFormatter(locale).format(percent)}%`
 }
 
 /** Fixed gap before "%". Same for every digit, including 1 and 4. */
@@ -146,11 +152,14 @@ export const evaluationPercentMarkStyle = {
  * The only visual percent in the candidate-evaluation report.
  * Proportional figures keep a "1" from looking like a space before "%".
  */
-export function renderEvaluationPercent(percent: number): ReactNode {
+export function renderEvaluationPercent(
+  percent: number,
+  locale?: string | null,
+): ReactNode {
   return createElement(
     Fragment,
     null,
-    evaluationPercentFormatter.format(percent),
+    evaluationPercentFormatter(locale).format(percent),
     createElement(
       "span",
       {

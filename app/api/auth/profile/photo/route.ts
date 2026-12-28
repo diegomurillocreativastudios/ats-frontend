@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { AUTH_COOKIES } from "@/lib/auth"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import {
   applyPrivateNoStore,
   jsonWithPrivateNoStore,
@@ -13,9 +14,6 @@ import {
   readRequestBodyWithinLimit,
 } from "@/lib/upload-body-limit"
 
-const GENERIC_PHOTO_GET_ERROR = "No se pudo cargar la foto."
-const GENERIC_PHOTO_PUT_ERROR = "No se pudo actualizar la foto."
-const GENERIC_PHOTO_DELETE_ERROR = "No se pudo eliminar la foto."
 const PHOTO_BACKEND_PATH = "/api/auth/profile/photo"
 const TOKEN_KEYS = new Set([
   "accessToken",
@@ -51,15 +49,16 @@ function retryAfterHeaders(source: Headers): Headers {
  * Self-service: the authenticated recruiter or admin only reads their own photo.
  */
 export async function GET(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   const accessToken = readAccessToken(request)
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      { message: "Servicio no disponible" },
+      { message: authMessage("serviceUnavailable", locale) },
       { status: 503 }
     )
   }
@@ -77,7 +76,7 @@ export async function GET(request: NextRequest) {
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
     if (!res.ok) {
       return jsonWithPrivateNoStore(
-        publicApiErrorBody(res.status, data, GENERIC_PHOTO_GET_ERROR),
+        publicApiErrorBody(res.status, data, authMessage("photoLoadFailed", locale)),
         { status: res.status }
       )
     }
@@ -86,7 +85,7 @@ export async function GET(request: NextRequest) {
   } catch (err: unknown) {
     logServerError("auth-profile-photo-get", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_PHOTO_GET_ERROR },
+      { message: authMessage("photoLoadFailed", locale) },
       { status: 502 }
     )
   }
@@ -96,15 +95,16 @@ export async function GET(request: NextRequest) {
  * Self-service: multipart field `photo`. Never accepts another user id.
  */
 export async function PUT(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   const accessToken = readAccessToken(request)
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      { message: "Servicio no disponible" },
+      { message: authMessage("serviceUnavailable", locale) },
       { status: 503 }
     )
   }
@@ -119,7 +119,7 @@ export async function PUT(request: NextRequest) {
   }
   if (bounded.body.byteLength === 0) {
     return jsonWithPrivateNoStore(
-      { message: "La foto es obligatoria." },
+      { message: authMessage("photoRequired", locale) },
       { status: 400 }
     )
   }
@@ -144,7 +144,7 @@ export async function PUT(request: NextRequest) {
     const headers = retryAfterHeaders(res.headers)
     if (!res.ok) {
       return jsonWithPrivateNoStore(
-        publicApiErrorBody(res.status, data, GENERIC_PHOTO_PUT_ERROR),
+        publicApiErrorBody(res.status, data, authMessage("photoUpdateFailed", locale)),
         { status: res.status, headers }
       )
     }
@@ -153,7 +153,7 @@ export async function PUT(request: NextRequest) {
   } catch (err: unknown) {
     logServerError("auth-profile-photo-put", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_PHOTO_PUT_ERROR },
+      { message: authMessage("photoUpdateFailed", locale) },
       { status: 502 }
     )
   }
@@ -163,15 +163,16 @@ export async function PUT(request: NextRequest) {
  * Self-service: removes the authenticated user's photo only.
  */
 export async function DELETE(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   const accessToken = readAccessToken(request)
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      { message: "Servicio no disponible" },
+      { message: authMessage("serviceUnavailable", locale) },
       { status: 503 }
     )
   }
@@ -193,13 +194,13 @@ export async function DELETE(request: NextRequest) {
 
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>
     return jsonWithPrivateNoStore(
-      publicApiErrorBody(res.status, data, GENERIC_PHOTO_DELETE_ERROR),
+      publicApiErrorBody(res.status, data, authMessage("photoDeleteFailed", locale)),
       { status: res.status, headers }
     )
   } catch (err: unknown) {
     logServerError("auth-profile-photo-delete", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_PHOTO_DELETE_ERROR },
+      { message: authMessage("photoDeleteFailed", locale) },
       { status: 502 }
     )
   }

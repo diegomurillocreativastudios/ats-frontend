@@ -25,6 +25,7 @@ export interface BuildVacancyProgressReportContextInput {
   periodStart: string
   periodEnd: string
   clientName: string
+  locale?: string | null
 }
 
 const EM_DASH = "—"
@@ -38,11 +39,12 @@ function coerceVacancyRows(
 /**
  * Formats a date string in Spanish long format. Returns em-dash when null/empty.
  */
-function formatSpanishDate(value: string | null | undefined): string {
+function formatSpanishDate(value: string | null | undefined, locale?: string | null): string {
   if (value == null || String(value).trim() === "") return EM_DASH
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  return new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(d)
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 
 function formatScoreLabel(value: number | null | undefined): string {
@@ -111,7 +113,10 @@ function buildStageEntries(
     }))
 }
 
-function buildFormattedRow(row: VacancyProgressByClientRow): FormattedVacancyRow {
+function buildFormattedRow(
+  row: VacancyProgressByClientRow,
+  locale?: string | null,
+): FormattedVacancyRow {
   const stageCounts = vacancyStageCounts(row)
   const progress = vacancyProgressPercentValue(row)
   const interview = stageCounts.interview ?? row.candidatesInInterview ?? 0
@@ -123,9 +128,9 @@ function buildFormattedRow(row: VacancyProgressByClientRow): FormattedVacancyRow
     ...row,
     clientLabel: vacancyClientLabel(row),
     vacancyTitleLabel: String(row.vacancyTitle ?? EM_DASH).trim() || EM_DASH,
-    vacancyStatusLabel: formatVacancyStatusSlug(row.vacancyStatus),
-    openedAtLabel: formatSpanishDate(row.openedAt),
-    closedAtLabel: formatSpanishDate(row.closedAt),
+    vacancyStatusLabel: formatVacancyStatusSlug(row.vacancyStatus, locale),
+    openedAtLabel: formatSpanishDate(row.openedAt, locale),
+    closedAtLabel: formatSpanishDate(row.closedAt, locale),
     totalCandidatesLabel: formatCount(row.totalCandidates),
     interviewLabel: formatCount(interview),
     finalistLabel: formatCount(finalist),
@@ -155,7 +160,10 @@ interface ClientAggregate {
   hired: number
 }
 
-function aggregateByClient(rows: VacancyProgressByClientRow[]): ClientAggregate[] {
+function aggregateByClient(
+  rows: VacancyProgressByClientRow[],
+  locale?: string | null,
+): ClientAggregate[] {
   const map = new Map<string, ClientAggregate>()
   for (const row of rows) {
     const label = vacancyClientLabel(row)
@@ -182,7 +190,7 @@ function aggregateByClient(rows: VacancyProgressByClientRow[]): ClientAggregate[
     map.set(label, cur)
   }
   return [...map.values()].sort((a, b) =>
-    a.clientLabel.localeCompare(b.clientLabel, "es")
+    a.clientLabel.localeCompare(b.clientLabel, locale?.toLowerCase().startsWith("en") ? "en" : "es")
   )
 }
 
@@ -194,8 +202,11 @@ interface ClientDistributionRow {
   hired: string
 }
 
-function buildClientDistribution(rows: VacancyProgressByClientRow[]): ClientDistributionRow[] {
-  const aggregates = aggregateByClient(rows)
+function buildClientDistribution(
+  rows: VacancyProgressByClientRow[],
+  locale?: string | null,
+): ClientDistributionRow[] {
+  const aggregates = aggregateByClient(rows, locale)
   return aggregates.map((c) => ({
     clientName: c.clientLabel,
     vacancies: formatCount(c.vacancies),
@@ -266,9 +277,10 @@ interface InsightSummary {
 
 function pickInsight(
   rows: VacancyProgressByClientRow[],
-  id: "max-progress" | "best-match" | "most-candidates"
+  id: "max-progress" | "best-match" | "most-candidates",
+  locale?: string | null,
 ): InsightSummary {
-  const insights = buildExecutiveInsights(rows)
+  const insights = buildExecutiveInsights(rows, locale)
   const found = insights.find((i) => i.id === id)
   if (!found || found.isEmpty) return { label: EM_DASH, metric: EM_DASH }
   return { label: found.description, metric: found.metric }
@@ -300,7 +312,7 @@ export function buildVacancyProgressReportTemplateContext(
 ): Record<string, unknown> {
   const rows = coerceVacancyRows(input.rows)
   const kpis = computeAvanceVacantesDashboardKpis(rows, input.totalCount)
-  const formattedRows = rows.map(buildFormattedRow)
+  const formattedRows = rows.map((row) => buildFormattedRow(row, input.locale))
 
   const vacanciesWithCandidates = rows.filter(
     (r) => (typeof r.totalCandidates === "number" ? r.totalCandidates : 0) > 0
@@ -314,13 +326,13 @@ export function buildVacancyProgressReportTemplateContext(
       ? formatScoreLabel(kpis.avgPreliminaryMatchOnPage)
       : EM_DASH
 
-  const clientDistribution = buildClientDistribution(rows)
+  const clientDistribution = buildClientDistribution(rows, input.locale)
   const vacancyIndexRows = buildVacancyIndexRows(formattedRows)
   const technicalRows = buildTechnicalRows(formattedRows)
 
-  const topProgress = pickInsight(rows, "max-progress")
-  const topAiScore = pickInsight(rows, "best-match")
-  const topCandidates = pickInsight(rows, "most-candidates")
+  const topProgress = pickInsight(rows, "max-progress", input.locale)
+  const topAiScore = pickInsight(rows, "best-match", input.locale)
+  const topCandidates = pickInsight(rows, "most-candidates", input.locale)
 
   const periodLabel = resolvePeriodLabel(input.periodStart, input.periodEnd)
 

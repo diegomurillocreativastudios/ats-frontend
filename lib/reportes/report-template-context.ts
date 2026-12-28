@@ -19,6 +19,7 @@ export interface BuildReportTemplateContextOptions {
   filters: ReportTemplateFiltersContext
   logoUrl?: string
   generatedAt?: string
+  locale?: string | null
 }
 
 /**
@@ -28,10 +29,10 @@ export function buildReportTemplateContext(
   options: BuildReportTemplateContextOptions
 ): Record<string, unknown> {
   const { summary, filters } = options
-  const generatedAt = options.generatedAt ?? formatGeneratedAtForPdf()
+  const generatedAt = options.generatedAt ?? formatGeneratedAtForPdf(new Date(), options.locale)
   const logoUrl = String(options.logoUrl ?? "").trim()
   const metrics = mapSummaryToExecutiveReportPdfData(summary)
-  const insights = buildExecutiveInsights(summary)
+  const insights = buildExecutiveInsights(summary, options.locale)
 
   const summaryFlat: Record<string, unknown> = {
     totalClients: metrics.totalClients,
@@ -69,7 +70,9 @@ export function buildReportTemplateContext(
     meta: {
       generatedAt,
       logoUrl,
-      title: "Resumen ejecutivo de reportes",
+      title: options.locale?.toLowerCase().startsWith("en")
+        ? "Executive report summary"
+        : "Resumen ejecutivo de reportes",
     },
     report: {
       ...summaryFlat,

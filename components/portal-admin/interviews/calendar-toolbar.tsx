@@ -1,7 +1,7 @@
 "use client"
 
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import {
   formatCalendarRangeTitle,
   getBrowserTimeZoneLabel,
@@ -34,7 +34,8 @@ export function CalendarToolbar({
   hideViewSwitcher = false,
 }: CalendarToolbarProps) {
   const t = useTranslations("AdminPortal.interviews.calendar.toolbar")
-  const title = formatCalendarRangeTitle(view, anchorDate)
+  const locale = useLocale()
+  const title = formatCalendarRangeTitle(view, anchorDate, locale)
   const tz = getBrowserTimeZoneLabel()
 
   const handlePrev = () => {

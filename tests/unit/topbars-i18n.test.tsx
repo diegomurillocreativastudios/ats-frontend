@@ -46,16 +46,16 @@ describe("Topbars i18n (Etapa 3)", () => {
     renderWithIntl(<CandidateTopbar />, "es")
     expect(screen.getByText("Portal Candidato")).toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Idioma" }),
-    ).toBeInTheDocument()
+      screen.queryByRole("button", { name: "Idioma" }),
+    ).not.toBeInTheDocument()
   })
 
   it("CandidateTopbar renderiza los mismos textos traducidos en inglés", () => {
     renderWithIntl(<CandidateTopbar />, "en")
     expect(screen.getByText("Applicant Portal")).toBeInTheDocument()
     expect(
-      screen.getByRole("button", { name: "Language" }),
-    ).toBeInTheDocument()
+      screen.queryByRole("button", { name: "Language" }),
+    ).not.toBeInTheDocument()
   })
 
   it("RRHHTopbar traduce la etiqueta del portal según el locale", () => {

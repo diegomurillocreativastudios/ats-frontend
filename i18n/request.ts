@@ -1,7 +1,7 @@
-import { cookies } from "next/headers"
 import { getRequestConfig } from "next-intl/server"
 
-import { defaultLocale, isLocale, localeCookieName, type Locale } from "./routing"
+import { defaultLocale, type Locale } from "./routing"
+import { resolvePlatformLocale } from "@/lib/resolve-platform-locale"
 
 type Messages = Record<string, unknown>
 
@@ -31,9 +31,7 @@ async function loadMessages(locale: Locale): Promise<Messages> {
 }
 
 export default getRequestConfig(async () => {
-  const cookieStore = await cookies()
-  const cookieLocale = cookieStore.get(localeCookieName)?.value
-  const locale: Locale = isLocale(cookieLocale) ? cookieLocale : defaultLocale
+  const locale = await resolvePlatformLocale()
 
   const fallbackMessages = await loadMessages(defaultLocale)
   const messages =

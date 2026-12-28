@@ -114,6 +114,11 @@ describe("AssessmentStageSendDialog", () => {
     expect(screen.queryByRole("link", { name: /ver resultados/i })).toBeNull()
   })
 
+  it("does not offer an invitation language selector", () => {
+    renderDialog(prompt([row({})]))
+    expect(screen.queryByLabelText(/idioma del correo/i)).toBeNull()
+  })
+
   it("muestra la etiqueta de envío automático", () => {
     renderDialog(prompt([row({ autoAssigned: true, state: "pending", action: "resend" })]))
     expect(screen.getByText(/enviada automáticamente/i)).toBeTruthy()
@@ -129,8 +134,7 @@ describe("AssessmentStageSendDialog", () => {
   it("enviar llama a send y refresca las opciones", async () => {
     renderDialog(prompt([row({})]))
     fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
-    // T2850 CA-2: sin elegir idioma se envía en español.
-    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined, "es"))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined))
     await waitFor(() => expect(api.fetchAssessmentOptions).toHaveBeenCalledWith("app1"))
   })
 
@@ -265,21 +269,16 @@ describe("AssessmentStageSendDialog T2799: retomar", () => {
     expect(screen.queryByTestId("stage-allow-resume")).toBeNull()
   })
 
-  // Spec docs/t2850-invitations.md · CA-2: selector Español / English, Español por defecto.
-  it("CA2_SendDialogSendsSelectedLanguage", async () => {
+  it("CA2_SendDialogDoesNotSendClientLanguage", async () => {
     const both = prompt([row({}), row({ linkId: "l2", testTitle: "Prueba B", state: "pending", action: "resend", assignmentId: "a2" })])
     vi.mocked(api.fetchAssessmentOptions).mockResolvedValue(both)
     renderDialog(both)
-    const select = screen.getByRole("combobox", { name: /idioma del correo/i }) as HTMLSelectElement
-    expect(select.value).toBe("es")
-    expect(screen.getByRole("option", { name: "Español" })).toBeInTheDocument()
-    expect(screen.getByRole("option", { name: "English" })).toBeInTheDocument()
+    expect(screen.queryByRole("combobox", { name: /idioma del correo/i })).toBeNull()
 
-    fireEvent.change(select, { target: { value: "en" } })
     fireEvent.click(screen.getByRole("button", { name: /^enviar$/i }))
-    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined, "en"))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenCalledWith("app1", "l1", undefined))
 
     fireEvent.click(await screen.findByRole("button", { name: /^reenviar$/i }))
-    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenLastCalledWith("app1", "l2", undefined, "en"))
+    await waitFor(() => expect(api.sendStageAssessment).toHaveBeenLastCalledWith("app1", "l2", undefined))
   })
 })

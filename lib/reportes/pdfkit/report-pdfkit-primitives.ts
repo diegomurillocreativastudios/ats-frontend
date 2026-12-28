@@ -71,6 +71,7 @@ export interface PageFooterOptions {
   totalPages: number
   templateVersion: string
   showDebugMarker: boolean
+  locale?: string | null
 }
 
 export interface PdfVacancyDetailRow {
@@ -135,7 +136,9 @@ export function addPageFooter(doc: PdfDoc, options: PageFooterOptions): void {
   }
 
   doc.text(
-    `Página ${options.pageNumber} de ${options.totalPages}`,
+    options.locale?.toLowerCase().startsWith("en")
+      ? `Page ${options.pageNumber} of ${options.totalPages}`
+      : `Página ${options.pageNumber} de ${options.totalPages}`,
     doc.page.width - 180,
     bottomY,
     {
@@ -152,7 +155,8 @@ export function addPageFooter(doc: PdfDoc, options: PageFooterOptions): void {
 /** Applies footers to every buffered page (call before `doc.end()`). */
 export function applyBufferedPageFooters(
   doc: PdfDoc,
-  templateVersion: string
+  templateVersion: string,
+  locale?: string | null,
 ): void {
   const range = doc.bufferedPageRange()
   const totalPages = range.count
@@ -165,6 +169,7 @@ export function applyBufferedPageFooters(
       totalPages,
       templateVersion,
       showDebugMarker,
+      locale,
     })
   }
 }

@@ -74,7 +74,8 @@ export function getOpportunityResultsRange(
 
 function toCountryOption(
   code: string | null | undefined,
-  label?: string | null
+  label?: string | null,
+  locale?: string | null,
 ): OpportunityCountryOption | null {
   const normalizedCode = normalizeCountryCode(code)
   if (!normalizedCode) return null
@@ -82,7 +83,7 @@ function toCountryOption(
   const normalizedLabel = label?.trim()
   return {
     code: normalizedCode,
-    label: normalizedLabel || formatCountryCodeLabel(normalizedCode),
+    label: normalizedLabel || formatCountryCodeLabel(normalizedCode, locale),
   }
 }
 
@@ -93,26 +94,28 @@ function toCountryOption(
 export function mergeCountryFilterOptions(
   current: OpportunityCountryOption[],
   items: Array<{ countryCode?: string | null; countryLabel?: string | null }>,
-  selected?: { code?: string | null; label?: string | null }
+  selected?: { code?: string | null; label?: string | null },
+  locale?: string | null,
 ): OpportunityCountryOption[] {
   const options = new Map<string, OpportunityCountryOption>()
 
   for (const option of current) {
-    const next = toCountryOption(option.code, option.label)
+    const next = toCountryOption(option.code, option.label, locale)
     if (next) options.set(next.code, next)
   }
 
   for (const item of items) {
-    const next = toCountryOption(item.countryCode, item.countryLabel)
+    const next = toCountryOption(item.countryCode, item.countryLabel, locale)
     if (next && !options.has(next.code)) options.set(next.code, next)
   }
 
-  const selectedOption = toCountryOption(selected?.code, selected?.label)
+  const selectedOption = toCountryOption(selected?.code, selected?.label, locale)
   if (selectedOption && !options.has(selectedOption.code)) {
     options.set(selectedOption.code, selectedOption)
   }
 
+  const sortTag = locale?.toLowerCase().startsWith("en") ? "en" : "es"
   return [...options.values()].sort((left, right) =>
-    left.label.localeCompare(right.label, "es")
+    left.label.localeCompare(right.label, sortTag)
   )
 }

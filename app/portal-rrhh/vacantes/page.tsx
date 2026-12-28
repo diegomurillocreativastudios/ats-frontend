@@ -2,7 +2,7 @@
 
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Plus, Briefcase } from "lucide-react";
 import { RrhhPortalShell } from "@/components/rrhh/rrhh-portal-shell";
 import NuevaVacanteModal from "@/components/rrhh/NuevaVacanteModal";
@@ -191,6 +191,7 @@ function VacantesPageFallback() {
 
 function VacantesPageContent() {
   const t = useTranslations("RecruiterPortal.vacancies");
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const view = parseVacancyListView(searchParams.get("vista"));
   const [vacancies, setVacancies] = useState<VacancyListItem[]>([]);
@@ -263,7 +264,7 @@ function VacantesPageContent() {
       if (requestId !== listRequestId.current) return;
       setVacancies(
         result.items.map((item, i) =>
-          mapVacancyFromApi(item as Record<string, unknown>, i)
+          mapVacancyFromApi(item as Record<string, unknown>, i, locale)
         )
       );
       setTotalCount(result.totalCount);
@@ -291,6 +292,7 @@ function VacantesPageContent() {
     filters.modalityId,
     filters.countryCode,
     filters.departmentId,
+    locale,
   ]);
 
   useEffect(() => {
@@ -307,7 +309,7 @@ function VacantesPageContent() {
     setFetchError(null);
     try {
       if (view === "fuera-de-plazo") {
-        const overdue = await loadPresentationOverdueVacancies();
+        const overdue = await loadPresentationOverdueVacancies(locale);
         if (viewRequest.current !== requestId) return;
         setViewListItems(overdue.items);
         setViewProgressRows([]);
@@ -319,7 +321,7 @@ function VacantesPageContent() {
         return;
       }
 
-      const loaded = await loadVacancyListSources();
+      const loaded = await loadVacancyListSources(locale);
       if (viewRequest.current !== requestId) return;
       if (isProgressVacancyListView(view)) {
         const rows = selectWithoutCandidateRows(loaded.progressRows);
@@ -352,7 +354,7 @@ function VacantesPageContent() {
     } finally {
       if (viewRequest.current === requestId) setLoading(false);
     }
-  }, [t, view]);
+  }, [t, view, locale]);
 
   useEffect(() => {
     if (!view) return;

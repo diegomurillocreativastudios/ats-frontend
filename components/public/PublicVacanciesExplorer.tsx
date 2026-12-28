@@ -3,7 +3,8 @@
 import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
+import { dateLocaleTag } from "@/lib/platform-locale-format"
 import {
   ArrowRight,
   BarChart3,
@@ -182,13 +183,13 @@ function getDepartmentIcon(department?: OpportunityVacancySummary["department"])
   return Briefcase
 }
 
-function formatPublishedLabel(publishedAt?: string): string | null {
+function formatPublishedLabel(publishedAt?: string, locale?: string | null): string | null {
   if (!publishedAt) return null
 
   const date = new Date(publishedAt)
   if (Number.isNaN(date.getTime())) return null
 
-  return new Intl.DateTimeFormat("es-SV", {
+  return new Intl.DateTimeFormat(dateLocaleTag(locale, "es-SV"), {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -247,12 +248,14 @@ function OpportunityCard({
   vacancy,
   queryString,
   t,
+  locale,
 }: {
   vacancy: OpportunityVacancySummary
   queryString: string
   t: ReturnType<typeof useTranslations<"PublicOpportunities.page">>
+  locale: string
 }) {
-  const publishedLabel = formatPublishedLabel(vacancy.publishedAt)
+  const publishedLabel = formatPublishedLabel(vacancy.publishedAt, locale)
   const href = `${buildPublicVacancyPath(vacancy)}${queryString ? `?${queryString}` : ""}`
   const departmentLabel = vacancy.department?.displayName
   const modalityLabel = vacancy.modality?.displayName
@@ -474,6 +477,7 @@ function PublicVacanciesExplorerContent({
   initialQueryString = "",
 }: PublicVacanciesExplorerProps) {
   const t = useTranslations("PublicOpportunities.page")
+  const locale = useLocale()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -499,7 +503,7 @@ function PublicVacanciesExplorerContent({
       mergeCountryFilterOptions([], [], {
         code: queryState.countryCode,
         label: queryState.country,
-      })
+      }, locale)
   )
 
   useEffect(() => {
@@ -582,7 +586,8 @@ function PublicVacanciesExplorerContent({
         {
           code: queryState.countryCode,
           label: queryState.country,
-        }
+        },
+        locale,
       )
     )
   }, [
@@ -590,6 +595,7 @@ function PublicVacanciesExplorerContent({
     queryState.countryCode,
     response?.availableFilters.countries,
     response?.items,
+    locale,
   ])
 
   const handleClearAll = useCallback(() => {
@@ -843,6 +849,7 @@ function PublicVacanciesExplorerContent({
                       vacancy={vacancy}
                       queryString={currentQueryString}
                       t={t}
+                      locale={locale}
                     />
                   ))}
                 </div>

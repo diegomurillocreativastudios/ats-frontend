@@ -117,6 +117,7 @@
     "aiCostAudit": "Costos de IA",
     "metricsAlerts": "Métricas y alertas",
     "backgroundJobs": "Jobs en segundo plano",
+    "platformLocale": "Idioma del ambiente",
     "restricted": "Restringidos",
     "restrictionReasons": "Motivos de restricción"
   },
@@ -466,6 +467,10 @@
       "backgroundJobs": {
         "title": "Jobs en segundo plano",
         "description": "Tareas de Hangfire fallidas que se pueden reintentar desde el portal de administración"
+      },
+      "platformLocale": {
+        "title": "Idioma del ambiente",
+        "description": "Elige el idioma único de esta plataforma"
       },
       "title": "Portal Admin",
       "description": "Administración de la plataforma ApplicanTree",
@@ -4416,7 +4421,8 @@
         },
         "headerAria": "Encabezado del reporte",
         "liveDataHint": "Datos en vivo del reporte. Ajustá filtros y aplicá para recargar.",
-        "filtersAria": "Filtros del reporte"
+        "filtersAria": "Filtros del reporte",
+        "noSchemaPipeline": "Este reporte no tiene pipeline de esquema JSON configurado."
       },
       "templateDetail": {
         "loading": "Cargando reporte…",
@@ -7928,6 +7934,30 @@
         "templateInvalid": "La plantilla vinculada no es válida.",
         "forbidden": "Solo los administradores pueden generar este reporte."
       }
+    },
+    "platformLocale": {
+      "title": "Idioma del ambiente",
+      "description": "Este idioma se elige una sola vez y aplica a todas las personas que usan la plataforma, a los correos del sistema y al texto nuevo generado por IA.",
+      "current": "Idioma actual: {locale}",
+      "fieldLabel": "Idioma",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Idioma del ambiente configurado",
+      "saveError": "No se pudo guardar el idioma del ambiente.",
+      "loading": "Cargando idioma del ambiente…",
+      "loadError": "No se pudo cargar el idioma del ambiente.",
+      "retry": "Reintentar",
+      "confirmTitle": "Confirmar idioma del ambiente",
+      "confirmBody": "Esta configuración se hace una sola vez y no se puede cambiar después. Aplica a todas las personas que usan la plataforma. El contenido ya generado no se traduce.",
+      "confirm": "Confirmar",
+      "cancel": "Cancelar",
+      "lockedNotice": "El idioma del ambiente ya está configurado y no se puede cambiar.",
+      "alreadyConfigured": "El idioma del ambiente ya fue configurado. Recargamos el estado actual.",
+      "untranslatedTitle": "Textos que no se tradujeron porque fueron editados"
     }
   },
   "CvOutputLanguage": {

@@ -36,4 +36,10 @@ describe("wrapReportPreviewHtml", () => {
     expect(out).toContain("<p>Safe</p>")
     expect(out).not.toMatch(/<script/i)
   })
+
+  it("uses the environment locale on the html lang attribute", () => {
+    const doc = wrapReportPreviewHtml("<p>Summary</p>", { locale: "en" })
+    expect(doc).toContain('<html lang="en">')
+    expect(doc).not.toContain('<html lang="es">')
+  })
 })

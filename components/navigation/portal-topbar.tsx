@@ -12,7 +12,6 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ChevronRight, LogOut, Shield } from "lucide-react"
 import ProductBrand from "@/components/branding/ProductBrand"
-import LanguageSwitcher from "@/components/language-switcher"
 import { RecruiterAvatar } from "@/components/rrhh/recruiter-avatar"
 import { useCurrentUser } from "@/hooks/useCurrentUser"
 import { logoutToLogin } from "@/lib/logout-to-login"
@@ -129,14 +128,13 @@ export function PortalTopbarBrandLink({
 }
 
 /**
- * Language and account — shared hit target and spacing.
+ * Account actions — shared hit target and spacing.
  */
 export function PortalTopbarActions({
   includeAdminShortcut = false,
 }: PortalTopbarActionsProps) {
   return (
     <div className="flex items-center gap-2">
-      <LanguageSwitcher />
       <TopbarAccountMenu includeAdminShortcut={includeAdminShortcut} />
     </div>
   )

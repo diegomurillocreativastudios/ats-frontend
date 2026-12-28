@@ -184,7 +184,9 @@ export async function generateAiCostReport(input: {
     locale: input.locale,
   })
 
-  const html = wrapReportPreviewHtml(renderReportSchemaToHtml(parsed.data, context)).replace(
+  const html = wrapReportPreviewHtml(renderReportSchemaToHtml(parsed.data, context), {
+    locale: input.locale,
+  }).replace(
     "</head>",
     `<style>${CAPTURE_CSS}</style></head>`
   )

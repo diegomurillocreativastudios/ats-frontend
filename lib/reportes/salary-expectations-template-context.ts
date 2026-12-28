@@ -9,6 +9,7 @@ import {
   formatExecutivePercent,
 } from "@/lib/reportes/executive-summary-metrics"
 import { formatReportDate } from "@/lib/reportes-display"
+import { isEnglishLocale, numberLocaleTag } from "@/lib/platform-locale-format"
 
 export const SALARY_EXPECTATIONS_REPORT_KEY = "salary-expectations"
 
@@ -20,6 +21,7 @@ export interface BuildSalaryExpectationsContextInput {
   totalCount: number
   summary?: SalaryExpectationsSummary | null
   currency?: string | null
+  locale?: string | null
 }
 
 function coerceRows(
@@ -32,46 +34,57 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value)
 }
 
-function formatUsd(value: number | null | undefined, currency: string): string {
+function formatUsd(
+  value: number | null | undefined,
+  currency: string,
+  locale?: string | null,
+): string {
   if (value == null || !isFiniteNumber(Number(value))) return EM_DASH
   const n = Number(value)
+  const tag = numberLocaleTag(locale, "es-MX")
   try {
-    return new Intl.NumberFormat("es-MX", {
+    return new Intl.NumberFormat(tag, {
       style: "currency",
       currency,
       maximumFractionDigits: 0,
     }).format(n)
   } catch {
-    return `${currency} ${n.toLocaleString("es-MX", { maximumFractionDigits: 0 })}`
+    return `${currency} ${n.toLocaleString(tag, { maximumFractionDigits: 0 })}`
   }
 }
 
-function formatGap(value: number | null | undefined, currency: string): string {
+function formatGap(
+  value: number | null | undefined,
+  currency: string,
+  locale?: string | null,
+): string {
   if (value == null || !isFiniteNumber(Number(value))) return EM_DASH
   const n = Number(value)
-  if (n === 0) return formatUsd(0, currency)
+  if (n === 0) return formatUsd(0, currency, locale)
   const sign = n > 0 ? "+" : "-"
-  return `${sign}${formatUsd(Math.abs(n), currency)}`
+  return `${sign}${formatUsd(Math.abs(n), currency, locale)}`
 }
 
 function formatRange(
   min: number | null | undefined,
   max: number | null | undefined,
-  currency: string
+  currency: string,
+  locale?: string | null,
 ): string {
   if (min == null && max == null) return EM_DASH
-  const left = min == null ? EM_DASH : formatUsd(min, currency)
-  const right = max == null ? EM_DASH : formatUsd(max, currency)
+  const left = min == null ? EM_DASH : formatUsd(min, currency, locale)
+  const right = max == null ? EM_DASH : formatUsd(max, currency, locale)
   return `${left} ${EM_DASH} ${right}`
 }
 
-function rangeStatusLabel(row: SalaryExpectationRow): string {
-  if (row.withinRange === true) return "Dentro del rango"
+function rangeStatusLabel(row: SalaryExpectationRow, locale?: string | null): string {
+  const english = isEnglishLocale(locale)
+  if (row.withinRange === true) return english ? "Within range" : "Dentro del rango"
   const gap = row.gapAmountUsd
   if (gap == null) return EM_DASH
-  if (Number(gap) > 0) return "Sobre el rango"
-  if (Number(gap) < 0) return "Bajo el rango"
-  return "Dentro del rango"
+  if (Number(gap) > 0) return english ? "Above range" : "Sobre el rango"
+  if (Number(gap) < 0) return english ? "Below range" : "Bajo el rango"
+  return english ? "Within range" : "Dentro del rango"
 }
 
 function safePercent(part: number, whole: number): number | null {
@@ -81,7 +94,8 @@ function safePercent(part: number, whole: number): number | null {
 
 function buildDistribution(
   buckets: SalaryDistributionBucket[] | null | undefined,
-  currency: string
+  currency: string,
+  locale?: string | null,
 ): Array<{
   label: string
   lowerLabel: string
@@ -94,8 +108,8 @@ function buildDistribution(
     const lower = b?.lowerBoundUsd ?? null
     const upper = b?.upperBoundUsd ?? null
     const count = isFiniteNumber(Number(b?.count)) ? Number(b?.count) : 0
-    const lowerLabel = lower == null ? EM_DASH : formatUsd(lower, currency)
-    const upperLabel = upper == null ? "+" : formatUsd(upper, currency)
+    const lowerLabel = lower == null ? EM_DASH : formatUsd(lower, currency, locale)
+    const upperLabel = upper == null ? "+" : formatUsd(upper, currency, locale)
     const fallbackLabel = upper == null ? `${lowerLabel}+` : `${lowerLabel} ${EM_DASH} ${upperLabel}`
     return {
       label: (b?.label?.trim() || fallbackLabel) ?? fallbackLabel,
@@ -115,6 +129,7 @@ export function buildSalaryExpectationsTemplateContext(
   input: BuildSalaryExpectationsContextInput
 ): Record<string, unknown> {
   const currency = (input.currency?.trim() || DEFAULT_CURRENCY).toUpperCase()
+  const locale = input.locale
   const rows = coerceRows(input.rows)
   const summary = input.summary ?? null
 
@@ -135,7 +150,7 @@ export function buildSalaryExpectationsTemplateContext(
   const aboveRangePercent = safePercent(aboveRangeCount, totalAnalyzed)
   const belowRangePercent = safePercent(belowRangeCount, totalAnalyzed)
 
-  const distribution = buildDistribution(summary?.distribution, currency)
+  const distribution = buildDistribution(summary?.distribution, currency, locale)
   const dominantBucket =
     distribution.length === 0
       ? null
@@ -147,11 +162,11 @@ export function buildSalaryExpectationsTemplateContext(
     clientName: r.clientName?.trim() || EM_DASH,
     stageName: r.currentStageName?.trim() || EM_DASH,
     pipelineStatus: r.pipelineStatus?.trim() || EM_DASH,
-    appliedAt: formatReportDate(r.appliedAt ?? undefined),
-    expectedSalary: formatUsd(r.expectedSalaryUsd, currency),
-    vacancyRange: formatRange(r.vacancyMinSalaryUsd, r.vacancyMaxSalaryUsd, currency),
-    gapAmount: formatGap(r.gapAmountUsd, currency),
-    rangeStatus: rangeStatusLabel(r),
+    appliedAt: formatReportDate(r.appliedAt ?? undefined, locale),
+    expectedSalary: formatUsd(r.expectedSalaryUsd, currency, locale),
+    vacancyRange: formatRange(r.vacancyMinSalaryUsd, r.vacancyMaxSalaryUsd, currency, locale),
+    gapAmount: formatGap(r.gapAmountUsd, currency, locale),
+    rangeStatus: rangeStatusLabel(r, locale),
   }))
 
   return {
@@ -160,12 +175,12 @@ export function buildSalaryExpectationsTemplateContext(
     applicationsWithSalary: formatExecutiveInt(applicationsWithSalary),
     applicationsWithoutSalary: formatExecutiveInt(applicationsWithoutSalary),
     coveragePercent: coveragePercent == null ? EM_DASH : formatExecutivePercent(coveragePercent),
-    averageSalary: formatUsd(summary?.averageUsd, currency),
-    medianSalary: formatUsd(summary?.medianUsd, currency),
-    minSalary: formatUsd(summary?.minUsd, currency),
-    maxSalary: formatUsd(summary?.maxUsd, currency),
-    percentile25Salary: formatUsd(summary?.percentile25Usd, currency),
-    percentile75Salary: formatUsd(summary?.percentile75Usd, currency),
+    averageSalary: formatUsd(summary?.averageUsd, currency, locale),
+    medianSalary: formatUsd(summary?.medianUsd, currency, locale),
+    minSalary: formatUsd(summary?.minUsd, currency, locale),
+    maxSalary: formatUsd(summary?.maxUsd, currency, locale),
+    percentile25Salary: formatUsd(summary?.percentile25Usd, currency, locale),
+    percentile75Salary: formatUsd(summary?.percentile75Usd, currency, locale),
     withinRangeCount: formatExecutiveInt(withinRangeCount),
     aboveRangeCount: formatExecutiveInt(aboveRangeCount),
     belowRangeCount: formatExecutiveInt(belowRangeCount),

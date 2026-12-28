@@ -2,9 +2,8 @@ import { NextResponse, type NextRequest } from "next/server"
 import {
   isValidRegisterEmail,
   normalizeRegisterEmail,
-  REGISTER_OTP_REQUEST_ERROR,
-  REGISTER_OTP_REQUEST_MESSAGE,
 } from "@/lib/auth/register-otp"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { publicApiErrorBody } from "@/lib/security/public-api-error"
 import {
   applyPrivateNoStore,
@@ -13,11 +12,8 @@ import {
 import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
-function uniformRequestResponse() {
-  return jsonWithPrivateNoStore({ message: REGISTER_OTP_REQUEST_MESSAGE })
-}
-
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json().catch(() => ({}))
     const email = normalizeRegisterEmail(
@@ -26,14 +22,14 @@ export async function POST(request: NextRequest) {
 
     if (!email) {
       return jsonWithPrivateNoStore(
-        { message: "El correo electrónico es requerido" },
+        { message: authMessage("emailRequired", locale) },
         { status: 400 },
       )
     }
 
     if (!isValidRegisterEmail(email)) {
       return jsonWithPrivateNoStore(
-        { message: "Correo electrónico inválido" },
+        { message: authMessage("emailInvalid", locale) },
         { status: 400 },
       )
     }
@@ -42,8 +38,7 @@ export async function POST(request: NextRequest) {
     if (!baseUrl) {
       return jsonWithPrivateNoStore(
         {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL o API_URL (backend en red accesible desde Next.js).",
+          message: authMessage("serviceNotConfigured", locale),
         },
         { status: 503 },
       )
@@ -65,7 +60,7 @@ export async function POST(request: NextRequest) {
         if (retryAfter) headers.set("retry-after", retryAfter)
         return applyPrivateNoStore(
           NextResponse.json(
-            publicApiErrorBody(res.status, data, REGISTER_OTP_REQUEST_ERROR),
+            publicApiErrorBody(res.status, data, authMessage("otpRequestError", locale)),
             { status: 429, headers },
           ),
         )
@@ -73,19 +68,19 @@ export async function POST(request: NextRequest) {
 
       if (res.status >= 500) {
         return jsonWithPrivateNoStore(
-          publicApiErrorBody(res.status, data, REGISTER_OTP_REQUEST_ERROR),
+          publicApiErrorBody(res.status, data, authMessage("otpRequestError", locale)),
           { status: res.status },
         )
       }
 
-      return uniformRequestResponse()
+      return jsonWithPrivateNoStore({ message: authMessage("otpRequestUniform", locale) })
     }
 
-    return uniformRequestResponse()
+    return jsonWithPrivateNoStore({ message: authMessage("otpRequestUniform", locale) })
   } catch (err: unknown) {
     logServerError("register-otp-request", err)
     return jsonWithPrivateNoStore(
-      { message: REGISTER_OTP_REQUEST_ERROR },
+      { message: authMessage("otpRequestError", locale) },
       { status: 500 },
     )
   }

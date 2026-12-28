@@ -26,6 +26,7 @@ import { ensureTechnicalSheetPdfDocument } from "@/lib/technical-sheet/wrap-tech
 
 export interface RenderPaginatedTechnicalSheetPdfOptions {
   companyBrand?: TechnicalSheetCompanyBrandHeader | null
+  locale?: string | null
 }
 
 /**
@@ -40,15 +41,17 @@ export async function renderPaginatedTechnicalSheetPdfFromInterpolated(
 ): Promise<Buffer> {
   const safeLogo = logoUrl.replace(/"/g, "")
   const companyBrand = options?.companyBrand ?? null
+  const locale = options?.locale
   if (
     interpolatedFragment.includes("technical-sheet-page") &&
     interpolatedFragment.includes("technical-sheet-doc")
   ) {
-    return renderHtmlToPdfBuffer(ensureTechnicalSheetPdfDocument(interpolatedFragment))
+    return renderHtmlToPdfBuffer(ensureTechnicalSheetPdfDocument(interpolatedFragment, locale))
   }
 
   const measureDoc = ensureTechnicalSheetPdfDocument(
-    `${TECHNICAL_SHEET_MULTI_PAGE_STYLES}<div class="technical-sheet-measure-root" style="width:816px;margin:0 auto;background:#fff">${interpolatedFragment}</div>`
+    `${TECHNICAL_SHEET_MULTI_PAGE_STYLES}<div class="technical-sheet-measure-root" style="width:816px;margin:0 auto;background:#fff">${interpolatedFragment}</div>`,
+    locale
   )
 
   return withTechnicalSheetPdfSlot(async () => {
@@ -257,7 +260,8 @@ export async function renderPaginatedTechnicalSheetPdfFromInterpolated(
         )
 
         const finalHtml = ensureTechnicalSheetPdfDocument(
-          `${TECHNICAL_SHEET_MULTI_PAGE_STYLES}<main class="technical-sheet-doc">${pages.join("")}</main>`
+          `${TECHNICAL_SHEET_MULTI_PAGE_STYLES}<main class="technical-sheet-doc">${pages.join("")}</main>`,
+          locale
         )
 
         await page.emulateMediaType("print")

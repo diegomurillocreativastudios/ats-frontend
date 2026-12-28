@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useLocale } from "next-intl"
 import { fetchAllLocationCountries, getLocationCatalogStatus } from "@/lib/api/locations"
 import { getBundledCountryOptions } from "@/lib/locations/bundled-catalog"
 import { resolveCountryDisplayLabel } from "@/lib/profile-form-options"
@@ -12,13 +13,15 @@ export interface VacancyCountryOption {
 
 /** Same country catalog as the vacancy location select (GeoNames API, bundled fallback). */
 export function useVacancyCountryOptions(): { options: VacancyCountryOption[]; loading: boolean } {
+  const locale = useLocale()
   const [options, setOptions] = useState<VacancyCountryOption[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let cancelled = false
+    const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
     const applyBundledCatalog = () => {
-      if (!cancelled) setOptions(getBundledCountryOptions())
+      if (!cancelled) setOptions(getBundledCountryOptions(locale))
     }
     const load = async () => {
       try {
@@ -31,9 +34,9 @@ export function useVacancyCountryOptions(): { options: VacancyCountryOption[]; l
               countries
                 .map((country) => ({
                   iso2: country.iso2.toUpperCase(),
-                  label: resolveCountryDisplayLabel(country.iso2, country.names.display),
+                  label: resolveCountryDisplayLabel(country.iso2, country.names.display, locale),
                 }))
-                .sort((a, b) => a.label.localeCompare(b.label, "es"))
+                .sort((a, b) => a.label.localeCompare(b.label, collator))
             )
             return
           }
@@ -49,7 +52,7 @@ export function useVacancyCountryOptions(): { options: VacancyCountryOption[]; l
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [locale])
 
   return { options, loading }
 }

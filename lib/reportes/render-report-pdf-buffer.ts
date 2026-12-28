@@ -6,6 +6,7 @@ import {
   reportPdfTemplateVersion,
 } from "@/lib/reportes/report-pdf-constants"
 import { logServerError } from "@/lib/security/safe-server-log"
+import { reportPdfMessages } from "@/lib/reportes/report-pdf-messages"
 
 export class ReportPdfError extends Error {
   status: number
@@ -28,6 +29,7 @@ export interface RenderReportPdfInput {
   fileBaseName?: string | null
   schema: ReportSchema
   extras?: Record<string, unknown> | null
+  locale?: string | null
 }
 
 export interface RenderReportPdfResult {
@@ -43,7 +45,7 @@ export async function renderReportPdfBuffer(
   const rows = Array.isArray(input.rows) ? input.rows : []
   if (rows.length === 0) {
     throw new ReportPdfError(
-      "No se recibieron filas para generar el PDF del reporte.",
+      reportPdfMessages.noRowsReceived(input.locale),
       400
     )
   }
@@ -60,6 +62,7 @@ export async function renderReportPdfBuffer(
       generatedAt: input.generatedAt,
       schema: input.schema,
       extras: input.extras ?? null,
+      locale: input.locale,
     })
 
     const templateVersion = reportPdfTemplateVersion(input.reportKey)
@@ -80,7 +83,7 @@ export async function renderReportPdfBuffer(
   } catch (pdfkitError: unknown) {
     logServerError("report-pdf-pdfkit", pdfkitError)
     throw new ReportPdfError(
-      "No se pudo generar el PDF del reporte con PDFKit.",
+      reportPdfMessages.pdfKitFailed(input.locale),
       500
     )
   }

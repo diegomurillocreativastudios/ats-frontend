@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { publicApiErrorBody } from "@/lib/security/public-api-error"
 import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
-const GENERIC_RESET_ERROR =
-  "No se pudo restablecer la contraseña. Intenta de nuevo."
-
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json()
     const token =
@@ -17,8 +16,7 @@ export async function POST(request: NextRequest) {
     if (!token) {
       return NextResponse.json(
         {
-          message:
-            "Se requiere un token de recuperación válido.",
+          message: authMessage("resetTokenRequired", locale),
         },
         { status: 400 }
       )
@@ -26,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     if (!password) {
       return NextResponse.json(
-        { message: "La contraseña es requerida" },
+        { message: authMessage("passwordRequired", locale) },
         { status: 400 }
       )
     }
@@ -35,8 +33,7 @@ export async function POST(request: NextRequest) {
     if (!baseUrl) {
       return NextResponse.json(
         {
-          message:
-            "El servicio de restablecimiento no está configurado. Definí NEXT_PUBLIC_API_URL o API_URL.",
+          message: authMessage("resetNotConfigured", locale),
         },
         { status: 503 }
       )
@@ -59,7 +56,7 @@ export async function POST(request: NextRequest) {
       const retryAfter = res.headers.get("retry-after")
       if (retryAfter) headers.set("retry-after", retryAfter)
       return NextResponse.json(
-        publicApiErrorBody(res.status, data, GENERIC_RESET_ERROR),
+        publicApiErrorBody(res.status, data, authMessage("resetGeneric", locale)),
         { status: res.status, headers }
       )
     }
@@ -71,7 +68,7 @@ export async function POST(request: NextRequest) {
   } catch (err: unknown) {
     logServerError("reset-password", err)
     return NextResponse.json(
-      { message: GENERIC_RESET_ERROR },
+      { message: authMessage("resetGeneric", locale) },
       { status: 500 }
     )
   }

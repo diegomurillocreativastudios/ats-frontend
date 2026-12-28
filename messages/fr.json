@@ -117,6 +117,7 @@
     "aiCostAudit": "Coûts IA",
     "metricsAlerts": "Métriques et alertes",
     "backgroundJobs": "Tâches en arrière-plan",
+    "platformLocale": "Langue de l'environnement",
     "restricted": "Restreints",
     "restrictionReasons": "Motifs de restriction"
   },
@@ -466,6 +467,10 @@
       "backgroundJobs": {
         "title": "Tâches en arrière-plan",
         "description": "Tâches Hangfire en échec pouvant être relancées depuis le portail d'administration"
+      },
+      "platformLocale": {
+        "title": "Langue de l'environnement",
+        "description": "Choisissez la seule langue de cette plateforme"
       },
       "title": "Portail Admin",
       "description": "Administration de la plateforme ApplicanTree",
@@ -4416,7 +4421,8 @@
         },
         "headerAria": "En-tête du rapport",
         "liveDataHint": "Données en direct du rapport. Ajustez les filtres et appliquez pour recharger.",
-        "filtersAria": "Filtres du rapport"
+        "filtersAria": "Filtres du rapport",
+        "noSchemaPipeline": "Ce rapport n'a pas de pipeline de schéma JSON configuré."
       },
       "templateDetail": {
         "loading": "Chargement du rapport…",
@@ -7928,6 +7934,30 @@
         "templateInvalid": "Le modèle lié n'est pas valide.",
         "forbidden": "Seuls les administrateurs peuvent générer ce rapport."
       }
+    },
+    "platformLocale": {
+      "title": "Langue de l'environnement",
+      "description": "Cette langue se choisit une seule fois et s'applique à toutes les personnes qui utilisent la plateforme, aux e-mails système et au nouveau texte généré par l'IA.",
+      "current": "Langue actuelle : {locale}",
+      "fieldLabel": "Langue",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "saved": "Langue de l'environnement configurée",
+      "saveError": "Impossible d'enregistrer la langue de l'environnement.",
+      "loading": "Chargement de la langue de l'environnement…",
+      "loadError": "Impossible de charger la langue de l'environnement.",
+      "retry": "Réessayer",
+      "confirmTitle": "Confirmer la langue de l'environnement",
+      "confirmBody": "Ce réglage se fait une seule fois et ne peut plus être modifié. Il s'applique à toutes les personnes qui utilisent la plateforme. Le contenu déjà généré n'est pas traduit.",
+      "confirm": "Confirmer",
+      "cancel": "Annuler",
+      "lockedNotice": "La langue de l'environnement est déjà configurée et ne peut pas être modifiée.",
+      "alreadyConfigured": "La langue de l'environnement a déjà été configurée. Nous avons rechargé l'état actuel.",
+      "untranslatedTitle": "Textes non traduits parce qu'ils avaient été modifiés"
     }
   },
   "CvOutputLanguage": {

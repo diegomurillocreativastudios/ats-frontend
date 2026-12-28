@@ -31,11 +31,12 @@ function isBundledState(value: unknown): value is BundledState {
  * Countries packaged with the app. Do not fetch a remote catalog:
  * Content Security Policy only allows same-origin requests.
  */
-export function getBundledCountryOptions(): BundledCountryOption[] {
+export function getBundledCountryOptions(locale?: string | null): BundledCountryOption[] {
   if (!Array.isArray(bundledCountries)) return []
 
   const seen = new Set<string>()
   const rows: BundledCountryOption[] = []
+  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
 
   for (const raw of bundledCountries as BundledCountryRecord[]) {
     const iso2 =
@@ -44,11 +45,11 @@ export function getBundledCountryOptions(): BundledCountryOption[] {
     seen.add(iso2)
     rows.push({
       iso2,
-      label: resolveCountryDisplayLabel(iso2) || iso2,
+      label: resolveCountryDisplayLabel(iso2, null, locale) || iso2,
     })
   }
 
-  return rows.sort((a, b) => a.label.localeCompare(b.label, "es"))
+  return rows.sort((a, b) => a.label.localeCompare(b.label, collator))
 }
 
 const statesByCountry = new Map<string, Promise<BundledState[]>>()

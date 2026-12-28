@@ -117,6 +117,7 @@
     "aiCostAudit": "AI costs",
     "metricsAlerts": "Metrics and alerts",
     "backgroundJobs": "Background jobs",
+    "platformLocale": "Environment language",
     "restricted": "Restricted",
     "restrictionReasons": "Restriction reasons"
   },
@@ -466,6 +467,10 @@
       "backgroundJobs": {
         "title": "Background jobs",
         "description": "Failed Hangfire jobs that can be retried from the admin portal"
+      },
+      "platformLocale": {
+        "title": "Environment language",
+        "description": "Choose the single language for this platform"
       },
       "title": "Admin Portal",
       "description": "ApplicanTree platform administration",
@@ -4416,7 +4421,8 @@
         },
         "headerAria": "Report header",
         "liveDataHint": "Live report data. Adjust filters and apply to reload.",
-        "filtersAria": "Report filters"
+        "filtersAria": "Report filters",
+        "noSchemaPipeline": "This report has no JSON schema pipeline configured."
       },
       "templateDetail": {
         "loading": "Loading report…",
@@ -7928,6 +7934,30 @@
         "templateInvalid": "The linked template is not valid.",
         "forbidden": "Only administrators can generate this report."
       }
+    },
+    "platformLocale": {
+      "title": "Environment language",
+      "description": "This language is chosen only once and applies to everyone who uses the platform, to system emails, and to new AI-generated text.",
+      "current": "Current language: {locale}",
+      "fieldLabel": "Language",
+      "locales": {
+        "es": "Español",
+        "en": "English"
+      },
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Environment language configured",
+      "saveError": "The environment language could not be saved.",
+      "loading": "Loading environment language…",
+      "loadError": "The environment language could not be loaded.",
+      "retry": "Retry",
+      "confirmTitle": "Confirm environment language",
+      "confirmBody": "This is configured only once and cannot be changed later. It applies to everyone who uses the platform. Content that was already generated is not translated.",
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "lockedNotice": "The environment language is already configured and cannot be changed.",
+      "alreadyConfigured": "The environment language was already configured. We reloaded the current state.",
+      "untranslatedTitle": "Texts that were not translated because they were edited"
     }
   },
   "CvOutputLanguage": {

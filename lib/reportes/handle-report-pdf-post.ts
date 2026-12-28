@@ -27,6 +27,8 @@ import {
   jsonWithPrivateNoStore,
 } from "@/lib/security/cache-headers"
 import { fetchTemplatesListForServer } from "@/lib/templates/fetch-templates-for-server"
+import { reportPdfMessages } from "@/lib/reportes/report-pdf-messages"
+import { resolvePlatformLocale } from "@/lib/resolve-platform-locale"
 import {
   findReportDocumentTemplate,
   findReportDocumentTemplateById,
@@ -98,7 +100,8 @@ function resolvePdfQuotaKey(accessToken: string): string {
  */
 function resolveClientNameFromAuthoritative(
   rows: ReportRuntimeRow[],
-  extras: Record<string, unknown> | null
+  extras: Record<string, unknown> | null,
+  locale?: string | null,
 ): string {
   const fromExtras =
     extras && typeof extras.clientName === "string"
@@ -122,7 +125,7 @@ function resolveClientNameFromAuthoritative(
     if (company) return company
   }
 
-  return "Todos"
+  return locale?.toLowerCase().startsWith("en") ? "All" : "Todos"
 }
 
 export async function handleReportPdfPost(
@@ -131,16 +134,17 @@ export async function handleReportPdfPost(
 ): Promise<NextResponse> {
   const key = reportKey.trim()
   console.info("[Report PDF] Starting server PDF generation", { reportKey: key })
+  const locale = await resolvePlatformLocale()
 
   if (!supportsSchemaReportPipeline(key)) {
-    return jsonError(`Reporte sin pipeline PDF schema: ${key}`, 404)
+    return jsonError(reportPdfMessages.pipelineMissing(key, locale), 404)
   }
 
   try {
     const cookieStore = await cookies()
     const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
     if (!accessToken) {
-      return jsonError("No autorizado", 401)
+      return jsonError(reportPdfMessages.unauthorized(locale), 401)
     }
 
     assertTechnicalSheetPdfRateLimit(resolvePdfQuotaKey(accessToken))
@@ -150,13 +154,13 @@ export async function handleReportPdfPost(
       | null
 
     if (body == null || typeof body !== "object") {
-      return jsonError("Body inválido para generar el PDF del reporte.", 400)
+      return jsonError(reportPdfMessages.invalidBody(locale), 400)
     }
 
     const baseUrl = getServerBackendBaseUrl()
     if (!baseUrl) {
       return jsonError(
-        "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL, API_URL o BACKEND_URL.",
+        reportPdfMessages.serviceNotConfigured(locale),
         500
       )
     }
@@ -179,14 +183,14 @@ export async function handleReportPdfPost(
 
     if (rows.length === 0) {
       return jsonError(
-        "No hay filas para generar el PDF. Aplicá filtros con resultados.",
+        reportPdfMessages.noRows(locale),
         400
       )
     }
 
     if (rows.length > REPORT_PDF_MAX_ROWS) {
       return jsonError(
-        `El PDF no puede incluir más de ${REPORT_PDF_MAX_ROWS} filas. Reducí el resultado con filtros.`,
+        reportPdfMessages.tooManyRows(REPORT_PDF_MAX_ROWS, locale),
         413
       )
     }
@@ -205,7 +209,7 @@ export async function handleReportPdfPost(
 
     if (!template) {
       return jsonError(
-        "No se encontró una plantilla de reporte válida para generar el PDF.",
+        reportPdfMessages.templateMissing(locale),
         404
       )
     }
@@ -214,7 +218,7 @@ export async function handleReportPdfPost(
     if (parsedSchema.success === false) {
       return NextResponse.json(
         {
-          message: "La plantilla del reporte no es un JSON válido",
+          message: reportPdfMessages.invalidTemplateJson(locale),
           error: parsedSchema.error,
         },
         { status: 400 }
@@ -232,8 +236,8 @@ export async function handleReportPdfPost(
     }
 
     const reportName = template.name?.trim() || key
-    const clientName = resolveClientNameFromAuthoritative(rows, extras)
-    const generatedAt = formatGeneratedAtForPdf()
+    const clientName = resolveClientNameFromAuthoritative(rows, extras, locale)
+    const generatedAt = formatGeneratedAtForPdf(new Date(), locale)
 
     const { buffer, engine, templateVersion } = await renderReportPdfBuffer({
       reportKey: key,
@@ -246,6 +250,7 @@ export async function handleReportPdfPost(
       fileBaseName,
       schema: parsedSchema.data,
       extras,
+      locale,
     })
 
     const filename = buildReportPdfFilename(key, fileBaseName)
@@ -287,7 +292,7 @@ export async function handleReportPdfPost(
     const message =
       status !== 500 && errWithStatus.message
         ? errWithStatus.message
-        : "Error al generar el PDF del reporte"
+        : reportPdfMessages.generateFailed(locale)
     return jsonError(message, status)
   }
 }

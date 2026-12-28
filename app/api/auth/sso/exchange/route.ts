@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { getApiErrorMessage } from "@/lib/api-error"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import {
   createAuthSessionResponse,
   extractBackendErrorCode,
@@ -8,13 +9,14 @@ import {
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json().catch(() => ({}))
     const code = typeof body.code === "string" ? body.code.trim() : ""
 
     if (!code) {
       return NextResponse.json(
-        { message: "Código de inicio de sesión requerido", code: "missing_code" },
+        { message: authMessage("ssoCodeRequired", locale), code: "missing_code" },
         { status: 400 }
       )
     }
@@ -32,7 +34,7 @@ export async function POST(request: NextRequest) {
     if (!res.ok) {
       const message = extractBackendErrorMessage(
         data,
-        "No pudimos completar el inicio de sesión con LinkedIn"
+        authMessage("ssoFailed", locale)
       )
       const errorCode = extractBackendErrorCode(data)
       return NextResponse.json(
@@ -52,7 +54,7 @@ export async function POST(request: NextRequest) {
       {
         message:
           getApiErrorMessage(err) ||
-          "No pudimos completar el inicio de sesión con LinkedIn",
+          authMessage("ssoFailed", locale),
         code: "network_error",
       },
       { status: 500 }

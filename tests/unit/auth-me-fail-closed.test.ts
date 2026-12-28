@@ -17,6 +17,10 @@ vi.mock("@/lib/fetch-backend-session-user", () => ({
     fetchBackendSessionUserMock(...args),
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 describe("GET /api/auth/me fail-closed", () => {
   beforeEach(() => {
     cookiesMock.mockReset()

@@ -40,7 +40,18 @@ export function getDaysOpen(
   return vacancyDaysOpenForDisplay(row, now)
 }
 
-export function getAiCoverage(row: VacancyProgressByClientRow): {
+function englishLocale(locale?: string | null): boolean {
+  return Boolean(locale?.toLowerCase().startsWith("en"))
+}
+
+function untitledFallback(locale?: string | null): string {
+  return englishLocale(locale) ? "Untitled" : "Sin título"
+}
+
+export function getAiCoverage(
+  row: VacancyProgressByClientRow,
+  locale?: string | null,
+): {
   ratio: number | null
   percentDisplay: string
   analyzed: number
@@ -51,7 +62,12 @@ export function getAiCoverage(row: VacancyProgressByClientRow): {
   const analyzed =
     typeof analyzedRaw === "number" && !Number.isNaN(analyzedRaw) ? analyzedRaw : 0
   if (total <= 0) {
-    return { ratio: null, percentDisplay: "Sin candidatos", analyzed, total }
+    return {
+      ratio: null,
+      percentDisplay: englishLocale(locale) ? "No candidates" : "Sin candidatos",
+      analyzed,
+      total,
+    }
   }
   const ratio = analyzed / total
   return {
@@ -92,13 +108,17 @@ export function getVacancyHealth(
   return "neutral"
 }
 
-export function vacancyHealthLabel(level: VacancyHealthLevel): string {
+export function vacancyHealthLabel(
+  level: VacancyHealthLevel,
+  locale?: string | null,
+): string {
+  const english = englishLocale(locale)
   const map: Record<VacancyHealthLevel, string> = {
-    critica: "Crítica",
-    atencion: "Atención",
-    saludable: "Saludable",
-    nueva: "Nueva",
-    neutral: "Sin señal",
+    critica: english ? "Critical" : "Crítica",
+    atencion: english ? "Attention" : "Atención",
+    saludable: english ? "Healthy" : "Saludable",
+    nueva: english ? "New" : "Nueva",
+    neutral: english ? "No signal" : "Sin señal",
   }
   return map[level]
 }
@@ -152,13 +172,15 @@ export interface ProgressBarChartRow {
 }
 
 export function buildProgressByVacancyChartRows(
-  rows: readonly VacancyProgressByClientRow[]
+  rows: readonly VacancyProgressByClientRow[],
+  locale?: string | null,
 ): ProgressBarChartRow[] {
   const list: ProgressBarChartRow[] = []
   for (const r of rows) {
     const p = vacancyProgressPercentValue(r)
     if (p == null || Number.isNaN(p)) continue
-    const title = (r.vacancyTitle ?? "Sin título").trim() || "Sin título"
+    const fallback = untitledFallback(locale)
+    const title = (r.vacancyTitle ?? fallback).trim() || fallback
     const key = String(r.vacancyId ?? title)
     const matchRaw = r.averagePreliminaryMatchScore
     const matchAvg =
@@ -186,11 +208,13 @@ export interface CandidatesBarChartRow {
 }
 
 export function buildCandidatesByVacancyChartRows(
-  rows: readonly VacancyProgressByClientRow[]
+  rows: readonly VacancyProgressByClientRow[],
+  locale?: string | null,
 ): CandidatesBarChartRow[] {
   return [...rows]
     .map((r) => {
-      const title = (r.vacancyTitle ?? "Sin título").trim() || "Sin título"
+      const fallback = untitledFallback(locale)
+      const title = (r.vacancyTitle ?? fallback).trim() || fallback
       const key = String(r.vacancyId ?? title)
       const total = typeof r.totalCandidates === "number" ? r.totalCandidates : 0
       const sc = vacancyStageCounts(r)
@@ -252,7 +276,8 @@ export function buildVacancyStatusDonutData(
 }
 
 export function aggregateAiCoverageTotals(
-  rows: readonly VacancyProgressByClientRow[]
+  rows: readonly VacancyProgressByClientRow[],
+  locale?: string | null,
 ): { analyzed: number; total: number; percentDisplay: string } {
   let analyzed = 0
   let total = 0
@@ -263,7 +288,11 @@ export function aggregateAiCoverageTotals(
     if (typeof a === "number" && !Number.isNaN(a)) analyzed += a
   }
   if (total <= 0) {
-    return { analyzed, total, percentDisplay: "Sin candidatos" }
+    return {
+      analyzed,
+      total,
+      percentDisplay: englishLocale(locale) ? "No candidates" : "Sin candidatos",
+    }
   }
   return {
     analyzed,
@@ -281,35 +310,37 @@ export interface ExecutiveInsight {
 }
 
 export function buildExecutiveInsights(
-  rows: readonly VacancyProgressByClientRow[]
+  rows: readonly VacancyProgressByClientRow[],
+  locale?: string | null,
 ): ExecutiveInsight[] {
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
   if (rows.length === 0) {
     return [
       {
         id: "max-progress",
-        title: "Vacante con mayor avance",
-        description: "Sin datos en esta página.",
+        title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance",
+        description: english ? "No data on this page." : "Sin datos en esta página.",
         metric: "—",
         isEmpty: true,
       },
       {
         id: "best-match",
-        title: "Vacante con mejor emparejamiento IA",
-        description: "Sin datos en esta página.",
+        title: english ? "Vacancy with the best AI match" : "Vacante con mejor emparejamiento IA",
+        description: english ? "No data on this page." : "Sin datos en esta página.",
         metric: "—",
         isEmpty: true,
       },
       {
         id: "most-candidates",
-        title: "Vacante con más candidatos",
-        description: "Sin datos en esta página.",
+        title: english ? "Vacancy with the most candidates" : "Vacante con más candidatos",
+        description: english ? "No data on this page." : "Sin datos en esta página.",
         metric: "—",
         isEmpty: true,
       },
       {
         id: "zero-candidates",
-        title: "Vacantes sin candidatos",
-        description: "Sin filas para analizar.",
+        title: english ? "Vacancies without candidates" : "Vacantes sin candidatos",
+        description: english ? "No rows to analyze." : "Sin filas para analizar.",
         metric: "—",
         isEmpty: true,
       },
@@ -346,25 +377,29 @@ export function buildExecutiveInsights(
   return [
     {
       id: "max-progress",
-      title: "Vacante con mayor avance",
+      title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance",
       description: bestProgress
         ? `${vacancyClientLabel(bestProgress.r)} · ${bestProgress.r.vacancyTitle ?? "—"}`
-        : "Ninguna vacante tiene % de avance informado.",
+        : english
+          ? "No vacancy reports a progress percentage."
+          : "Ninguna vacante tiene % de avance informado.",
       metric: bestProgress ? formatPercent(bestProgress.p) : "—",
       isEmpty: !bestProgress,
     },
     {
       id: "best-match",
-      title: "Vacante con mejor emparejamiento IA",
+      title: english ? "Vacancy with the best AI match" : "Vacante con mejor emparejamiento IA",
       description: bestMatch
         ? `${vacancyClientLabel(bestMatch.r)} · ${bestMatch.r.vacancyTitle ?? "—"}`
-        : "Ninguna vacante tiene emparejamiento IA promedio.",
+        : english
+          ? "No vacancy has an average AI match."
+          : "Ninguna vacante tiene emparejamiento IA promedio.",
       metric: bestMatch ? `${Math.round(bestMatch.m)}%` : "—",
       isEmpty: !bestMatch,
     },
     {
       id: "most-candidates",
-      title: "Vacante con más candidatos",
+      title: english ? "Vacancy with the most candidates" : "Vacante con más candidatos",
       description: mostCand
         ? `${vacancyClientLabel(mostCand.r)} · ${mostCand.r.vacancyTitle ?? "—"}`
         : "—",
@@ -373,11 +408,15 @@ export function buildExecutiveInsights(
     },
     {
       id: "zero-candidates",
-      title: "Vacantes sin candidatos",
+      title: english ? "Vacancies without candidates" : "Vacantes sin candidatos",
       description:
         zeroCount > 0
-          ? "Revisá priorización o canales de captación."
-          : "Todas las vacantes de esta página tienen al menos un candidato.",
+          ? english
+            ? "Review prioritization or sourcing channels."
+            : "Revisá priorización o canales de captación."
+          : english
+            ? "Every vacancy on this page has at least one candidate."
+            : "Todas las vacantes de esta página tienen al menos un candidato.",
       metric: `${zeroCount}`,
       isEmpty: zeroCount === 0,
     },
@@ -394,8 +433,10 @@ const HEALTH_ORDER: Record<VacancyHealthLevel, number> = {
 
 export function sortRowsForTrafficLight(
   rows: readonly VacancyProgressByClientRow[],
-  now = new Date()
+  now = new Date(),
+  locale?: string | null,
 ): Array<{ row: VacancyProgressByClientRow; health: VacancyHealthLevel }> {
+  const collator = locale?.toLowerCase().startsWith("en") ? "en" : "es"
   return [...rows]
     .map((row) => ({ row, health: getVacancyHealth(row, now) }))
     .sort((a, b) => {
@@ -403,12 +444,12 @@ export function sortRowsForTrafficLight(
       if (d !== 0) return d
       const ta = vacancyClientLabel(a.row).localeCompare(
         vacancyClientLabel(b.row),
-        "es"
+        collator
       )
       if (ta !== 0) return ta
       return String(a.row.vacancyTitle ?? "").localeCompare(
         String(b.row.vacancyTitle ?? ""),
-        "es"
+        collator
       )
     })
 }

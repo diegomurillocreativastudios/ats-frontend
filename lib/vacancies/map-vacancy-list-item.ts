@@ -105,11 +105,12 @@ export const mapStatusKey = (item: Record<string, unknown>): VacancyListStatusKe
   return "activa"
 }
 
-export const formatCreatedAtLabel = (iso: unknown): string | null => {
+export const formatCreatedAtLabel = (iso: unknown, locale?: string | null): string | null => {
   if (iso == null || typeof iso !== "string") return null
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return null
-  return new Intl.DateTimeFormat("es", {
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  return new Intl.DateTimeFormat(tag, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(d)
@@ -140,7 +141,8 @@ const resolveIconKey = (
 
 export const mapVacancyFromApi = (
   item: Record<string, unknown>,
-  index = 0
+  index = 0,
+  locale?: string | null,
 ): VacancyListItem => {
   const id = String(item?.id ?? item?.uuid ?? index)
   const title = String(item?.title ?? item?.name ?? "")
@@ -222,7 +224,7 @@ export const mapVacancyFromApi = (
     needsRematch: Boolean(item?.needsRematch ?? item?.needs_rematch),
     isClosedForAi: isVacancyClosedForAi(item),
     createdAt,
-    createdAtLabel: formatCreatedAtLabel(createdAt),
+    createdAtLabel: formatCreatedAtLabel(createdAt, locale),
     countryCode,
     countryLabel,
     stateCode,

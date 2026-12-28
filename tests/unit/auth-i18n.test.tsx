@@ -67,11 +67,11 @@ describe("Login i18n (Etapa 4)", () => {
     expect(screen.getByText("Forgot your password?")).toBeInTheDocument()
   })
 
-  it("muestra el selector de idioma en la pantalla de login (no autenticada)", () => {
+  it("no muestra el selector de idioma en la pantalla de login", () => {
     renderWithIntl(<IniciarSesion />, "es")
     expect(
-      screen.getByRole("button", { name: "Idioma" }),
-    ).toBeInTheDocument()
+      screen.queryByRole("button", { name: "Idioma" }),
+    ).not.toBeInTheDocument()
   })
 
   it("renderiza el panel de marca, recordar sesión y enlaces legales", () => {
@@ -120,7 +120,7 @@ describe("Recuperar contraseña i18n (Etapa 4)", () => {
     ).toBeInTheDocument()
   })
 
-  it("traduce los textos al inglés y mantiene el selector de idioma", () => {
+  it("traduce los textos al inglés y no muestra el selector de idioma", () => {
     renderWithIntl(<OlvidasteTuContrasenaContent />, "en")
     expect(
       screen.getByRole("heading", { name: "Forgot your password?" }),
@@ -128,7 +128,7 @@ describe("Recuperar contraseña i18n (Etapa 4)", () => {
     expect(
       screen.getByRole("button", { name: "Send instructions" }),
     ).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Language" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Language" })).not.toBeInTheDocument()
   })
 })
 
@@ -170,7 +170,7 @@ describe("Registro i18n", () => {
     expect(
       screen.getByRole("button", { name: "Enviar código" }),
     ).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Idioma" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Idioma" })).not.toBeInTheDocument()
   })
 
   it("traduce el paso de correo al inglés según el locale", () => {

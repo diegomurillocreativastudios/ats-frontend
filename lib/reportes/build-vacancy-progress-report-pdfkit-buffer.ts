@@ -10,6 +10,7 @@ import {
   type ExecutiveInsight,
 } from "@/lib/reportes-avance-vacantes-helpers"
 import { formatVacancyStatusSlug } from "@/lib/reportes-display"
+import { vacancyProgressPdfCopy } from "@/lib/reportes/vacancy-progress-pdf-copy"
 import {
   formatExecutiveInt,
   formatExecutivePercent,
@@ -56,6 +57,7 @@ export interface VacancyProgressReportPdfKitInput {
   fileBaseName?: string | null
   reportTitle?: string | null
   schema: ReportSchema
+  locale?: string | null
 }
 
 export interface VacancyProgressReportPdfKitSummary {
@@ -156,11 +158,12 @@ function formatScore(value: unknown): string {
   return n.toFixed(1)
 }
 
-function formatSpanishDate(value: string | null | undefined): string {
+function formatSpanishDate(value: string | null | undefined, locale?: string | null): string {
   if (value == null || String(value).trim() === "") return EM_DASH
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return String(value)
-  return new Intl.DateTimeFormat("es", { dateStyle: "medium" }).format(d)
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  return new Intl.DateTimeFormat(tag, { dateStyle: "medium" }).format(d)
 }
 
 function formatDaysLabel(value: number | null | undefined): string {
@@ -197,7 +200,10 @@ function resolveHiredCount(row: VacancyProgressByClientRow): number {
   return 0
 }
 
-function buildFormattedRow(row: VacancyProgressByClientRow): FormattedVacancyRow {
+function buildFormattedRow(
+  row: VacancyProgressByClientRow,
+  locale?: string | null,
+): FormattedVacancyRow {
   const stageCounts = vacancyStageCounts(row)
   const progress = vacancyProgressPercentValue(row)
   const interview = stageCounts.interview ?? row.candidatesInInterview ?? 0
@@ -215,9 +221,9 @@ function buildFormattedRow(row: VacancyProgressByClientRow): FormattedVacancyRow
     row,
     clientLabel: vacancyClientLabel(row),
     vacancyTitleLabel: String(row.vacancyTitle ?? EM_DASH).trim() || EM_DASH,
-    vacancyStatusLabel: formatVacancyStatusSlug(row.vacancyStatus),
-    openedAtLabel: formatSpanishDate(row.openedAt),
-    closedAtLabel: formatSpanishDate(row.closedAt),
+    vacancyStatusLabel: formatVacancyStatusSlug(row.vacancyStatus, locale),
+    openedAtLabel: formatSpanishDate(row.openedAt, locale),
+    closedAtLabel: formatSpanishDate(row.closedAt, locale),
     totalCandidatesLabel: formatInt(row.totalCandidates),
     interviewLabel: formatInt(interview),
     finalistLabel: formatInt(finalist),
@@ -232,7 +238,10 @@ function buildFormattedRow(row: VacancyProgressByClientRow): FormattedVacancyRow
   }
 }
 
-function aggregateByClient(rows: VacancyProgressByClientRow[]): ClientAggregate[] {
+function aggregateByClient(
+  rows: VacancyProgressByClientRow[],
+  locale?: string | null,
+): ClientAggregate[] {
   const map = new Map<string, ClientAggregate>()
   for (const row of rows) {
     const label = vacancyClientLabel(row)
@@ -252,15 +261,16 @@ function aggregateByClient(rows: VacancyProgressByClientRow[]): ClientAggregate[
     map.set(label, cur)
   }
   return [...map.values()].sort((a, b) =>
-    a.clientLabel.localeCompare(b.clientLabel, "es")
+    a.clientLabel.localeCompare(b.clientLabel, locale?.toLowerCase().startsWith("en") ? "en" : "es")
   )
 }
 
 function pickInsight(
   rows: VacancyProgressByClientRow[],
-  id: ExecutiveInsight["id"]
+  id: ExecutiveInsight["id"],
+  locale?: string | null,
 ): { label: string; metric: string } {
-  const found = buildExecutiveInsights(rows).find((i) => i.id === id)
+  const found = buildExecutiveInsights(rows, locale).find((i) => i.id === id)
   if (!found || found.isEmpty) return { label: EM_DASH, metric: EM_DASH }
   return { label: found.description, metric: found.metric }
 }
@@ -291,6 +301,7 @@ interface PageFooterOptions {
   totalPages: number
   templateVersion: string
   showDebugMarker: boolean
+  locale?: string | null
 }
 
 /**
@@ -315,7 +326,7 @@ function addPageFooter(doc: PdfDoc, options: PageFooterOptions): void {
   }
 
   doc.text(
-    `Página ${options.pageNumber} de ${options.totalPages}`,
+    vacancyProgressPdfCopy(options.locale).pageOf(options.pageNumber, options.totalPages),
     doc.page.width - 180,
     bottomY,
     {
@@ -329,7 +340,7 @@ function addPageFooter(doc: PdfDoc, options: PageFooterOptions): void {
   doc.page.margins.bottom = savedBottomMargin
 }
 
-function applyBufferedPageFooters(doc: PdfDoc): void {
+function applyBufferedPageFooters(doc: PdfDoc, locale?: string | null): void {
   const range = doc.bufferedPageRange()
   const totalPages = range.count
   const showDebugMarker = process.env.NODE_ENV !== "production"
@@ -341,6 +352,7 @@ function applyBufferedPageFooters(doc: PdfDoc): void {
       totalPages,
       templateVersion: VACANCY_PROGRESS_PDF_TEMPLATE_VERSION,
       showDebugMarker,
+      locale,
     })
   }
 }
@@ -534,12 +546,14 @@ function drawExecutiveSummary(
 
 function drawInsightsSection(
   doc: PdfDoc,
-  rows: VacancyProgressByClientRow[]
+  rows: VacancyProgressByClientRow[],
+  locale?: string | null,
 ): void {
-  drawSectionTitle(doc, "2. Hallazgos principales")
+  const english = Boolean(locale?.toLowerCase().startsWith("en"))
+  drawSectionTitle(doc, english ? "2. Key findings" : "2. Hallazgos principales")
 
   const { left, width } = contentMetrics(doc)
-  const insights = buildExecutiveInsights(rows)
+  const insights = buildExecutiveInsights(rows, locale)
     .filter((item) => !item.isEmpty || item.id === "zero-candidates")
     .slice(0, 4)
 
@@ -565,20 +579,20 @@ function drawInsightsSection(
   }
 
   if (insights.length === 0) {
-    doc.text("No hay hallazgos destacados para los filtros actuales.", left + boxPadding, bulletY, {
+    doc.text(english ? "No standout findings for the current filters." : "No hay hallazgos destacados para los filtros actuales.", left + boxPadding, bulletY, {
       width: width - boxPadding * 2,
     })
   }
 
   doc.y = boxTop + boxHeight + 10
 
-  const topProgress = pickInsight(rows, "max-progress")
-  const topAiScore = pickInsight(rows, "best-match")
-  const topCandidates = pickInsight(rows, "most-candidates")
+  const topProgress = pickInsight(rows, "max-progress", locale)
+  const topAiScore = pickInsight(rows, "best-match", locale)
+  const topCandidates = pickInsight(rows, "most-candidates", locale)
   const topCards = [
-    { title: "Vacante con mayor avance", ...topProgress },
-    { title: "Mejor emparejamiento IA", ...topAiScore },
-    { title: "Más candidatos", ...topCandidates },
+    { title: english ? "Vacancy with the highest progress" : "Vacante con mayor avance", ...topProgress },
+    { title: english ? "Best AI match" : "Mejor emparejamiento IA", ...topAiScore },
+    { title: english ? "Most candidates" : "Más candidatos", ...topCandidates },
   ]
 
   const gap = 8
@@ -1421,12 +1435,13 @@ export function buildVacancyProgressReportPdfKitBuffer(
         generatedAt: summary?.generatedAt ?? EM_DASH,
         periodStart: summary?.periodStart ?? EM_DASH,
         periodEnd: summary?.periodEnd ?? EM_DASH,
-        clientName: summary?.clientName ?? "Todos",
+        clientName: summary?.clientName ?? vacancyProgressPdfCopy(input.locale).allClients,
+        locale: input.locale,
       })
 
       renderReportSchemaToPdfKit(doc, input.schema, ctx)
 
-      applyBufferedPageFooters(doc)
+      applyBufferedPageFooters(doc, input.locale)
       doc.end()
     } catch (e) {
       reject(e instanceof Error ? e : new Error(String(e)))

@@ -5,6 +5,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 vi.mock("@/lib/fetch-backend-session-user", () => ({
   fetchBackendSessionUser: vi.fn(async () => ({ status: "unavailable" })),
 }))

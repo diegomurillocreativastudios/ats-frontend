@@ -9,6 +9,7 @@ import {
   VACANCY_PROGRESS_PDF_TEMPLATE_VERSION,
 } from "@/lib/reportes/vacancy-progress-pdf-constants"
 import { logServerError } from "@/lib/security/safe-server-log"
+import { reportPdfMessages } from "@/lib/reportes/report-pdf-messages"
 
 export class VacancyProgressReportPdfError extends Error {
   status: number
@@ -25,6 +26,7 @@ export interface RenderVacancyProgressReportPdfInput {
   metadata?: VacancyProgressReportPdfKitSummary | null
   fileBaseName?: string | null
   schema: ReportSchema
+  locale?: string | null
 }
 
 export interface RenderVacancyProgressReportPdfResult {
@@ -45,7 +47,7 @@ export async function renderVacancyProgressReportPdfBuffer(
 
   if (rows.length === 0 && summary == null) {
     throw new VacancyProgressReportPdfError(
-      "No se recibieron filas ni resumen para generar el PDF del reporte.",
+      reportPdfMessages.vacancyProgressNoRows(input.locale),
       400
     )
   }
@@ -72,7 +74,7 @@ export async function renderVacancyProgressReportPdfBuffer(
   } catch (pdfkitError: unknown) {
     logServerError("vacancy-progress-pdf-pdfkit", pdfkitError)
     throw new VacancyProgressReportPdfError(
-      "No se pudo generar el PDF del reporte con PDFKit v2.",
+      reportPdfMessages.vacancyProgressPdfKitFailed(input.locale),
       500
     )
   }

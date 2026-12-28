@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server"
 import { AUTH_COOKIES } from "@/lib/auth"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import {
   buildRecruiterProfilePatchBody,
   parseRecruiterProfilePatchBody,
@@ -9,7 +10,6 @@ import { publicApiErrorBody } from "@/lib/security/public-api-error"
 import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
-const GENERIC_PROFILE_ERROR = "No se pudo guardar el perfil."
 const TOKEN_KEYS = new Set([
   "accessToken",
   "refreshToken",
@@ -37,9 +37,10 @@ function omitAuthSecrets(data: Record<string, unknown>): Record<string, unknown>
  * No usar `PATCH /api/admin/users/{id}` (admin-only y no acepta nombre).
  */
 export async function PATCH(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   const accessToken = request.cookies.get(AUTH_COOKIES.access)?.value
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore({ message: authMessage("unauthorized", locale) }, { status: 401 })
   }
 
   let raw: unknown
@@ -47,7 +48,7 @@ export async function PATCH(request: NextRequest) {
     raw = await request.json()
   } catch {
     return jsonWithPrivateNoStore(
-      { message: "El nombre es obligatorio." },
+      { message: authMessage("profileNameRequired", locale) },
       { status: 400 }
     )
   }
@@ -60,7 +61,7 @@ export async function PATCH(request: NextRequest) {
   const baseUrl = getServerBackendBaseUrl()
   if (!baseUrl) {
     return jsonWithPrivateNoStore(
-      { message: "Servicio no disponible" },
+      { message: authMessage("serviceUnavailable", locale) },
       { status: 503 }
     )
   }
@@ -84,7 +85,7 @@ export async function PATCH(request: NextRequest) {
 
     if (!res.ok) {
       return jsonWithPrivateNoStore(
-        publicApiErrorBody(res.status, data, GENERIC_PROFILE_ERROR),
+        publicApiErrorBody(res.status, data, authMessage("profileSaveFailed", locale)),
         { status: res.status, headers }
       )
     }
@@ -93,7 +94,7 @@ export async function PATCH(request: NextRequest) {
   } catch (err: unknown) {
     logServerError("auth-profile", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_PROFILE_ERROR },
+      { message: authMessage("profileSaveFailed", locale) },
       { status: 502 }
     )
   }

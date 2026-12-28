@@ -24,6 +24,7 @@ export interface BuildReportSchemaPdfKitInput {
   generatedAt: string
   schema: ReportSchema
   extras?: Record<string, unknown> | null
+  locale?: string | null
 }
 
 export function buildReportSchemaPdfKitBuffer(
@@ -53,11 +54,12 @@ export function buildReportSchemaPdfKitBuffer(
         clientName: input.clientName,
         generatedAt: input.generatedAt,
         extras: input.extras ?? null,
+        locale: input.locale,
       }
 
       const ctx = buildReportTemplateContext(contextInput)
       renderReportSchemaToPdfKit(doc, input.schema, ctx)
-      applyBufferedPageFooters(doc, reportPdfTemplateVersion(input.reportKey))
+      applyBufferedPageFooters(doc, reportPdfTemplateVersion(input.reportKey), input.locale)
       doc.end()
     } catch (e) {
       reject(e instanceof Error ? e : new Error(String(e)))

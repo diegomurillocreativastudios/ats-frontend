@@ -248,18 +248,20 @@ export function getVisibleRangeForView(
 
 export function formatCalendarRangeTitle(
   view: CalendarViewMode,
-  anchor: Date
+  anchor: Date,
+  locale?: string | null,
 ): string {
-  const fmtMonthYear = new Intl.DateTimeFormat("es", {
+  const tag = locale?.toLowerCase().startsWith("en") ? "en-US" : "es"
+  const fmtMonthYear = new Intl.DateTimeFormat(tag, {
     month: "long",
     year: "numeric",
   })
-  const fmtDayMonth = new Intl.DateTimeFormat("es", {
+  const fmtDayMonth = new Intl.DateTimeFormat(tag, {
     day: "numeric",
     month: "long",
     year: "numeric",
   })
-  const fmtShort = new Intl.DateTimeFormat("es", {
+  const fmtShort = new Intl.DateTimeFormat(tag, {
     day: "numeric",
     month: "short",
   })

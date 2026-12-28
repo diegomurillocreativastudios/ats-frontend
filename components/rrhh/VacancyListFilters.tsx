@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { Search } from "lucide-react"
 import { listAdminVacancyCatalog } from "@/lib/api/admin-vacancy-catalogs"
 import { listRecruiterCompanies, type RecruiterCompanyOption } from "@/lib/api/recruiter-companies"
@@ -46,6 +46,7 @@ export function VacancyListFilters({
   disabled = false,
 }: VacancyListFiltersProps) {
   const t = useTranslations("RecruiterPortal.vacancies.filters")
+  const locale = useLocale()
   const [companyOptions, setCompanyOptions] = useState<RecruiterCompanyOption[]>([])
   const [departmentOptions, setDepartmentOptions] = useState<
     { id: string; displayName: string }[]
@@ -60,8 +61,8 @@ export function VacancyListFilters({
 
   const isClient = useIsClient()
   const countryOptions = useMemo(
-    () => (isClient ? getCountryIso2SelectOptions() : []),
-    [isClient]
+    () => (isClient ? getCountryIso2SelectOptions(locale) : []),
+    [isClient, locale]
   )
   const hasActiveFilters = hasActiveVacancyListFilters(value)
 

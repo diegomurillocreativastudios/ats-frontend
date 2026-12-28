@@ -71,6 +71,10 @@ export const ADMIN_PORTAL_NAV_ITEMS = [
         href: "/portal-admin/administracion/jobs-segundo-plano",
         labelKey: "backgroundJobs",
       },
+      {
+        href: "/portal-admin/administracion/idioma",
+        labelKey: "platformLocale",
+      },
     ],
   },
 ] as const

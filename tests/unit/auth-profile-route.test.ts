@@ -5,6 +5,10 @@ vi.mock("@/lib/server-backend-url", () => ({
   getServerBackendBaseUrl: () => "https://api.example.com",
 }))
 
+vi.mock("@/lib/resolve-platform-locale", () => ({
+  resolvePlatformLocale: async () => "es",
+}))
+
 import { PATCH } from "@/app/api/auth/profile/route"
 
 function mockBackendResponse(opts: {

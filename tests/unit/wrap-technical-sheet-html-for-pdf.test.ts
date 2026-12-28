@@ -25,4 +25,10 @@ describe("ensureTechnicalSheetPdfDocument", () => {
     expect(out).toContain("size: letter")
     expect(out).not.toContain("A4")
   })
+
+  it("uses the environment locale on the html lang attribute", () => {
+    const out = ensureTechnicalSheetPdfDocument("<main>Hi</main>", "en")
+    expect(out).toContain('<html lang="en">')
+    expect(out).not.toContain('<html lang="es">')
+  })
 })

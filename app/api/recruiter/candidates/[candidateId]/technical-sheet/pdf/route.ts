@@ -13,6 +13,8 @@ import {
   PRIVATE_NO_STORE_CACHE_CONTROL,
 } from "@/lib/security/cache-headers"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
+import { resolvePlatformLocale } from "@/lib/resolve-platform-locale"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import {
   assertTechnicalSheetPdfRateLimit,
   TechnicalSheetPdfBusyError,
@@ -74,7 +76,10 @@ async function handleCandidateProfileTechnicalSheetPdf(
   const cookieStore = await cookies()
   const accessToken = cookieStore.get(AUTH_COOKIES.access)?.value
   if (!accessToken) {
-    return jsonWithPrivateNoStore({ message: "No autorizado" }, { status: 401 })
+    return jsonWithPrivateNoStore(
+      { message: authMessage("unauthorized", await resolveAuthLocale()) },
+      { status: 401 },
+    )
   }
 
   assertTechnicalSheetPdfRateLimit(resolvePdfQuotaKey(accessToken))
@@ -142,6 +147,7 @@ async function handleCandidateProfileTechnicalSheetPdf(
     candidateProfileId: cid,
     vacancyTitleFallback: null,
     engine,
+    locale: await resolvePlatformLocale(),
   })
 
   const headers: Record<string, string> = {

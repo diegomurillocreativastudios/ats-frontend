@@ -7,7 +7,6 @@ import {
   LoginBrandLockup,
   LoginBrandPanel,
 } from "@/components/auth/LoginBrandPanel"
-import LanguageSwitcher from "@/components/language-switcher"
 import { PRIVACY_POLICY_CONTACT_EMAIL } from "@/lib/legal/privacy-policy"
 
 export const AUTH_FIELD_LABEL_CLASS =
@@ -28,7 +27,7 @@ interface AuthSplitShellProps {
 
 /**
  * Split-screen chrome shared by ApplicantTree auth routes:
- * brand panel on large screens, support/language header, white card, legal footer.
+ * brand panel on large screens, support header, white card, legal footer.
  */
 export function AuthSplitShell({
   children,
@@ -51,9 +50,6 @@ export function AuthSplitShell({
             <span className="sm:hidden">{t("supportHelpShort")}</span>
             <span className="hidden sm:inline">{t("supportHelp")}</span>
           </a>
-          <LanguageSwitcher
-            triggerClassName="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-white px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple/40"
-          />
         </header>
 
         <div className="flex flex-1 items-center justify-center px-5 py-8 sm:px-8">

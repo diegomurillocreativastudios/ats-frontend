@@ -1,15 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import { publicApiErrorBody } from "@/lib/security/public-api-error"
 import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
 const isDev = process.env.NODE_ENV === "development"
-
-const GENERIC_FORGOT_MESSAGE =
-  "Si existe una cuenta con ese correo, te enviamos un enlace para restablecer la contraseña."
-
-const GENERIC_FORGOT_ERROR =
-  "No se pudo procesar la solicitud. Intenta de nuevo."
 
 const ACCOUNT_MISSING_MESSAGE_RE =
   /not\s*found|no\s*(encontrad[oa]|existe)|email\s*not\s*found|cuenta\s*no\s*existe|user\s*not\s*found|does\s*not\s*exist/i
@@ -33,18 +28,15 @@ function isAccountMissingEnumeration(
   return ACCOUNT_MISSING_MESSAGE_RE.test(text)
 }
 
-function genericForgotResponse() {
-  return NextResponse.json({ message: GENERIC_FORGOT_MESSAGE })
-}
-
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json()
     const email = typeof body.email === "string" ? body.email.trim() : ""
 
     if (!email) {
       return NextResponse.json(
-        { message: "El correo electrónico es requerido" },
+        { message: authMessage("emailRequired", locale) },
         { status: 400 }
       )
     }
@@ -52,7 +44,7 @@ export async function POST(request: NextRequest) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(email)) {
       return NextResponse.json(
-        { message: "Correo electrónico inválido" },
+        { message: authMessage("emailInvalid", locale) },
         { status: 400 }
       )
     }
@@ -61,8 +53,7 @@ export async function POST(request: NextRequest) {
     if (!baseUrl) {
       return NextResponse.json(
         {
-          message:
-            "El servicio no está configurado. Definí NEXT_PUBLIC_API_URL o API_URL (backend en red accesible desde Next.js).",
+          message: authMessage("serviceNotConfigured", locale),
         },
         { status: 503 }
       )
@@ -86,7 +77,7 @@ export async function POST(request: NextRequest) {
 
     if (!res.ok) {
       if (isAccountMissingEnumeration(res.status, data)) {
-        return genericForgotResponse()
+        return NextResponse.json({ message: authMessage("forgotUniform", locale) })
       }
 
       if (isDev) {
@@ -97,7 +88,7 @@ export async function POST(request: NextRequest) {
       const retryAfter = res.headers.get("retry-after")
       if (retryAfter) headers.set("retry-after", retryAfter)
       return NextResponse.json(
-        publicApiErrorBody(res.status, data, GENERIC_FORGOT_ERROR),
+        publicApiErrorBody(res.status, data, authMessage("forgotGeneric", locale)),
         { status: res.status, headers }
       )
     }
@@ -107,13 +98,13 @@ export async function POST(request: NextRequest) {
         ? data.message
         : typeof data.Message === "string"
           ? data.Message
-          : GENERIC_FORGOT_MESSAGE
+          : authMessage("forgotUniform", locale)
 
     return NextResponse.json({ message })
   } catch (err: unknown) {
     logServerError("forgot-password", err)
     return NextResponse.json(
-      { message: GENERIC_FORGOT_ERROR },
+      { message: authMessage("forgotGeneric", locale) },
       { status: 500 }
     )
   }

@@ -6,15 +6,20 @@ const PDF_ROOT_STYLE = `<style data-technical-sheet-pdf-root>@page { size: lette
 html, body { margin: 0; padding: 0; }
 </style>`
 
-export function ensureTechnicalSheetPdfDocument(html: string): string {
+function htmlLang(locale?: string | null): string {
+  return locale?.toLowerCase().startsWith("en") ? "en" : "es"
+}
+
+export function ensureTechnicalSheetPdfDocument(html: string, locale?: string | null): string {
+  const lang = htmlLang(locale)
   const trimmed = html.trim()
   if (trimmed === "") {
-    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8" />${PDF_ROOT_STYLE}</head><body></body></html>`
+    return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8" />${PDF_ROOT_STYLE}</head><body></body></html>`
   }
 
   const looksLikeFullDocument = /^<!DOCTYPE/i.test(trimmed) || /<html[\s>]/i.test(trimmed)
   if (!looksLikeFullDocument) {
-    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8" />${PDF_ROOT_STYLE}</head><body>${trimmed}</body></html>`
+    return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8" />${PDF_ROOT_STYLE}</head><body>${trimmed}</body></html>`
   }
 
   if (/<\/head>/i.test(trimmed)) {

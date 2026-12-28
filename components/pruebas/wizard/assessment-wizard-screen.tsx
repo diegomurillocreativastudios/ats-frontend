@@ -756,14 +756,6 @@ function ContextStep({
           options={(["Junior", "Mid", "Senior"] as const).map((value) => ({ value, label: t(`seniority.${value}`) }))}
           onChange={(v) => onChange("seniority", v || null)}
         />
-        <SelectField
-          id="wizard-language"
-          label={t("context.language")}
-          value={c.language ?? "es"}
-          error={errors.language}
-          options={(["es", "en"] as const).map((value) => ({ value, label: t(`languages.${value}`) }))}
-          onChange={(v) => onChange("language", v)}
-        />
         <TextAreaField id="wizard-requirements" label={t("context.requirements")} value={c.requirements ?? ""} rows={3} error={errors.requirements} onChange={(v) => onChange("requirements", v)} className="md:col-span-2" />
         <TextAreaField id="wizard-technicalSheet" label={t("context.technicalSheet")} value={c.technicalSheet ?? ""} rows={3} onChange={(v) => onChange("technicalSheet", v || null)} className="md:col-span-2" />
       </div>

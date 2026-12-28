@@ -3,6 +3,7 @@ import {
   createAuthSessionResponse,
   extractBackendErrorMessage,
 } from "@/lib/auth/server-auth-session"
+import { authMessage, resolveAuthLocale } from "@/lib/auth/platform-auth-messages"
 import {
   applyPrivateNoStore,
   jsonWithPrivateNoStore,
@@ -10,16 +11,15 @@ import {
 import { logServerError } from "@/lib/security/safe-server-log"
 import { getServerBackendBaseUrl } from "@/lib/server-backend-url"
 
-const GENERIC_LOGIN_ERROR = "Error al iniciar sesión. Intenta de nuevo."
-
 export async function POST(request: NextRequest) {
+  const locale = await resolveAuthLocale()
   try {
     const body = await request.json()
     const { email, password } = body
 
     if (!email || !password) {
       return jsonWithPrivateNoStore(
-        { message: "Email y contraseña son requeridos" },
+        { message: authMessage("loginMissingFields", locale) },
         { status: 400 }
       )
     }
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
     if (!res.ok) {
       const message = extractBackendErrorMessage(
         data,
-        "Correo o contraseña incorrectos."
+        authMessage("loginFailed", locale)
       )
       const headers = new Headers()
       const retryAfter = res.headers.get("retry-after")
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   } catch (err: unknown) {
     logServerError("auth-login", err)
     return jsonWithPrivateNoStore(
-      { message: GENERIC_LOGIN_ERROR },
+      { message: authMessage("loginGeneric", locale) },
       { status: 500 }
     )
   }

@@ -14,9 +14,7 @@ import { createPortal } from "react-dom"
 import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { ApplicanTreeLogo } from "@/components/branding/ApplicanTreeLogo"
-import LanguageSwitcher from "@/components/language-switcher"
 import { useIsBelowLg } from "@/hooks/use-is-below-lg"
-import { publicOpportunitiesTheme as theme } from "@/lib/public-opportunities-theme"
 
 const DRAWER_TRANSITION_MS = 300
 
@@ -200,10 +198,6 @@ export function PrivacyPolicyChrome({
           >
             <ApplicanTreeLogo className="h-12 w-auto sm:h-14 lg:h-16" />
           </Link>
-
-          <div className="ml-auto">
-            <LanguageSwitcher triggerClassName={theme.navAction} />
-          </div>
         </div>
       </header>
       {/* Matches fixed header height (logo + py-3) so content is not covered. */}
