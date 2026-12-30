@@ -31,6 +31,8 @@ export interface PublicVacancyApplyValues {
 
 export interface PublicVacancyApplySuccess {
   message: string
+  /** `null` mientras el backend no lo envíe (fase 2 del flujo post-aplicación). */
+  applicationId: string | null
 }
 
 interface CandidatePersonalAppliancePayload {
@@ -456,9 +458,12 @@ export async function submitPublicVacancyApplication(
     "/api/candidate/personal-appliance",
     buildPublicApplyFormData(vacancyId, values, outputLanguage)
   )
-  const message =
-    typeof data === "string" && data.trim()
-      ? data.trim()
-      : "Application pipeline executed successfully."
-  return { message }
+  const record = getRecord(data)
+  const applicationId =
+    typeof record?.applicationId === "string" ? record.applicationId.trim() : ""
+  return {
+    message:
+      getBodyTextMessage(data) ?? "Application pipeline executed successfully.",
+    applicationId: applicationId || null,
+  }
 }

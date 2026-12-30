@@ -8,6 +8,7 @@ import {
   MAINTENANCE_PATH,
 } from "@/lib/maintenance-mode"
 import { isPublicPath } from "@/lib/auth/public-paths"
+import { resolveRecoverSessionNext } from "@/lib/auth/recover-session-destination"
 import {
   PORTAL_HOME_HREF,
   PORTAL_SELECTION_PATH,
@@ -187,9 +188,11 @@ export async function proxy(request: NextRequest) {
    * y nunca ve el formulario de nueva contraseña).
    */
   if (hasToken && isAuthPage) {
+    /** Conserva `from` (p. ej. enlace del correo); rechaza /auth y /api para evitar bucles. */
+    const next = resolveRecoverSessionNext(request.nextUrl.searchParams.get("from"))
     return secureResponse(
       request,
-      NextResponse.redirect(new URL(PORTAL_SELECTION_PATH, request.url)),
+      NextResponse.redirect(new URL(next, request.url)),
       nonce
     )
   }

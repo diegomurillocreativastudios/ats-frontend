@@ -3381,7 +3381,8 @@
       "stageCurrent": "In corso",
       "stagePending": "In sospeso",
       "stageRejected": "Rifiutata",
-      "stageSkipped": "Non raggiunta"
+      "stageSkipped": "Non raggiunta",
+      "appliedOn": "Candidatura inviata il {date}"
     },
     "interviews": {
       "breadcrumb": "Colloqui",
@@ -8160,6 +8161,14 @@
       "toasts": {
         "submitSuccess": "Candidatura inviata",
         "submitFailed": "Errore nell'invio della candidatura"
+      },
+      "nextSteps": {
+        "title": "Segui la tua candidatura nel tuo portale",
+        "bodyCreate": "Crea il tuo accesso con la stessa e-mail con cui ti sei candidato. Ti invieremo un codice per confermare che è tua.",
+        "bodySignIn": "Se hai già un account con l'e-mail della candidatura, accedi per vedere l'avanzamento.",
+        "createAccess": "Crea il mio accesso",
+        "signIn": "Accedi",
+        "viewApplication": "Vedi la mia candidatura"
       }
     },
     "confirmation": {

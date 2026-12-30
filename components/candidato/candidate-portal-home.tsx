@@ -13,7 +13,12 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { getCandidateGreetingFirstName } from "@/lib/candidate-portal-greeting";
 import type { CandidatePortalApplicationRow } from "@/lib/candidate-dashboard";
 
-export default function CandidatePortalHome() {
+export default function CandidatePortalHome({
+  initialApplicationId = null,
+}: {
+  /** Postulación pedida en la URL. Si no es de esta persona, se abre la más reciente. */
+  initialApplicationId?: string | null;
+} = {}) {
   const t = useTranslations("CandidatePortal.home");
   const { data, loading, error, refetch } = useCandidateDashboard();
   const { user, loading: userLoading } = useCurrentUser();
@@ -29,7 +34,7 @@ export default function CandidatePortalHome() {
   const applications = data?.applications ?? [];
 
   // Se guarda el id (no la fila) para que un refetch muestre siempre la versión fresca.
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialApplicationId);
   const selectedApplication =
     applications.find((a) => a.id === selectedId) ?? applications[0] ?? null;
 

@@ -477,6 +477,7 @@ export function PublicVacancyApplyPage({ vacancyId }: { vacancyId: string }) {
                       useSavedProfileCv={
                         applyMode === "prefill" && hasSavedProfileCv
                       }
+                      viewer={isCandidate ? "candidate" : user ? "staff" : "guest"}
                     />
                   )}
                 </div>

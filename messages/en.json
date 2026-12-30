@@ -3381,7 +3381,8 @@
       "stageCurrent": "In progress",
       "stagePending": "Pending",
       "stageRejected": "Rejected",
-      "stageSkipped": "Not reached"
+      "stageSkipped": "Not reached",
+      "appliedOn": "Applied on {date}"
     },
     "interviews": {
       "breadcrumb": "Interviews",
@@ -8160,6 +8161,14 @@
       "toasts": {
         "submitSuccess": "Application submitted",
         "submitFailed": "Failed to submit application"
+      },
+      "nextSteps": {
+        "title": "Track your application in your portal",
+        "bodyCreate": "Create your access with the same email you applied with. We will send you a code to confirm it is yours.",
+        "bodySignIn": "If you already have an account with the email you applied with, sign in to see your progress.",
+        "createAccess": "Create my access",
+        "signIn": "Sign in",
+        "viewApplication": "View my application"
       }
     },
     "confirmation": {

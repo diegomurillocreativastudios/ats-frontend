@@ -23,12 +23,16 @@ import {
 } from "@/components/auth/AuthSplitShell"
 import Snackbar from "@/components/ui/Snackbar"
 import { csrfHeaders } from "@/lib/auth/csrf-client"
+import { withAuthFrom } from "@/lib/auth/auth-from"
 import { resolveAuthRedirectDestination } from "@/lib/auth/internal-path"
 import { parseRetryAfterSeconds } from "@/lib/auth/retry-after"
 import {
   isValidRegisterEmail,
   isValidRegisterOtpCode,
 } from "@/lib/auth/register-otp"
+import { clearPostApplyEmail, readPostApplyEmail } from "@/lib/post-apply"
+import { clearCurrentUserStore } from "@/lib/rrhh/current-user-store"
+import { useAuthFrom } from "@/hooks/use-auth-from"
 
 type RegisterStep = "email" | "code" | "password"
 
@@ -63,6 +67,7 @@ export default function Registrarse() {
   const t = useTranslations("Auth.register")
   const tValidation = useTranslations("Validation")
   const router = useRouter()
+  const from = useAuthFrom()
   const [step, setStep] = useState<RegisterStep>("email")
   const [formData, setFormData] = useState<RegisterFormState>({
     email: "",
@@ -79,6 +84,12 @@ export default function Registrarse() {
   const [errors, setErrors] = useState<
     Partial<Record<keyof RegisterFormState, string>>
   >({})
+
+  useEffect(() => {
+    const email = readPostApplyEmail()
+    if (!email) return
+    setFormData((prev) => ({ ...prev, email: prev.email || email }))
+  }, [])
 
   const handleCloseSnackbar = useCallback(() => {
     setMessage(null)
@@ -273,10 +284,9 @@ export default function Registrarse() {
       }
 
       setMessage({ type: "success", text: t("toastSignedIn") })
-      const from =
-        typeof window !== "undefined"
-          ? new URLSearchParams(window.location.search).get("from")
-          : null
+      clearPostApplyEmail()
+      // Descarta el "sin sesión" que dejó cacheado el portal público.
+      clearCurrentUserStore()
       router.push(resolveAuthRedirectDestination([from]))
     } finally {
       setLoading(false)
@@ -530,7 +540,7 @@ export default function Registrarse() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           {t("hasAccount")}{" "}
-          <Link href="/auth/iniciar-sesion" className={AUTH_LINK_CLASS}>
+          <Link href={withAuthFrom("/auth/iniciar-sesion", from)} className={AUTH_LINK_CLASS}>
             {t("loginLink")}
           </Link>
         </p>

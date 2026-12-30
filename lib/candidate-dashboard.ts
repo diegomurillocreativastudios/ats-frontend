@@ -4,7 +4,8 @@
 
 export interface CandidatePortalStats {
   activeApplications: number
-  pendingEvaluations: number
+  /** Ausente hasta la fase 2 del flujo post-aplicación. */
+  pendingEvaluations?: number
   upcomingInterviews: number
   unreadMessages: number
 }
@@ -44,6 +45,8 @@ export interface CandidatePortalApplicationRow {
   jobTitle: string
   companyLine: string
   statusLabel: string
+  /** ISO 8601 UTC. Ausente hasta la fase 2 del flujo post-aplicación. */
+  appliedAt?: string
   /**
    * El backend siempre lo envía. Opcional solo por compatibilidad: si falta o
    * llega un valor desconocido, el badge se comporta como "Active".

@@ -3381,7 +3381,8 @@
       "stageCurrent": "En curso",
       "stagePending": "Pendiente",
       "stageRejected": "Rechazada",
-      "stageSkipped": "No alcanzada"
+      "stageSkipped": "No alcanzada",
+      "appliedOn": "Postulaste el {date}"
     },
     "interviews": {
       "breadcrumb": "Entrevistas",
@@ -8160,6 +8161,14 @@
       "toasts": {
         "submitSuccess": "Postulación enviada",
         "submitFailed": "Error al enviar postulación"
+      },
+      "nextSteps": {
+        "title": "Sigue tu postulación en tu portal",
+        "bodyCreate": "Crea tu acceso con el mismo correo con el que postulaste. Te enviaremos un código para confirmar que es tuyo.",
+        "bodySignIn": "Si ya tienes una cuenta con el correo con el que postulaste, inicia sesión para ver el avance.",
+        "createAccess": "Crear mi acceso",
+        "signIn": "Iniciar sesión",
+        "viewApplication": "Ver mi postulación"
       }
     },
     "confirmation": {

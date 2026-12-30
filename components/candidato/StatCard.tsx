@@ -45,6 +45,7 @@ function formatStatValue(
   if (loading) return "—"
   if (!stats) return "0"
   const n = stats[key]
+  if (n === undefined) return "—"
   return Number.isFinite(n) ? String(n) : "0"
 }
 

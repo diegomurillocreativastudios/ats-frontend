@@ -271,6 +271,25 @@ describe("PublicVacancyApplicationForm", () => {
     expect(screen.getByText("Ingresa tu pretensión salarial.")).toBeInTheDocument()
   })
 
+  it("tras postular sin sesión guarda el correo y enlaza a la postulación", async () => {
+    postFormData.mockResolvedValue({ message: "ok", applicationId: "app-1" })
+    renderForm()
+    await fillAndSubmit()
+
+    expect(
+      await screen.findByRole("link", {
+        name: esMessages.PublicOpportunities.applicationForm.nextSteps.signIn,
+      })
+    ).toHaveAttribute(
+      "href",
+      "/auth/iniciar-sesion?from=%2Fportal-candidato%3Fpostulacion%3Dapp-1"
+    )
+    expect(window.sessionStorage.getItem("ats_post_apply_email")).toBe(
+      "ana@example.com"
+    )
+    window.sessionStorage.clear()
+  })
+
   it("incluye minSalary numérico en el JSON candidate al enviar", async () => {
     postFormData.mockResolvedValue("ok")
     renderForm()

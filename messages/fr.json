@@ -3381,7 +3381,8 @@
       "stageCurrent": "En cours",
       "stagePending": "En attente",
       "stageRejected": "Refusée",
-      "stageSkipped": "Non atteinte"
+      "stageSkipped": "Non atteinte",
+      "appliedOn": "Candidature envoyée le {date}"
     },
     "interviews": {
       "breadcrumb": "Entretiens",
@@ -8160,6 +8161,14 @@
       "toasts": {
         "submitSuccess": "Candidature envoyée",
         "submitFailed": "Erreur lors de l'envoi de la candidature"
+      },
+      "nextSteps": {
+        "title": "Suivez votre candidature sur votre portail",
+        "bodyCreate": "Créez votre accès avec l'adresse e-mail utilisée pour postuler. Nous vous enverrons un code pour confirmer qu'elle vous appartient.",
+        "bodySignIn": "Si vous avez déjà un compte avec l'adresse e-mail utilisée pour postuler, connectez-vous pour suivre l'avancement.",
+        "createAccess": "Créer mon accès",
+        "signIn": "Se connecter",
+        "viewApplication": "Voir ma candidature"
       }
     },
     "confirmation": {

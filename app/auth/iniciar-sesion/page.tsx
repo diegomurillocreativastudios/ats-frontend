@@ -30,7 +30,11 @@ import {
   resolveSsoQueryErrorCode,
 } from "@/lib/auth/sso-errors"
 import { LinkedInLoginButton } from "@/components/auth/LinkedInLoginButton"
+import { withAuthFrom } from "@/lib/auth/auth-from"
 import { resolveAuthRedirectDestination } from "@/lib/auth/internal-path"
+import { useAuthFrom } from "@/hooks/use-auth-from"
+import { clearPostApplyEmail } from "@/lib/post-apply"
+import { clearCurrentUserStore } from "@/lib/rrhh/current-user-store"
 
 const REMEMBER_EMAIL_STORAGE_KEY = "applicantree-login-remember-email"
 
@@ -49,6 +53,7 @@ interface SnackbarState {
 
 export default function IniciarSesion() {
   const router = useRouter()
+  const from = useAuthFrom()
   const t = useTranslations("Auth")
   const tCommon = useTranslations("Common")
   const tValidation = useTranslations("Validation")
@@ -240,10 +245,9 @@ export default function IniciarSesion() {
       }
 
       setMessage({ type: "success", text: t("login.toastSignedIn") })
-      const from =
-        typeof window !== "undefined"
-          ? new URLSearchParams(window.location.search).get("from")
-          : null
+      clearPostApplyEmail()
+      // Descarta el "sin sesión" que dejó cacheado el portal público.
+      clearCurrentUserStore()
       router.push(resolveAuthRedirectDestination([from]))
     } catch (err: unknown) {
       setMessage({
@@ -376,7 +380,7 @@ export default function IniciarSesion() {
 
         <p className="mt-6 text-center text-sm text-slate-500">
           {t("login.noAccount")}{" "}
-          <Link href="/auth/registrarse" className={AUTH_LINK_CLASS}>
+          <Link href={withAuthFrom("/auth/registrarse", from)} className={AUTH_LINK_CLASS}>
             {t("login.registerLong")}
           </Link>
         </p>

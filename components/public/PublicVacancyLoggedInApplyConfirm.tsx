@@ -10,6 +10,7 @@ import {
   type ConsentAuthorizationSubmitPayload,
 } from "@/components/candidato/consent-authorization-modal"
 import Modal from "@/components/ui/Modal"
+import { PostApplyNextSteps } from "@/components/public/post-apply-next-steps"
 import {
   PublicApplicationSubmitProgress,
   applySubmitProgressPanelClass,
@@ -67,6 +68,7 @@ export function PublicVacancyLoggedInApplyConfirm({
   const [submitPhase, setSubmitPhase] = useState<"idle" | "loading" | "success">(
     "idle"
   )
+  const [applicationId, setApplicationId] = useState<string | null>(null)
   const [loadingOverlay, setLoadingOverlay] = useState({
     percent: 0,
     longWait: false,
@@ -147,7 +149,12 @@ export function PublicVacancyLoggedInApplyConfirm({
           ...(authConsent ? { authConsent } : {}),
         }
 
-        await submitPublicVacancyApplication(vacancyId, payload, outputLanguage)
+        const result = await submitPublicVacancyApplication(
+          vacancyId,
+          payload,
+          outputLanguage
+        )
+        setApplicationId(result.applicationId)
         setSubmitPhase("success")
       } catch (err: unknown) {
         setSubmitPhase("idle")
@@ -308,14 +315,7 @@ export function PublicVacancyLoggedInApplyConfirm({
         >
           <PublicApplicationSubmitProgress mode="success" theme="light" />
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link
-            href="/portal-oportunidades"
-            className="inline-flex items-center justify-center rounded-lg bg-ats-terracotta px-5 py-2.5 text-sm font-medium text-ats-warm-white hover:opacity-95"
-          >
-            {tForm("actions.backToList")}
-          </Link>
-        </div>
+        <PostApplyNextSteps viewer="candidate" applicationId={applicationId} />
       </div>
     )
   }

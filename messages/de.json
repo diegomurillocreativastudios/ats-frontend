@@ -3381,7 +3381,8 @@
       "stageCurrent": "Laufend",
       "stagePending": "Ausstehend",
       "stageRejected": "Abgelehnt",
-      "stageSkipped": "Nicht erreicht"
+      "stageSkipped": "Nicht erreicht",
+      "appliedOn": "Beworben am {date}"
     },
     "interviews": {
       "breadcrumb": "Gespräche",
@@ -8160,6 +8161,14 @@
       "toasts": {
         "submitSuccess": "Bewerbung gesendet",
         "submitFailed": "Fehler beim Senden der Bewerbung"
+      },
+      "nextSteps": {
+        "title": "Verfolgen Sie Ihre Bewerbung in Ihrem Portal",
+        "bodyCreate": "Erstellen Sie Ihren Zugang mit derselben E-Mail-Adresse, mit der Sie sich beworben haben. Wir senden Ihnen einen Code, um zu bestätigen, dass sie Ihnen gehört.",
+        "bodySignIn": "Wenn Sie bereits ein Konto mit der E-Mail-Adresse Ihrer Bewerbung haben, melden Sie sich an, um den Fortschritt zu sehen.",
+        "createAccess": "Zugang erstellen",
+        "signIn": "Anmelden",
+        "viewApplication": "Meine Bewerbung ansehen"
       }
     },
     "confirmation": {

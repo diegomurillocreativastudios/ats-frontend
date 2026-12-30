@@ -1,7 +1,7 @@
 "use client"
 
 import { Check, Circle, Clock, Minus, X } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import type {
   ApplicationStage,
   CandidatePortalApplicationRow,
@@ -59,6 +59,12 @@ const STAGE_LABEL_KEY = {
 
 function resolveStatus(status: string): StageStatus {
   return status in STAGE_STYLES ? (status as StageStatus) : "pending"
+}
+
+function formatAppliedOn(raw: string | undefined, locale: string): string | null {
+  const date = raw ? new Date(raw) : null
+  if (!date || Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date)
 }
 
 function StageStatusIcon({ status }: { status: StageStatus }) {
@@ -141,6 +147,7 @@ export default function ProcessTrackingCard({
 }: {
   application: CandidatePortalApplicationRow | null
 }) {
+  const locale = useLocale()
   const t = useTranslations("CandidatePortal.process")
   if (!application) {
     return (
@@ -163,6 +170,7 @@ export default function ProcessTrackingCard({
   }
 
   const statusDisplay = getApplicationStatusDisplay(application)
+  const appliedOn = formatAppliedOn(application.appliedAt, locale)
   const stages = application.stages ?? []
   const hasStages = stages.length > 0
   const progressPercentage = application.totalStages > 0
@@ -186,6 +194,11 @@ export default function ProcessTrackingCard({
                 {application.companyLine}
               </p>
             )}
+            {appliedOn ? (
+              <p className="mt-1 font-sans text-sm text-muted-foreground">
+                {t("appliedOn", { date: appliedOn })}
+              </p>
+            ) : null}
           </div>
           <span
             className={`inline-flex self-start rounded-full px-3 py-1 font-sans text-xs font-medium ${statusDisplay.className}`}
