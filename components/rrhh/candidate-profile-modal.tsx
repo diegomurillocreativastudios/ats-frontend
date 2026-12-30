@@ -18,6 +18,7 @@ import {
   downloadRecruiterCandidateCv,
   isRecruiterCandidateCvError,
 } from "@/lib/api/recruiter-candidate-cv"
+import { readApplicationId } from "@/lib/recruiter/interview-stage"
 import {
   buildAttributeRowsFromAssessments,
   buildAttributeTableRows,
@@ -63,6 +64,8 @@ export interface CandidateProfileMatch {
   semanticScore?: number | null
   candidateProfileId?: string | null
   candidateDocumentId?: string | null
+  applicationId?: string | null
+  application_id?: string | null
   componentScores?: Record<string, unknown> | null
   ComponentScores?: Record<string, unknown> | null
   component_scores?: Record<string, unknown> | null
@@ -396,7 +399,7 @@ export function CandidateProfileModal({
     setDownloading(true)
     setDownloadError(null)
     try {
-      await downloadRecruiterCandidateCv(profileId)
+      await downloadRecruiterCandidateCv(profileId, readApplicationId(match))
     } catch (err) {
       if (isRecruiterCandidateCvError(err) && err.code === "unavailable") {
         setDownloadError(tMatching("errors.downloadCvUnavailable"))

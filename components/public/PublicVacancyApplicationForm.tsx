@@ -53,6 +53,11 @@ import {
 } from "@/components/candidato/consent-authorization-modal"
 import DocumentPrevalidationPanel from "@/components/candidato/document-prevalidation-panel"
 import Modal from "@/components/ui/Modal"
+import {
+  PostApplyNextSteps,
+  type PostApplyViewer,
+} from "@/components/public/post-apply-next-steps"
+import { savePostApplyEmail } from "@/lib/post-apply"
 import { getApiErrorCode } from "@/lib/candidate-auth-consent"
 import {
   getCvOutputLanguageErrorKind,
@@ -298,6 +303,7 @@ export function PublicVacancyApplicationForm({
   isEmailLocked = false,
   skipEmailConfirmation = false,
   useSavedProfileCv = false,
+  viewer = "guest",
 }: {
   vacancyId: string
   theme?: PublicVacancyApplicationFormTheme
@@ -311,6 +317,8 @@ export function PublicVacancyApplicationForm({
   skipEmailConfirmation?: boolean
   /** Logged-in apply: reuse CV already stored on the candidate profile. */
   useSavedProfileCv?: boolean
+  /** Quién postula; decide el siguiente paso en la pantalla de éxito. */
+  viewer?: PostApplyViewer
 }) {
   const t = useTranslations("PublicOpportunities.applicationForm")
   const tReview = useTranslations("DocumentPrevalidation.review")
@@ -326,6 +334,7 @@ export function PublicVacancyApplicationForm({
   const [showAlreadyAppliedLink, setShowAlreadyAppliedLink] = useState(false)
   const [rateLimitSecondsLeft, setRateLimitSecondsLeft] = useState(0)
   const [submitPhase, setSubmitPhase] = useState<"idle" | "loading" | "success">("idle")
+  const [applicationId, setApplicationId] = useState<string | null>(null)
   const [loadingOverlay, setLoadingOverlay] = useState({ percent: 0, longWait: false })
   const [isConfirmEmailModalOpen, setIsConfirmEmailModalOpen] = useState(false)
   const [isConsentModalOpen, setIsConsentModalOpen] = useState(false)
@@ -696,7 +705,13 @@ export function PublicVacancyApplicationForm({
     }
 
     try {
-      await submitPublicVacancyApplication(vacancyId, payload, outputLanguage)
+      const result = await submitPublicVacancyApplication(
+        vacancyId,
+        payload,
+        outputLanguage
+      )
+      setApplicationId(result.applicationId)
+      if (viewer === "guest") savePostApplyEmail(payload.email)
       setValues(initialState)
       setCvFile(null)
       setAcceptedConsent(null)
@@ -808,6 +823,7 @@ export function PublicVacancyApplicationForm({
     outputLanguage,
     acceptedConsent,
     useSavedProfileCv,
+    viewer,
   ])
 
   const continueAfterDocumentConfirm = useCallback(() => {
@@ -1023,31 +1039,20 @@ export function PublicVacancyApplicationForm({
         >
           <PublicApplicationSubmitProgress mode="success" theme={theme} />
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Link
-            href="/portal-oportunidades"
+        <PostApplyNextSteps viewer={viewer} applicationId={applicationId} />
+        {onRequestClose ? (
+          <button
+            type="button"
+            onClick={onRequestClose}
             className={
               theme === "dark"
-                ? "inline-flex items-center justify-center rounded-full bg-ats-warm-white px-5 py-2.5 text-sm font-medium text-ats-grafito transition hover:opacity-95"
-                : "inline-flex items-center justify-center rounded-lg bg-ats-terracotta px-5 py-2.5 text-sm font-medium text-ats-warm-white hover:opacity-95"
+                ? "inline-flex items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground/88 hover:bg-muted/45"
+                : "inline-flex items-center justify-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
             }
           >
-            {t("actions.backToList")}
-          </Link>
-          {onRequestClose ? (
-            <button
-              type="button"
-              onClick={onRequestClose}
-              className={
-                theme === "dark"
-                  ? "inline-flex items-center justify-center rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground/88 hover:bg-muted/45"
-                  : "inline-flex items-center justify-center rounded-lg border border-border px-5 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
-              }
-            >
-              {t("actions.close")}
-            </button>
-          ) : null}
-        </div>
+            {t("actions.close")}
+          </button>
+        ) : null}
       </div>
     )
   }

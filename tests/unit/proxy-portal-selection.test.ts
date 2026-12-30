@@ -47,6 +47,29 @@ describe("proxy portal selection (no role from ats_user)", () => {
     expect(redirectPath(res)).toBe(PORTAL_SELECTION_PATH)
   })
 
+  it("honors a safe from on auth pages, keeping its query", async () => {
+    const res = await proxy(
+      requestWithToken(
+        "/auth/registrarse?from=%2Fportal-candidato%3Fpostulacion%3Dapp-1"
+      )
+    )
+    const location = new URL(res.headers.get("location") ?? "")
+    expect(location.pathname + location.search).toBe(
+      "/portal-candidato?postulacion=app-1"
+    )
+  })
+
+  it("ignores external or looping from values", async () => {
+    for (const from of ["https://evil.com", "//evil.com", "/auth/iniciar-sesion", "/api/x"]) {
+      const res = await proxy(
+        requestWithToken(`/auth/iniciar-sesion?from=${encodeURIComponent(from)}`)
+      )
+      const location = new URL(res.headers.get("location") ?? "")
+      expect(location.host).toBe("dev-applicantree-ats.vercel.app")
+      expect(location.pathname).toBe(PORTAL_SELECTION_PATH)
+    }
+  })
+
   it("does not redirect portal selection by cookie role", async () => {
     const res = await proxy(requestWithToken(PORTAL_SELECTION_PATH, "candidate"))
     expect(res.status).toBeLessThan(300)

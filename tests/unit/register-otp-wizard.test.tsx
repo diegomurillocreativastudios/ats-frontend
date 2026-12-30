@@ -13,6 +13,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
+const { clearCurrentUserStoreMock } = vi.hoisted(() => ({
+  clearCurrentUserStoreMock: vi.fn(),
+}))
+vi.mock("@/lib/rrhh/current-user-store", () => ({
+  clearCurrentUserStore: clearCurrentUserStoreMock,
+}))
+
 vi.mock("@/lib/auth/csrf-client", () => ({
   csrfHeaders: vi.fn(async (extra?: Record<string, string>) => ({
     ...(extra ?? {}),
@@ -80,6 +87,7 @@ async function completeCodeStep() {
 describe("Registro con One-Time Password", () => {
   beforeEach(() => {
     pushMock.mockReset()
+    clearCurrentUserStoreMock.mockReset()
     setLocationSearch("")
     vi.stubGlobal(
       "fetch",
@@ -269,6 +277,22 @@ describe("Registro con One-Time Password", () => {
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith("/portal-candidato")
     })
+    expect(clearCurrentUserStoreMock).toHaveBeenCalled()
+  })
+
+  it("prellena el correo de la postulación y conserva from hacia el login", async () => {
+    window.sessionStorage.setItem("ats_post_apply_email", "ana@example.com")
+    setLocationSearch("?from=%2Fportal-candidato%3Fpostulacion%3Dapp-1")
+    renderRegister()
+
+    expect(screen.getByTestId("auth-register-email")).toHaveValue("ana@example.com")
+    expect(
+      screen.getByRole("link", { name: esMessages.Auth.register.loginLink }),
+    ).toHaveAttribute(
+      "href",
+      "/auth/iniciar-sesion?from=%2Fportal-candidato%3Fpostulacion%3Dapp-1",
+    )
+    window.sessionStorage.clear()
   })
 
   it("muestra error genérico de código inválido en verify 401", async () => {

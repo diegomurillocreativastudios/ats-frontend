@@ -129,6 +129,33 @@ describe("PublicVacancyLoggedInApplyConfirm", () => {
     })
   })
 
+  it("tras postular enlaza a la postulación en el portal", async () => {
+    postFormData.mockResolvedValue({ message: "ok", applicationId: "app-1" })
+    render(
+      <NextIntlClientProvider locale="es" messages={esMessages}>
+        <PublicVacancyLoggedInApplyConfirm
+          vacancyId="vac-1"
+          profile={profile}
+          hasCurrentConsent
+          onEditDetails={vi.fn()}
+        />
+      </NextIntlClientProvider>
+    )
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: esMessages.PublicOpportunities.apply.loggedIn.cta,
+      })
+    )
+    await confirmSavedCvModal()
+
+    expect(
+      await screen.findByRole("link", {
+        name: esMessages.PublicOpportunities.applicationForm.nextSteps
+          .viewApplication,
+      })
+    ).toHaveAttribute("href", "/portal-candidato?postulacion=app-1")
+  })
+
   it("sin consentimiento vigente abre modal y envía authConsent", async () => {
     render(
       <NextIntlClientProvider locale="es" messages={esMessages}>
