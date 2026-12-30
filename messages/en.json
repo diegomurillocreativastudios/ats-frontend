@@ -276,6 +276,7 @@
       "errorTitle": "We couldn't complete sign-in",
       "errorDescription": "We couldn't complete your LinkedIn sign-in. Please try again.",
       "backToSignIn": "Back to sign in",
+      "createAccess": "Create my access",
       "errors": {
         "missing_code": "The sign-in code is missing. Please try again.",
         "missing_code_or_state": "LinkedIn sign-in session data is missing. Please try again.",
@@ -283,6 +284,7 @@
         "account_banned": "Your account cannot sign in. Contact your administrator.",
         "account_exists": "An account already exists with this email. Sign in with your email and password.",
         "account_link_failed": "We couldn't link your LinkedIn account. Please try again.",
+        "account_needs_activation": "Your application already created an account with this email, but it does not have a password yet. Create your access with the same email and we will send you a code.",
         "email_not_verified": "We couldn't verify your LinkedIn email. Try another sign-in method.",
         "email_required": "LinkedIn did not share an email address. Try another sign-in method.",
         "exchange_code_expired": "The sign-in session expired. Please try again.",

@@ -25,8 +25,10 @@ import { getApiErrorMessage } from "@/lib/api-error"
 import { csrfHeaders } from "@/lib/auth/csrf-client"
 import { parseRetryAfterSeconds } from "@/lib/auth/retry-after"
 import {
+  ACCOUNT_NEEDS_ACTIVATION,
   getSsoErrorTranslationKey,
   isKnownSsoErrorCode,
+  normalizeSsoErrorCode,
   resolveSsoQueryErrorCode,
 } from "@/lib/auth/sso-errors"
 import { LinkedInLoginButton } from "@/components/auth/LinkedInLoginButton"
@@ -66,6 +68,7 @@ export default function IniciarSesion() {
   const [rememberSession, setRememberSession] = useState(false)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<SnackbarState | null>(null)
+  const [needsActivation, setNeedsActivation] = useState(false)
   const [rateLimitSecondsLeft, setRateLimitSecondsLeft] = useState(0)
   const [errors, setErrors] = useState<
     Partial<Record<keyof LoginFormState, string>>
@@ -158,6 +161,8 @@ export default function IniciarSesion() {
         type: "error",
         text: t("login.toastLogoutError"),
       })
+    } else if (normalizeSsoErrorCode(ssoCode) === ACCOUNT_NEEDS_ACTIVATION) {
+      setNeedsActivation(true)
     } else if (ssoCode && isKnownSsoErrorCode(ssoCode)) {
       const ssoKey = getSsoErrorTranslationKey(ssoCode)
       setMessage({
@@ -269,6 +274,24 @@ export default function IniciarSesion() {
             <span className="hidden sm:inline">{t("login.subtitleExtended")}</span>
           </p>
         </div>
+
+        {needsActivation ? (
+          <div
+            role="alert"
+            data-testid="auth-login-activation-notice"
+            className="mt-6 rounded-md border border-vo-purple/25 bg-vo-purple/5 p-4"
+          >
+            <p className="text-sm leading-6 text-slate-700">
+              {t("sso.errors.account_needs_activation")}
+            </p>
+            <Link
+              href={withAuthFrom("/auth/registrarse", from)}
+              className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-vo-purple px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vo-purple/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vo-purple/40 focus-visible:ring-offset-2 sm:w-auto"
+            >
+              {t("sso.createAccess")}
+            </Link>
+          </div>
+        ) : null}
 
         <form
           method="post"

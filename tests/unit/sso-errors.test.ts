@@ -33,6 +33,9 @@ describe("getSsoErrorTranslationKey", () => {
     expect(getSsoErrorTranslationKey("account_exists")).toBe(
       "errors.account_exists"
     )
+    expect(getSsoErrorTranslationKey("account_needs_activation")).toBe(
+      "errors.account_needs_activation"
+    )
     expect(getSsoErrorTranslationKey("invalid_state")).toBe(
       "errors.invalid_state"
     )

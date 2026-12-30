@@ -276,6 +276,7 @@
       "errorTitle": "Anmeldung konnte nicht abgeschlossen werden",
       "errorDescription": "Die Anmeldung mit LinkedIn konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
       "backToSignIn": "Zurück zur Anmeldung",
+      "createAccess": "Zugang erstellen",
       "errors": {
         "missing_code": "Der Anmeldecode fehlt. Bitte versuchen Sie es erneut.",
         "missing_code_or_state": "Daten der LinkedIn-Anmeldesitzung fehlen. Bitte versuchen Sie es erneut.",
@@ -283,6 +284,7 @@
         "account_banned": "Ihr Konto kann sich nicht anmelden. Wenden Sie sich an den Administrator.",
         "account_exists": "Mit dieser E-Mail existiert bereits ein Konto. Melden Sie sich mit E-Mail und Passwort an.",
         "account_link_failed": "Ihr LinkedIn-Konto konnte nicht verknüpft werden. Bitte versuchen Sie es erneut.",
+        "account_needs_activation": "Mit Ihrer Bewerbung wurde bereits ein Konto für diese E-Mail-Adresse erstellt, es hat aber noch kein Passwort. Erstellen Sie Ihren Zugang mit derselben E-Mail-Adresse und wir senden Ihnen einen Code.",
         "email_not_verified": "Die LinkedIn-E-Mail konnte nicht verifiziert werden. Versuchen Sie eine andere Anmeldemethode.",
         "email_required": "LinkedIn hat keine E-Mail-Adresse geteilt. Versuchen Sie eine andere Anmeldemethode.",
         "exchange_code_expired": "Die Anmeldesitzung ist abgelaufen. Bitte versuchen Sie es erneut.",

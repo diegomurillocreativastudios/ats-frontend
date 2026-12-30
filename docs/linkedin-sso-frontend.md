@@ -71,6 +71,8 @@ También alias `/login` y `/iniciar-sesion` → `/auth/iniciar-sesion` (conserva
 - `?error=...` o `?reason=...` en `/auth/sso/success` → mensaje amigable, sin exchange.
 - Los errores **siguen en query** (no en hash). Códigos conocidos en `lib/auth/sso-errors.ts`.
 - `account_exists`: la cuenta local ya existe y LinkedIn **no** se auto-vincula; el usuario debe entrar con correo/contraseña.
+- `account_needs_activation`: la cuenta la creó una postulación y no tiene contraseña. El login muestra un aviso fijo
+  (no el mensaje temporal) con el enlace a `/auth/registrarse`, conservando `from`.
 - Si el backend redirige a `/auth/iniciar-sesion?reason=...` (o `/login?error=linkedin_sso_failed&reason=...`),
   el login muestra el mensaje dedicado cuando el `reason` es conocido.
 - Traducciones en `Auth.sso.*` (`messages/*.json`).

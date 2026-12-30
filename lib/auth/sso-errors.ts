@@ -3,10 +3,14 @@ const OAUTH_ERROR_ALIASES: Record<string, string> = {
   user_cancelled_login: "linkedin_sso_failed",
 }
 
+/** Cuenta creada al postular, sin contraseña: el login ofrece crear el acceso. */
+export const ACCOUNT_NEEDS_ACTIVATION = "account_needs_activation"
+
 const KNOWN_SSO_ERROR_CODES = new Set([
   "account_banned",
   "account_exists",
   "account_link_failed",
+  ACCOUNT_NEEDS_ACTIVATION,
   "email_not_verified",
   "email_required",
   "exchange_code_expired",
