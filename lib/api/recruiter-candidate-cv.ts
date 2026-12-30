@@ -39,17 +39,21 @@ export function parseContentDispositionFilename(
 /**
  * Descarga el CV de un candidato vía BFF (cookie HttpOnly → Bearer en servidor).
  * 404 implica CV/acceso no disponible (sin filtrar existencia cross-empresa).
+ * Con `applicationId` entrega el CV enviado en esa postulación; sin él, el del perfil.
  */
 export async function downloadRecruiterCandidateCv(
-  candidateProfileId: string
+  candidateProfileId: string,
+  applicationId?: string | null
 ): Promise<void> {
   const id = String(candidateProfileId ?? "").trim()
   if (!id) {
     throw new RecruiterCandidateCvError("Missing candidate id", 400, "failed")
   }
 
+  const application = String(applicationId ?? "").trim()
+  const query = application ? `?applicationId=${encodeURIComponent(application)}` : ""
   const url = resolveBffUrl(
-    `/api/recruiter/candidates/${encodeURIComponent(id)}/cv`
+    `/api/recruiter/candidates/${encodeURIComponent(id)}/cv${query}`
   )
   const res = await fetch(url, {
     method: "GET",

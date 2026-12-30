@@ -83,6 +83,25 @@ describe("downloadRecruiterCandidateCv", () => {
     expect(revoke).toHaveBeenCalledWith("blob:mock-url")
   })
 
+  it.each([
+    ["app 1", "?applicationId=app%201"],
+    [" ", ""],
+    [null, ""],
+  ])("asks for the CV of the application %j only when there is one", async (applicationId, query) => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 404,
+      headers: { get: () => null },
+    })
+    globalThis.fetch = fetchMock as unknown as typeof fetch
+
+    await expect(downloadRecruiterCandidateCv("cand-42", applicationId)).rejects.toThrow()
+
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      `/api/bff/api/recruiter/candidates/cand-42/cv${query}`
+    )
+  })
+
   it("throws unavailable on 404", async () => {
     globalThis.fetch = vi.fn().mockResolvedValue({
       ok: false,

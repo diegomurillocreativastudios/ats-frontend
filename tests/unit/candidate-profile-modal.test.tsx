@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { NextIntlClientProvider } from "next-intl"
 import type { ReactNode } from "react"
 
 import { CandidateProfileModal } from "@/components/rrhh/candidate-profile-modal"
+import { downloadRecruiterCandidateCv } from "@/lib/api/recruiter-candidate-cv"
 import esMessages from "@/messages/es.json"
 
 vi.mock("@/lib/api/recruiter-candidate-cv", () => ({
@@ -91,6 +92,22 @@ describe("CandidateProfileModal", () => {
 
     expect(screen.getByRole("link", { name: "Abrir perfil del candidato en una nueva pestaña" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Cerrar perfil" })).toBeInTheDocument()
+  })
+
+  it("downloads the CV sent with the application of the vacancy", async () => {
+    renderModal(
+      <CandidateProfileModal
+        match={{ ...antonelliMatch, applicationId: "app-1" }}
+        uploadedAtLabel="Subido: 13 ago 2026"
+        onClose={() => undefined}
+      />
+    )
+
+    fireEvent.click(screen.getByRole("button", { name: /^Descargar/i }))
+
+    await waitFor(() =>
+      expect(downloadRecruiterCandidateCv).toHaveBeenCalledWith("cp-kimi", "app-1")
+    )
   })
 
   it("truncates a long email without dropping the full address", () => {
